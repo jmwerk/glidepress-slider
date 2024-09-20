@@ -1,7 +1,7 @@
-const { __ } = wp.i18n;
-const { PanelBody, __experimentalNumberControl, RangeControl, TextControl } = wp.components;
+const {__} = wp.i18n;
+const {PanelBody, __experimentalNumberControl, RangeControl, TextControl} = wp.components;
 
-const SlidesAndResponsive = ({ attributes, setAttributes, sizename }) => {
+const SlidesAndResponsive = ({attributes, setAttributes, sizename}) => {
     return (
         <PanelBody
             title={`${sizename} settings`}

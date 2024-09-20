@@ -1,7 +1,7 @@
-const { __ } = wp.i18n;
-const { InnerBlocks } = wp.blockEditor;
+const {__} = wp.i18n;
+const {InnerBlocks} = wp.blockEditor;
 
-const SliderSave = ({ attributes }) => (
+const SliderSave = ({attributes}) => (
     <div
         className={`jw-slider swiper-container${attributes.hasOverflow && attributes.transitionEffect === 'slide' ? ' jw-slider--overflow' : ''}${attributes.hasEqualHeight ? ' jw-slider--equal-height' : ''} jw-slider--effect-${attributes.transitionEffect}`}
         data-config={attributes.jsonConfigs}
@@ -20,7 +20,7 @@ const SliderSave = ({ attributes }) => (
         data-reduced-motion={attributes.reducedMotion}
     >
         <div className="swiper-wrapper">
-            <InnerBlocks.Content />
+            <InnerBlocks.Content/>
         </div>
         {attributes.hasArrows && (
             <>

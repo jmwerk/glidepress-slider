@@ -1,5 +1,5 @@
-const { __ } = wp.i18n;
-const { registerBlockType } = wp.blocks;
+const {__} = wp.i18n;
+const {registerBlockType} = wp.blocks;
 import Edit from './edit';
 import SliderSave from '../../components/SliderSave';
 

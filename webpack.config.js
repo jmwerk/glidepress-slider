@@ -1,70 +1,76 @@
 const path = require('path');
-const {CleanWebpackPlugin} = require('clean-webpack-plugin');
+const { CleanWebpackPlugin } = require('clean-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const RemoveEmptyScriptsPlugin = require('webpack-remove-empty-scripts');
+const DependencyExtractionWebpackPlugin = require('@wordpress/dependency-extraction-webpack-plugin');
 
-module.exports = {
-    mode: 'development', // Set the mode to 'development'
-    entry: {
-        'editor-style': './src/scss/editor.scss',
-        'front-style': './src/scss/front.scss',
-        'editor-script': './src/editor.js',
-        'front-script': './src/js/front.js',
-    },
-    output: {
-        path: path.resolve(__dirname, 'dist'),
-        filename: '[name].min.js',
-    },
-    module: {
-        rules: [
-            {
-                test: /\.(css|scss)/i,
-                use: [
-                    {
-                        loader: MiniCssExtractPlugin.loader,
-                        options: {},
-                    },
-                    {
-                        loader: 'css-loader',
-                        options: {
-                            sourceMap: true,
-                        },
-                    },
-                    {
-                        loader: 'postcss-loader',
-                        options: {
-                            postcssOptions: {
-                                plugins: [
-                                    [
-                                        'postcss-preset-env',
-                                    ],
-                                ],
+module.exports = (env, argv) => {
+    const isProduction = argv.mode === 'production';
+
+    return {
+        mode: isProduction ? 'production' : 'development',
+        devtool: isProduction ? 'source-map' : 'eval-source-map',
+        entry: {
+            'editor-style': './src/scss/editor.scss',
+            'front-style': './src/scss/front.scss',
+            'editor-script': './src/editor.js',
+            'front-script': './src/js/front.js',
+        },
+        output: {
+            path: path.resolve(__dirname, 'dist'),
+            filename: '[name].min.js',
+        },
+        module: {
+            rules: [
+                {
+                    test: /\.(css|scss)/i,
+                    use: [
+                        MiniCssExtractPlugin.loader,
+                        {
+                            loader: 'css-loader',
+                            options: {
+                                sourceMap: !isProduction,
                             },
                         },
-                    },
-                    {
-                        loader: 'sass-loader',
-                        options: {
-                            implementation: require('sass'),
+                        {
+                            loader: 'postcss-loader',
+                            options: {
+                                postcssOptions: {
+                                    plugins: [
+                                        ['postcss-preset-env'],
+                                    ],
+                                },
+                            },
                         },
-                    },
-                ],
-            },
-            {
-                test: /\.js$/i,
-                exclude: /node_modules/,
-                use: {
-                    loader: 'babel-loader',
+                        {
+                            loader: 'sass-loader',
+                            options: {
+                                implementation: require('sass'),
+                                sourceMap: !isProduction,
+                            },
+                        },
+                    ],
                 },
-            },
+                {
+                    test: /\.js$/i,
+                    exclude: /node_modules/,
+                    use: {
+                        loader: 'babel-loader',
+                    },
+                },
+            ],
+        },
+        plugins: [
+            new RemoveEmptyScriptsPlugin(),
+            new CleanWebpackPlugin(),
+            new MiniCssExtractPlugin({
+                filename: '[name].min.css',
+                chunkFilename: '[id].min.css',
+            }),
+            new DependencyExtractionWebpackPlugin(),
         ],
-    },
-    plugins: [
-        new RemoveEmptyScriptsPlugin(),
-        new CleanWebpackPlugin(),
-        new MiniCssExtractPlugin({
-            filename: '[name].min.css',
-            chunkFilename: '[id].min.css',
-        }),
-    ],
+        optimization: {
+            minimize: isProduction,
+        },
+    };
 };

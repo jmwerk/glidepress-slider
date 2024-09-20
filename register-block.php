@@ -5,55 +5,69 @@ function jw_slider_block() {
 		return;
 	}
 
-	$front_script  = './dist/front-script.min.js';
-	$front_style   = './dist/front-style.min.css';
-	$editor_script = './dist/editor-script.min.js';
-	$editor_style  = './dist/editor-style.min.css';
+    $plugin_dir = plugin_dir_url(__FILE__);
+    $asset_file = trailingslashit(dirname(__FILE__)) . 'build/index.asset.php';
+
+    // Default dependencies and version
+    $dependencies = ['wp-blocks', 'wp-element', 'wp-editor'];
+    $version = GLIDEPRESS_SLIDER_VERSION;
+
+    if (file_exists($asset_file)) {
+        $asset = include $asset_file;
+        $dependencies = isset($asset['dependencies']) ? $asset['dependencies'] : $dependencies;
+        $version = isset($asset['version']) ? $asset['version'] : $version;
+    }
 
 	wp_register_script(
 		'jw-slider-block-script-editor',
-		plugins_url( $editor_script, __FILE__ ),
-		[],
-		'1.0.0'
+        $plugin_dir . 'dist/editor-script.min.js',
+        $dependencies,
+        $version
 	);
 
 	wp_register_style(
 		'jw-slider-block-style-editor',
-		plugins_url( $editor_style, __FILE__ ),
+        $plugin_dir . 'dist/editor-style.min.css',
 		[],
-		'1.0.0'
+        $version
 	);
 
 	if ( ! is_admin() ) {
 		wp_register_script(
 			'jw-slider-block-script-front',
-			plugins_url( $front_script, __FILE__ ),
+            $plugin_dir . 'dist/front-script.min.js',
 			[],
-			'1.0.0'
+            $version,
+            true
 		);
 		wp_register_style(
 			'jw-slider-block-style-front',
-			plugins_url( $front_style, __FILE__ ),
+            $plugin_dir . 'dist/front-style.min.css',
 			[],
-			'1.0.0'
+            $version
 		);
 	}
 
-	register_block_type( 'jw/slider', array(
+    register_block_type('jw/slider', [
 		'editor_script' => 'jw-slider-block-script-editor',
 		'editor_style'  => 'jw-slider-block-style-editor',
 		'style'         => 'jw-slider-block-style-front',
 		'script'        => 'jw-slider-block-script-front',
-	) );
+    ]);
 
-	add_filter( 'block_categories_all', function ( $categories ) {
-		$categories[] = array(
+    add_filter('block_categories_all', 'jw_add_block_category');
+}
+
+function jw_add_block_category($categories) {
+    return array_merge(
+        $categories,
+        [
+            [
 			'slug'  => 'jw-custom-blocks',
-			'title' => 'JW Custom Blocks'
+                'title' => __('JW Custom Blocks', 'jw'),
+            ],
+        ]
 		);
-
-		return $categories;
-	} );
 }
 
 add_action( 'init', 'jw_slider_block' );

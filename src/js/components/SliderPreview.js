@@ -1,6 +1,6 @@
-const { InnerBlocks } = wp.blockEditor;
+const {InnerBlocks} = wp.blockEditor;
 
-const SliderPreview = ({ attributes }) => (
+const SliderPreview = ({attributes}) => (
     <div
         className={`jw-slider${attributes.hasOverflow && attributes.transitionEffect === 'slide' ? ' jw-slider--overflow' : ''}${attributes.hasEqualHeight ? ' jw-slider--equal-height' : ''} jw-slider--effect-${attributes.transitionEffect}`}
         style={{

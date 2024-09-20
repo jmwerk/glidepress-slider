@@ -1,6 +1,6 @@
-const { __ } = wp.i18n;
-const { registerBlockType } = wp.blocks;
-const { InnerBlocks } = wp.blockEditor;
+const {__} = wp.i18n;
+const {registerBlockType} = wp.blocks;
+const {InnerBlocks} = wp.blockEditor;
 
 registerBlockType('jw/slide', {
     title: __('Slide', 'jw'),
@@ -13,7 +13,7 @@ registerBlockType('jw/slide', {
             <InnerBlocks
                 template={[
                     ['core/group', {}, [
-                        ['core/paragraph', { placeholder: __('Add content here...', 'jw') }]
+                        ['core/paragraph', {placeholder: __('Add content here...', 'jw')}]
                     ]]
                 ]}
             />
@@ -21,7 +21,7 @@ registerBlockType('jw/slide', {
     ),
     save: () => (
         <div className="jw-slide swiper-slide">
-            <InnerBlocks.Content />
+            <InnerBlocks.Content/>
         </div>
     ),
 });

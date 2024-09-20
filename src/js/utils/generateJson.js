@@ -31,7 +31,7 @@ const generateJson = (attributes) => {
 
     // Add other configurations
     if (attributes.hasAutoscroll) {
-        baseConfig.autoplay = { delay: attributes.autoscrollDuration };
+        baseConfig.autoplay = {delay: attributes.autoscrollDuration};
     }
     if (attributes.hasLoop) {
         baseConfig.loop = true;

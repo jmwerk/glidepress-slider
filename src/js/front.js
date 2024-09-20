@@ -6,10 +6,8 @@ const SWIPER_BUNDLE_ID = 'jw-swiper-bundle';
 document.addEventListener('DOMContentLoaded', initSliders);
 
 function initSliders() {
-    let swiperBundle = document.getElementById(SWIPER_BUNDLE_ID);
-
-    if (!swiperBundle) {
-        swiperBundle = createSwiperBundle();
+    const swiperBundle = document.getElementById(SWIPER_BUNDLE_ID) || createSwiperBundle();
+    if (!document.getElementById(SWIPER_BUNDLE_ID)) {
         document.body.appendChild(swiperBundle);
         swiperBundle.onload = generateSliders;
     } else {
@@ -26,14 +24,12 @@ function createSwiperBundle() {
 }
 
 function generateSliders() {
-    const sliders = document.querySelectorAll('.jw-slider');
-    sliders.forEach(initializeSlider);
+    document.querySelectorAll('.jw-slider').forEach(initializeSlider);
 }
 
 function initializeSlider(slider) {
     const config = JSON.parse(slider.dataset.config || '{}');
     const swiperConfig = createSwiperConfig(slider, config);
-
     const swiperInstance = new window.Swiper(slider, swiperConfig);
 
     if (slider.classList.contains('jw-slider--equal-height')) {
@@ -128,6 +124,6 @@ function updateSlideAria() {
     this.slides.forEach((slide, index) => {
         slide.setAttribute('role', 'tabpanel');
         slide.setAttribute('aria-label', `Slide ${index + 1}`);
-        slide.setAttribute('aria-hidden', index !== this.activeIndex);
+        slide.setAttribute('aria-hidden', String(index !== this.activeIndex));
     });
 }

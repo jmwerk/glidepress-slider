@@ -1,5 +1,5 @@
-const { __ } = wp.i18n;
-const { InspectorControls, InnerBlocks, PanelColorSettings } = wp.blockEditor;
+const {__} = wp.i18n;
+const {InspectorControls, InnerBlocks, PanelColorSettings} = wp.blockEditor;
 const {
     PanelBody,
     ToggleControl,
@@ -9,18 +9,18 @@ const {
     SelectControl,
     Notice
 } = wp.components;
-const { useEffect, useState, useMemo } = wp.element;
+const {useEffect, useState, useMemo} = wp.element;
 import SlidesAndResponsive from '../../components/SlidesAndResponsive';
 import SliderPreview from '../../components/SliderPreview';
 import generateJson from '../../utils/generateJson';
 
-const Edit = ({ attributes, setAttributes }) => {
+const Edit = ({attributes, setAttributes}) => {
     const [showNotice, setShowNotice] = useState(false);
 
     const jsonConfigs = useMemo(() => generateJson(attributes), [attributes]);
 
     useEffect(() => {
-        setAttributes({ jsonConfigs });
+        setAttributes({jsonConfigs});
     }, [jsonConfigs, setAttributes]);
 
     useEffect(() => {
@@ -181,8 +181,10 @@ const Edit = ({ attributes, setAttributes }) => {
                 <PanelBody title={__('Responsive Settings', 'jw')} initialOpen={false}>
                     {attributes.transitionEffect === 'slide' ? (
                         <>
-                            <SlidesAndResponsive attributes={attributes} setAttributes={setAttributes} sizename={'Mobile'}/>
-                            <SlidesAndResponsive attributes={attributes} setAttributes={setAttributes} sizename={'Desktop'}/>
+                            <SlidesAndResponsive attributes={attributes} setAttributes={setAttributes}
+                                                 sizename={'Mobile'}/>
+                            <SlidesAndResponsive attributes={attributes} setAttributes={setAttributes}
+                                                 sizename={'Desktop'}/>
                         </>
                     ) : (
                         <Notice status="info" isDismissible={false}>
