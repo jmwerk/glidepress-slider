@@ -1,8 +1,8 @@
-# WordPress Gutenberg Slider Plugin
+# GlidePress Slider Plugin
 
 ## Overview
 
-This WordPress plugin adds a customizable Slider block to the Gutenberg editor. Built on top of the popular Swiper.js library, it offers a powerful and flexible solution for creating responsive sliders in your WordPress content.
+GlidePress Slider is a powerful and flexible WordPress plugin that adds a customizable Slider block to the block editor. Built on top of the popular Swiper.js library, it offers a robust solution for creating responsive sliders in your WordPress content.
 
 ## Features
 
@@ -19,11 +19,11 @@ This WordPress plugin adds a customizable Slider block to the Gutenberg editor. 
 
 1. Clone this repository into your WordPress plugins directory:
    ```
-   git clone git@bitbucket.org:adlit/gutenberg-swiper.gitwp-content/plugins/wordpress-gutenberg-slider
+   git clone git@bitbucket.org:adlit/glidepress-slider.gitwp-content/plugins/glidepress-slider
    ```
 2. Navigate to the plugin directory:
    ```
-   cd wp-content/plugins/wordpress-gutenberg-slider
+   cd wp-content/plugins/glidepress-slider
    ```
 3. Install dependencies:
    ```
@@ -37,7 +37,7 @@ This WordPress plugin adds a customizable Slider block to the Gutenberg editor. 
 
 ## Usage
 
-1. In the Gutenberg editor, add a new block and search for "Slider".
+1. In the Block editor, add a new block and search for "Slider".
 2. Add "Slide" blocks within the Slider block.
 3. Customize the slider settings in the block sidebar.
 4. Add your desired content to each slide.
@@ -58,15 +58,19 @@ This WordPress plugin adds a customizable Slider block to the Gutenberg editor. 
 
 ### Project Structure
 
-- `src/js/editor.js`: Gutenberg editor integration.
-- `src/js/front.js`: Frontend slider initialization.
+- `src/js/blocks/slide/index.js`: Slide block registration and functionality.
+- `src/js/blocks/slider/index.js`: Main slider block registration.
+- `src/js/blocks/slider/edit.js`: Edit component for the slider block.
+- `src/js/components/SliderPreview.js`: Preview component for the slider in the editor.
+- `src/js/components/SliderSave.js`: Save component for the slider block.
+- `src/js/components/SlidesAndResponsive.js`: Component for responsive settings UI.
+- `src/js/utils/generateJson.js`: Utility function to generate Swiper configuration.
 - `src/scss/editor.scss`: Editor-specific styles.
 - `src/scss/front.scss`: Frontend styles.
-- `slider-responsive-ui.js`: Responsive settings UI component.
 
 ## Customization
 
-The slider can be extensively customized through the Gutenberg sidebar. Options include:
+The slider can be extensively customized through the Block Editor sidebar. Options include:
 
 - Transition effects
 - Number of slides per view
@@ -91,3 +95,13 @@ This project is licensed under the ISC License.
 
 - [Swiper](https://swiperjs.com/) - The core slider library used in this plugin.
 - [WordPress](https://wordpress.org/) - The content management system this plugin is built for.
+
+## Changelog
+
+### 1.1.0
+- Refactored codebase into a more modular structure
+- Improved code organization and maintainability
+- Updated readme with new project structure and development information
+
+### 1.0.0
+- Initial release

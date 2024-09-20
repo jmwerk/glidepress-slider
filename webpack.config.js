@@ -8,7 +8,7 @@ module.exports = {
     entry: {
         'editor-style': './src/scss/editor.scss',
         'front-style': './src/scss/front.scss',
-        'editor-script': './src/js/editor.js',
+        'editor-script': './src/editor.js',
         'front-script': './src/js/front.js',
     },
     output: {
@@ -45,10 +45,7 @@ module.exports = {
                     {
                         loader: 'sass-loader',
                         options: {
-                            sassOptions: {
-                                sourceMap: true,
-                                implementation: require('sass'),
-                            },
+                            implementation: require('sass'),
                         },
                     },
                 ],
