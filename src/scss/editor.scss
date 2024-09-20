@@ -1,0 +1,20 @@
+@import 'swiper/css/bundle';
+
+:root {
+  --jw-blocks-primary-accent: #bde8e7;
+}
+
+.jw-slide-editor {
+  border: 2px solid var(--jw-blocks-primary-accent);
+
+  &__title {
+    margin: 0;
+    letter-spacing: .5px;
+    background: var(--jw-blocks-primary-accent);
+    padding: 15px;
+  }
+
+  .block-editor-inner-blocks {
+    padding: 15px;
+  }
+}
