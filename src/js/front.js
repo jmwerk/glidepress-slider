@@ -32,9 +32,58 @@ function initializeSlider(slider) {
     const swiperConfig = createSwiperConfig(slider, config);
     const swiperInstance = new window.Swiper(slider, swiperConfig);
 
-    if (slider.classList.contains('jw-slider--equal-height')) {
-        initializeEqualHeight(slider, swiperInstance);
+    if (slider.classList.contains('jw-slider--overflow')) {
+        initializeOverflowScaling(swiperInstance);
     }
+}
+
+function initializeOverflowScaling(swiperInstance) {
+    const scaleAndAlignSlides = () => {
+        const activeIndex = swiperInstance.activeIndex;
+        const slidesPerView = swiperInstance.params.slidesPerView;
+        const containerHeight = swiperInstance.el.clientHeight;
+        const activeSlide = swiperInstance.slides[activeIndex];
+        const activeSlideHeight = activeSlide.clientHeight;
+
+        // Calculate container scale
+        const containerScale = containerHeight / activeSlideHeight;
+        swiperInstance.el.style.transform = `scale(${containerScale})`;
+
+        swiperInstance.slides.forEach((slide, index) => {
+            const isBeforeActive = index < activeIndex;
+            const isAfterActive = index >= activeIndex + slidesPerView;
+
+            const slideHeight = slide.clientHeight;
+            // Calculate scale factor, allowing both scaling up and down
+            const slideScale = activeSlideHeight / slideHeight;
+
+            if (index !== activeIndex) {
+                // Apply combined scale transformation (container scale * slide scale)
+                slide.style.transform = `scale(${slideScale / containerScale})`;
+
+                // Apply alignment classes
+                slide.classList.remove('align-left', 'align-right');
+                if (isBeforeActive) {
+                    slide.classList.add('align-right');
+                } else if (isAfterActive) {
+                    slide.classList.add('align-left');
+                }
+            } else {
+                // Active slide should only be affected by container scale
+                slide.style.transform = `scale(${1 / containerScale})`;
+                slide.classList.remove('align-left', 'align-right');
+            }
+        });
+
+        // Update swiper height to match active slide
+        swiperInstance.el.style.height = `${activeSlideHeight}px`;
+    };
+
+    // Scale and align slides on init, after transition, and on window resize
+    scaleAndAlignSlides();
+    swiperInstance.on('slideChangeTransitionEnd', scaleAndAlignSlides);
+    window.addEventListener('resize', scaleAndAlignSlides);
+
 }
 
 function createSwiperConfig(slider, config) {
@@ -63,7 +112,18 @@ function createSwiperConfig(slider, config) {
 
     handleReducedMotion(slider, swiperConfig);
 
-    return swiperConfig;
+    return {
+        ...swiperConfig,
+        on: {
+            ...swiperConfig.on,
+            init: function () {
+                updateSlideAria.call(this);
+                if (slider.classList.contains('jw-slider--overflow')) {
+                    initializeOverflowScaling(this);
+                }
+            },
+        },
+    };
 }
 
 function createPaginationConfig(pagination) {

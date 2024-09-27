@@ -4,6 +4,7 @@
   position: relative;
   overflow: hidden;
   z-index: 1;
+  transition: transform 0.3s ease;
 
   .swiper-button-prev,
   .swiper-button-next {
@@ -76,9 +77,15 @@
 .jw-slider--overflow {
   overflow: visible;
 
+  .swiper-wrapper {
+    align-items: center;
+  }
+
   .swiper-slide {
     position: relative;
-    transition: transform 0.3s ease;
+    transition: transform 300ms;
+    height: auto;
+    transform-origin: center center;
 
     &::before {
       content: '';
@@ -92,6 +99,14 @@
       pointer-events: none;
       border-radius: 50px;
     }
+
+    &.align-left {
+      transform-origin: left center;
+    }
+
+    &.align-right {
+      transform-origin: right center;
+    }
   }
 
   .swiper-slide-visible {
@@ -104,6 +119,7 @@
 
   .swiper-slide-active {
     z-index: 1;
+    transform: scale(1) !important;
   }
 }
 
@@ -135,6 +151,18 @@
 @media (prefers-reduced-motion: reduce) {
   .swiper-container {
     transition: none !important;
+  }
+}
+
+.jw-slider {
+  &--effect-fade,
+  &--effect-cube,
+  &--effect-flip,
+  &--effect-creative,
+  &--effect-custom {
+    .swiper-slide {
+      overflow: hidden; // Hide any overflow content
+    }
   }
 }
 
