@@ -3,7 +3,7 @@
  * Plugin Name: GlidePress Slider
  * Description: Slider for WordPress Block Editor
  * Author: Joe Werkhesier
- * Version: 1.0.1
+ * Version: 1.0.2
  * Text Domain: glidepress-slider
  * Domain Path: /languages
  */
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GLIDEPRESS_SLIDER_VERSION', '1.0.0' );
+define( 'GLIDEPRESS_SLIDER_VERSION', '1.0.2' );
 define( 'GLIDEPRESS_SLIDER_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GLIDEPRESS_SLIDER_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 

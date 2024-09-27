@@ -16,6 +16,7 @@ WordPress content.
 - Accessibility Features: Keyboard navigation and ARIA labels for better usability.
 - Equal Height Slides: Option to maintain consistent slide heights.
 - Overflow Effect: Creates a unique 3D-like effect with visible neighboring slides.
+- Dynamic Scaling: Slider container and slides scale dynamically based on active slide height.
 
 ## Installation
 
@@ -59,6 +60,13 @@ WordPress content.
 - `npm run lint-styles`: Lint SCSS files.
 
 ## Changelog
+
+### 1.0.2
+
+- Implemented dynamic scaling for slider container and slides
+- Added bidirectional scaling for slides shorter or taller than the active slide
+- Improved visual appeal and responsiveness of the slider
+- Enhanced transitions between slides of varying heights
 
 ### 1.0.1
 
