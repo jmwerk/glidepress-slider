@@ -46,6 +46,10 @@ module.exports = (env, argv) => {
                             loader: 'sass-loader',
                             options: {
                                 implementation: require('sass'),
+                                api: 'modern',
+                                sassOptions: {
+                                    loadPaths: [path.resolve(__dirname, 'node_modules')],
+                                },
                                 sourceMap: !isProduction,
                             },
                         },

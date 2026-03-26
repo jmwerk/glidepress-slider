@@ -24,8 +24,8 @@ const SliderSave = ({attributes}) => (
         </div>
         {attributes.hasArrows && (
             <>
-                <div className="swiper-button-prev" aria-label={__('Previous slide', 'jw')}></div>
-                <div className="swiper-button-next" aria-label={__('Next slide', 'jw')}></div>
+                <button className="swiper-button-prev" aria-label={__('Previous slide', 'jw')} type="button"></button>
+                <button className="swiper-button-next" aria-label={__('Next slide', 'jw')} type="button"></button>
             </>
         )}
         {attributes.hasPagination && (

@@ -1,40 +1,31 @@
-// Constants
-const SWIPER_BUNDLE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/Swiper/9.4.1/swiper-bundle.min.js';
-const SWIPER_BUNDLE_ID = 'jw-swiper-bundle';
+// Import Swiper with all modules included
+import Swiper from 'swiper/bundle';
 
 // Main initialization
 document.addEventListener('DOMContentLoaded', initSliders);
 
 function initSliders() {
-    const swiperBundle = document.getElementById(SWIPER_BUNDLE_ID) || createSwiperBundle();
-    if (!document.getElementById(SWIPER_BUNDLE_ID)) {
-        document.body.appendChild(swiperBundle);
-        swiperBundle.onload = generateSliders;
-    } else {
-        generateSliders();
-    }
-}
-
-function createSwiperBundle() {
-    const script = document.createElement('script');
-    script.src = SWIPER_BUNDLE_URL;
-    script.id = SWIPER_BUNDLE_ID;
-    script.defer = true;
-    return script;
-}
-
-function generateSliders() {
     document.querySelectorAll('.jw-slider').forEach(initializeSlider);
 }
 
-function initializeSlider(slider) {
-    const config = JSON.parse(slider.dataset.config || '{}');
-    const swiperConfig = createSwiperConfig(slider, config);
-    const swiperInstance = new window.Swiper(slider, swiperConfig);
+function debounce(fn, delay = 150) {
+    let timer;
+    return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), delay);
+    };
+}
 
-    if (slider.classList.contains('jw-slider--overflow')) {
-        initializeOverflowScaling(swiperInstance);
+function initializeSlider(slider) {
+    let config;
+    try {
+        config = JSON.parse(slider.dataset.config || '{}');
+    } catch (e) {
+        console.error('GlidePress Slider: Invalid config JSON on slider element', e);
+        config = {};
     }
+    const swiperConfig = createSwiperConfig(slider, config);
+    new Swiper(slider, swiperConfig);
 }
 
 function initializeOverflowScaling(swiperInstance) {
@@ -82,8 +73,7 @@ function initializeOverflowScaling(swiperInstance) {
     // Scale and align slides on init, after transition, and on window resize
     scaleAndAlignSlides();
     swiperInstance.on('slideChangeTransitionEnd', scaleAndAlignSlides);
-    window.addEventListener('resize', scaleAndAlignSlides);
-
+    window.addEventListener('resize', debounce(scaleAndAlignSlides));
 }
 
 function createSwiperConfig(slider, config) {
@@ -96,7 +86,6 @@ function createSwiperConfig(slider, config) {
         ...createNavigationConfig(prev, next),
         ...config,
         on: {
-            init: updateSlideAria,
             slideChange: updateSlideAria,
         },
     };
@@ -120,6 +109,9 @@ function createSwiperConfig(slider, config) {
                 updateSlideAria.call(this);
                 if (slider.classList.contains('jw-slider--overflow')) {
                     initializeOverflowScaling(this);
+                }
+                if (slider.classList.contains('jw-slider--equal-height')) {
+                    initializeEqualHeight(slider, this);
                 }
             },
         },
@@ -158,9 +150,7 @@ function createOverflowConfig() {
 function handleReducedMotion(slider, config) {
     if (slider.dataset.reducedMotion === 'reduce') {
         config.speed = 0;
-        if (config.autoplay) {
-            config.autoplay.delay = 0;
-        }
+        config.autoplay = false;
     }
 }
 
@@ -177,7 +167,7 @@ function initializeEqualHeight(slider, swiperInstance) {
     };
 
     equalizeSlideHeights();
-    window.addEventListener('resize', equalizeSlideHeights);
+    window.addEventListener('resize', debounce(equalizeSlideHeights));
 }
 
 function updateSlideAria() {

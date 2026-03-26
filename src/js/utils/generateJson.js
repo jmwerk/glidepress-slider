@@ -40,6 +40,9 @@ const generateJson = (attributes) => {
         baseConfig.watchOverflow = true;
         baseConfig.watchSlidesProgress = true;
     }
+    if (attributes.enableKeyboardNavigation) {
+        baseConfig.keyboard = { enabled: true };
+    }
     baseConfig.autoHeight = !attributes.hasEqualHeight;
 
     return JSON.stringify(baseConfig);
