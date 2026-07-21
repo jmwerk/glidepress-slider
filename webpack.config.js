@@ -1,80 +1,38 @@
-const path = require('path');
-const { CleanWebpackPlugin } = require('clean-webpack-plugin');
-const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const RemoveEmptyScriptsPlugin = require('webpack-remove-empty-scripts');
-const DependencyExtractionWebpackPlugin = require('@wordpress/dependency-extraction-webpack-plugin');
+const path = require( 'path' );
+const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
 
-module.exports = (env, argv) => {
-    const isProduction = argv.mode === 'production';
-
-    return {
-        mode: isProduction ? 'production' : 'development',
-        devtool: isProduction ? 'source-map' : 'eval-source-map',
-        entry: {
-            'editor-style': './src/scss/editor.scss',
-            'front-style': './src/scss/front.scss',
-            'editor-script': './src/editor.js',
-            'front-script': './src/js/front.js',
-        },
-        output: {
-            path: path.resolve(__dirname, 'dist'),
-            filename: '[name].min.js',
-        },
-        module: {
-            rules: [
-                {
-                    test: /\.(css|scss)/i,
-                    use: [
-                        MiniCssExtractPlugin.loader,
-                        {
-                            loader: 'css-loader',
-                            options: {
-                                sourceMap: !isProduction,
-                            },
-                        },
-                        {
-                            loader: 'postcss-loader',
-                            options: {
-                                postcssOptions: {
-                                    plugins: [
-                                        ['postcss-preset-env'],
-                                    ],
-                                },
-                            },
-                        },
-                        {
-                            loader: 'sass-loader',
-                            options: {
-                                implementation: require('sass'),
-                                api: 'modern',
-                                sassOptions: {
-                                    loadPaths: [path.resolve(__dirname, 'node_modules')],
-                                },
-                                sourceMap: !isProduction,
-                            },
-                        },
-                    ],
-                },
-                {
-                    test: /\.js$/i,
-                    exclude: /node_modules/,
-                    use: {
-                        loader: 'babel-loader',
-                    },
-                },
-            ],
-        },
-        plugins: [
-            new RemoveEmptyScriptsPlugin(),
-            new CleanWebpackPlugin(),
-            new MiniCssExtractPlugin({
-                filename: '[name].min.css',
-                chunkFilename: '[id].min.css',
-            }),
-            new DependencyExtractionWebpackPlugin(),
-        ],
-        optimization: {
-            minimize: isProduction,
-        },
-    };
+// @wordpress/scripts auto-discovery only picks up JS entry points from block.json.
+// SCSS entries (style-index.scss, etc.) must be declared explicitly so they are
+// compiled and emitted as the CSS files referenced in each block.json.
+//
+// `blocks/legacy/index` has no block.json of its own: it registers the 1.x
+// block names for backwards compatibility and is enqueued from PHP.
+module.exports = {
+	...defaultConfig,
+	entry: {
+		'blocks/slider/index': path.resolve(
+			__dirname,
+			'src/blocks/slider/index.js'
+		),
+		'blocks/slider/view': path.resolve(
+			__dirname,
+			'src/blocks/slider/view.js'
+		),
+		'blocks/slider/style-index': path.resolve(
+			__dirname,
+			'src/blocks/slider/style-index.scss'
+		),
+		'blocks/slide/index': path.resolve(
+			__dirname,
+			'src/blocks/slide/index.js'
+		),
+		'blocks/slide/style-index': path.resolve(
+			__dirname,
+			'src/blocks/slide/style-index.scss'
+		),
+		'blocks/legacy/index': path.resolve(
+			__dirname,
+			'src/blocks/legacy/index.js'
+		),
+	},
 };

@@ -1,0 +1,24 @@
+# Files excluded from the distributable plugin package.
+# The build/ directory is deliberately NOT listed — it must ship.
+
+.git
+.github
+.gitignore
+.distignore
+.babelrc
+.eslintrc.json
+.stylelintrc.json
+.DS_Store
+
+node_modules
+src
+webpack.config.js
+package.json
+package-lock.json
+
+composer.json
+composer.lock
+phpcs.xml
+vendor
+
+readme.md

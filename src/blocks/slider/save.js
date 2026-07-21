@@ -1,0 +1,165 @@
+import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
+
+import { toColor, toEffect, toNumber } from './config';
+
+export default function Save( { attributes } ) {
+	const {
+		ariaLabel,
+		effect,
+		speed,
+		loop,
+		autoplay,
+		autoplayDelay,
+		arrows,
+		pagination,
+		overflow,
+		equalHeight,
+		slidesPerViewMobile,
+		slidesPerViewTablet,
+		slidesPerViewDesktop,
+		spaceBetweenMobile,
+		spaceBetweenTablet,
+		spaceBetweenDesktop,
+		arrowColor,
+		arrowBackground,
+		arrowBorderRadius,
+		arrowSize,
+		paginationColor,
+		paginationColorInactive,
+		paginationSize,
+		keyboard,
+	} = attributes;
+
+	const safeEffect = toEffect( effect );
+	const isSlideEffect = safeEffect === 'slide';
+
+	const swiperConfig = {
+		effect: safeEffect,
+		speed,
+		loop,
+		slidesPerView: slidesPerViewMobile,
+		spaceBetween: spaceBetweenMobile,
+		autoHeight: ! equalHeight,
+		keyboard: { enabled: keyboard, onlyInViewport: true },
+		breakpoints: {
+			768: {
+				slidesPerView: isSlideEffect ? slidesPerViewTablet : 1,
+				spaceBetween: spaceBetweenTablet,
+			},
+			1024: {
+				slidesPerView: isSlideEffect ? slidesPerViewDesktop : 1,
+				spaceBetween: spaceBetweenDesktop,
+			},
+		},
+		...( autoplay && {
+			autoplay: {
+				delay: autoplayDelay,
+				disableOnInteraction: false,
+				pauseOnMouseEnter: true,
+			},
+		} ),
+		...( safeEffect === 'fade' && { fadeEffect: { crossFade: true } } ),
+		...( safeEffect === 'flip' && { flipEffect: { slideShadows: false } } ),
+		...( safeEffect === 'creative' && {
+			creativeEffect: {
+				prev: { shadow: false, translate: [ '-120%', 0, -500 ] },
+				next: { translate: [ '120%', 0, 0 ] },
+			},
+		} ),
+		...( overflow && { watchSlidesProgress: true } ),
+	};
+
+	// Colours and lengths land in an inline `style` attribute, so validate
+	// them here rather than trusting whatever is stored on the block.
+	const cssVars = {
+		'--arrow-color': toColor( arrowColor, '#ffffff' ),
+		'--arrow-bg': toColor( arrowBackground, 'rgba(0,0,0,0.5)' ),
+		'--arrow-radius': `${ toNumber( arrowBorderRadius, {
+			min: 0,
+			max: 50,
+			fallback: 50,
+		} ) }%`,
+		'--arrow-size': `${ toNumber( arrowSize, {
+			min: 24,
+			max: 80,
+			fallback: 44,
+		} ) }px`,
+		'--pagination-color': toColor( paginationColor, '#007aff' ),
+		'--pagination-color-inactive': toColor(
+			paginationColorInactive,
+			'rgba(0,0,0,0.3)'
+		),
+		'--pagination-size': `${ toNumber( paginationSize, {
+			min: 4,
+			max: 24,
+			fallback: 8,
+		} ) }px`,
+	};
+
+	const classes = [
+		'glidepress-slider',
+		`glidepress-slider--${ safeEffect }`,
+		overflow && 'glidepress-slider--overflow',
+		equalHeight && 'glidepress-slider--equal-height',
+	]
+		.filter( Boolean )
+		.join( ' ' );
+
+	const blockProps = useBlockProps.save( {
+		className: classes,
+		style: cssVars,
+		'data-swiper-config': JSON.stringify( swiperConfig ),
+		role: 'region',
+		// A region with an empty name is worse than a generic one; the
+		// frontend script swaps in a localised default when this is blank.
+		'aria-label': ariaLabel?.trim() || 'Slider',
+		'aria-roledescription': 'carousel',
+	} );
+
+	return (
+		<div { ...blockProps }>
+			<div className="swiper">
+				<div className="swiper-wrapper">
+					<InnerBlocks.Content />
+				</div>
+			</div>
+
+			{ arrows && (
+				<>
+					<button
+						className="glidepress-slider__prev"
+						type="button"
+						aria-label="Previous slide"
+					>
+						<svg
+							viewBox="0 0 24 24"
+							xmlns="http://www.w3.org/2000/svg"
+							aria-hidden="true"
+							focusable="false"
+						>
+							<path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z" />
+						</svg>
+					</button>
+					<button
+						className="glidepress-slider__next"
+						type="button"
+						aria-label="Next slide"
+					>
+						<svg
+							viewBox="0 0 24 24"
+							xmlns="http://www.w3.org/2000/svg"
+							aria-hidden="true"
+							focusable="false"
+						>
+							<path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z" />
+						</svg>
+					</button>
+				</>
+			) }
+
+			{ /* Swiper renders focusable <button> bullets in here, so this
+			     must stay exposed to assistive technology. */ }
+			{ pagination && <div className="glidepress-slider__pagination" /> }
+		</div>
+	);
+}

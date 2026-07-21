@@ -1,65 +1,160 @@
-# GlidePress Slider Plugin
+# GlidePress Slider
+
+A responsive, accessible Swiper-powered slider block for the WordPress Block Editor.
+
+- **Requires WordPress:** 6.5+
+- **Requires PHP:** 7.4+
+- **License:** GPL-2.0-or-later
 
 ## Overview
 
-GlidePress Slider is a powerful and flexible WordPress plugin that adds a customizable Slider block to the block editor.
-Built on top of the popular Swiper.js library, it offers a robust solution for creating responsive sliders in your
-WordPress content.
+GlidePress Slider adds two blocks — **GlidePress Slider** and **GlidePress Slide** —
+built on [Swiper](https://swiperjs.com/). Both are static blocks: the markup and the
+Swiper configuration are stored in post content, and a small view script initialises
+them on the frontend. There is no server-side rendering, no database options, and no
+admin screens.
 
 ## Features
 
-- Fully Integrated with Block Editor: Seamlessly works within the WordPress block editor.
-- Responsive Design: Customizable settings for mobile and desktop views.
-- Multiple Transition Effects: Includes slide, fade, flip, and creative transition effects.
-- Customizable Navigation: Options for arrows and pagination with adjustable styles.
-- Autoplay and Loop: Ability to set up automatic sliding and continuous looping.
-- Accessibility Features: Keyboard navigation and ARIA labels for better usability.
-- Equal Height Slides: Option to maintain consistent slide heights.
-- Overflow Effect: Creates a unique 3D-like effect with visible neighboring slides.
-- Dynamic Scaling: Slider container and slides scale dynamically based on active slide height.
+- Multiple transition effects: slide, fade, flip and creative
+- Per-breakpoint slides-per-view and spacing (mobile / tablet / desktop)
+- Configurable arrows and pagination, with colour and size controls
+- Autoplay with loop support, pausing on hover and on `prefers-reduced-motion`
+- Keyboard navigation and screen-reader announcements via Swiper's A11y module
+- Equal-height slides and an overflow/peek mode
+- Assets load only on pages that actually contain a slider
 
 ## Installation
 
-1. Clone this repository into your WordPress plugins directory:
-   ```
-   git clone git@bitbucket.org:adlit/glidepress-slider.gitwp-content/plugins/glidepress-slider
-   ```
-2. Navigate to the plugin directory:
-   ```
-   cd wp-content/plugins/glidepress-slider
-   ```
-3. Install dependencies:
-   ```
-   npm install
-   ```
-4. Build the plugin assets:
-   ```
-   npm run build
-   ```
-5. Activate the plugin through the WordPress admin interface.
+### From a release package
+
+Upload the plugin zip through **Plugins → Add New → Upload Plugin** and activate it.
+Release packages contain the compiled `build/` directory.
+
+### From source
+
+`build/` is not committed, so a source checkout must be compiled before the blocks
+become available. The plugin shows an admin notice if you skip this step.
+
+```bash
+git clone <repository-url> wp-content/plugins/glidepress-slider
+cd wp-content/plugins/glidepress-slider
+npm install
+npm run build
+```
 
 ## Usage
 
-1. In the Block editor, add a new block and search for "Slider".
-2. Add "Slide" blocks within the Slider block.
-3. Customize the slider settings in the block sidebar.
-4. Add your desired content to each slide.
+1. In the block editor, insert the **GlidePress Slider** block.
+2. Add **GlidePress Slide** blocks inside it; each slide accepts arbitrary inner blocks.
+3. Configure behaviour and styling in the block sidebar.
+
+## Upgrading from 1.x
+
+1.x registered its blocks as `jw/slider` and `jw/slide`. 2.0 renames them to
+`glidepress/slider` and `glidepress/slide`.
+
+**Existing sliders keep working without any action.** The old block names remain
+registered (hidden from the inserter) and the frontend script recognises 1.x markup,
+so published pages render correctly straight after the update.
+
+To move a slider onto the 2.0 block and unlock the new settings, open the post and
+click **Convert to GlidePress Slider** on the block, or use the block toolbar's
+transform menu. A few 1.x settings have no 2.0 equivalent and are dropped on
+conversion:
+
+| 1.x setting | 2.0 behaviour |
+| --- | --- |
+| `breakpointMobile` / `breakpointDesktop` | Replaced by fixed 768px / 1024px tiers |
+| `fadeEffect` / `flipEffect` / `creativeEffect` objects | Fixed per-effect defaults |
+| `reducedMotion` | Handled automatically via `prefers-reduced-motion` |
+| Arrow radius in px | Expressed as a percentage (0–50%) |
+
+The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
 
 ## Development
 
 ### Prerequisites
 
-- Node.js (v16 or later)
+- Node.js 20+
 - npm
+- Composer (only for PHP linting)
 
 ### Scripts
 
-- `npm run build`: Build the production assets.
-- `npm run start`: Watch for changes and rebuild assets.
-- `npm run lint-js`: Lint JavaScript files.
-- `npm run lint-styles`: Lint SCSS files.
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Build production assets |
+| `npm run start` | Rebuild on change |
+| `npm run lint:js` | Lint JavaScript |
+| `npm run lint:css` | Lint SCSS |
+| `npm run format` | Format source files |
+| `composer lint` | Lint PHP against WordPress Coding Standards |
+
+### Architecture
+
+```
+glidepress-slider.php      Plugin header, constants, bootstrap
+includes/Plugin.php        Block registration, script translations, admin notices
+src/blocks/slider/         Slider block: edit, save, view script, styles
+  config.js                Shared validation used by both save and view
+src/blocks/slide/          Slide block
+src/blocks/legacy/         1.x compatibility: block aliases, deprecations, transforms
+```
+
+`src/blocks/slider/config.js` is the single place where slider options are validated.
+The frontend reads its configuration from a `data-swiper-config` attribute stored in
+post content, which is only as trustworthy as the least-privileged user who can edit
+that post — so the view script rebuilds the options object from an allowlist instead
+of passing parsed JSON to Swiper directly.
 
 ## Changelog
+
+### 2.0.0
+
+**Breaking**
+
+- Blocks renamed from `jw/slider` / `jw/slide` to `glidepress/slider` / `glidepress/slide`.
+  Existing content continues to render; see *Upgrading from 1.x* for conversion.
+- Minimum WordPress version raised to 6.5.
+
+**Security**
+
+- Updated Swiper to 12.x, resolving a critical prototype-pollution advisory
+  ([GHSA-hmx5-qpq5-p643](https://github.com/advisories/GHSA-hmx5-qpq5-p643)).
+- The view script now rebuilds Swiper options from an allowlist rather than spreading
+  parsed JSON from post content, so untrusted keys can never reach Swiper's option merge.
+- Colour and numeric attributes are validated before being written into inline styles.
+
+**Accessibility**
+
+- Pagination is no longer hidden from assistive technology while containing focusable
+  buttons (WCAG 4.1.2). Existing 1.x markup is corrected at runtime.
+- Inactive slides in overflow mode now use `inert` instead of `aria-hidden`, so their
+  links and buttons are removed from the tab order rather than just hidden.
+- Sliders saved without an ARIA label fall back to a localised default.
+
+**Internationalization**
+
+- Added `wp_set_script_translations()` for the editor, view and compatibility scripts —
+  previously no JavaScript string was translatable.
+- Frontend ARIA labels are localised at runtime instead of being baked into saved
+  markup in the editor's locale.
+
+**Fixed**
+
+- Bundled the per-effect Swiper stylesheets; fade, flip and creative transitions
+  previously fell back to an abrupt cut.
+- The view script waits for `DOMContentLoaded` and can be re-run via a
+  `glidepress-slider:refresh` event for content injected after load.
+- Sliders are no longer initialised twice.
+
+**Internal**
+
+- Removed the unused 1.x source tree and the deprecated `register-block.php` stub.
+- Added an admin notice when compiled assets are missing.
+- Added `LICENSE`, `phpcs.xml`, `composer.json` and `.distignore`.
+- Corrected the plugin license metadata (was inconsistently documented as ISC).
 
 ### 1.0.2
 
@@ -81,9 +176,10 @@ WordPress content.
 
 ## License
 
-This project is licensed under the ISC License.
+GlidePress Slider is free software, licensed under the GNU General Public License
+version 2 or later. See [LICENSE](LICENSE) for the full text.
 
 ## Acknowledgements
 
-- [Swiper](https://swiperjs.com/) - The core slider library used in this plugin.
-- [WordPress](https://wordpress.org/) - The content management system this plugin is built for.
+- [Swiper](https://swiperjs.com/) — the slider engine used by this plugin.
+- [WordPress](https://wordpress.org/) — the platform this plugin is built for.

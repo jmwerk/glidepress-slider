@@ -1,0 +1,98 @@
+=== GlidePress Slider ===
+Contributors: joewerkheiser
+Tags: slider, carousel, block, swiper, gallery
+Requires at least: 6.5
+Tested up to: 6.8
+Requires PHP: 7.4
+Stable tag: 2.0.0
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+A responsive, accessible Swiper-powered slider block for the WordPress Block Editor.
+
+== Description ==
+
+GlidePress Slider adds two blocks — GlidePress Slider and GlidePress Slide — built on
+the Swiper library. Slides accept arbitrary inner blocks, so you can build image
+carousels, testimonial rotators or full-width hero sliders with the blocks you already
+use.
+
+Assets load only on pages that actually contain a slider. The plugin stores no
+options, adds no admin screens and makes no external requests.
+
+Features:
+
+* Slide, fade, flip and creative transition effects
+* Per-breakpoint slides-per-view and spacing (mobile, tablet, desktop)
+* Configurable arrows and pagination with colour and size controls
+* Autoplay and loop, pausing on hover and when the visitor prefers reduced motion
+* Keyboard navigation and screen-reader announcements
+* Equal-height slides and an overflow/peek mode
+
+== Installation ==
+
+1. Upload the plugin through Plugins → Add New → Upload Plugin, or install it from
+   the plugin directory.
+2. Activate the plugin.
+3. Insert the GlidePress Slider block in the editor and add slides inside it.
+
+== Frequently Asked Questions ==
+
+= I upgraded from 1.x and my sliders still look right. Do I need to do anything? =
+
+No. Sliders built with 1.x keep rendering after the update. To move one onto the 2.0
+block and gain the new settings, open the post and click "Convert to GlidePress
+Slider" on the block.
+
+= What happens to my 1.x settings when I convert? =
+
+Most settings carry across. The custom breakpoints are replaced by fixed 768px and
+1024px tiers, the per-effect option objects are replaced by tuned defaults, and the
+reduced-motion setting is now handled automatically from the visitor's system
+preference.
+
+= Does the slider work without JavaScript? =
+
+The slides render as ordinary stacked content. Navigation requires JavaScript.
+
+== Changelog ==
+
+= 2.0.0 =
+
+Breaking: blocks renamed from jw/slider and jw/slide to glidepress/slider and
+glidepress/slide. Existing content continues to render and can be converted from the
+editor. Minimum WordPress version raised to 6.5.
+
+* Security: updated Swiper to 12.x, resolving a critical prototype-pollution advisory
+  (GHSA-hmx5-qpq5-p643).
+* Security: the frontend script now rebuilds Swiper options from an allowlist rather
+  than passing parsed post-content JSON straight to Swiper.
+* Security: colour and numeric attributes are validated before being written into
+  inline styles.
+* Accessibility: pagination is no longer hidden from assistive technology while
+  containing focusable buttons.
+* Accessibility: inactive slides in overflow mode use inert instead of aria-hidden.
+* Accessibility: a localised fallback label is used when no ARIA label is set.
+* Internationalization: JavaScript strings are now translatable, and frontend ARIA
+  labels are localised for the visitor rather than the editor.
+* Fixed: bundled the per-effect Swiper stylesheets so fade, flip and creative
+  transitions animate correctly.
+* Fixed: sliders initialise after DOMContentLoaded, only once, and can be re-scanned
+  via a glidepress-slider:refresh event.
+
+= 1.0.2 =
+* Dynamic scaling for the slider container and slides.
+* Bidirectional scaling for slides shorter or taller than the active slide.
+
+= 1.0.1 =
+* Improved error handling and file inclusion checks.
+* Fixed issues with missing build files.
+
+= 1.0.0 =
+* Initial release.
+
+== Upgrade Notice ==
+
+= 2.0.0 =
+Contains a critical security fix for the bundled Swiper library. The blocks have been
+renamed, but existing sliders keep working and can be converted from the editor.

@@ -1,0 +1,24 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "glidepress/slide",
+	"version": "2.0.0",
+	"title": "GlidePress Slide",
+	"category": "media",
+	"icon": "format-image",
+	"description": "A single slide within a GlidePress Slider.",
+	"parent": [ "glidepress/slider" ],
+	"textdomain": "glidepress-slider",
+	"attributes": {},
+	"supports": {
+		"html": false,
+		"reusable": false,
+		"lock": false,
+		"color": {
+			"background": true,
+			"text": false
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css"
+}

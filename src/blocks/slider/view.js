@@ -1,0 +1,346 @@
+/**
+ * Frontend slider initialisation using Swiper.js.
+ *
+ * Loaded only on pages that contain a glidepress/slider block
+ * (declared via `viewScript` in block.json).
+ */
+
+import { __, sprintf } from '@wordpress/i18n';
+import Swiper from 'swiper';
+import {
+	A11y,
+	Autoplay,
+	EffectCreative,
+	EffectFade,
+	EffectFlip,
+	Keyboard,
+	Navigation,
+	Pagination,
+} from 'swiper/modules';
+
+import { sanitizeSwiperConfig, toEffect } from './config';
+
+const SELECTOR = '.glidepress-slider, .jw-slider';
+const INITIALISED = 'glidepressSliderReady';
+
+const ARROW_PATHS = {
+	prev: 'M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z',
+	next: 'M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z',
+};
+
+/**
+ * Build the arrow glyph markup used by both modern and migrated 1.x sliders.
+ *
+ * @param {string} direction Either `prev` or `next`.
+ * @return {string} SVG markup.
+ */
+function arrowSvg( direction ) {
+	return (
+		'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" ' +
+		'aria-hidden="true" focusable="false">' +
+		`<path d="${ ARROW_PATHS[ direction ] }" /></svg>`
+	);
+}
+
+/**
+ * Reshape a 1.x `data-config` payload into the modern option shape.
+ *
+ * 1.x stored a single author-defined breakpoint and wrote lengths as CSS
+ * strings ("40px"); both are normalised here before validation runs.
+ *
+ * @param {Object} raw Parsed legacy config.
+ * @return {Object} Config in the modern shape.
+ */
+function normalizeLegacyConfig( raw ) {
+	const legacyBreakpoints =
+		raw.breakpoints && typeof raw.breakpoints === 'object'
+			? raw.breakpoints
+			: {};
+
+	// 1.x only ever wrote one breakpoint; if several exist take the widest.
+	const widest = Object.keys( legacyBreakpoints )
+		.map( Number )
+		.filter( Number.isFinite )
+		.sort( ( a, b ) => b - a )[ 0 ];
+
+	const wide = widest !== undefined ? legacyBreakpoints[ widest ] : undefined;
+
+	return {
+		...raw,
+		breakpoints: {
+			768: wide ?? {},
+			1024: wide ?? {},
+		},
+	};
+}
+
+/**
+ * Bring 1.x markup up to the structure the 2.0 stylesheet and runtime expect.
+ *
+ * Existing posts keep their saved 1.x markup until an editor re-opens and
+ * re-saves them, so the frontend has to be able to render it as-is.
+ *
+ * @param {HTMLElement} sliderEl
+ */
+function upgradeLegacyMarkup( sliderEl ) {
+	sliderEl.classList.add( 'glidepress-slider' );
+
+	const effect = toEffect(
+		[ ...sliderEl.classList ]
+			.find( ( name ) => name.startsWith( 'jw-slider--effect-' ) )
+			?.replace( 'jw-slider--effect-', '' )
+	);
+	sliderEl.classList.add( `glidepress-slider--${ effect }` );
+
+	if ( sliderEl.classList.contains( 'jw-slider--overflow' ) ) {
+		sliderEl.classList.add( 'glidepress-slider--overflow' );
+	}
+
+	if ( sliderEl.classList.contains( 'jw-slider--equal-height' ) ) {
+		sliderEl.classList.add( 'glidepress-slider--equal-height' );
+	}
+
+	// 1.x put `.swiper-wrapper` directly on the block root; 2.0 nests it in
+	// a `.swiper` viewport so the overflow/peek mode can escape the container.
+	const wrapper = sliderEl.querySelector( ':scope > .swiper-wrapper' );
+	if ( wrapper ) {
+		const viewport = document.createElement( 'div' );
+		viewport.className = 'swiper';
+		wrapper.replaceWith( viewport );
+		viewport.append( wrapper );
+	}
+
+	for ( const direction of [ 'prev', 'next' ] ) {
+		const button = sliderEl.querySelector(
+			`.swiper-button-${ direction }`
+		);
+		if ( ! button ) {
+			continue;
+		}
+
+		button.classList.remove( `swiper-button-${ direction }` );
+		button.classList.add( `glidepress-slider__${ direction }` );
+		button.type = 'button';
+
+		// 1.x relied on Swiper's icon font, which 2.0 no longer ships.
+		if ( ! button.querySelector( 'svg' ) ) {
+			button.innerHTML = arrowSvg( direction );
+		}
+	}
+
+	const pagination = sliderEl.querySelector( '.swiper-pagination' );
+	if ( pagination ) {
+		pagination.classList.remove( 'swiper-pagination' );
+		pagination.classList.add( 'glidepress-slider__pagination' );
+		// 1.x marked this a tablist, but the bullets are not tabs.
+		pagination.removeAttribute( 'role' );
+	}
+
+	// Map the 1.x custom-property names onto their 2.0 equivalents.
+	const style = sliderEl.style;
+	const aliases = [
+		[ '--arrow-background', '--arrow-bg' ],
+		[ '--arrow-background-radius', '--arrow-radius' ],
+		[ '--pagination-inactive-color', '--pagination-color-inactive' ],
+	];
+
+	for ( const [ from, to ] of aliases ) {
+		const value = style.getPropertyValue( from );
+		if ( value && ! style.getPropertyValue( to ) ) {
+			style.setProperty( to, value );
+		}
+	}
+}
+
+/**
+ * @param {HTMLElement} sliderEl
+ */
+function initSlider( sliderEl ) {
+	if ( sliderEl.dataset[ INITIALISED ] ) {
+		return;
+	}
+
+	const isLegacy = sliderEl.classList.contains( 'jw-slider' );
+
+	if ( isLegacy ) {
+		upgradeLegacyMarkup( sliderEl );
+	}
+
+	const rawConfig = isLegacy
+		? sliderEl.dataset.config
+		: sliderEl.dataset.swiperConfig;
+
+	if ( ! rawConfig ) {
+		return;
+	}
+
+	let parsed;
+	try {
+		parsed = JSON.parse( rawConfig );
+	} catch {
+		return;
+	}
+
+	const userConfig = sanitizeSwiperConfig(
+		isLegacy ? normalizeLegacyConfig( parsed ) : parsed
+	);
+
+	if ( ! userConfig ) {
+		return;
+	}
+
+	const swiperEl = sliderEl.querySelector( '.swiper' );
+
+	if ( ! swiperEl ) {
+		return;
+	}
+
+	const prevEl = sliderEl.querySelector( '.glidepress-slider__prev' );
+	const nextEl = sliderEl.querySelector( '.glidepress-slider__next' );
+	const paginationEl = sliderEl.querySelector(
+		'.glidepress-slider__pagination'
+	);
+	const isOverflow = sliderEl.classList.contains(
+		'glidepress-slider--overflow'
+	);
+
+	// The saved markup carries English fallbacks for the no-JS case; replace
+	// them with strings in the visitor's locale now that we can.
+	if ( prevEl ) {
+		prevEl.setAttribute(
+			'aria-label',
+			__( 'Previous slide', 'glidepress-slider' )
+		);
+	}
+
+	if ( nextEl ) {
+		nextEl.setAttribute(
+			'aria-label',
+			__( 'Next slide', 'glidepress-slider' )
+		);
+	}
+
+	// Pre-2.0 markup hid the pagination from assistive tech while leaving its
+	// buttons focusable. Undo that here so old content is fixed too.
+	paginationEl?.removeAttribute( 'aria-hidden' );
+
+	if ( ! sliderEl.getAttribute( 'aria-label' ) ) {
+		sliderEl.setAttribute(
+			'aria-label',
+			__( 'Slider', 'glidepress-slider' )
+		);
+	}
+
+	const modules = [ A11y, Keyboard ];
+	if ( prevEl && nextEl ) {
+		modules.push( Navigation );
+	}
+	if ( paginationEl ) {
+		modules.push( Pagination );
+	}
+	if ( userConfig.autoplay ) {
+		modules.push( Autoplay );
+	}
+
+	const effectModules = {
+		fade: EffectFade,
+		flip: EffectFlip,
+		creative: EffectCreative,
+	};
+	if ( effectModules[ userConfig.effect ] ) {
+		modules.push( effectModules[ userConfig.effect ] );
+	}
+
+	/** @type {import('swiper').SwiperOptions} */
+	const config = {
+		...userConfig,
+		modules,
+		a11y: {
+			enabled: true,
+			prevSlideMessage: __( 'Previous slide', 'glidepress-slider' ),
+			nextSlideMessage: __( 'Next slide', 'glidepress-slider' ),
+			paginationBulletMessage: sprintf(
+				/* translators: %s: slide number. */
+				__( 'Go to slide %s', 'glidepress-slider' ),
+				'{{index}}'
+			),
+		},
+		...( prevEl &&
+			nextEl && {
+				navigation: { prevEl, nextEl },
+			} ),
+		...( paginationEl && {
+			pagination: {
+				el: paginationEl,
+				clickable: true,
+				renderBullet( _index, className ) {
+					return `<button type="button" class="${ className }"></button>`;
+				},
+			},
+		} ),
+	};
+
+	const swiper = new Swiper( swiperEl, config );
+	sliderEl.dataset[ INITIALISED ] = 'true';
+
+	if ( isOverflow ) {
+		applyOverflowScaling( swiper );
+		swiper.on( 'slideChange', () => applyOverflowScaling( swiper ) );
+		swiper.on( 'resize', () => applyOverflowScaling( swiper ) );
+	}
+
+	if ( userConfig.autoplay ) {
+		const mq = window.matchMedia( '(prefers-reduced-motion: reduce)' );
+		const syncMotion = ( event ) => {
+			if ( event.matches ) {
+				swiper.autoplay?.stop();
+			} else {
+				swiper.autoplay?.start();
+			}
+		};
+		mq.addEventListener( 'change', syncMotion );
+		syncMotion( mq );
+	}
+}
+
+/**
+ * Scale and dim inactive slides in overflow/peek mode.
+ *
+ * @param {import('swiper').Swiper} swiper
+ */
+function applyOverflowScaling( swiper ) {
+	swiper.slides.forEach( ( slide ) => {
+		const isActive = slide.classList.contains( 'swiper-slide-active' );
+		slide.style.opacity = isActive ? '1' : '0.7';
+		slide.style.transform = isActive ? 'scale(1)' : 'scale(0.9)';
+
+		// `inert` rather than `aria-hidden`: these slides hold real links and
+		// buttons, and hiding a focusable element from assistive tech while
+		// leaving it tabbable is a WCAG 4.1.2 failure.
+		if ( isActive ) {
+			slide.removeAttribute( 'inert' );
+		} else {
+			slide.setAttribute( 'inert', '' );
+		}
+	} );
+}
+
+/**
+ * Initialise every slider currently in the document.
+ *
+ * Safe to call repeatedly — already-initialised sliders are skipped — so
+ * themes that inject content later can re-run it.
+ */
+export function initSliders() {
+	document.querySelectorAll( SELECTOR ).forEach( initSlider );
+}
+
+if ( document.readyState === 'loading' ) {
+	document.addEventListener( 'DOMContentLoaded', initSliders );
+} else {
+	initSliders();
+}
+
+// Let themes and plugins re-scan after injecting content (AJAX pagination,
+// infinite scroll, page builders that render blocks on demand).
+document.addEventListener( 'glidepress-slider:refresh', initSliders );

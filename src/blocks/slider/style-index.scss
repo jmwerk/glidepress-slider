@@ -1,0 +1,183 @@
+// Swiper core mechanics (transitions, positioning).
+// Navigation/pagination are styled entirely with custom CSS below.
+@import 'swiper/css';
+
+// Each effect module ships its own required CSS (perspective, opacity
+// transitions, stacking). Without these the fade/flip/creative effects
+// fall back to an abrupt cut.
+@import 'swiper/css/effect-fade';
+@import 'swiper/css/effect-flip';
+@import 'swiper/css/effect-creative';
+
+// Sliders saved by 1.x keep their old markup until the post is re-saved.
+// The frontend script adds the 2.0 classes on init; this just holds the
+// layout steady until that runs.
+.jw-slider {
+	position: relative;
+	width: 100%;
+}
+
+.glidepress-slider {
+	position: relative;
+	width: 100%;
+
+	.swiper {
+		width: 100%;
+		overflow: hidden;
+	}
+
+	.swiper-slide {
+		height: auto;
+		transition: opacity 0.3s ease, transform 0.3s ease;
+	}
+
+	// ─── Navigation arrows ────────────────────────────────────────────────────
+
+	&__prev,
+	&__next {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		z-index: 10;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--arrow-size, 44px);
+		height: var(--arrow-size, 44px);
+		padding: 0;
+		border: 0;
+		border-radius: var(--arrow-radius, 50%);
+		background: var(--arrow-bg, rgba(0, 0, 0, 0.5));
+		color: var(--arrow-color, #fff);
+		cursor: pointer;
+		transition: opacity 0.2s ease;
+
+		&:hover {
+			opacity: 0.8;
+		}
+
+		&:focus-visible {
+			outline: 3px solid var(--arrow-color, #fff);
+			outline-offset: 2px;
+		}
+
+		svg {
+			display: block;
+			width: 55%;
+			height: 55%;
+			fill: currentColor;
+			pointer-events: none;
+		}
+
+		&.swiper-button-disabled {
+			opacity: 0.35;
+			pointer-events: none;
+		}
+	}
+
+	&__prev {
+		left: 12px;
+	}
+
+	&__next {
+		right: 12px;
+	}
+
+	// ─── Pagination dots ──────────────────────────────────────────────────────
+
+	&__pagination {
+		position: absolute;
+		bottom: 12px;
+		left: 0;
+		right: 0;
+		z-index: 10;
+		display: flex;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 6px;
+		padding: 0 8px;
+
+		.swiper-pagination-bullet {
+			display: block;
+			width: var(--pagination-size, 8px);
+			height: var(--pagination-size, 8px);
+			border-radius: 50%;
+			background: var(--pagination-color-inactive, rgba(0, 0, 0, 0.3));
+			border: 0;
+			padding: 0;
+			cursor: pointer;
+			transition: background 0.2s ease, transform 0.2s ease;
+
+			&:focus-visible {
+				outline: 3px solid var(--pagination-color, #007aff);
+				outline-offset: 2px;
+			}
+
+			&-active {
+				background: var(--pagination-color, #007aff);
+				transform: scale(1.25);
+			}
+		}
+	}
+
+	// ─── Overflow / peek ──────────────────────────────────────────────────────
+
+	&--overflow {
+		overflow: visible;
+
+		.swiper {
+			overflow: visible;
+		}
+	}
+
+	// ─── Equal height ─────────────────────────────────────────────────────────
+
+	&--equal-height {
+		.swiper-wrapper {
+			align-items: stretch;
+		}
+
+		.swiper-slide {
+			height: auto;
+
+			> * {
+				height: 100%;
+			}
+		}
+	}
+
+	// ─── Effect: fade ─────────────────────────────────────────────────────────
+
+	&--fade {
+		.swiper-slide {
+			pointer-events: none;
+
+			&-active {
+				pointer-events: auto;
+			}
+		}
+	}
+
+	// ─── Effects requiring 3D ─────────────────────────────────────────────────
+
+	&--flip,
+	&--creative {
+		.swiper-slide {
+			backface-visibility: hidden;
+		}
+	}
+
+	// ─── Reduced motion ───────────────────────────────────────────────────────
+
+	@media (prefers-reduced-motion: reduce) {
+		.swiper-slide,
+		&__prev,
+		&__next {
+			transition: none;
+		}
+
+		&__pagination .swiper-pagination-bullet {
+			transition: none;
+		}
+	}
+}

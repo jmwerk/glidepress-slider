@@ -1,0 +1,145 @@
+/**
+ * Shared validation helpers for slider configuration.
+ *
+ * The frontend reads its Swiper options from a `data-swiper-config` attribute
+ * that lives in post content, so it is only as trustworthy as the lowest-
+ * privileged user who can edit that post. Everything here builds values from
+ * scratch against a fixed allowlist rather than copying an untrusted object,
+ * which keeps keys like `__proto__` from ever reaching Swiper's option merge.
+ */
+
+export const EFFECTS = [ 'slide', 'fade', 'flip', 'creative' ];
+
+/**
+ * Accepts hex, rgb()/rgba(), hsl()/hsla() and custom-property references.
+ * Anything else is rejected so an attribute value cannot break out of the
+ * inline `style` declaration it is interpolated into.
+ */
+const COLOR_PATTERN =
+	/^(#[0-9a-f]{3,8}|(?:rgb|hsl)a?\([\d\s.,%/-]+\)|var\(\s*--[\w-]+\s*\))$/i;
+
+/**
+ * @param {*}       value
+ * @param {boolean} fallback
+ * @return {boolean} A real boolean.
+ */
+export function toBool( value, fallback = false ) {
+	return typeof value === 'boolean' ? value : fallback;
+}
+
+/**
+ * @param {*}      value
+ * @param {Object} bounds
+ * @param {number} bounds.min
+ * @param {number} bounds.max
+ * @param {number} bounds.fallback
+ * @return {number} A finite number clamped into range.
+ */
+export function toNumber( value, { min, max, fallback } ) {
+	const number = typeof value === 'number' ? value : parseFloat( value );
+
+	if ( ! Number.isFinite( number ) ) {
+		return fallback;
+	}
+
+	return Math.min( max, Math.max( min, number ) );
+}
+
+/**
+ * @param {*} value
+ * @return {string} A known effect name.
+ */
+export function toEffect( value ) {
+	return EFFECTS.includes( value ) ? value : 'slide';
+}
+
+/**
+ * @param {*}      value
+ * @param {string} fallback
+ * @return {string} A CSS colour safe to inline.
+ */
+export function toColor( value, fallback ) {
+	return typeof value === 'string' && COLOR_PATTERN.test( value.trim() )
+		? value.trim()
+		: fallback;
+}
+
+/**
+ * Rebuild a Swiper options object from untrusted JSON.
+ *
+ * @param {*} raw Parsed contents of the config attribute.
+ * @return {Object|null} Sanitised options, or null if the input was unusable.
+ */
+export function sanitizeSwiperConfig( raw ) {
+	if ( ! raw || typeof raw !== 'object' || Array.isArray( raw ) ) {
+		return null;
+	}
+
+	const effect = toEffect( raw.effect );
+	const isSlideEffect = effect === 'slide';
+
+	const slidesPerView = ( value ) =>
+		isSlideEffect ? toNumber( value, { min: 1, max: 6, fallback: 1 } ) : 1;
+	const spaceBetween = ( value ) =>
+		toNumber( value, { min: 0, max: 100, fallback: 0 } );
+
+	const breakpoints = {};
+	for ( const width of [ 768, 1024 ] ) {
+		const source =
+			raw.breakpoints && typeof raw.breakpoints === 'object'
+				? raw.breakpoints[ width ]
+				: undefined;
+
+		breakpoints[ width ] = {
+			slidesPerView: slidesPerView( source?.slidesPerView ),
+			spaceBetween: spaceBetween( source?.spaceBetween ),
+		};
+	}
+
+	const config = {
+		effect,
+		speed: toNumber( raw.speed, { min: 100, max: 2000, fallback: 300 } ),
+		loop: toBool( raw.loop ),
+		autoHeight: toBool( raw.autoHeight, true ),
+		slidesPerView: slidesPerView( raw.slidesPerView ),
+		spaceBetween: spaceBetween( raw.spaceBetween ),
+		keyboard: {
+			enabled: toBool( raw.keyboard?.enabled, true ),
+			onlyInViewport: true,
+		},
+		breakpoints,
+	};
+
+	if ( raw.autoplay ) {
+		config.autoplay = {
+			delay: toNumber( raw.autoplay?.delay, {
+				min: 500,
+				max: 10000,
+				fallback: 5000,
+			} ),
+			disableOnInteraction: false,
+			pauseOnMouseEnter: true,
+		};
+	}
+
+	if ( effect === 'fade' ) {
+		config.fadeEffect = { crossFade: true };
+	}
+
+	if ( effect === 'flip' ) {
+		config.flipEffect = { slideShadows: false };
+	}
+
+	if ( effect === 'creative' ) {
+		config.creativeEffect = {
+			prev: { shadow: false, translate: [ '-120%', 0, -500 ] },
+			next: { translate: [ '120%', 0, 0 ] },
+		};
+	}
+
+	if ( toBool( raw.watchSlidesProgress ) ) {
+		config.watchSlidesProgress = true;
+	}
+
+	return config;
+}

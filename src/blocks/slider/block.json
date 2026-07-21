@@ -1,0 +1,127 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "glidepress/slider",
+	"version": "2.0.0",
+	"title": "GlidePress Slider",
+	"category": "media",
+	"icon": "slides",
+	"description": "A responsive, accessible slider powered by Swiper.js.",
+	"keywords": [ "slider", "carousel", "swiper", "gallery", "images" ],
+	"textdomain": "glidepress-slider",
+	"attributes": {
+		"ariaLabel": {
+			"type": "string",
+			"default": "Image Slider"
+		},
+		"effect": {
+			"type": "string",
+			"default": "slide",
+			"enum": [ "slide", "fade", "flip", "creative" ]
+		},
+		"speed": {
+			"type": "number",
+			"default": 300
+		},
+		"loop": {
+			"type": "boolean",
+			"default": false
+		},
+		"autoplay": {
+			"type": "boolean",
+			"default": false
+		},
+		"autoplayDelay": {
+			"type": "number",
+			"default": 5000
+		},
+		"arrows": {
+			"type": "boolean",
+			"default": true
+		},
+		"pagination": {
+			"type": "boolean",
+			"default": true
+		},
+		"keyboard": {
+			"type": "boolean",
+			"default": true
+		},
+		"overflow": {
+			"type": "boolean",
+			"default": false
+		},
+		"equalHeight": {
+			"type": "boolean",
+			"default": false
+		},
+		"slidesPerViewMobile": {
+			"type": "number",
+			"default": 1
+		},
+		"slidesPerViewTablet": {
+			"type": "number",
+			"default": 1
+		},
+		"slidesPerViewDesktop": {
+			"type": "number",
+			"default": 1
+		},
+		"spaceBetweenMobile": {
+			"type": "number",
+			"default": 20
+		},
+		"spaceBetweenTablet": {
+			"type": "number",
+			"default": 30
+		},
+		"spaceBetweenDesktop": {
+			"type": "number",
+			"default": 40
+		},
+		"arrowColor": {
+			"type": "string",
+			"default": "#ffffff"
+		},
+		"arrowBackground": {
+			"type": "string",
+			"default": "rgba(0,0,0,0.5)"
+		},
+		"arrowBorderRadius": {
+			"type": "number",
+			"default": 50
+		},
+		"arrowSize": {
+			"type": "number",
+			"default": 44
+		},
+		"paginationColor": {
+			"type": "string",
+			"default": "#007aff"
+		},
+		"paginationColorInactive": {
+			"type": "string",
+			"default": "rgba(0,0,0,0.3)"
+		},
+		"paginationSize": {
+			"type": "number",
+			"default": 8
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"color": {
+			"background": false,
+			"text": false
+		},
+		"spacing": {
+			"margin": true,
+			"padding": false
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"viewScript": "file:./view.js"
+}

@@ -1,0 +1,12 @@
+.glidepress-slide {
+	width: 100%;
+	height: auto;
+	box-sizing: border-box;
+
+	img,
+	video {
+		max-width: 100%;
+		height: auto;
+		display: block;
+	}
+}
