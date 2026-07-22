@@ -214,7 +214,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	);
 
 	const blockProps = useBlockProps( {
-		className: 'glidepress-slider-editor',
+		// Mirrors save.js, which keys the frontend class off `equalHeight`
+		// alone, so the canvas and the published page always agree.
+		className: [
+			'glidepress-slider-editor',
+			equalHeight && 'glidepress-slider-editor--equal-height',
+		]
+			.filter( Boolean )
+			.join( ' ' ),
 		style: cssVars,
 	} );
 

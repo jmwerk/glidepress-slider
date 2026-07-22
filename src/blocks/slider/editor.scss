@@ -26,6 +26,12 @@
 			minmax(0, 1fr)
 		);
 		gap: var(--gp-editor-gap, 24px);
+		// Grid items stretch to their row's tallest item by default, which
+		// would render every slide equal-height and make the "Equal height
+		// slides" toggle a no-op in the canvas. Natural heights here mirror
+		// the frontend's autoHeight mode; the modifier below restores the
+		// stretch when the toggle is on.
+		align-items: start;
 
 		> .block-editor-block-list__block {
 			min-width: 0;
@@ -35,6 +41,12 @@
 		> .block-list-appender {
 			align-self: center;
 			margin: 0;
+		}
+	}
+
+	&--equal-height {
+		> .block-editor-inner-blocks > .block-editor-block-list__layout {
+			align-items: stretch;
 		}
 	}
 
