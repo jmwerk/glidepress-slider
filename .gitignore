@@ -4,6 +4,7 @@ vendor/
 
 # Compiled assets (release packages are built from source; see .distignore)
 build/
+dist/
 
 # Logs
 *.log

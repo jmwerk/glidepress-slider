@@ -1,6 +1,6 @@
 {
   "name": "glidepress-slider",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "A responsive, accessible Swiper-powered slider block for WordPress.",
   "author": "Joe Werkheiser",
   "license": "GPL-2.0-or-later",
@@ -10,6 +10,7 @@
   },
   "scripts": {
     "build": "wp-scripts build",
+    "plugin-zip": "bash bin/package.sh",
     "start": "wp-scripts start",
     "lint:js": "wp-scripts lint-js",
     "lint:css": "wp-scripts lint-style",
