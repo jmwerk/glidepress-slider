@@ -5,14 +5,13 @@
  * Description:       A responsive, accessible Swiper-powered slider block for the WordPress Block Editor.
  * Version:           2.0.0
  * Requires at least: 6.5
- * Tested up to:      6.8
+ * Tested up to:      7.0.2
  * Requires PHP:      7.4
  * Author:            Joe Werkheiser
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       glidepress-slider
  * Domain Path:       /languages
- * Update URI:        https://glidepress.jmwerk.com
  *
  * @package GlidePressSlider
  */
