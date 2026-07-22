@@ -50,6 +50,13 @@
 		}
 	}
 
+	// A slide hidden on the currently previewed device (see slide/edit.js)
+	// stays in the canvas so it can still be edited, but is dimmed to show
+	// it will not render at that screen size.
+	.glidepress-slide--editor-hidden {
+		opacity: 0.4;
+	}
+
 	&__label {
 		position: absolute;
 		top: 0;

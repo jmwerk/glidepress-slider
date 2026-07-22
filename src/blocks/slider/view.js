@@ -23,6 +23,35 @@ import { sanitizeSwiperConfig, toEffect } from './config';
 const SELECTOR = '.glidepress-slider, .jw-slider';
 const INITIALISED = 'glidepressSliderReady';
 
+// Per-device hide classes written by the slide block's save.js.
+const HIDE_CLASSES = {
+	mobile: 'glidepress-slide--hide-mobile',
+	tablet: 'glidepress-slide--hide-tablet',
+	desktop: 'glidepress-slide--hide-desktop',
+};
+
+// Must line up with the 768/1024 Swiper breakpoints in config.js and the
+// no-JS fallback media queries in the slide stylesheet.
+const DEVICE_QUERIES = {
+	tablet: '(min-width: 768px)',
+	desktop: '(min-width: 1024px)',
+};
+
+/**
+ * @return {string} The device bucket the viewport currently falls in.
+ */
+function currentDevice() {
+	if ( window.matchMedia( DEVICE_QUERIES.desktop ).matches ) {
+		return 'desktop';
+	}
+
+	if ( window.matchMedia( DEVICE_QUERIES.tablet ).matches ) {
+		return 'tablet';
+	}
+
+	return 'mobile';
+}
+
 const ARROW_PATHS = {
 	prev: 'M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z',
 	next: 'M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z',
@@ -215,31 +244,6 @@ function initSlider( sliderEl ) {
 		userConfig.autoplay.pauseOnMouseEnter = false;
 	}
 
-	// Swiper refuses to loop when the slides cannot fill the viewport plus
-	// its looped buffer (slides < slidesPerView + slidesPerGroup +
-	// loopAdditionalSlides), so the peek buffer must give way when the slide
-	// count is tight — e.g. 4 slides at 3 per view. A blank peek slot on the
-	// wrap boundary is cosmetic; a dead loop is not. Clamped per breakpoint
-	// because each has its own slidesPerView: mobile at 1 per view usually
-	// still has room for the full buffer.
-	if ( userConfig.loop && userConfig.loopAdditionalSlides ) {
-		const slideCount =
-			swiperEl.querySelectorAll( '.swiper-slide' ).length;
-		const requested = userConfig.loopAdditionalSlides;
-		const clamp = ( perView ) =>
-			Math.max( 0, Math.min( requested, slideCount - perView - 1 ) );
-
-		for ( const breakpoint of Object.values(
-			userConfig.breakpoints ?? {}
-		) ) {
-			breakpoint.loopAdditionalSlides = clamp(
-				breakpoint.slidesPerView
-			);
-		}
-
-		userConfig.loopAdditionalSlides = clamp( userConfig.slidesPerView );
-	}
-
 	const prevEl = sliderEl.querySelector( '.glidepress-slider__prev' );
 	const nextEl = sliderEl.querySelector( '.glidepress-slider__next' );
 	const paginationEl = sliderEl.querySelector(
@@ -322,15 +326,123 @@ function initSlider( sliderEl ) {
 		} ),
 	};
 
-	const swiper = new Swiper( swiperEl, config );
-	sliderEl.dataset[ INITIALISED ] = 'true';
+	// Swiper refuses to loop when the slides cannot fill the viewport plus
+	// its looped buffer (slides < slidesPerView + slidesPerGroup +
+	// loopAdditionalSlides), so the peek buffer must give way when the slide
+	// count is tight — e.g. 4 slides at 3 per view. A blank peek slot on the
+	// wrap boundary is cosmetic; a dead loop is not. Clamped per breakpoint
+	// because each has its own slidesPerView: mobile at 1 per view usually
+	// still has room for the full buffer. Runs before every (re)build rather
+	// than once, because responsive visibility can change the slide count.
+	const requestedLoopBuffer = userConfig.loopAdditionalSlides;
+	const clampLoopBuffer = () => {
+		if ( ! config.loop || ! requestedLoopBuffer ) {
+			return;
+		}
 
-	if ( isOverflow ) {
-		observeOverflowHeight( swiper );
+		const slideCount =
+			swiperEl.querySelectorAll( '.swiper-slide' ).length;
+		const clamp = ( perView ) =>
+			Math.max(
+				0,
+				Math.min( requestedLoopBuffer, slideCount - perView - 1 )
+			);
+
+		for ( const breakpoint of Object.values(
+			config.breakpoints ?? {}
+		) ) {
+			breakpoint.loopAdditionalSlides = clamp(
+				breakpoint.slidesPerView
+			);
+		}
+
+		config.loopAdditionalSlides = clamp( config.slidesPerView );
+	};
+
+	const create = () => {
+		clampLoopBuffer();
+
+		const swiper = new Swiper( swiperEl, config );
+
+		if ( isOverflow ) {
+			observeOverflowHeight( swiper );
+		}
+
+		if ( userConfig.autoplay ) {
+			setupAutoplayControl( swiper, sliderEl, pauseOnHover );
+		}
+
+		return swiper;
+	};
+
+	// Responsive slide visibility. A slide can opt out of one or more device
+	// buckets (see the slide block); it must actually leave the DOM, not just
+	// be display:none — Swiper still counts a hidden slide, so it would get a
+	// pagination bullet, occupy a per-view slot and skew the loop math.
+	const wrapperEl = swiperEl.querySelector( '.swiper-wrapper' );
+	const allSlides = wrapperEl
+		? [ ...wrapperEl.querySelectorAll( ':scope > .swiper-slide' ) ]
+		: [];
+	const hasResponsiveHidden = allSlides.some( ( slide ) =>
+		Object.values( HIDE_CLASSES ).some( ( name ) =>
+			slide.classList.contains( name )
+		)
+	);
+
+	// Snapshot the pristine inline styles before Swiper ever touches the
+	// slides: destroy()'s style cleanup strips the whole attribute, which
+	// would also erase author styles serialized by block supports (padding,
+	// min-height, border radius).
+	const pristineStyles = new Map(
+		allSlides.map( ( slide ) => [ slide, slide.getAttribute( 'style' ) ] )
+	);
+
+	const applyVisibility = () => {
+		const hideClass = HIDE_CLASSES[ currentDevice() ];
+
+		for ( const slide of allSlides ) {
+			// Left over from the previous build's peek treatment.
+			slide.removeAttribute( 'inert' );
+
+			const style = pristineStyles.get( slide );
+			if ( style === null ) {
+				slide.removeAttribute( 'style' );
+			} else {
+				slide.setAttribute( 'style', style );
+			}
+
+			if ( slide.classList.contains( hideClass ) ) {
+				slide.remove();
+			} else {
+				// Also restores the canonical order — loop mode moves the
+				// live slide elements around inside the wrapper.
+				wrapperEl.append( slide );
+			}
+		}
+	};
+
+	if ( hasResponsiveHidden ) {
+		applyVisibility();
 	}
 
-	if ( userConfig.autoplay ) {
-		setupAutoplayControl( swiper, sliderEl, pauseOnHover );
+	let swiper = create();
+	sliderEl.dataset[ INITIALISED ] = 'true';
+
+	// Slides hide or reappear when the viewport crosses a breakpoint, and
+	// Swiper cannot add/remove slides through its own breakpoint system —
+	// tear the instance down and rebuild it from the refiltered DOM.
+	if ( hasResponsiveHidden ) {
+		const rebuild = () => {
+			swiper.destroy( true, true );
+			applyVisibility();
+			swiper = create();
+		};
+
+		for ( const query of Object.values( DEVICE_QUERIES ) ) {
+			window
+				.matchMedia( query )
+				.addEventListener( 'change', rebuild );
+		}
 	}
 }
 
@@ -375,6 +487,9 @@ function setupAutoplayControl( swiper, sliderEl, pauseOnHover ) {
 
 	reducedMotion.addEventListener( 'change', sync );
 
+	let onEnter;
+	let onLeave;
+
 	if ( pauseOnHover ) {
 		const onHoverChange = ( isInside ) => ( event ) => {
 			// Touch "hover" is just a tap; pausing on it would strand the
@@ -386,9 +501,23 @@ function setupAutoplayControl( swiper, sliderEl, pauseOnHover ) {
 			sync();
 		};
 
-		sliderEl.addEventListener( 'pointerenter', onHoverChange( true ) );
-		sliderEl.addEventListener( 'pointerleave', onHoverChange( false ) );
+		onEnter = onHoverChange( true );
+		onLeave = onHoverChange( false );
+		sliderEl.addEventListener( 'pointerenter', onEnter );
+		sliderEl.addEventListener( 'pointerleave', onLeave );
 	}
+
+	// Responsive visibility rebuilds destroy and recreate the Swiper
+	// instance; without this, each rebuild would stack another set of
+	// listeners onto the block root and the media query.
+	swiper.on( 'destroy', () => {
+		reducedMotion.removeEventListener( 'change', sync );
+
+		if ( onEnter ) {
+			sliderEl.removeEventListener( 'pointerenter', onEnter );
+			sliderEl.removeEventListener( 'pointerleave', onLeave );
+		}
+	} );
 
 	sync();
 }

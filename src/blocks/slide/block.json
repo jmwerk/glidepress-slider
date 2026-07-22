@@ -9,7 +9,20 @@
 	"description": "A single slide within a GlidePress Slider.",
 	"parent": [ "glidepress/slider" ],
 	"textdomain": "glidepress-slider",
-	"attributes": {},
+	"attributes": {
+		"hideOnMobile": {
+			"type": "boolean",
+			"default": false
+		},
+		"hideOnTablet": {
+			"type": "boolean",
+			"default": false
+		},
+		"hideOnDesktop": {
+			"type": "boolean",
+			"default": false
+		}
+	},
 	"supports": {
 		"html": false,
 		"reusable": false,
