@@ -6,6 +6,7 @@
 .gitignore
 .distignore
 .babelrc
+.npmrc
 .eslintrc.json
 .stylelintrc.json
 .DS_Store

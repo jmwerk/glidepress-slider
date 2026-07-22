@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Package & publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify tag matches plugin version
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          HEADER_VERSION=$(sed -n 's/^ \* Version:[[:space:]]*//p' glidepress-slider.php)
+          STABLE_TAG=$(sed -n 's/^Stable tag:[[:space:]]*//p' readme.txt | tr -d '\r')
+          echo "tag=$TAG_VERSION header=$HEADER_VERSION stable=$STABLE_TAG"
+          if [ "$TAG_VERSION" != "$HEADER_VERSION" ] || [ "$TAG_VERSION" != "$STABLE_TAG" ]; then
+            echo "::error::Version mismatch: tag v$TAG_VERSION vs plugin header $HEADER_VERSION / readme stable tag $STABLE_TAG"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Build assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Assemble plugin package
+        run: |
+          mkdir -p dist/glidepress-slider
+          rsync -a --exclude-from=.distignore --exclude=dist ./ dist/glidepress-slider/
+          cd dist && zip -r "glidepress-slider-${GITHUB_REF_NAME#v}.zip" glidepress-slider
+          unzip -l "glidepress-slider-${GITHUB_REF_NAME#v}.zip" | tail -5
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/glidepress-slider-${GITHUB_REF_NAME#v}.zip" \
+            --title "GlidePress Slider $GITHUB_REF_NAME" \
+            --generate-notes
