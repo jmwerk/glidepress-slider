@@ -13,6 +13,8 @@
     "start": "wp-scripts start",
     "lint:js": "wp-scripts lint-js",
     "lint:css": "wp-scripts lint-style",
+    "makepot": "wp i18n make-pot . languages/glidepress-slider.pot --exclude=node_modules,vendor,build",
+    "makejson": "wp i18n make-json languages --no-purge",
     "format": "wp-scripts format",
     "packages-update": "wp-scripts packages-update"
   },
@@ -20,6 +22,9 @@
     "swiper": "^12.2.0"
   },
   "devDependencies": {
-    "@wordpress/scripts": "^30.0.0"
+    "@wordpress/scripts": "^30.0.0",
+    "eslint-import-resolver-typescript": "^3.10.1",
+    "stylelint": "^17.14.1",
+    "stylelint-config-recommended-scss": "^17.0.1"
   }
 }

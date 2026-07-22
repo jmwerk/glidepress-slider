@@ -16,6 +16,8 @@
 	<rule ref="WordPress">
 		<!-- PSR-4 style file and class names are used under includes/. -->
 		<exclude name="WordPress.Files.FileName"/>
+		<!-- Short array syntax is used throughout; PHP 5.x is not supported. -->
+		<exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
 	</rule>
 
 	<config name="minimum_wp_version" value="6.5"/>
@@ -23,7 +25,9 @@
 
 	<rule ref="WordPress.WP.I18n">
 		<properties>
-			<property name="text_domain" type="array" value="glidepress-slider"/>
+			<property name="text_domain" type="array">
+				<element value="glidepress-slider"/>
+			</property>
 		</properties>
 	</rule>
 

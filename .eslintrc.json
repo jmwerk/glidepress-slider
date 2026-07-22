@@ -10,8 +10,15 @@
       "configFile": "./.babelrc"
     }
   },
+  "settings": {
+    "import/resolver": {
+      "node": {
+        "extensions": [".js", ".jsx", ".mjs", ".json", ".scss"]
+      }
+    }
+  },
   "ignorePatterns": [
-    "/dist/*"
+    "/build/*"
   ],
   "rules": {
   }

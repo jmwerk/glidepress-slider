@@ -4,7 +4,7 @@
     "no-descending-specificity": null
   },
   "ignoreFiles": [
-    "dist/*",
+    "build/**",
     "**/*.js",
     "**/*.md",
     "**/*.json",
