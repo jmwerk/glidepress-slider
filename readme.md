@@ -89,6 +89,8 @@ The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
 | `npm run lint:js` | Lint JavaScript |
 | `npm run lint:css` | Lint SCSS |
 | `npm run format` | Format source files |
+| `npm run makepot` | Regenerate `languages/glidepress-slider.pot` (requires WP-CLI) |
+| `npm run makejson` | Convert translated `.po` files to the JSON files WordPress loads for JS strings (requires WP-CLI) |
 | `composer lint` | Lint PHP against WordPress Coding Standards |
 
 ### Architecture
