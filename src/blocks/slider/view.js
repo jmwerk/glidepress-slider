@@ -189,6 +189,14 @@ function initSlider( sliderEl ) {
 		return;
 	}
 
+	// Hover-pausing is handled at the block level (see setupAutoplayControl),
+	// so disarm Swiper's own listener — left on, it would resume autoplay the
+	// moment the pointer moves from a slide onto an arrow or pagination dot.
+	const pauseOnHover = Boolean( userConfig.autoplay?.pauseOnMouseEnter );
+	if ( userConfig.autoplay ) {
+		userConfig.autoplay.pauseOnMouseEnter = false;
+	}
+
 	const swiperEl = sliderEl.querySelector( '.swiper' );
 
 	if ( ! swiperEl ) {
@@ -288,17 +296,67 @@ function initSlider( sliderEl ) {
 	}
 
 	if ( userConfig.autoplay ) {
-		const mq = window.matchMedia( '(prefers-reduced-motion: reduce)' );
-		const syncMotion = ( event ) => {
-			if ( event.matches ) {
-				swiper.autoplay?.stop();
-			} else {
-				swiper.autoplay?.start();
-			}
-		};
-		mq.addEventListener( 'change', syncMotion );
-		syncMotion( mq );
+		setupAutoplayControl( swiper, sliderEl, pauseOnHover );
 	}
+}
+
+/**
+ * Central start/stop control for autoplay.
+ *
+ * Two signals can suspend autoplay: the visitor prefers reduced motion, or
+ * pause-on-hover is on and the pointer is over the block. Both feed one
+ * `sync()` so they cannot fight each other — leaving the slider must not
+ * restart autoplay for a reduced-motion visitor.
+ *
+ * Swiper's own `pauseOnMouseEnter` is deliberately not used: it only watches
+ * the inner `.swiper` viewport, while the arrows and pagination render
+ * outside it, overlaid on the slider. With Swiper's listener, hovering an
+ * arrow would not pause, and moving from a slide onto an arrow would fire a
+ * `pointerleave` that resumes autoplay mid-hover. Listening on the block
+ * root covers everything the visitor perceives as "the slider". `stop()` is
+ * used rather than `pause()` because Swiper's internal transition-end
+ * handler resumes a paused autoplay but respects a stopped one.
+ *
+ * @param {import('swiper').Swiper} swiper
+ * @param {HTMLElement}             sliderEl
+ * @param {boolean}                 pauseOnHover
+ */
+function setupAutoplayControl( swiper, sliderEl, pauseOnHover ) {
+	const reducedMotion = window.matchMedia(
+		'(prefers-reduced-motion: reduce)'
+	);
+	let hovered = false;
+
+	const sync = () => {
+		if ( swiper.destroyed ) {
+			return;
+		}
+
+		if ( reducedMotion.matches || hovered ) {
+			swiper.autoplay?.stop();
+		} else {
+			swiper.autoplay?.start();
+		}
+	};
+
+	reducedMotion.addEventListener( 'change', sync );
+
+	if ( pauseOnHover ) {
+		const onHoverChange = ( isInside ) => ( event ) => {
+			// Touch "hover" is just a tap; pausing on it would strand the
+			// slider paused with no pointerleave to ever resume it.
+			if ( event.pointerType !== 'mouse' ) {
+				return;
+			}
+			hovered = isInside;
+			sync();
+		};
+
+		sliderEl.addEventListener( 'pointerenter', onHoverChange( true ) );
+		sliderEl.addEventListener( 'pointerleave', onHoverChange( false ) );
+	}
+
+	sync();
 }
 
 /**

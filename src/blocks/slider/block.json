@@ -35,6 +35,10 @@
 			"type": "number",
 			"default": 5000
 		},
+		"autoplayPauseOnHover": {
+			"type": "boolean",
+			"default": true
+		},
 		"arrows": {
 			"type": "boolean",
 			"default": true

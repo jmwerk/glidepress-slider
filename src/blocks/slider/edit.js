@@ -113,6 +113,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		loop,
 		autoplay,
 		autoplayDelay,
+		autoplayPauseOnHover,
 		arrows,
 		pagination,
 		keyboard,
@@ -261,17 +262,36 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						}
 					/>
 					{ autoplay && (
-						<RangeControl
-							__nextHasNoMarginBottom
-							label={ __( 'Delay (ms)', 'glidepress-slider' ) }
-							value={ autoplayDelay }
-							onChange={ ( val ) =>
-								setAttributes( { autoplayDelay: val } )
-							}
-							min={ 500 }
-							max={ 10000 }
-							step={ 500 }
-						/>
+						<>
+							<RangeControl
+								__nextHasNoMarginBottom
+								label={ __( 'Delay (ms)', 'glidepress-slider' ) }
+								value={ autoplayDelay }
+								onChange={ ( val ) =>
+									setAttributes( { autoplayDelay: val } )
+								}
+								min={ 500 }
+								max={ 10000 }
+								step={ 500 }
+							/>
+							<ToggleControl
+								__nextHasNoMarginBottom
+								label={ __(
+									'Pause on hover',
+									'glidepress-slider'
+								) }
+								checked={ autoplayPauseOnHover }
+								onChange={ ( val ) =>
+									setAttributes( {
+										autoplayPauseOnHover: val,
+									} )
+								}
+								help={ __(
+									'Pause autoplay while the pointer is over the slider.',
+									'glidepress-slider'
+								) }
+							/>
+						</>
 					) }
 				</PanelBody>
 

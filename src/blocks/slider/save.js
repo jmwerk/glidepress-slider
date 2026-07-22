@@ -10,6 +10,7 @@ export default function Save( { attributes } ) {
 		loop,
 		autoplay,
 		autoplayDelay,
+		autoplayPauseOnHover,
 		arrows,
 		pagination,
 		overflow,
@@ -55,7 +56,7 @@ export default function Save( { attributes } ) {
 			autoplay: {
 				delay: autoplayDelay,
 				disableOnInteraction: false,
-				pauseOnMouseEnter: true,
+				pauseOnMouseEnter: autoplayPauseOnHover,
 			},
 		} ),
 		...( safeEffect === 'fade' && { fadeEffect: { crossFade: true } } ),

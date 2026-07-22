@@ -118,7 +118,10 @@ export function sanitizeSwiperConfig( raw ) {
 				fallback: 5000,
 			} ),
 			disableOnInteraction: false,
-			pauseOnMouseEnter: true,
+			pauseOnMouseEnter: toBool(
+				raw.autoplay?.pauseOnMouseEnter,
+				true
+			),
 		};
 	}
 
