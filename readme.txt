@@ -79,6 +79,15 @@ editor. Minimum WordPress version raised to 6.5.
   transitions animate correctly.
 * Fixed: sliders initialise after DOMContentLoaded, only once, and can be re-scanned
   via a glidepress-slider:refresh event.
+* Enhanced: the Slide block now supports the Group block's design tools — layout
+  (content width and justification), padding, block gap, background images, borders,
+  shadow, minimum height, typography and full colour controls — so a wrapper Group
+  block is no longer needed inside slides.
+* Changed: new slides place their starter image and paragraph directly in the slide
+  instead of inside a nested Group block. Existing slides are unaffected.
+* Enhanced: slides inherit the theme's default Group block padding from theme.json
+  (and Site Editor customisations), so they match the Group they replace. Slides that
+  still contain a legacy wrapper Group are excluded to avoid double padding.
 
 = 1.0.2 =
 * Dynamic scaling for the slider container and slides.

@@ -10,3 +10,26 @@
 		display: block;
 	}
 }
+
+// Swiper sets each slide's width as an inline style and positions slides
+// from that value, so padding (e.g. the inherited theme Group padding) must
+// sit inside it. The .glidepress-slide box-sizing rule above only applies in
+// the editor — the saved markup carries the generated block class instead.
+.wp-block-glidepress-slide {
+	box-sizing: border-box;
+}
+
+// Border support serializes radius as an inline style; clip edge-touching
+// content (images, backgrounds) so corners don't poke past the radius.
+// Targets the generated block class so it applies in both editor and frontend.
+.wp-block-glidepress-slide[style*="border-radius"] {
+	overflow: hidden;
+}
+
+// Legacy content: slides created before 2.0 wrap their content in a Group
+// that already carries the theme's Group padding. The slide now inherits
+// that same padding via global styles, so zero it here to avoid doubling
+// up. Padding set explicitly on the slide is inline and still wins.
+.wp-block-glidepress-slide:has(> .wp-block-group:only-child) {
+	padding: 0;
+}

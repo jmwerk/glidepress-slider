@@ -284,9 +284,7 @@ function initSlider( sliderEl ) {
 	sliderEl.dataset[ INITIALISED ] = 'true';
 
 	if ( isOverflow ) {
-		applyOverflowScaling( swiper );
-		swiper.on( 'slideChange', () => applyOverflowScaling( swiper ) );
-		swiper.on( 'resize', () => applyOverflowScaling( swiper ) );
+		observeOverflowHeight( swiper );
 	}
 
 	if ( userConfig.autoplay ) {
@@ -304,15 +302,35 @@ function initSlider( sliderEl ) {
 }
 
 /**
- * Scale and dim inactive slides in overflow/peek mode.
+ * Scale, dim and height-cap inactive slides in overflow/peek mode.
  *
  * @param {import('swiper').Swiper} swiper
  */
 function applyOverflowScaling( swiper ) {
+	const active = swiper.slides.find( ( slide ) =>
+		slide.classList.contains( 'swiper-slide-active' )
+	);
+
+	// Peek mode needs `overflow: visible` on the viewport to show the
+	// neighbours, and CSS cannot clip one axis without clipping the other, so
+	// a slide taller than the active one would otherwise render past the
+	// slider and over whatever follows it on the page. Cap the peeked slides
+	// to the active slide's height instead.
+	//
+	// Release the incoming slide's own cap before measuring it — it was a
+	// peeked slide a moment ago, and measuring it capped would ratchet every
+	// slide down to the previous slide's height.
+	if ( active ) {
+		active.style.maxHeight = '';
+	}
+
+	const cap = active ? `${ active.offsetHeight }px` : '';
+
 	swiper.slides.forEach( ( slide ) => {
-		const isActive = slide.classList.contains( 'swiper-slide-active' );
+		const isActive = slide === active;
 		slide.style.opacity = isActive ? '1' : '0.7';
 		slide.style.transform = isActive ? 'scale(1)' : 'scale(0.9)';
+		slide.style.maxHeight = isActive ? '' : cap;
 
 		// `inert` rather than `aria-hidden`: these slides hold real links and
 		// buttons, and hiding a focusable element from assistive tech while
@@ -323,6 +341,60 @@ function applyOverflowScaling( swiper ) {
 			slide.setAttribute( 'inert', '' );
 		}
 	} );
+}
+
+/**
+ * Keep the overflow/peek presentation in sync with the active slide's height.
+ *
+ * The height is only knowable at runtime and keeps moving after init — lazy
+ * images and embedded iframes resolve late, and responsive text reflows — so
+ * watch the slides rather than measuring once.
+ *
+ * @param {import('swiper').Swiper} swiper
+ */
+function observeOverflowHeight( swiper ) {
+	let queued = false;
+
+	const sync = () => {
+		if ( queued ) {
+			return;
+		}
+
+		// Capping the peeked slides resizes them, which re-triggers the
+		// observer; coalescing into one frame keeps that from looping.
+		queued = true;
+		window.requestAnimationFrame( () => {
+			queued = false;
+			if ( swiper.destroyed ) {
+				return;
+			}
+
+			applyOverflowScaling( swiper );
+
+			// The active slide can grow after Swiper last measured it — a
+			// late iframe or image, or reflowed text — and Swiper only
+			// recomputes the container height on transition/resize. Without
+			// this the active slide overflows the container. `updateAutoHeight`
+			// resizes the wrapper to the (now released and re-measured) active
+			// slide; the 0ms arg skips its transition so there is no lag.
+			if ( swiper.params.autoHeight ) {
+				swiper.updateAutoHeight( 0 );
+			}
+		} );
+	};
+
+	sync();
+	swiper.on( 'slideChange', sync );
+	swiper.on( 'resize', sync );
+	swiper.on( 'update', sync );
+
+	if ( typeof window.ResizeObserver === 'undefined' ) {
+		return;
+	}
+
+	const observer = new window.ResizeObserver( sync );
+	swiper.slides.forEach( ( slide ) => observer.observe( slide ) );
+	swiper.on( 'destroy', () => observer.disconnect() );
 }
 
 /**

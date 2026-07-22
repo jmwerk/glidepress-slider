@@ -128,6 +128,13 @@
 		.swiper {
 			overflow: visible;
 		}
+
+		// The runtime caps peeked slides to the active slide's height (see
+		// applyOverflowScaling); clipping makes their content stop at the cap
+		// instead of spilling over the section below.
+		.swiper-slide:not(.swiper-slide-active) {
+			overflow: hidden;
+		}
 	}
 
 	// ─── Equal height ─────────────────────────────────────────────────────────

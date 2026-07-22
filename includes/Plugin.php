@@ -40,6 +40,8 @@ class Plugin {
 		add_action( 'init', [ $this, 'load_textdomain' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_legacy_support' ] );
 		add_action( 'admin_notices', [ $this, 'render_missing_build_notice' ] );
+		add_filter( 'wp_theme_json_data_theme', [ $this, 'inherit_group_padding' ] );
+		add_filter( 'wp_theme_json_data_user', [ $this, 'inherit_group_padding' ] );
 	}
 
 	/**
@@ -74,6 +76,45 @@ class Plugin {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Give the Slide block the theme's default Group padding.
+	 *
+	 * The Slide block offers the Group block's design tools, so slides no
+	 * longer need a wrapper Group. Themes, however, key their default padding
+	 * to `core/group` in theme.json, which `glidepress/slide` would never
+	 * receive. This copies the Group padding into the Slide's theme.json slot
+	 * for both the theme layer and the user (Site Editor) layer, unless that
+	 * layer styles the Slide's padding explicitly — an explicit value wins.
+	 *
+	 * @param \WP_Theme_JSON_Data $theme_json Theme JSON data for the layer.
+	 * @return \WP_Theme_JSON_Data Filtered theme JSON data.
+	 */
+	public function inherit_group_padding( \WP_Theme_JSON_Data $theme_json ): \WP_Theme_JSON_Data {
+		$data = $theme_json->get_data();
+
+		$group_padding = $data['styles']['blocks']['core/group']['spacing']['padding'] ?? null;
+		$slide_padding = $data['styles']['blocks']['glidepress/slide']['spacing']['padding'] ?? null;
+
+		if ( null === $group_padding || null !== $slide_padding ) {
+			return $theme_json;
+		}
+
+		return $theme_json->update_with(
+			[
+				'version' => \WP_Theme_JSON::LATEST_SCHEMA,
+				'styles'  => [
+					'blocks' => [
+						'glidepress/slide' => [
+							'spacing' => [
+								'padding' => $group_padding,
+							],
+						],
+					],
+				],
+			]
+		);
 	}
 
 	/**

@@ -67,6 +67,12 @@ export default function Save( { attributes } ) {
 			},
 		} ),
 		...( overflow && { watchSlidesProgress: true } ),
+		// The peek is a pure-CSS reveal (overflow: visible), so Swiper counts
+		// only one slide as visible and, in loop mode, keeps no wrap-around
+		// slide positioned in the off-viewport peek slots on either side — the
+		// first slide shows nothing to its left, the last nothing to its
+		// right. Keep one extra looped slide on each side so both peeks fill.
+		...( overflow && loop && { loopAdditionalSlides: 1 } ),
 	};
 
 	// Colours and lengths land in an inline `style` attribute, so validate
