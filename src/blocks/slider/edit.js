@@ -3,9 +3,10 @@ import {
 	InspectorControls,
 	InnerBlocks,
 	useBlockProps,
-	PanelColorSettings,
+	ColorPalette,
 } from '@wordpress/block-editor';
 import {
+	BaseControl,
 	PanelBody,
 	ToggleControl,
 	RangeControl,
@@ -13,6 +14,7 @@ import {
 	TextControl,
 } from '@wordpress/components';
 import { useMemo } from '@wordpress/element';
+import { useSelect } from '@wordpress/data';
 
 const ALLOWED_BLOCKS = [ 'glidepress/slide' ];
 
@@ -29,7 +31,81 @@ const EFFECT_OPTIONS = [
 	{ label: __( 'Creative', 'glidepress-slider' ), value: 'creative' },
 ];
 
-export default function Edit( { attributes, setAttributes } ) {
+const ARROW_PATHS = {
+	prev: 'M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z',
+	next: 'M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z',
+};
+
+// Checkerboard backdrop so both light and dark colors stay visible.
+const PREVIEW_STYLE = {
+	display: 'flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+	gap: '12px',
+	padding: '16px',
+	marginBottom: '16px',
+	borderRadius: '4px',
+	border: '1px solid #ddd',
+	background:
+		'repeating-conic-gradient(#e8e8e8 0% 25%, #f8f8f8 0% 50%) 0 0 / 16px 16px',
+};
+
+function ArrowPreview( { size, radius, color, background } ) {
+	const arrowStyle = {
+		display: 'inline-flex',
+		alignItems: 'center',
+		justifyContent: 'center',
+		width: `${ size }px`,
+		height: `${ size }px`,
+		borderRadius: `${ radius }%`,
+		background,
+		color,
+	};
+
+	return (
+		<div style={ PREVIEW_STYLE } aria-hidden="true">
+			{ [ 'prev', 'next' ].map( ( direction ) => (
+				<span key={ direction } style={ arrowStyle }>
+					<svg
+						viewBox="0 0 24 24"
+						xmlns="http://www.w3.org/2000/svg"
+						focusable="false"
+						style={ {
+							width: '55%',
+							height: '55%',
+							fill: 'currentColor',
+							display: 'block',
+						} }
+					>
+						<path d={ ARROW_PATHS[ direction ] } />
+					</svg>
+				</span>
+			) ) }
+		</div>
+	);
+}
+
+function PaginationPreview( { size, color, colorInactive, count } ) {
+	return (
+		<div style={ { ...PREVIEW_STYLE, gap: '6px' } } aria-hidden="true">
+			{ Array.from( { length: count }, ( _, i ) => (
+				<span
+					key={ i }
+					style={ {
+						display: 'block',
+						width: `${ size }px`,
+						height: `${ size }px`,
+						borderRadius: '50%',
+						background: i === 0 ? color : colorInactive,
+						transform: i === 0 ? 'scale(1.25)' : undefined,
+					} }
+				/>
+			) ) }
+		</div>
+	);
+}
+
+export default function Edit( { attributes, setAttributes, clientId } ) {
 	const {
 		ariaLabel,
 		effect,
@@ -58,6 +134,12 @@ export default function Edit( { attributes, setAttributes } ) {
 	} = attributes;
 
 	const isSlideEffect = effect === 'slide';
+
+	// Number of slides, used to mirror the pagination dots in the preview.
+	const slideCount = useSelect(
+		( select ) => select( 'core/block-editor' ).getBlockCount( clientId ),
+		[ clientId ]
+	);
 
 	const cssVars = useMemo(
 		() => ( {
@@ -224,94 +306,129 @@ export default function Edit( { attributes, setAttributes } ) {
 					/>
 				</PanelBody>
 
-				<PanelBody
-					title={ __( 'Arrow Style', 'glidepress-slider' ) }
-					initialOpen={ false }
-				>
-					<RangeControl
-						__nextHasNoMarginBottom
-						label={ __( 'Size (px)', 'glidepress-slider' ) }
-						value={ arrowSize }
-						onChange={ ( val ) =>
-							setAttributes( { arrowSize: val } )
-						}
-						min={ 24 }
-						max={ 80 }
-					/>
-					<RangeControl
-						__nextHasNoMarginBottom
-						label={ __( 'Border radius (%)', 'glidepress-slider' ) }
-						value={ arrowBorderRadius }
-						onChange={ ( val ) =>
-							setAttributes( { arrowBorderRadius: val } )
-						}
-						min={ 0 }
-						max={ 50 }
-					/>
-				</PanelBody>
+				{ arrows && (
+					<PanelBody
+						title={ __( 'Arrow Style', 'glidepress-slider' ) }
+						initialOpen={ false }
+					>
+						<ArrowPreview
+							size={ arrowSize }
+							radius={ arrowBorderRadius }
+							color={ arrowColor }
+							background={ arrowBackground }
+						/>
+						<RangeControl
+							__nextHasNoMarginBottom
+							label={ __( 'Size (px)', 'glidepress-slider' ) }
+							value={ arrowSize }
+							onChange={ ( val ) =>
+								setAttributes( { arrowSize: val } )
+							}
+							min={ 24 }
+							max={ 80 }
+						/>
+						<RangeControl
+							__nextHasNoMarginBottom
+							label={ __(
+								'Border radius (%)',
+								'glidepress-slider'
+							) }
+							value={ arrowBorderRadius }
+							onChange={ ( val ) =>
+								setAttributes( { arrowBorderRadius: val } )
+							}
+							min={ 0 }
+							max={ 50 }
+						/>
+						<BaseControl
+							__nextHasNoMarginBottom
+							label={ __( 'Icon color', 'glidepress-slider' ) }
+						>
+							<ColorPalette
+								value={ arrowColor }
+								onChange={ ( val ) =>
+									setAttributes( {
+										arrowColor: val || '#ffffff',
+									} )
+								}
+							/>
+						</BaseControl>
+						<BaseControl
+							__nextHasNoMarginBottom
+							label={ __(
+								'Background color',
+								'glidepress-slider'
+							) }
+						>
+							<ColorPalette
+								value={ arrowBackground }
+								onChange={ ( val ) =>
+									setAttributes( {
+										arrowBackground:
+											val || 'rgba(0,0,0,0.5)',
+									} )
+								}
+							/>
+						</BaseControl>
+					</PanelBody>
+				) }
 
-				<PanelColorSettings
-					title={ __( 'Arrow Colors', 'glidepress-slider' ) }
-					initialOpen={ false }
-					colorSettings={ [
-						{
-							label: __( 'Icon', 'glidepress-slider' ),
-							value: arrowColor,
-							onChange: ( val ) =>
-								setAttributes( {
-									arrowColor: val || '#ffffff',
-								} ),
-						},
-						{
-							label: __( 'Background', 'glidepress-slider' ),
-							value: arrowBackground,
-							onChange: ( val ) =>
-								setAttributes( {
-									arrowBackground: val || 'rgba(0,0,0,0.5)',
-								} ),
-						},
-					] }
-				/>
-
-				<PanelBody
-					title={ __( 'Pagination Style', 'glidepress-slider' ) }
-					initialOpen={ false }
-				>
-					<RangeControl
-						__nextHasNoMarginBottom
-						label={ __( 'Dot size (px)', 'glidepress-slider' ) }
-						value={ paginationSize }
-						onChange={ ( val ) =>
-							setAttributes( { paginationSize: val } )
-						}
-						min={ 4 }
-						max={ 24 }
-					/>
-				</PanelBody>
-
-				<PanelColorSettings
-					title={ __( 'Pagination Colors', 'glidepress-slider' ) }
-					initialOpen={ false }
-					colorSettings={ [
-						{
-							label: __( 'Active dot', 'glidepress-slider' ),
-							value: paginationColor,
-							onChange: ( val ) =>
-								setAttributes( {
-									paginationColor: val || '#007aff',
-								} ),
-						},
-						{
-							label: __( 'Inactive dot', 'glidepress-slider' ),
-							value: paginationColorInactive,
-							onChange: ( val ) =>
-								setAttributes( {
-									paginationColorInactive:
-										val || 'rgba(0,0,0,0.3)',
-								} ),
-						},
-					] }
-				/>
+				{ pagination && (
+					<PanelBody
+						title={ __( 'Pagination Style', 'glidepress-slider' ) }
+						initialOpen={ false }
+					>
+						<PaginationPreview
+							size={ paginationSize }
+							color={ paginationColor }
+							colorInactive={ paginationColorInactive }
+							count={ slideCount || 3 }
+						/>
+						<RangeControl
+							__nextHasNoMarginBottom
+							label={ __( 'Dot size (px)', 'glidepress-slider' ) }
+							value={ paginationSize }
+							onChange={ ( val ) =>
+								setAttributes( { paginationSize: val } )
+							}
+							min={ 4 }
+							max={ 24 }
+						/>
+						<BaseControl
+							__nextHasNoMarginBottom
+							label={ __(
+								'Active dot color',
+								'glidepress-slider'
+							) }
+						>
+							<ColorPalette
+								value={ paginationColor }
+								onChange={ ( val ) =>
+									setAttributes( {
+										paginationColor: val || '#007aff',
+									} )
+								}
+							/>
+						</BaseControl>
+						<BaseControl
+							__nextHasNoMarginBottom
+							label={ __(
+								'Inactive dot color',
+								'glidepress-slider'
+							) }
+						>
+							<ColorPalette
+								value={ paginationColorInactive }
+								onChange={ ( val ) =>
+									setAttributes( {
+										paginationColorInactive:
+											val || 'rgba(0,0,0,0.3)',
+									} )
+								}
+							/>
+						</BaseControl>
+					</PanelBody>
+				) }
 
 				<PanelBody
 					title={ __( 'Responsive', 'glidepress-slider' ) }
