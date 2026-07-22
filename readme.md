@@ -112,6 +112,13 @@ of passing parsed JSON to Swiper directly.
 
 ## Changelog
 
+### 2.0.1
+
+**Fixed**
+
+- The editor canvas now respects the "Equal height slides" toggle, so the preview
+  matches the published page instead of always stretching slides.
+
 ### 2.0.0
 
 **Breaking**
