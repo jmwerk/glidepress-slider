@@ -31,6 +31,11 @@ const EFFECT_OPTIONS = [
 	{ label: __( 'Creative', 'glidepress-slider' ), value: 'creative' },
 ];
 
+const OVERFLOW_HELP = __(
+	'Only available with the Slide effect.',
+	'glidepress-slider'
+);
+
 const ARROW_PATHS = {
 	prev: 'M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z',
 	next: 'M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z',
@@ -82,6 +87,22 @@ function ArrowPreview( { size, radius, color, background } ) {
 				</span>
 			) ) }
 		</div>
+	);
+}
+
+// BaseControl's `label` prop needs an `id` pointing at a single labellable
+// element, but ColorPalette renders a group of swatch buttons — so label the
+// group itself via `aria-label` and render the visible text separately.
+function LabeledColorPalette( { label, value, onChange } ) {
+	return (
+		<BaseControl __nextHasNoMarginBottom>
+			<BaseControl.VisualLabel>{ label }</BaseControl.VisualLabel>
+			<ColorPalette
+				aria-label={ label }
+				value={ value }
+				onChange={ onChange }
+			/>
+		</BaseControl>
 	);
 }
 
@@ -246,12 +267,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						}
 						disabled={ ! isSlideEffect }
 						help={
-							! isSlideEffect
-								? __(
-										'Only available with the Slide effect.',
-										'glidepress-slider'
-								  )
-								: undefined
+							isSlideEffect ? undefined : OVERFLOW_HELP
 						}
 					/>
 				</PanelBody>
@@ -389,36 +405,27 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							min={ 0 }
 							max={ 50 }
 						/>
-						<BaseControl
-							__nextHasNoMarginBottom
+						<LabeledColorPalette
 							label={ __( 'Icon color', 'glidepress-slider' ) }
-						>
-							<ColorPalette
-								value={ arrowColor }
-								onChange={ ( val ) =>
-									setAttributes( {
-										arrowColor: val || '#ffffff',
-									} )
-								}
-							/>
-						</BaseControl>
-						<BaseControl
-							__nextHasNoMarginBottom
+							value={ arrowColor }
+							onChange={ ( val ) =>
+								setAttributes( {
+									arrowColor: val || '#ffffff',
+								} )
+							}
+						/>
+						<LabeledColorPalette
 							label={ __(
 								'Background color',
 								'glidepress-slider'
 							) }
-						>
-							<ColorPalette
-								value={ arrowBackground }
-								onChange={ ( val ) =>
-									setAttributes( {
-										arrowBackground:
-											val || 'rgba(0,0,0,0.5)',
-									} )
-								}
-							/>
-						</BaseControl>
+							value={ arrowBackground }
+							onChange={ ( val ) =>
+								setAttributes( {
+									arrowBackground: val || 'rgba(0,0,0,0.5)',
+								} )
+							}
+						/>
 					</PanelBody>
 				) }
 
@@ -443,39 +450,31 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							min={ 4 }
 							max={ 24 }
 						/>
-						<BaseControl
-							__nextHasNoMarginBottom
+						<LabeledColorPalette
 							label={ __(
 								'Active dot color',
 								'glidepress-slider'
 							) }
-						>
-							<ColorPalette
-								value={ paginationColor }
-								onChange={ ( val ) =>
-									setAttributes( {
-										paginationColor: val || '#007aff',
-									} )
-								}
-							/>
-						</BaseControl>
-						<BaseControl
-							__nextHasNoMarginBottom
+							value={ paginationColor }
+							onChange={ ( val ) =>
+								setAttributes( {
+									paginationColor: val || '#007aff',
+								} )
+							}
+						/>
+						<LabeledColorPalette
 							label={ __(
 								'Inactive dot color',
 								'glidepress-slider'
 							) }
-						>
-							<ColorPalette
-								value={ paginationColorInactive }
-								onChange={ ( val ) =>
-									setAttributes( {
-										paginationColorInactive:
-											val || 'rgba(0,0,0,0.3)',
-									} )
-								}
-							/>
-						</BaseControl>
+							value={ paginationColorInactive }
+							onChange={ ( val ) =>
+								setAttributes( {
+									paginationColorInactive:
+										val || 'rgba(0,0,0,0.3)',
+								} )
+							}
+						/>
 					</PanelBody>
 				) }
 

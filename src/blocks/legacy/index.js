@@ -31,15 +31,17 @@ import {
  * @return {Object[]} Converted inner blocks.
  */
 function convertSlides( innerBlocks = [] ) {
-	return innerBlocks.map( ( block ) =>
-		block.name === 'jw/slide'
-			? createBlock(
-					'glidepress/slide',
-					{},
-					convertSlides( block.innerBlocks )
-			  )
-			: block
-	);
+	return innerBlocks.map( ( block ) => {
+		if ( block.name !== 'jw/slide' ) {
+			return block;
+		}
+
+		return createBlock(
+			'glidepress/slide',
+			{},
+			convertSlides( block.innerBlocks )
+		);
+	} );
 }
 
 /**

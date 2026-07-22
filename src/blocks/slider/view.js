@@ -201,18 +201,18 @@ function initSlider( sliderEl ) {
 		return;
 	}
 
+	const swiperEl = sliderEl.querySelector( '.swiper' );
+
+	if ( ! swiperEl ) {
+		return;
+	}
+
 	// Hover-pausing is handled at the block level (see setupAutoplayControl),
 	// so disarm Swiper's own listener — left on, it would resume autoplay the
 	// moment the pointer moves from a slide onto an arrow or pagination dot.
 	const pauseOnHover = Boolean( userConfig.autoplay?.pauseOnMouseEnter );
 	if ( userConfig.autoplay ) {
 		userConfig.autoplay.pauseOnMouseEnter = false;
-	}
-
-	const swiperEl = sliderEl.querySelector( '.swiper' );
-
-	if ( ! swiperEl ) {
-		return;
 	}
 
 	// Swiper refuses to loop when the slides cannot fill the viewport plus
@@ -309,8 +309,8 @@ function initSlider( sliderEl ) {
 		},
 		...( prevEl &&
 			nextEl && {
-				navigation: { prevEl, nextEl },
-			} ),
+			navigation: { prevEl, nextEl },
+		} ),
 		...( paginationEl && {
 			pagination: {
 				el: paginationEl,
