@@ -4,7 +4,7 @@ Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.5
 Tested up to: 7.0.2
 Requires PHP: 7.4
-Stable tag: 2.0.1
+Stable tag: 2.1.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,11 @@ preference.
 The slides render as ordinary stacked content. Navigation requires JavaScript.
 
 == Changelog ==
+
+= 2.1.0 =
+* Added: per-slide responsive visibility — each slide can be hidden on mobile,
+  tablet and/or desktop, matching the slider's existing breakpoints. Hidden
+  slides are dimmed in the editor canvas for the previewed device.
 
 = 2.0.1 =
 * Fixed: the editor canvas now respects the "Equal height slides" toggle, so the

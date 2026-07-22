@@ -112,6 +112,14 @@ of passing parsed JSON to Swiper directly.
 
 ## Changelog
 
+### 2.1.0
+
+**Added**
+
+- Per-slide responsive visibility: each slide can be hidden on mobile, tablet
+  and/or desktop, matching the slider's existing 768/1024 breakpoints. Hidden
+  slides stay editable in the canvas, dimmed for the previewed device.
+
 ### 2.0.1
 
 **Fixed**
