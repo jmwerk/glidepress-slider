@@ -13,6 +13,31 @@
 		}
 	}
 
+	// Mirror the frontend's slides-per-view in the canvas: slides sit in
+	// rows of the configured number, sized as they will publish, with the
+	// overflow wrapping into further rows rather than scrolling out of
+	// sight. `--gp-editor-per-view` / `--gp-editor-gap` are written inline
+	// by edit.js and follow the device-preview toggle. Scoped to direct
+	// children so the slides' own nested block lists keep their normal flow.
+	> .block-editor-inner-blocks > .block-editor-block-list__layout {
+		display: grid;
+		grid-template-columns: repeat(
+			var(--gp-editor-per-view, 1),
+			minmax(0, 1fr)
+		);
+		gap: var(--gp-editor-gap, 24px);
+
+		> .block-editor-block-list__block {
+			min-width: 0;
+			margin: 0;
+		}
+
+		> .block-list-appender {
+			align-self: center;
+			margin: 0;
+		}
+	}
+
 	&__label {
 		position: absolute;
 		top: 0;

@@ -142,6 +142,31 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		[ clientId ]
 	);
 
+	// The editor's device-preview toggle; the canvas mirrors the responsive
+	// slides-per-view value for whichever device is being previewed. The
+	// store/selector is absent in some editors (widgets), hence the fallback.
+	const deviceType = useSelect(
+		( select ) => select( 'core/editor' )?.getDeviceType?.() ?? 'Desktop',
+		[]
+	);
+
+	const perViewByDevice = {
+		Mobile: slidesPerViewMobile,
+		Tablet: slidesPerViewTablet,
+		Desktop: slidesPerViewDesktop,
+	};
+	const gapByDevice = {
+		Mobile: spaceBetweenMobile,
+		Tablet: spaceBetweenTablet,
+		Desktop: spaceBetweenDesktop,
+	};
+
+	// Non-slide effects always render one slide per view on the frontend.
+	const perView = isSlideEffect
+		? perViewByDevice[ deviceType ] ?? slidesPerViewDesktop
+		: 1;
+	const perViewGap = gapByDevice[ deviceType ] ?? spaceBetweenDesktop;
+
 	const cssVars = useMemo(
 		() => ( {
 			'--arrow-color': arrowColor,
@@ -151,6 +176,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			'--pagination-color': paginationColor,
 			'--pagination-color-inactive': paginationColorInactive,
 			'--pagination-size': `${ paginationSize }px`,
+			'--gp-editor-per-view': perView,
+			'--gp-editor-gap': `${ perViewGap }px`,
 		} ),
 		[
 			arrowColor,
@@ -160,6 +187,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			paginationColor,
 			paginationColorInactive,
 			paginationSize,
+			perView,
+			perViewGap,
 		]
 	);
 

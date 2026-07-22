@@ -129,10 +129,12 @@
 			overflow: visible;
 		}
 
-		// The runtime caps peeked slides to the active slide's height (see
+		// The runtime caps peeked slides to the in-view slides' height (see
 		// applyOverflowScaling); clipping makes their content stop at the cap
-		// instead of spilling over the section below.
-		.swiper-slide:not(.swiper-slide-active) {
+		// instead of spilling over the section below. `swiper-slide-visible`
+		// (not `-active`) because with slides-per-view > 1 several uncapped
+		// slides are inside the viewport at once.
+		.swiper-slide:not(.swiper-slide-visible) {
 			overflow: hidden;
 		}
 	}

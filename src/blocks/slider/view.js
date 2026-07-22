@@ -181,6 +181,18 @@ function initSlider( sliderEl ) {
 		return;
 	}
 
+	const isOverflow = sliderEl.classList.contains(
+		'glidepress-slider--overflow'
+	);
+
+	// The peek presentation keys off Swiper's `swiper-slide-visible` classes,
+	// which only exist with `watchSlidesProgress` on. Derive it from the class
+	// rather than the stored config so legacy sliders and posts saved before
+	// the option was written pick it up without a re-save.
+	if ( isOverflow && parsed && typeof parsed === 'object' ) {
+		parsed.watchSlidesProgress = true;
+	}
+
 	const userConfig = sanitizeSwiperConfig(
 		isLegacy ? normalizeLegacyConfig( parsed ) : parsed
 	);
@@ -203,13 +215,35 @@ function initSlider( sliderEl ) {
 		return;
 	}
 
+	// Swiper refuses to loop when the slides cannot fill the viewport plus
+	// its looped buffer (slides < slidesPerView + slidesPerGroup +
+	// loopAdditionalSlides), so the peek buffer must give way when the slide
+	// count is tight — e.g. 4 slides at 3 per view. A blank peek slot on the
+	// wrap boundary is cosmetic; a dead loop is not. Clamped per breakpoint
+	// because each has its own slidesPerView: mobile at 1 per view usually
+	// still has room for the full buffer.
+	if ( userConfig.loop && userConfig.loopAdditionalSlides ) {
+		const slideCount =
+			swiperEl.querySelectorAll( '.swiper-slide' ).length;
+		const requested = userConfig.loopAdditionalSlides;
+		const clamp = ( perView ) =>
+			Math.max( 0, Math.min( requested, slideCount - perView - 1 ) );
+
+		for ( const breakpoint of Object.values(
+			userConfig.breakpoints ?? {}
+		) ) {
+			breakpoint.loopAdditionalSlides = clamp(
+				breakpoint.slidesPerView
+			);
+		}
+
+		userConfig.loopAdditionalSlides = clamp( userConfig.slidesPerView );
+	}
+
 	const prevEl = sliderEl.querySelector( '.glidepress-slider__prev' );
 	const nextEl = sliderEl.querySelector( '.glidepress-slider__next' );
 	const paginationEl = sliderEl.querySelector(
 		'.glidepress-slider__pagination'
-	);
-	const isOverflow = sliderEl.classList.contains(
-		'glidepress-slider--overflow'
 	);
 
 	// The saved markup carries English fallbacks for the no-JS case; replace
@@ -365,35 +399,49 @@ function setupAutoplayControl( swiper, sliderEl, pauseOnHover ) {
  * @param {import('swiper').Swiper} swiper
  */
 function applyOverflowScaling( swiper ) {
-	const active = swiper.slides.find( ( slide ) =>
-		slide.classList.contains( 'swiper-slide-active' )
+	// With slides-per-view > 1 several slides sit inside the viewport at
+	// once, and only the leftmost carries `swiper-slide-active` — keying the
+	// treatment off that class would dim, shrink and inert slides the visitor
+	// is looking at. `watchSlidesProgress` (forced on in overflow mode) marks
+	// every in-viewport slide `swiper-slide-visible`; the peeked neighbours,
+	// revealed purely by CSS overflow, never get it.
+	let inView = swiper.slides.filter( ( slide ) =>
+		slide.classList.contains( 'swiper-slide-visible' )
 	);
+
+	if ( ! inView.length ) {
+		inView = swiper.slides.filter( ( slide ) =>
+			slide.classList.contains( 'swiper-slide-active' )
+		);
+	}
 
 	// Peek mode needs `overflow: visible` on the viewport to show the
 	// neighbours, and CSS cannot clip one axis without clipping the other, so
-	// a slide taller than the active one would otherwise render past the
-	// slider and over whatever follows it on the page. Cap the peeked slides
-	// to the active slide's height instead.
+	// a peeked slide taller than the in-view row would otherwise render past
+	// the slider and over whatever follows it on the page. Cap the peeked
+	// slides to the tallest in-view slide instead.
 	//
-	// Release the incoming slide's own cap before measuring it — it was a
-	// peeked slide a moment ago, and measuring it capped would ratchet every
-	// slide down to the previous slide's height.
-	if ( active ) {
-		active.style.maxHeight = '';
-	}
+	// Release the incoming slides' own caps before measuring them — they were
+	// peeked slides a moment ago, and measuring them capped would ratchet
+	// every slide down to the previous row's height.
+	inView.forEach( ( slide ) => {
+		slide.style.maxHeight = '';
+	} );
 
-	const cap = active ? `${ active.offsetHeight }px` : '';
+	const cap = inView.length
+		? `${ Math.max( ...inView.map( ( slide ) => slide.offsetHeight ) ) }px`
+		: '';
 
 	swiper.slides.forEach( ( slide ) => {
-		const isActive = slide === active;
-		slide.style.opacity = isActive ? '1' : '0.7';
-		slide.style.transform = isActive ? 'scale(1)' : 'scale(0.9)';
-		slide.style.maxHeight = isActive ? '' : cap;
+		const isInView = inView.includes( slide );
+		slide.style.opacity = isInView ? '1' : '0.7';
+		slide.style.transform = isInView ? 'scale(1)' : 'scale(0.9)';
+		slide.style.maxHeight = isInView ? '' : cap;
 
 		// `inert` rather than `aria-hidden`: these slides hold real links and
 		// buttons, and hiding a focusable element from assistive tech while
 		// leaving it tabbable is a WCAG 4.1.2 failure.
-		if ( isActive ) {
+		if ( isInView ) {
 			slide.removeAttribute( 'inert' );
 		} else {
 			slide.setAttribute( 'inert', '' );
@@ -402,7 +450,7 @@ function applyOverflowScaling( swiper ) {
 }
 
 /**
- * Keep the overflow/peek presentation in sync with the active slide's height.
+ * Keep the overflow/peek presentation in sync with the in-view slides' height.
  *
  * The height is only knowable at runtime and keeps moving after init — lazy
  * images and embedded iframes resolve late, and responsive text reflows — so
@@ -429,12 +477,13 @@ function observeOverflowHeight( swiper ) {
 
 			applyOverflowScaling( swiper );
 
-			// The active slide can grow after Swiper last measured it — a
+			// An in-view slide can grow after Swiper last measured it — a
 			// late iframe or image, or reflowed text — and Swiper only
 			// recomputes the container height on transition/resize. Without
-			// this the active slide overflows the container. `updateAutoHeight`
-			// resizes the wrapper to the (now released and re-measured) active
-			// slide; the 0ms arg skips its transition so there is no lag.
+			// this the slide overflows the container. `updateAutoHeight`
+			// resizes the wrapper to the (now released and re-measured)
+			// in-view slides; the 0ms arg skips its transition so there is
+			// no lag.
 			if ( swiper.params.autoHeight ) {
 				swiper.updateAutoHeight( 0 );
 			}
