@@ -57,6 +57,12 @@ The slides render as ordinary stacked content. Navigation requires JavaScript.
 
 == Changelog ==
 
+= Unreleased =
+* Added: a visible pause/play button on autoplaying sliders for WCAG 2.2.2
+  (Pause, Stop, Hide). Toggle it with the new "Show pause button" option in the
+  Autoplay panel. It renders at runtime, so existing sliders gain it without a
+  re-save and its label is shown in the visitor's language.
+
 = 2.2.0 =
 * Added: a "Slide height" control on the Slide block accepting any CSS unit
   (px, %, em, rem, vh, vw) — set 100vh for a full-screen slide. An explicit

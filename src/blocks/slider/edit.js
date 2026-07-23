@@ -135,6 +135,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		autoplay,
 		autoplayDelay,
 		autoplayPauseOnHover,
+		autoplayShowPauseButton,
 		arrows,
 		pagination,
 		keyboard,
@@ -340,6 +341,23 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								}
 								help={ __(
 									'Pause autoplay while the pointer is over the slider.',
+									'glidepress-slider'
+								) }
+							/>
+							<ToggleControl
+								__nextHasNoMarginBottom
+								label={ __(
+									'Show pause button',
+									'glidepress-slider'
+								) }
+								checked={ autoplayShowPauseButton }
+								onChange={ ( val ) =>
+									setAttributes( {
+										autoplayShowPauseButton: val,
+									} )
+								}
+								help={ __(
+									'Show a visible pause/play button so visitors can stop the slideshow (WCAG 2.2.2).',
 									'glidepress-slider'
 								) }
 							/>

@@ -154,6 +154,10 @@ export function sanitizeSwiperConfig( raw ) {
 				raw.autoplay?.pauseOnMouseEnter,
 				true
 			),
+			showPauseButton: toBool(
+				raw.autoplay?.showPauseButton,
+				true
+			),
 		};
 	}
 

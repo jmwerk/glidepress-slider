@@ -71,6 +71,25 @@ function arrowSvg( direction ) {
 	);
 }
 
+const CONTROL_PATHS = {
+	pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
+	play: 'M8 5v14l11-7z',
+};
+
+/**
+ * Build the pause/play glyph markup for the autoplay toggle.
+ *
+ * @param {string} type Either `pause` or `play`.
+ * @return {string} SVG markup.
+ */
+function controlSvg( type ) {
+	return (
+		'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" ' +
+		'aria-hidden="true" focusable="false">' +
+		`<path d="${ CONTROL_PATHS[ type ] }" /></svg>`
+	);
+}
+
 /**
  * Bring 1.x markup up to the structure the 2.0 stylesheet and runtime expect.
  *
@@ -238,6 +257,18 @@ function initSlider( sliderEl ) {
 	// buttons focusable. Undo that here so old content is fixed too.
 	paginationEl?.removeAttribute( 'aria-hidden' );
 
+	// WCAG 2.2.2: an autoplaying slideshow needs a visible mechanism to stop
+	// it. Rendered here rather than in save.js so posts saved before this
+	// existed gain the control without a re-save, and the label lands in the
+	// visitor's locale. setupAutoplayControl wires up its behaviour and label.
+	let pauseButton = null;
+	if ( userConfig.autoplay?.showPauseButton ) {
+		pauseButton = document.createElement( 'button' );
+		pauseButton.type = 'button';
+		pauseButton.className = 'glidepress-slider__autoplay-toggle';
+		sliderEl.append( pauseButton );
+	}
+
 	if ( ! sliderEl.getAttribute( 'aria-label' ) ) {
 		sliderEl.setAttribute(
 			'aria-label',
@@ -337,7 +368,12 @@ function initSlider( sliderEl ) {
 		}
 
 		if ( userConfig.autoplay ) {
-			setupAutoplayControl( swiper, sliderEl, pauseOnHover );
+			setupAutoplayControl(
+				swiper,
+				sliderEl,
+				pauseOnHover,
+				pauseButton
+			);
 		}
 
 		return swiper;
@@ -417,10 +453,11 @@ function initSlider( sliderEl ) {
 /**
  * Central start/stop control for autoplay.
  *
- * Two signals can suspend autoplay: the visitor prefers reduced motion, or
- * pause-on-hover is on and the pointer is over the block. Both feed one
- * `sync()` so they cannot fight each other — leaving the slider must not
- * restart autoplay for a reduced-motion visitor.
+ * Three signals can suspend autoplay: the visitor prefers reduced motion, the
+ * visitor explicitly paused via the pause/play button, or pause-on-hover is on
+ * and the pointer is over the block. All feed one `sync()` so they cannot fight
+ * each other — leaving the slider must not restart autoplay for a reduced-
+ * motion visitor, nor for one who explicitly paused.
  *
  * Swiper's own `pauseOnMouseEnter` is deliberately not used: it only watches
  * the inner `.swiper` viewport, while the arrows and pagination render
@@ -434,23 +471,46 @@ function initSlider( sliderEl ) {
  * @param {import('swiper').Swiper} swiper
  * @param {HTMLElement}             sliderEl
  * @param {boolean}                 pauseOnHover
+ * @param {HTMLButtonElement|null}  pauseButton
  */
-function setupAutoplayControl( swiper, sliderEl, pauseOnHover ) {
+function setupAutoplayControl( swiper, sliderEl, pauseOnHover, pauseButton ) {
 	const reducedMotion = window.matchMedia(
 		'(prefers-reduced-motion: reduce)'
 	);
 	let hovered = false;
+	let userPaused = false;
+
+	// The button reflects the persistent play/pause intent — reduced motion or
+	// an explicit pause — not the transient hover pause, which would otherwise
+	// flip the glyph on every pointer pass. Reduced motion is a stopped state
+	// the visitor cannot override, so the button shows "play" for it too.
+	const updateButton = () => {
+		if ( ! pauseButton ) {
+			return;
+		}
+
+		const paused = reducedMotion.matches || userPaused;
+		pauseButton.setAttribute(
+			'aria-label',
+			paused
+				? __( 'Play slideshow', 'glidepress-slider' )
+				: __( 'Pause slideshow', 'glidepress-slider' )
+		);
+		pauseButton.innerHTML = controlSvg( paused ? 'play' : 'pause' );
+	};
 
 	const sync = () => {
 		if ( swiper.destroyed ) {
 			return;
 		}
 
-		if ( reducedMotion.matches || hovered ) {
+		if ( reducedMotion.matches || hovered || userPaused ) {
 			swiper.autoplay?.stop();
 		} else {
 			swiper.autoplay?.start();
 		}
+
+		updateButton();
 	};
 
 	reducedMotion.addEventListener( 'change', sync );
@@ -475,6 +535,16 @@ function setupAutoplayControl( swiper, sliderEl, pauseOnHover ) {
 		sliderEl.addEventListener( 'pointerleave', onLeave );
 	}
 
+	let onClick;
+
+	if ( pauseButton ) {
+		onClick = () => {
+			userPaused = ! userPaused;
+			sync();
+		};
+		pauseButton.addEventListener( 'click', onClick );
+	}
+
 	// Responsive visibility rebuilds destroy and recreate the Swiper
 	// instance; without this, each rebuild would stack another set of
 	// listeners onto the block root and the media query.
@@ -484,6 +554,10 @@ function setupAutoplayControl( swiper, sliderEl, pauseOnHover ) {
 		if ( onEnter ) {
 			sliderEl.removeEventListener( 'pointerenter', onEnter );
 			sliderEl.removeEventListener( 'pointerleave', onLeave );
+		}
+
+		if ( onClick ) {
+			pauseButton.removeEventListener( 'click', onClick );
 		}
 	} );
 

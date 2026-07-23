@@ -113,6 +113,17 @@ of passing parsed JSON to Swiper directly.
 
 ## Changelog
 
+### Unreleased
+
+**Added**
+
+- Visible pause/play button on autoplaying sliders, satisfying WCAG 2.2.2
+  (Pause, Stop, Hide). A new "Show pause button" toggle (on by default) in the
+  Autoplay panel controls it. The button renders at runtime, so sliders saved
+  before this release gain it without a re-save and its label is localised to
+  the visitor; it reflects the reduced-motion and explicit-pause state rather
+  than the transient hover pause.
+
 ### 2.2.0
 
 **Added**
