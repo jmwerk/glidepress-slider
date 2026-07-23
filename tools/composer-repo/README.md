@@ -39,6 +39,15 @@ Re-publishing the same version overwrites it.
 
 ## Manage access tokens
 
+Web UI: **https://glidepress-composer-repo.j-m-werkheiser9004.workers.dev/admin**
+
+Unlock it with the admin key (stored as the `ADMIN_KEY` worker secret; rotate with
+`wrangler secret put ADMIN_KEY`). Create, list, copy, and revoke tokens there —
+each new token comes with a ready-made `composer config` command to hand to the
+consumer. Revocation takes effect within ~60s everywhere (KV edge propagation).
+
+CLI alternative:
+
 ```sh
 node bin/publish-composer.mjs token my-laptop     # create (prints the token once)
 npx wrangler kv key delete "token:gp_..." --namespace-id=aa76fbd3fc1d46949e678aa4ff87512d --remote   # revoke
