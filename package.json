@@ -13,6 +13,7 @@
     "plugin-zip": "bash bin/package.sh",
     "release": "node bin/release.mjs",
     "start": "wp-scripts start",
+    "test": "wp-scripts test-unit-js",
     "lint:js": "wp-scripts lint-js",
     "lint:css": "wp-scripts lint-style",
     "makepot": "wp i18n make-pot . languages/glidepress-slider.pot --exclude=node_modules,vendor,build",

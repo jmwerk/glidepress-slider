@@ -1,0 +1,328 @@
+/**
+ * Unit tests for the untrusted-config sanitisers.
+ */
+
+import {
+	normalizeLegacyConfig,
+	sanitizeSwiperConfig,
+	toColor,
+} from '../config';
+
+describe( 'sanitizeSwiperConfig', () => {
+	describe( 'prototype pollution', () => {
+		it( 'drops a top-level __proto__ key', () => {
+			const config = sanitizeSwiperConfig(
+				JSON.parse( '{ "__proto__": { "polluted": true } }' )
+			);
+
+			expect( config ).not.toBeNull();
+			expect( config.polluted ).toBeUndefined();
+			expect( {}.polluted ).toBeUndefined();
+			expect(
+				Object.prototype.hasOwnProperty.call( config, '__proto__' )
+			).toBe( false );
+		} );
+
+		it( 'drops a constructor.prototype payload', () => {
+			const config = sanitizeSwiperConfig(
+				JSON.parse(
+					'{ "constructor": { "prototype": { "polluted": true } } }'
+				)
+			);
+
+			expect( config ).not.toBeNull();
+			expect( {}.polluted ).toBeUndefined();
+			expect( config.constructor ).toBe( Object );
+		} );
+
+		it( 'ignores a __proto__ nested in breakpoints', () => {
+			const config = sanitizeSwiperConfig(
+				JSON.parse(
+					'{ "breakpoints": { "__proto__": { "slidesPerView": 99 } } }'
+				)
+			);
+
+			expect( config.breakpoints[ 768 ].slidesPerView ).toBe( 1 );
+			expect( ( {} ).slidesPerView ).toBeUndefined();
+		} );
+
+		it( 'never lets a payload key survive onto the output', () => {
+			const config = sanitizeSwiperConfig( {
+				__proto__: { polluted: true },
+				evil: 'nope',
+				speed: 400,
+			} );
+
+			expect( config.evil ).toBeUndefined();
+			// Only allowlisted keys are rebuilt from scratch.
+			expect( config.speed ).toBe( 400 );
+		} );
+	} );
+
+	describe( 'unusable input', () => {
+		it.each( [
+			[ 'null', null ],
+			[ 'undefined', undefined ],
+			[ 'a string', 'slide' ],
+			[ 'a number', 42 ],
+			[ 'a boolean', true ],
+			[ 'an array', [ 1, 2, 3 ] ],
+		] )( 'returns null for %s', ( _label, input ) => {
+			expect( sanitizeSwiperConfig( input ) ).toBeNull();
+		} );
+
+		it( 'returns a full default config for an empty object', () => {
+			const config = sanitizeSwiperConfig( {} );
+
+			expect( config ).toMatchObject( {
+				effect: 'slide',
+				speed: 300,
+				loop: false,
+				slidesPerView: 1,
+				spaceBetween: 0,
+			} );
+		} );
+	} );
+
+	describe( 'number clamping', () => {
+		it( 'clamps speed to its 100–2000 range', () => {
+			expect( sanitizeSwiperConfig( { speed: 5 } ).speed ).toBe( 100 );
+			expect( sanitizeSwiperConfig( { speed: 9999 } ).speed ).toBe(
+				2000
+			);
+		} );
+
+		it( 'clamps slidesPerView to its 1–6 range', () => {
+			expect(
+				sanitizeSwiperConfig( { slidesPerView: 0 } ).slidesPerView
+			).toBe( 1 );
+			expect(
+				sanitizeSwiperConfig( { slidesPerView: 42 } ).slidesPerView
+			).toBe( 6 );
+		} );
+
+		it( 'clamps spaceBetween to its 0–100 range', () => {
+			expect(
+				sanitizeSwiperConfig( { spaceBetween: -10 } ).spaceBetween
+			).toBe( 0 );
+			expect(
+				sanitizeSwiperConfig( { spaceBetween: 500 } ).spaceBetween
+			).toBe( 100 );
+		} );
+
+		it( 'falls back on a non-numeric value', () => {
+			expect(
+				sanitizeSwiperConfig( { speed: 'fast' } ).speed
+			).toBe( 300 );
+		} );
+	} );
+
+	describe( 'effects', () => {
+		it( 'falls back to slide for an unknown effect', () => {
+			expect( sanitizeSwiperConfig( { effect: 'warp' } ).effect ).toBe(
+				'slide'
+			);
+		} );
+
+		it.each( [ 'fade', 'flip', 'creative' ] )(
+			'forces slidesPerView to 1 for the %s effect',
+			( effect ) => {
+				const config = sanitizeSwiperConfig( {
+					effect,
+					slidesPerView: 4,
+					breakpoints: {
+						768: { slidesPerView: 3 },
+						1024: { slidesPerView: 5 },
+					},
+				} );
+
+				expect( config.slidesPerView ).toBe( 1 );
+				expect( config.breakpoints[ 768 ].slidesPerView ).toBe( 1 );
+				expect( config.breakpoints[ 1024 ].slidesPerView ).toBe( 1 );
+			}
+		);
+
+		it( 'honours slidesPerView for the slide effect', () => {
+			const config = sanitizeSwiperConfig( {
+				effect: 'slide',
+				slidesPerView: 3,
+			} );
+
+			expect( config.slidesPerView ).toBe( 3 );
+		} );
+
+		it( 'attaches the matching effect option object', () => {
+			expect(
+				sanitizeSwiperConfig( { effect: 'fade' } ).fadeEffect
+			).toEqual( { crossFade: true } );
+			expect(
+				sanitizeSwiperConfig( { effect: 'flip' } ).flipEffect
+			).toEqual( { slideShadows: false } );
+			expect(
+				sanitizeSwiperConfig( { effect: 'creative' } ).creativeEffect
+			).toBeDefined();
+		} );
+	} );
+
+	describe( 'loopAdditionalSlides', () => {
+		it( 'is absent without loop', () => {
+			const config = sanitizeSwiperConfig( {
+				watchSlidesProgress: true,
+				loopAdditionalSlides: 2,
+			} );
+
+			expect( 'loopAdditionalSlides' in config ).toBe( false );
+		} );
+
+		it( 'is absent without watchSlidesProgress', () => {
+			const config = sanitizeSwiperConfig( {
+				loop: true,
+				loopAdditionalSlides: 2,
+			} );
+
+			expect( 'loopAdditionalSlides' in config ).toBe( false );
+		} );
+
+		it( 'appears only when loop and watchSlidesProgress are both on', () => {
+			const config = sanitizeSwiperConfig( {
+				loop: true,
+				watchSlidesProgress: true,
+				loopAdditionalSlides: 2,
+			} );
+
+			expect( config.loopAdditionalSlides ).toBe( 2 );
+		} );
+
+		it( 'defaults to 1 and clamps to 0–3', () => {
+			const base = { loop: true, watchSlidesProgress: true };
+
+			expect(
+				sanitizeSwiperConfig( base ).loopAdditionalSlides
+			).toBe( 1 );
+			expect(
+				sanitizeSwiperConfig( { ...base, loopAdditionalSlides: 9 } )
+					.loopAdditionalSlides
+			).toBe( 3 );
+			expect(
+				sanitizeSwiperConfig( { ...base, loopAdditionalSlides: 0 } )
+					.loopAdditionalSlides
+			).toBe( 0 );
+		} );
+	} );
+
+	describe( 'autoplay', () => {
+		it( 'is absent when raw.autoplay is falsy', () => {
+			expect( sanitizeSwiperConfig( {} ).autoplay ).toBeUndefined();
+		} );
+
+		it( 'clamps the delay to 500–10000', () => {
+			expect(
+				sanitizeSwiperConfig( { autoplay: { delay: 10 } } ).autoplay
+					.delay
+			).toBe( 500 );
+			expect(
+				sanitizeSwiperConfig( { autoplay: { delay: 99999 } } ).autoplay
+					.delay
+			).toBe( 10000 );
+		} );
+
+		it( 'defaults the delay to 5000', () => {
+			expect(
+				sanitizeSwiperConfig( { autoplay: {} } ).autoplay.delay
+			).toBe( 5000 );
+		} );
+	} );
+
+	describe( 'breakpoints', () => {
+		it( 'always builds both the 768 and 1024 tiers', () => {
+			const config = sanitizeSwiperConfig( {} );
+
+			expect( Object.keys( config.breakpoints ) ).toEqual( [
+				'768',
+				'1024',
+			] );
+		} );
+
+		it( 'survives a non-object breakpoints value', () => {
+			expect(
+				sanitizeSwiperConfig( { breakpoints: 'nope' } ).breakpoints[
+					768
+				]
+			).toEqual( { slidesPerView: 1, spaceBetween: 0 } );
+		} );
+	} );
+} );
+
+describe( 'toColor', () => {
+	it.each( [
+		[ '#fff', '#fff' ],
+		[ '#ffffff', '#ffffff' ],
+		[ '#ffffffff', '#ffffffff' ],
+		[ 'rgb(1, 2, 3)', 'rgb(1, 2, 3)' ],
+		[ 'rgba(1, 2, 3, 0.5)', 'rgba(1, 2, 3, 0.5)' ],
+		[ 'hsl(120, 50%, 50%)', 'hsl(120, 50%, 50%)' ],
+		[ 'hsla(120, 50%, 50%, 0.5)', 'hsla(120, 50%, 50%, 0.5)' ],
+		[ 'var(--brand)', 'var(--brand)' ],
+		[ '  #abc  ', '#abc' ],
+	] )( 'accepts %s', ( input, expected ) => {
+		expect( toColor( input, 'fallback' ) ).toBe( expected );
+	} );
+
+	it.each( [
+		[ 'a CSS-injection url', 'red; background:url(x)' ],
+		[ 'a style-tag break-out', '</style>' ],
+		[ 'a semicolon smuggle', '#fff; color: red' ],
+		[ 'a named colour', 'red' ],
+		[ 'an expression', 'expression(alert(1))' ],
+		[ 'an empty string', '' ],
+		[ 'a non-string', 123 ],
+		[ 'null', null ],
+	] )( 'rejects %s and returns the fallback', ( _label, input ) => {
+		expect( toColor( input, 'fallback' ) ).toBe( 'fallback' );
+	} );
+} );
+
+describe( 'normalizeLegacyConfig', () => {
+	it( 'seeds both 768 and 1024 tiers from the widest legacy breakpoint', () => {
+		const wide = { slidesPerView: 3, spaceBetween: 40 };
+		const result = normalizeLegacyConfig( {
+			breakpoints: {
+				576: { slidesPerView: 1 },
+				1400: wide,
+			},
+		} );
+
+		expect( result.breakpoints[ 768 ] ).toBe( wide );
+		expect( result.breakpoints[ 1024 ] ).toBe( wide );
+	} );
+
+	it( 'preserves the other top-level keys', () => {
+		const result = normalizeLegacyConfig( {
+			effect: 'fade',
+			speed: 400,
+			breakpoints: { 1000: { slidesPerView: 2 } },
+		} );
+
+		expect( result.effect ).toBe( 'fade' );
+		expect( result.speed ).toBe( 400 );
+	} );
+
+	it( 'falls back to empty tiers when breakpoints is missing', () => {
+		const result = normalizeLegacyConfig( {} );
+
+		expect( result.breakpoints ).toEqual( { 768: {}, 1024: {} } );
+	} );
+
+	it.each( [
+		[ 'a non-object breakpoints', { breakpoints: 'nope' } ],
+		[ 'a null breakpoints', { breakpoints: null } ],
+		[ 'an empty breakpoints', { breakpoints: {} } ],
+		[ 'non-numeric breakpoint keys', { breakpoints: { auto: {} } } ],
+	] )( 'does not throw on %s', ( _label, input ) => {
+		expect( () => normalizeLegacyConfig( input ) ).not.toThrow();
+		expect( normalizeLegacyConfig( input ).breakpoints ).toEqual( {
+			768: {},
+			1024: {},
+		} );
+	} );
+} );

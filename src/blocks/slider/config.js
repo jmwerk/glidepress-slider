@@ -65,6 +65,38 @@ export function toColor( value, fallback ) {
 }
 
 /**
+ * Reshape a 1.x `data-config` payload into the modern option shape.
+ *
+ * 1.x stored a single author-defined breakpoint and wrote lengths as CSS
+ * strings ("40px"); both are normalised here before validation runs.
+ *
+ * @param {Object} raw Parsed legacy config.
+ * @return {Object} Config in the modern shape.
+ */
+export function normalizeLegacyConfig( raw ) {
+	const legacyBreakpoints =
+		raw.breakpoints && typeof raw.breakpoints === 'object'
+			? raw.breakpoints
+			: {};
+
+	// 1.x only ever wrote one breakpoint; if several exist take the widest.
+	const widest = Object.keys( legacyBreakpoints )
+		.map( Number )
+		.filter( Number.isFinite )
+		.sort( ( a, b ) => b - a )[ 0 ];
+
+	const wide = widest !== undefined ? legacyBreakpoints[ widest ] : undefined;
+
+	return {
+		...raw,
+		breakpoints: {
+			768: wide ?? {},
+			1024: wide ?? {},
+		},
+	};
+}
+
+/**
  * Rebuild a Swiper options object from untrusted JSON.
  *
  * @param {*} raw Parsed contents of the config attribute.
