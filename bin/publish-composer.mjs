@@ -68,6 +68,33 @@ function pluginVersion() {
 	return match[1].trim();
 }
 
+/**
+ * Extracts this version's section from readme.txt's == Changelog == (the
+ * "= X.Y.Z =" block) for the site's public /changelog page. The site renders
+ * a line as a bullet only when it starts with "- " or "* ", so readme.txt's
+ * indented continuation lines are unwrapped back onto their bullet. Returns
+ * null when the version has no section.
+ */
+function releaseNotes(version) {
+	const readme = readFileSync(join(ROOT, "readme.txt"), "utf8");
+	const changelog = readme.split(/^== Changelog ==\s*$/m)[1];
+	if (!changelog) return null;
+	// Split into [preamble, version, body, version, body, ...].
+	const sections = changelog.split(/^= (.+?) =\s*$/m);
+	const idx = sections.findIndex((s, i) => i % 2 === 1 && s.trim() === version);
+	if (idx === -1) return null;
+	const lines = [];
+	for (const raw of sections[idx + 1].split("\n")) {
+		const line = raw.trimEnd();
+		if (/^\s+\S/.test(line) && lines.length && lines[lines.length - 1] !== "") {
+			lines[lines.length - 1] += ` ${line.trim()}`; // wrapped continuation
+		} else {
+			lines.push(line.trim() === "" ? "" : line);
+		}
+	}
+	return lines.join("\n").trim() || null;
+}
+
 function publish() {
 	const version = pluginVersion();
 	const zip = join(ROOT, "dist", `glidepress-slider-${version}.zip`);
@@ -84,7 +111,11 @@ function publish() {
 	const versions = JSON.parse(kvGet("versions") || "[]").filter(
 		(v) => v.version !== version
 	);
-	versions.push({ version, sha1, time: new Date().toISOString() });
+	const notes = releaseNotes(version);
+	if (!notes) {
+		console.warn(`No readme.txt changelog section for ${version} — publishing without notes.`);
+	}
+	versions.push({ version, sha1, time: new Date().toISOString(), ...(notes ? { notes } : {}) });
 	versions.sort((a, b) =>
 		a.version.localeCompare(b.version, undefined, { numeric: true })
 	);
