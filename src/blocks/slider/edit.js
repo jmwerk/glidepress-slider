@@ -67,6 +67,12 @@ const PER_VIEW_ATTRIBUTE = {
 	Desktop: 'slidesPerViewDesktop',
 };
 
+const PER_GROUP_ATTRIBUTE = {
+	Mobile: 'slidesPerGroupMobile',
+	Tablet: 'slidesPerGroupTablet',
+	Desktop: 'slidesPerGroupDesktop',
+};
+
 const SPACE_BETWEEN_ATTRIBUTE = {
 	Mobile: 'spaceBetweenMobile',
 	Tablet: 'spaceBetweenTablet',
@@ -247,6 +253,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		slidesPerViewMobile,
 		slidesPerViewTablet,
 		slidesPerViewDesktop,
+		slidesPerGroupMobile,
+		slidesPerGroupTablet,
+		slidesPerGroupDesktop,
 		spaceBetweenMobile,
 		spaceBetweenTablet,
 		spaceBetweenDesktop,
@@ -286,11 +295,28 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		Tablet: slidesPerViewTablet,
 		Desktop: slidesPerViewDesktop,
 	};
+	const perGroupByDevice = {
+		Mobile: slidesPerGroupMobile,
+		Tablet: slidesPerGroupTablet,
+		Desktop: slidesPerGroupDesktop,
+	};
 	const gapByDevice = {
 		Mobile: spaceBetweenMobile,
 		Tablet: spaceBetweenTablet,
 		Desktop: spaceBetweenDesktop,
 	};
+
+	const selectedPerView = perViewByDevice[ responsiveDevice ];
+
+	// Lowering slides per view drags the group down with it: advancing by more
+	// than a screenful would step over slides nobody ever sees.
+	const onPerViewChange = ( val ) =>
+		setAttributes( {
+			[ PER_VIEW_ATTRIBUTE[ responsiveDevice ] ]: val,
+			...( perGroupByDevice[ responsiveDevice ] > val && {
+				[ PER_GROUP_ATTRIBUTE[ responsiveDevice ] ]: val,
+			} ),
+		} );
 
 	// Non-slide effects always render one slide per view on the frontend.
 	const perView = isSlideEffect
@@ -904,15 +930,36 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								) }
 							/>
 						}
-						value={ perViewByDevice[ responsiveDevice ] }
-						onChange={ ( val ) =>
-							setAttributes( {
-								[ PER_VIEW_ATTRIBUTE[ responsiveDevice ] ]: val,
-							} )
-						}
+						value={ selectedPerView }
+						onChange={ onPerViewChange }
 						min={ 1 }
 						max={ 6 }
 						disabled={ ! isSlideEffect }
+					/>
+					<RangeControl
+						__nextHasNoMarginBottom
+						label={
+							<HintLabel
+								text={ __(
+									'Slides to advance',
+									'glidepress-slider'
+								) }
+								hint={ __(
+									'How many slides each arrow, swipe or keyboard step moves. Never more than are on screen, so it needs more than one slide per view.',
+									'glidepress-slider'
+								) }
+							/>
+						}
+						value={ perGroupByDevice[ responsiveDevice ] }
+						onChange={ ( val ) =>
+							setAttributes( {
+								[ PER_GROUP_ATTRIBUTE[ responsiveDevice ] ]:
+									val,
+							} )
+						}
+						min={ 1 }
+						max={ Math.max( selectedPerView, 1 ) }
+						disabled={ ! isSlideEffect || selectedPerView < 2 }
 					/>
 					<RangeControl
 						__nextHasNoMarginBottom

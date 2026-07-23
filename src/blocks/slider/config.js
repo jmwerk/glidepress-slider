@@ -124,6 +124,11 @@ export function sanitizeSwiperConfig( raw ) {
 		isSlideEffect ? toNumber( value, { min: 1, max: 6, fallback: 1 } ) : 1;
 	const spaceBetween = ( value ) =>
 		toNumber( value, { min: 0, max: 100, fallback: 0 } );
+	// Advancing by more than a viewport would step over slides the visitor
+	// never sees, so the group is capped at that breakpoint's slides per view
+	// — which also pins it to 1 for the single-slide effects.
+	const slidesPerGroup = ( value, perView ) =>
+		Math.min( perView, toNumber( value, { min: 1, max: 6, fallback: 1 } ) );
 
 	const breakpoints = {};
 	for ( const width of [ 768, 1024 ] ) {
@@ -132,11 +137,16 @@ export function sanitizeSwiperConfig( raw ) {
 				? raw.breakpoints[ width ]
 				: undefined;
 
+		const perView = slidesPerView( source?.slidesPerView );
+
 		breakpoints[ width ] = {
-			slidesPerView: slidesPerView( source?.slidesPerView ),
+			slidesPerView: perView,
+			slidesPerGroup: slidesPerGroup( source?.slidesPerGroup, perView ),
 			spaceBetween: spaceBetween( source?.spaceBetween ),
 		};
 	}
+
+	const basePerView = slidesPerView( raw.slidesPerView );
 
 	const config = {
 		effect,
@@ -144,7 +154,8 @@ export function sanitizeSwiperConfig( raw ) {
 		loop: toBool( raw.loop ),
 		autoHeight: toBool( raw.autoHeight, true ),
 		allowTouchMove: toBool( raw.allowTouchMove, true ),
-		slidesPerView: slidesPerView( raw.slidesPerView ),
+		slidesPerView: basePerView,
+		slidesPerGroup: slidesPerGroup( raw.slidesPerGroup, basePerView ),
 		spaceBetween: spaceBetween( raw.spaceBetween ),
 		keyboard: {
 			enabled: toBool( raw.keyboard?.enabled, true ),

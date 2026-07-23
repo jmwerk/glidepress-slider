@@ -314,8 +314,73 @@ describe( 'sanitizeSwiperConfig', () => {
 				sanitizeSwiperConfig( { breakpoints: 'nope' } ).breakpoints[
 					768
 				]
-			).toEqual( { slidesPerView: 1, spaceBetween: 0 } );
+			).toEqual( {
+				slidesPerView: 1,
+				slidesPerGroup: 1,
+				spaceBetween: 0,
+			} );
 		} );
+	} );
+
+	describe( 'slidesPerGroup', () => {
+		it( 'defaults to advancing one slide at a time', () => {
+			const config = sanitizeSwiperConfig( { slidesPerView: 3 } );
+
+			expect( config.slidesPerGroup ).toBe( 1 );
+			expect( config.breakpoints[ 1024 ].slidesPerGroup ).toBe( 1 );
+		} );
+
+		it( 'honours a group within slidesPerView', () => {
+			const config = sanitizeSwiperConfig( {
+				slidesPerView: 3,
+				slidesPerGroup: 3,
+				breakpoints: { 1024: { slidesPerView: 4, slidesPerGroup: 2 } },
+			} );
+
+			expect( config.slidesPerGroup ).toBe( 3 );
+			expect( config.breakpoints[ 1024 ].slidesPerGroup ).toBe( 2 );
+		} );
+
+		it( 'caps the group at that tier’s slidesPerView', () => {
+			const config = sanitizeSwiperConfig( {
+				slidesPerView: 2,
+				slidesPerGroup: 6,
+				breakpoints: { 768: { slidesPerView: 3, slidesPerGroup: 99 } },
+			} );
+
+			expect( config.slidesPerGroup ).toBe( 2 );
+			expect( config.breakpoints[ 768 ].slidesPerGroup ).toBe( 3 );
+		} );
+
+		it( 'clamps a below-range or non-numeric group to 1', () => {
+			expect(
+				sanitizeSwiperConfig( { slidesPerView: 4, slidesPerGroup: 0 } )
+					.slidesPerGroup
+			).toBe( 1 );
+			expect(
+				sanitizeSwiperConfig( {
+					slidesPerView: 4,
+					slidesPerGroup: 'two',
+				} ).slidesPerGroup
+			).toBe( 1 );
+		} );
+
+		it.each( [ 'fade', 'flip', 'creative' ] )(
+			'pins the group to 1 for the %s effect',
+			( effect ) => {
+				const config = sanitizeSwiperConfig( {
+					effect,
+					slidesPerView: 4,
+					slidesPerGroup: 4,
+					breakpoints: {
+						1024: { slidesPerView: 4, slidesPerGroup: 4 },
+					},
+				} );
+
+				expect( config.slidesPerGroup ).toBe( 1 );
+				expect( config.breakpoints[ 1024 ].slidesPerGroup ).toBe( 1 );
+			}
+		);
 	} );
 } );
 

@@ -131,6 +131,12 @@ of passing parsed JSON to Swiper directly.
   bottom edge of the slider.
 - Pagination placement control — keep the bullets or fraction overlaid on the
   slides (the default) or render them in normal flow below.
+- "Slides to advance" control in the Responsive panel — when a breakpoint shows
+  more than one slide at a time, the arrows, swipe and keyboard can move a full
+  group of slides per step rather than one. Set per breakpoint and capped at
+  that breakpoint's slides per view, so a step can never jump over a slide the
+  visitor has not seen. It defaults to one at a time, so existing sliders
+  behave exactly as before.
 - "Drag and swipe" toggle (on by default) in the Navigation panel to turn off
   mouse-drag and touch-swipe navigation, leaving the arrows, pagination and
   keyboard as the only controls.

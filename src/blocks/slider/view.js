@@ -363,21 +363,28 @@ function initSlider( sliderEl ) {
 
 		const slideCount =
 			swiperEl.querySelectorAll( '.swiper-slide' ).length;
-		const clamp = ( perView ) =>
+		const clamp = ( perView, perGroup ) =>
 			Math.max(
 				0,
-				Math.min( requestedLoopBuffer, slideCount - perView - 1 )
+				Math.min(
+					requestedLoopBuffer,
+					slideCount - perView - perGroup
+				)
 			);
 
 		for ( const breakpoint of Object.values(
 			config.breakpoints ?? {}
 		) ) {
 			breakpoint.loopAdditionalSlides = clamp(
-				breakpoint.slidesPerView
+				breakpoint.slidesPerView,
+				breakpoint.slidesPerGroup
 			);
 		}
 
-		config.loopAdditionalSlides = clamp( config.slidesPerView );
+		config.loopAdditionalSlides = clamp(
+			config.slidesPerView,
+			config.slidesPerGroup
+		);
 	};
 
 	const create = () => {

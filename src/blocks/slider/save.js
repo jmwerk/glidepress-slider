@@ -22,6 +22,9 @@ export default function Save( { attributes } ) {
 		slidesPerViewMobile,
 		slidesPerViewTablet,
 		slidesPerViewDesktop,
+		slidesPerGroupMobile,
+		slidesPerGroupTablet,
+		slidesPerGroupDesktop,
 		spaceBetweenMobile,
 		spaceBetweenTablet,
 		spaceBetweenDesktop,
@@ -39,11 +42,29 @@ export default function Save( { attributes } ) {
 	const isSlideEffect = safeEffect === 'slide';
 	const safePaginationType = toPaginationType( paginationType );
 
+	// How many slides one arrow, swipe or keyboard step advances, per tier.
+	// Capped at that tier's slides per view so a step can never skip past a
+	// slide the visitor has not seen; the single-slide effects pin it to 1.
+	const group = ( perGroup, perView ) =>
+		isSlideEffect ? Math.min( perGroup, perView ) : 1;
+	const groups = {
+		mobile: group( slidesPerGroupMobile, slidesPerViewMobile ),
+		tablet: group( slidesPerGroupTablet, slidesPerViewTablet ),
+		desktop: group( slidesPerGroupDesktop, slidesPerViewDesktop ),
+	};
+	// Emitted at every tier or none. Swiper merges a breakpoint's params over
+	// the base, so a tier still stepping one at a time has to say so once any
+	// other tier steps further, or it inherits the wider group. Staying silent
+	// when no tier groups keeps pre-2.4 saves byte-identical, so the added
+	// attributes need no deprecation; a missing key defaults back to 1.
+	const grouped = Object.values( groups ).some( ( value ) => value > 1 );
+
 	const swiperConfig = {
 		effect: safeEffect,
 		speed,
 		loop,
 		slidesPerView: slidesPerViewMobile,
+		...( grouped && { slidesPerGroup: groups.mobile } ),
 		spaceBetween: spaceBetweenMobile,
 		autoHeight: ! equalHeight,
 		keyboard: { enabled: keyboard, onlyInViewport: true },
@@ -61,10 +82,12 @@ export default function Save( { attributes } ) {
 		breakpoints: {
 			768: {
 				slidesPerView: isSlideEffect ? slidesPerViewTablet : 1,
+				...( grouped && { slidesPerGroup: groups.tablet } ),
 				spaceBetween: spaceBetweenTablet,
 			},
 			1024: {
 				slidesPerView: isSlideEffect ? slidesPerViewDesktop : 1,
+				...( grouped && { slidesPerGroup: groups.desktop } ),
 				spaceBetween: spaceBetweenDesktop,
 			},
 		},

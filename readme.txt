@@ -72,6 +72,11 @@ The slides render as ordinary stacked content. Navigation requires JavaScript.
   on the slides (default) or render them below in normal flow. Both options
   default to the previous behaviour, so existing sliders render unchanged and
   need no re-save.
+* Added: a "Slides to advance" control in the Responsive panel — with more than
+  one slide per view, each arrow, swipe or keyboard step can move a whole group
+  of slides instead of one, set per breakpoint. It is capped at that
+  breakpoint's slides per view, so a step never skips past an unseen slide, and
+  defaults to one at a time, leaving existing sliders unchanged.
 * Added: a "Drag and swipe" toggle (on by default) to turn off mouse-drag and
   touch-swipe navigation, leaving the arrows, pagination and keyboard.
 * Changed: every slider setting now has a hover/focus info tooltip instead of
