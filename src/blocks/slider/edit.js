@@ -18,7 +18,7 @@ import {
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 	/* eslint-enable @wordpress/no-unsafe-wp-apis */
 } from '@wordpress/components';
-import { useMemo } from '@wordpress/element';
+import { useMemo, useState } from '@wordpress/element';
 import { useSelect } from '@wordpress/data';
 
 const ALLOWED_BLOCKS = [ 'glidepress/slide' ];
@@ -46,6 +46,32 @@ const PAGINATION_PLACEMENT_OPTIONS = [
 	{ label: __( 'Over slides', 'glidepress-slider' ), value: 'overlay' },
 	{ label: __( 'Below slides', 'glidepress-slider' ), value: 'below' },
 ];
+
+const RESPONSIVE_DEVICE_OPTIONS = [
+	{ label: __( 'Mobile', 'glidepress-slider' ), value: 'Mobile' },
+	{ label: __( 'Tablet', 'glidepress-slider' ), value: 'Tablet' },
+	{ label: __( 'Desktop', 'glidepress-slider' ), value: 'Desktop' },
+];
+
+// The breakpoint each device covers, shown under the switcher so the two
+// controls below it always say which screens they affect.
+const DEVICE_RANGE_HELP = {
+	Mobile: __( 'Applies below 768px.', 'glidepress-slider' ),
+	Tablet: __( 'Applies from 768px to 1023px.', 'glidepress-slider' ),
+	Desktop: __( 'Applies at 1024px and up.', 'glidepress-slider' ),
+};
+
+const PER_VIEW_ATTRIBUTE = {
+	Mobile: 'slidesPerViewMobile',
+	Tablet: 'slidesPerViewTablet',
+	Desktop: 'slidesPerViewDesktop',
+};
+
+const SPACE_BETWEEN_ATTRIBUTE = {
+	Mobile: 'spaceBetweenMobile',
+	Tablet: 'spaceBetweenTablet',
+	Desktop: 'spaceBetweenDesktop',
+};
 
 const ARROW_PATHS = {
 	prev: 'M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z',
@@ -248,6 +274,12 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		( select ) => select( 'core/editor' )?.getDeviceType?.() ?? 'Desktop',
 		[]
 	);
+
+	// Which device the Responsive panel is editing. Seeded once from the
+	// editor's preview as a convenience, then wholly inspector-local: it
+	// never dispatches setDeviceType, so switching it leaves the canvas
+	// preview alone (and it does not follow later preview changes either).
+	const [ responsiveDevice, setResponsiveDevice ] = useState( deviceType );
 
 	const perViewByDevice = {
 		Mobile: slidesPerViewMobile,
@@ -830,12 +862,33 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					title={ __( 'Responsive', 'glidepress-slider' ) }
 					initialOpen={ false }
 				>
-					{ /* Mobile */ }
-					<p
-						className="components-base-control__label"
-						style={ { fontWeight: 600 } }
+					<ToggleGroupControl
+						__nextHasNoMarginBottom
+						isBlock
+						label={
+							<HintLabel
+								text={ __( 'Device', 'glidepress-slider' ) }
+								hint={ __(
+									'Choose which breakpoint the settings below apply to. This does not change the editor’s device preview.',
+									'glidepress-slider'
+								) }
+							/>
+						}
+						value={ responsiveDevice }
+						onChange={ setResponsiveDevice }
 					>
-						{ __( 'Mobile (< 768px)', 'glidepress-slider' ) }
+						{ RESPONSIVE_DEVICE_OPTIONS.map( ( option ) => (
+							<ToggleGroupControlOption
+								key={ option.value }
+								value={ option.value }
+								label={ option.label }
+							/>
+						) ) }
+					</ToggleGroupControl>
+					{ /* Visible rather than a tooltip: it reflects the current
+					     selection, so it has to change with it. */ }
+					<p className="components-base-control__help">
+						{ DEVICE_RANGE_HELP[ responsiveDevice ] }
 					</p>
 					<RangeControl
 						__nextHasNoMarginBottom
@@ -846,14 +899,16 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									'glidepress-slider'
 								) }
 								hint={ __(
-									'How many slides are visible at once below 768px. Slide effect only.',
+									'How many slides are visible at once on the selected device. Slide effect only.',
 									'glidepress-slider'
 								) }
 							/>
 						}
-						value={ slidesPerViewMobile }
+						value={ perViewByDevice[ responsiveDevice ] }
 						onChange={ ( val ) =>
-							setAttributes( { slidesPerViewMobile: val } )
+							setAttributes( {
+								[ PER_VIEW_ATTRIBUTE[ responsiveDevice ] ]: val,
+							} )
 						}
 						min={ 1 }
 						max={ 6 }
@@ -868,116 +923,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									'glidepress-slider'
 								) }
 								hint={ __(
-									'Gap between slides below 768px.',
+									'Gap between slides on the selected device.',
 									'glidepress-slider'
 								) }
 							/>
 						}
-						value={ spaceBetweenMobile }
+						value={ gapByDevice[ responsiveDevice ] }
 						onChange={ ( val ) =>
-							setAttributes( { spaceBetweenMobile: val } )
-						}
-						min={ 0 }
-						max={ 100 }
-					/>
-
-					{ /* Tablet */ }
-					<p
-						className="components-base-control__label"
-						style={ { fontWeight: 600, marginTop: '16px' } }
-					>
-						{ __( 'Tablet (768px – 1023px)', 'glidepress-slider' ) }
-					</p>
-					<RangeControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __(
-									'Slides per view',
-									'glidepress-slider'
-								) }
-								hint={ __(
-									'How many slides are visible at once from 768px to 1023px. Slide effect only.',
-									'glidepress-slider'
-								) }
-							/>
-						}
-						value={ slidesPerViewTablet }
-						onChange={ ( val ) =>
-							setAttributes( { slidesPerViewTablet: val } )
-						}
-						min={ 1 }
-						max={ 6 }
-						disabled={ ! isSlideEffect }
-					/>
-					<RangeControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __(
-									'Space between (px)',
-									'glidepress-slider'
-								) }
-								hint={ __(
-									'Gap between slides from 768px to 1023px.',
-									'glidepress-slider'
-								) }
-							/>
-						}
-						value={ spaceBetweenTablet }
-						onChange={ ( val ) =>
-							setAttributes( { spaceBetweenTablet: val } )
-						}
-						min={ 0 }
-						max={ 100 }
-					/>
-
-					{ /* Desktop */ }
-					<p
-						className="components-base-control__label"
-						style={ { fontWeight: 600, marginTop: '16px' } }
-					>
-						{ __( 'Desktop (≥ 1024px)', 'glidepress-slider' ) }
-					</p>
-					<RangeControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __(
-									'Slides per view',
-									'glidepress-slider'
-								) }
-								hint={ __(
-									'How many slides are visible at once at 1024px and up. Slide effect only.',
-									'glidepress-slider'
-								) }
-							/>
-						}
-						value={ slidesPerViewDesktop }
-						onChange={ ( val ) =>
-							setAttributes( { slidesPerViewDesktop: val } )
-						}
-						min={ 1 }
-						max={ 6 }
-						disabled={ ! isSlideEffect }
-					/>
-					<RangeControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __(
-									'Space between (px)',
-									'glidepress-slider'
-								) }
-								hint={ __(
-									'Gap between slides at 1024px and up.',
-									'glidepress-slider'
-								) }
-							/>
-						}
-						value={ spaceBetweenDesktop }
-						onChange={ ( val ) =>
-							setAttributes( { spaceBetweenDesktop: val } )
+							setAttributes( {
+								[ SPACE_BETWEEN_ATTRIBUTE[
+									responsiveDevice
+								] ]: val,
+							} )
 						}
 						min={ 0 }
 						max={ 100 }

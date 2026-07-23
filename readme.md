@@ -143,6 +143,12 @@ render unchanged and need no re-save.
 - Every slider setting now carries a hover/focus info tooltip in place of the
   help text that used to sit beneath a handful of controls, keeping the panels
   compact while explaining each option.
+- The Responsive panel is now a single Mobile / Tablet / Desktop switcher above
+  one "Slides per view" and one "Space between" control, replacing the three
+  stacked sections; the selected device's breakpoint range is shown beneath the
+  switcher. The switcher only chooses which breakpoint the two controls edit —
+  it does not change the editor's device preview, which still drives the canvas
+  per-view mirror. No stored settings changed, so sliders need no re-save.
 
 ### 2.3.0
 

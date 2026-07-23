@@ -76,6 +76,12 @@ The slides render as ordinary stacked content. Navigation requires JavaScript.
   touch-swipe navigation, leaving the arrows, pagination and keyboard.
 * Changed: every slider setting now has a hover/focus info tooltip instead of
   help text beneath the control, keeping the settings panels compact.
+* Changed: the Responsive panel is now a single Mobile / Tablet / Desktop
+  switcher above one "Slides per view" and one "Space between" control, in
+  place of the three stacked sections, with the selected breakpoint range
+  shown beneath the switcher. The switcher only chooses which breakpoint you
+  are editing; it does not change the editor's device preview. The stored
+  settings are unchanged, so sliders need no re-save.
 
 = 2.3.0 =
 * Added: a visible pause/play button on autoplaying sliders for WCAG 2.2.2
