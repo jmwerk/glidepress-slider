@@ -138,7 +138,10 @@ if (dryRun) {
 git(["add", "glidepress-slider.php", "readme.txt", "package.json", "package-lock.json",
 	"src/blocks/slider/block.json", "src/blocks/slide/block.json"]);
 git(["commit", "-m", `chore(release): bump version to ${next}`], { capture: false });
-git(["tag", `v${next}`]);
+// Annotated, not lightweight: `git push --follow-tags` below only pushes
+// annotated tags, so a lightweight tag would be left behind and the release
+// workflow (triggered by the pushed tag) would never run.
+git(["tag", "-a", `v${next}`, "-m", `v${next}`]);
 
 if (noPush) {
 	console.log(`\nTagged v${next}. Push when ready:\n  git push origin main --follow-tags`);
