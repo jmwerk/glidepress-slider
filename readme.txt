@@ -57,7 +57,7 @@ The slides render as ordinary stacked content. Navigation requires JavaScript.
 
 == Changelog ==
 
-= 2.2.0-beta.1 =
+= 2.2.0-beta.2 =
 * Added: a "Slide height" control on the Slide block accepting any CSS unit
   (px, %, em, rem, vh, vw) — set 100vh for a full-screen slide. An explicit
   height overrides the background-image match.
