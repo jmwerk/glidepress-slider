@@ -153,10 +153,12 @@
 				height: 100%;
 			}
 
-			// A slide distributing its content evenly needs natural child
-			// heights — full-height children would leave no free space for
-			// space-evenly to hand out. The stretched slide height is kept,
-			// so the content distributes across the full equalised height.
+			// A slide distributing its content vertically needs natural
+			// child heights — full-height children would leave no free
+			// space for the distribution to hand out. The stretched slide
+			// height is kept, so the content distributes across the full
+			// equalised height.
+			&.glidepress-slide--space-between > *,
 			&.glidepress-slide--space-evenly > * {
 				height: auto;
 			}

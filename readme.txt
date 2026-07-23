@@ -63,9 +63,10 @@ The slides render as ordinary stacked content. Navigation requires JavaScript.
   height overrides the background-image match.
 * Added: a "Match background image height" toggle on the Slide block — the slide
   adopts the background image's aspect ratio so the entire image is visible.
-* Added: a "Space content evenly" toggle on the Slide block that distributes the
-  slide's blocks evenly from top to bottom, including across the full height of
-  equal-height slides.
+* Added: a "Vertical spacing" control on the Slide block — "Between" pins the
+  first block to the very top and the last to the very bottom with equal gaps
+  between; "Evenly" adds equal gaps above and below as well. Both distribute
+  across the full height of equal-height slides.
 
 = 2.1.1 =
 * feat(build): add private Composer repo tooling and automated releases

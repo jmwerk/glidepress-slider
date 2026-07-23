@@ -9,7 +9,13 @@ export default function Save( { attributes } ) {
 		matchBackgroundHeight,
 		backgroundAspectRatio,
 		spaceContentEvenly,
+		contentSpacing,
 	} = attributes;
+
+	// spaceContentEvenly is the 2.2.0-beta.1 boolean this control shipped
+	// as; reading it as 'evenly' keeps blocks saved with the beta valid.
+	const distribution =
+		contentSpacing || ( spaceContentEvenly ? 'evenly' : '' );
 
 	// The ratio was measured in the editor (see edit.js) — the frontend
 	// can't measure a background image before first paint. Only emitted
@@ -36,7 +42,7 @@ export default function Save( { attributes } ) {
 		className: [
 			'swiper-slide',
 			matchesBackground && 'glidepress-slide--match-bg',
-			spaceContentEvenly && 'glidepress-slide--space-evenly',
+			distribution && `glidepress-slide--space-${ distribution }`,
 			hideOnMobile && 'glidepress-slide--hide-mobile',
 			hideOnTablet && 'glidepress-slide--hide-tablet',
 			hideOnDesktop && 'glidepress-slide--hide-desktop',

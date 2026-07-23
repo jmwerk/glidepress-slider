@@ -29,17 +29,27 @@
 	aspect-ratio: var(--glidepress-slide-ratio, auto);
 }
 
-// Even vertical distribution of the slide's direct child blocks. The
-// doubled generated-class selector outweighs the layout support's
-// .wp-container gap rules (margin-block-start on siblings) — leftover
-// margins would make the between-gaps larger than the edge gaps, so the
-// distribution is left as the only source of spacing.
+// Vertical distribution of the slide's direct child blocks. "Between" pins
+// the first block flush to the top and the last flush to the bottom with
+// equal gaps between; "evenly" adds equal gaps above and below as well. The
+// doubled-class selector below outweighs the layout support's .wp-container
+// gap rules (margin-block-start on siblings) — leftover margins would
+// unbalance the distribution, so it is left as the only source of spacing.
+.glidepress-slide--space-between,
 .glidepress-slide--space-evenly {
 	display: flex;
 	flex-direction: column;
+}
+
+.glidepress-slide--space-between {
+	justify-content: space-between;
+}
+
+.glidepress-slide--space-evenly {
 	justify-content: space-evenly;
 }
 
+.wp-block-glidepress-slide.glidepress-slide--space-between > *,
 .wp-block-glidepress-slide.glidepress-slide--space-evenly > * {
 	margin-block: 0;
 }

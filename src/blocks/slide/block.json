@@ -26,6 +26,10 @@
 			"type": "boolean",
 			"default": false
 		},
+		"contentSpacing": {
+			"type": "string",
+			"default": ""
+		},
 		"hideOnMobile": {
 			"type": "boolean",
 			"default": false

@@ -7,8 +7,11 @@ import {
 import {
 	PanelBody,
 	ToggleControl,
-	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- no stable unit input exists; this is the same control core's min-height support uses.
+	/* eslint-disable @wordpress/no-unsafe-wp-apis -- no stable equivalents exist; core's own dimension tools use these controls. */
+	__experimentalToggleGroupControl as ToggleGroupControl,
+	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 	__experimentalUnitControl as UnitControl,
+	/* eslint-enable @wordpress/no-unsafe-wp-apis */
 } from '@wordpress/components';
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
@@ -42,7 +45,13 @@ export default function Edit( { attributes, setAttributes } ) {
 		matchBackgroundHeight,
 		backgroundAspectRatio,
 		spaceContentEvenly,
+		contentSpacing,
 	} = attributes;
+
+	// spaceContentEvenly is the 2.2.0-beta.1 boolean this control shipped
+	// as; reading it as 'evenly' keeps blocks saved with the beta valid.
+	const distribution =
+		contentSpacing || ( spaceContentEvenly ? 'evenly' : '' );
 
 	// Set via the block's Background support (Styles → Background).
 	const backgroundImage = attributes.style?.background?.backgroundImage;
@@ -107,13 +116,64 @@ export default function Edit( { attributes, setAttributes } ) {
 		wrapperStyle.height = slideHeight;
 	}
 
-	let matchHelp = __(
-		'Set a background image first (Styles → Background).',
+	// The two height attributes are mutually exclusive in the UI (a fixed
+	// height would silently win over the ratio otherwise), presented as one
+	// three-way mode. A fixed height with the field cleared falls back to
+	// Auto, so 'fixed' is seeded with a value when selected.
+	let heightMode = 'auto';
+	if ( slideHeight ) {
+		heightMode = 'fixed';
+	} else if ( matchBackgroundHeight ) {
+		heightMode = 'match';
+	}
+
+	const onHeightModeChange = ( mode ) => {
+		if ( mode === 'fixed' ) {
+			setAttributes( {
+				matchBackgroundHeight: false,
+				slideHeight: slideHeight || '480px',
+			} );
+			return;
+		}
+		setAttributes( {
+			matchBackgroundHeight: mode === 'match',
+			slideHeight: '',
+		} );
+	};
+
+	let heightHelp = __(
+		'Height follows the slide’s content.',
 		'glidepress-slider'
 	);
-	if ( imageUrl ) {
-		matchHelp = __(
-			'Size the slide to the image’s aspect ratio so the whole image is visible.',
+	if ( heightMode === 'fixed' ) {
+		heightHelp = __(
+			'Any CSS unit — 100vh fills the screen.',
+			'glidepress-slider'
+		);
+	} else if ( heightMode === 'match' && imageUrl ) {
+		heightHelp = __(
+			'The slide adopts the background image’s aspect ratio so the whole image is visible.',
+			'glidepress-slider'
+		);
+	} else if ( heightMode === 'match' ) {
+		heightHelp = __(
+			'Set a background image first (Styles → Background).',
+			'glidepress-slider'
+		);
+	}
+
+	let spacingHelp = __(
+		'Blocks stack from the top with their usual spacing.',
+		'glidepress-slider'
+	);
+	if ( distribution === 'between' ) {
+		spacingHelp = __(
+			'First block pinned to the very top, last to the very bottom, equal gaps between.',
+			'glidepress-slider'
+		);
+	} else if ( distribution === 'evenly' ) {
+		spacingHelp = __(
+			'Equal gaps above, between and below the blocks.',
 			'glidepress-slider'
 		);
 	}
@@ -137,7 +197,7 @@ export default function Edit( { attributes, setAttributes } ) {
 			'glidepress-slide',
 			'swiper-slide',
 			matchesBackground && 'glidepress-slide--match-bg',
-			spaceContentEvenly && 'glidepress-slide--space-evenly',
+			distribution && `glidepress-slide--space-${ distribution }`,
 			hiddenByDevice[ deviceType ] && 'glidepress-slide--editor-hidden',
 		]
 			.filter( Boolean )
@@ -155,51 +215,74 @@ export default function Edit( { attributes, setAttributes } ) {
 					title={ __( 'Slide layout', 'glidepress-slider' ) }
 					initialOpen
 				>
-					<UnitControl
-						__next40pxDefaultSize
-						label={ __( 'Slide height', 'glidepress-slider' ) }
-						value={ slideHeight }
-						units={ HEIGHT_UNITS }
-						min={ 0 }
-						onChange={ ( val ) =>
-							setAttributes( { slideHeight: val ?? '' } )
-						}
-					/>
-					{ /* UnitControl has no help prop; mirror BaseControl's. */ }
+					<ToggleGroupControl
+						__nextHasNoMarginBottom
+						isBlock
+						label={ __( 'Height', 'glidepress-slider' ) }
+						value={ heightMode }
+						onChange={ onHeightModeChange }
+					>
+						<ToggleGroupControlOption
+							value="auto"
+							label={ __( 'Auto', 'glidepress-slider' ) }
+						/>
+						<ToggleGroupControlOption
+							value="fixed"
+							label={ __( 'Fixed', 'glidepress-slider' ) }
+						/>
+						<ToggleGroupControlOption
+							value="match"
+							label={ __( 'Match image', 'glidepress-slider' ) }
+						/>
+					</ToggleGroupControl>
+					{ heightMode === 'fixed' && (
+						<UnitControl
+							__next40pxDefaultSize
+							label={ __( 'Slide height', 'glidepress-slider' ) }
+							hideLabelFromVision
+							value={ slideHeight }
+							units={ HEIGHT_UNITS }
+							min={ 0 }
+							onChange={ ( val ) =>
+								setAttributes( { slideHeight: val ?? '' } )
+							}
+						/>
+					) }
+					{ /* Neither control has a help prop; mirror BaseControl's. */ }
 					<p className="components-base-control__help">
-						{ __(
-							'Fixed height in any unit — 100vh fills the screen. Leave empty for automatic height. Overrides the background-image match below.',
-							'glidepress-slider'
-						) }
+						{ heightHelp }
 					</p>
-					<ToggleControl
+					<ToggleGroupControl
 						__nextHasNoMarginBottom
+						isBlock
 						label={ __(
-							'Match background image height',
+							'Vertical spacing',
 							'glidepress-slider'
 						) }
-						checked={ matchBackgroundHeight }
-						disabled={ ! imageUrl }
-						onChange={ ( val ) =>
-							setAttributes( { matchBackgroundHeight: val } )
+						value={ distribution || 'none' }
+						onChange={ ( mode ) =>
+							setAttributes( {
+								contentSpacing: mode === 'none' ? '' : mode,
+								spaceContentEvenly: false,
+							} )
 						}
-						help={ matchHelp }
-					/>
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={ __(
-							'Space content evenly',
-							'glidepress-slider'
-						) }
-						checked={ spaceContentEvenly }
-						onChange={ ( val ) =>
-							setAttributes( { spaceContentEvenly: val } )
-						}
-						help={ __(
-							'Distribute the slide’s blocks evenly from top to bottom.',
-							'glidepress-slider'
-						) }
-					/>
+					>
+						<ToggleGroupControlOption
+							value="none"
+							label={ __( 'Normal', 'glidepress-slider' ) }
+						/>
+						<ToggleGroupControlOption
+							value="between"
+							label={ __( 'Between', 'glidepress-slider' ) }
+						/>
+						<ToggleGroupControlOption
+							value="evenly"
+							label={ __( 'Evenly', 'glidepress-slider' ) }
+						/>
+					</ToggleGroupControl>
+					<p className="components-base-control__help">
+						{ spacingHelp }
+					</p>
 				</PanelBody>
 				<PanelBody
 					title={ __( 'Responsive visibility', 'glidepress-slider' ) }

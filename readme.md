@@ -124,9 +124,10 @@ of passing parsed JSON to Swiper directly.
   background image's intrinsic aspect ratio (measured in the editor and saved with
   the block, so the frontend never waits on the image loading) and shows the whole
   image edge to edge.
-- "Space content evenly" toggle on the Slide block: the slide's blocks are
-  distributed evenly from top to bottom — combined with "Equal height slides" the
-  content spreads across the full equalised height.
+- "Vertical spacing" control on the Slide block: "Between" pins the first block
+  to the very top and the last to the very bottom with equal gaps between;
+  "Evenly" adds equal gaps above and below as well — combined with "Equal height
+  slides" the content spreads across the full equalised height.
 
 ### 2.1.0
 
