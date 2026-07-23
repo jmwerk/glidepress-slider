@@ -15,6 +15,7 @@ node_modules
 src
 bin
 dist
+tools
 webpack.config.js
 package.json
 package-lock.json

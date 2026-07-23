@@ -50,3 +50,9 @@ jobs:
             "dist/glidepress-slider-${GITHUB_REF_NAME#v}.zip" \
             --title "GlidePress Slider $GITHUB_REF_NAME" \
             --generate-notes
+
+      - name: Publish to Composer repo (Cloudflare)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 1838853e7cdda0c96f6efd867351e7f8
+        run: node bin/publish-composer.mjs publish

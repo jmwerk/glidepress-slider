@@ -1,0 +1,121 @@
+#!/usr/bin/env node
+/**
+ * Publish plugin releases to the private Composer repo (Cloudflare Worker + KV).
+ *
+ * Usage:
+ *   node bin/publish-composer.mjs publish        Upload dist/glidepress-slider-<version>.zip
+ *                                                and register the version (run bin/package.sh first)
+ *   node bin/publish-composer.mjs token <label>  Create a new access token
+ *   node bin/publish-composer.mjs list           Show published versions
+ *
+ * Requires wrangler auth: `npx wrangler login` (or CLOUDFLARE_API_TOKEN).
+ */
+
+import { execFileSync } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const NAMESPACE_ID = "aa76fbd3fc1d46949e678aa4ff87512d";
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+function wrangler(args, { capture = false } = {}) {
+	return execFileSync("npx", ["--yes", "wrangler", ...args], {
+		cwd: ROOT,
+		shell: process.platform === "win32",
+		stdio: capture ? ["ignore", "pipe", "inherit"] : "inherit",
+		encoding: "utf8",
+	});
+}
+
+function kvGet(key) {
+	try {
+		return wrangler(
+			["kv", "key", "get", key, `--namespace-id=${NAMESPACE_ID}`, "--remote"],
+			{ capture: true }
+		);
+	} catch {
+		return null; // key does not exist yet
+	}
+}
+
+function kvPutFile(key, filePath) {
+	wrangler([
+		"kv", "key", "put", key,
+		`--path=${filePath}`,
+		`--namespace-id=${NAMESPACE_ID}`,
+		"--remote",
+	]);
+}
+
+function kvPutJson(key, value) {
+	const tmp = mkdtempSync(join(tmpdir(), "gp-composer-"));
+	const file = join(tmp, "value.json");
+	try {
+		writeFileSync(file, JSON.stringify(value));
+		kvPutFile(key, file);
+	} finally {
+		rmSync(tmp, { recursive: true, force: true });
+	}
+}
+
+function pluginVersion() {
+	const header = readFileSync(join(ROOT, "glidepress-slider.php"), "utf8");
+	const match = header.match(/^\s\*\sVersion:\s*(.+)$/m);
+	if (!match) throw new Error("Could not read Version from glidepress-slider.php");
+	return match[1].trim();
+}
+
+function publish() {
+	const version = pluginVersion();
+	const zip = join(ROOT, "dist", `glidepress-slider-${version}.zip`);
+	if (!existsSync(zip)) {
+		console.error(`Missing ${zip} — run bin/package.sh first.`);
+		process.exit(1);
+	}
+
+	const sha1 = createHash("sha1").update(readFileSync(zip)).digest("hex");
+
+	console.log(`Uploading glidepress-slider-${version}.zip (sha1 ${sha1})...`);
+	kvPutFile(`dist:${version}`, zip);
+
+	const versions = JSON.parse(kvGet("versions") || "[]").filter(
+		(v) => v.version !== version
+	);
+	versions.push({ version, sha1, time: new Date().toISOString() });
+	versions.sort((a, b) =>
+		a.version.localeCompare(b.version, undefined, { numeric: true })
+	);
+	kvPutJson("versions", versions);
+
+	console.log(`Published ${version}. Available versions: ${versions.map((v) => v.version).join(", ")}`);
+}
+
+function createToken(label) {
+	if (!label) {
+		console.error("Usage: node bin/publish-composer.mjs token <label>");
+		process.exit(1);
+	}
+	const token = `gp_${randomBytes(24).toString("hex")}`;
+	kvPutJson(`token:${token}`, { label, created: new Date().toISOString() });
+	console.log(`Token for "${label}" (store it now — it is not retrievable later):\n\n  ${token}\n`);
+}
+
+const [, , command, ...args] = process.argv;
+switch (command) {
+	case "publish":
+	case undefined:
+		publish();
+		break;
+	case "token":
+		createToken(args[0]);
+		break;
+	case "list":
+		console.log(kvGet("versions") || "[]");
+		break;
+	default:
+		console.error(`Unknown command: ${command}`);
+		process.exit(1);
+}

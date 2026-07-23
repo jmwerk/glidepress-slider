@@ -11,6 +11,7 @@
   "scripts": {
     "build": "wp-scripts build",
     "plugin-zip": "bash bin/package.sh",
+    "release": "node bin/release.mjs",
     "start": "wp-scripts start",
     "lint:js": "wp-scripts lint-js",
     "lint:css": "wp-scripts lint-style",
