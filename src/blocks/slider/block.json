@@ -51,7 +51,21 @@
 			"type": "boolean",
 			"default": true
 		},
+		"paginationType": {
+			"type": "string",
+			"default": "bullets",
+			"enum": [ "bullets", "fraction", "progressbar" ]
+		},
+		"paginationPlacement": {
+			"type": "string",
+			"default": "overlay",
+			"enum": [ "overlay", "below" ]
+		},
 		"keyboard": {
+			"type": "boolean",
+			"default": true
+		},
+		"draggable": {
 			"type": "boolean",
 			"default": true
 		},

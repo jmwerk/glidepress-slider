@@ -1,6 +1,6 @@
 import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
 
-import { toColor, toEffect, toNumber } from './config';
+import { toColor, toEffect, toNumber, toPaginationType } from './config';
 
 export default function Save( { attributes } ) {
 	const {
@@ -14,8 +14,11 @@ export default function Save( { attributes } ) {
 		autoplayShowPauseButton,
 		arrows,
 		pagination,
+		paginationType,
+		paginationPlacement,
 		overflow,
 		equalHeight,
+		draggable,
 		slidesPerViewMobile,
 		slidesPerViewTablet,
 		slidesPerViewDesktop,
@@ -34,6 +37,7 @@ export default function Save( { attributes } ) {
 
 	const safeEffect = toEffect( effect );
 	const isSlideEffect = safeEffect === 'slide';
+	const safePaginationType = toPaginationType( paginationType );
 
 	const swiperConfig = {
 		effect: safeEffect,
@@ -43,6 +47,17 @@ export default function Save( { attributes } ) {
 		spaceBetween: spaceBetweenMobile,
 		autoHeight: ! equalHeight,
 		keyboard: { enabled: keyboard, onlyInViewport: true },
+		// Swiper drags by default, so only the disabled case is emitted; the
+		// key stays absent for a draggable slider, keeping pre-existing saves
+		// byte-identical. sanitizeSwiperConfig defaults a missing value to true.
+		...( ! draggable && { allowTouchMove: false } ),
+		// Only emitted for a non-default type: omitting it for 'bullets' keeps
+		// the serialized config byte-identical to pre-2.4 saves, so existing
+		// posts validate without a deprecation. view.js/sanitizeSwiperConfig
+		// default a missing value back to 'bullets'.
+		...( safePaginationType !== 'bullets' && {
+			paginationType: safePaginationType,
+		} ),
 		breakpoints: {
 			768: {
 				slidesPerView: isSlideEffect ? slidesPerViewTablet : 1,
@@ -110,6 +125,10 @@ export default function Save( { attributes } ) {
 		`glidepress-slider--${ safeEffect }`,
 		overflow && 'glidepress-slider--overflow',
 		equalHeight && 'glidepress-slider--equal-height',
+		// Only the non-default 'below' emits a class; 'overlay' leaves the class
+		// list untouched so pre-2.4 markup stays byte-identical.
+		paginationPlacement === 'below' &&
+			'glidepress-slider--pagination-below',
 	]
 		.filter( Boolean )
 		.join( ' ' );

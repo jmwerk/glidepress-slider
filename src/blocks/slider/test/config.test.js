@@ -256,6 +256,49 @@ describe( 'sanitizeSwiperConfig', () => {
 		} );
 	} );
 
+	describe( 'allowTouchMove', () => {
+		it( 'defaults to true when absent', () => {
+			expect( sanitizeSwiperConfig( {} ).allowTouchMove ).toBe( true );
+		} );
+
+		it( 'honours an explicit false', () => {
+			expect(
+				sanitizeSwiperConfig( { allowTouchMove: false } ).allowTouchMove
+			).toBe( false );
+		} );
+
+		it( 'coerces a non-boolean back to the default', () => {
+			expect(
+				sanitizeSwiperConfig( { allowTouchMove: 'nope' } ).allowTouchMove
+			).toBe( true );
+		} );
+	} );
+
+	describe( 'paginationType', () => {
+		it( 'defaults to bullets when absent', () => {
+			expect( sanitizeSwiperConfig( {} ).paginationType ).toBe(
+				'bullets'
+			);
+		} );
+
+		it.each( [ 'bullets', 'fraction', 'progressbar' ] )(
+			'honours the known %s type',
+			( type ) => {
+				expect(
+					sanitizeSwiperConfig( { paginationType: type } )
+						.paginationType
+				).toBe( type );
+			}
+		);
+
+		it( 'falls back to bullets for an unknown type', () => {
+			expect(
+				sanitizeSwiperConfig( { paginationType: 'spiral' } )
+					.paginationType
+			).toBe( 'bullets' );
+		} );
+	} );
+
 	describe( 'breakpoints', () => {
 		it( 'always builds both the 768 and 1024 tiers', () => {
 			const config = sanitizeSwiperConfig( {} );

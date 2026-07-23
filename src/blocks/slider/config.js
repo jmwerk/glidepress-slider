@@ -10,6 +10,8 @@
 
 export const EFFECTS = [ 'slide', 'fade', 'flip', 'creative' ];
 
+export const PAGINATION_TYPES = [ 'bullets', 'fraction', 'progressbar' ];
+
 /**
  * Accepts hex, rgb()/rgba(), hsl()/hsla() and custom-property references.
  * Anything else is rejected so an attribute value cannot break out of the
@@ -51,6 +53,14 @@ export function toNumber( value, { min, max, fallback } ) {
  */
 export function toEffect( value ) {
 	return EFFECTS.includes( value ) ? value : 'slide';
+}
+
+/**
+ * @param {*} value
+ * @return {string} A known pagination type; anything else falls back to bullets.
+ */
+export function toPaginationType( value ) {
+	return PAGINATION_TYPES.includes( value ) ? value : 'bullets';
 }
 
 /**
@@ -133,12 +143,14 @@ export function sanitizeSwiperConfig( raw ) {
 		speed: toNumber( raw.speed, { min: 100, max: 2000, fallback: 300 } ),
 		loop: toBool( raw.loop ),
 		autoHeight: toBool( raw.autoHeight, true ),
+		allowTouchMove: toBool( raw.allowTouchMove, true ),
 		slidesPerView: slidesPerView( raw.slidesPerView ),
 		spaceBetween: spaceBetween( raw.spaceBetween ),
 		keyboard: {
 			enabled: toBool( raw.keyboard?.enabled, true ),
 			onlyInViewport: true,
 		},
+		paginationType: toPaginationType( raw.paginationType ),
 		breakpoints,
 	};
 

@@ -1,3 +1,27 @@
+// Inline help affordance appended to Inspector control labels (see HintLabel
+// in edit.js). Rendered in the sidebar, not the canvas, but reachable because
+// the block's editorStyle loads across the whole editor.
+.glidepress-hint {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+
+	// The trigger is a full-size WP Button; shrink it to a small inline glyph
+	// that sits beside the label instead of a stand-alone control.
+	.glidepress-hint__icon.components-button.has-icon {
+		min-width: 20px;
+		width: 20px;
+		height: 20px;
+		padding: 0;
+		color: #757575;
+
+		&:hover:not( :disabled ),
+		&:focus:not( :disabled ) {
+			color: #1e1e1e;
+		}
+	}
+}
+
 .glidepress-slider-editor {
 	position: relative;
 	border: 2px dashed #bde8e7;

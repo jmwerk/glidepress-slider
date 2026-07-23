@@ -114,6 +114,36 @@ of passing parsed JSON to Swiper directly.
 
 ## Changelog
 
+### Unreleased
+
+**Added**
+
+- Block transforms between core/Gallery and GlidePress Slider. Convert a
+  Gallery into a slider — each image becomes its own slide, preserving the
+  image, alt text, caption and link settings — and convert a slider back to a
+  Gallery (the first image in each slide is kept; slides with no image are
+  dropped). Selecting several Image blocks and converting them also builds a
+  slider with one slide per image. Galleries of three or more images default to
+  1 / 2 / 3 slides per view on mobile / tablet / desktop.
+- Pagination type control — choose bullets (the default), a "1 / N" fraction or
+  a progress bar. The Pagination Style preview mirrors the chosen type, and the
+  active/inactive colours apply to all three. The progress bar always hugs the
+  bottom edge of the slider.
+- Pagination placement control — keep the bullets or fraction overlaid on the
+  slides (the default) or render them in normal flow below.
+- "Drag and swipe" toggle (on by default) in the Navigation panel to turn off
+  mouse-drag and touch-swipe navigation, leaving the arrows, pagination and
+  keyboard as the only controls.
+
+Both pagination options default to the previous behaviour, so existing sliders
+render unchanged and need no re-save.
+
+**Changed**
+
+- Every slider setting now carries a hover/focus info tooltip in place of the
+  help text that used to sit beneath a handful of controls, keeping the panels
+  compact while explaining each option.
+
 ### 2.3.0
 
 **Added**

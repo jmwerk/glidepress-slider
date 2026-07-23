@@ -317,10 +317,15 @@ function initSlider( sliderEl ) {
 		...( paginationEl && {
 			pagination: {
 				el: paginationEl,
+				type: userConfig.paginationType,
 				clickable: true,
-				renderBullet( _index, className ) {
-					return `<button type="button" class="${ className }"></button>`;
-				},
+				// Swiper only calls renderBullet for the bullets type; the
+				// fraction/progressbar markup is Swiper's own, styled via CSS.
+				...( userConfig.paginationType === 'bullets' && {
+					renderBullet( _index, className ) {
+						return `<button type="button" class="${ className }"></button>`;
+					},
+				} ),
 			},
 		} ),
 	};

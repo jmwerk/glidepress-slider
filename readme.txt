@@ -57,6 +57,26 @@ The slides render as ordinary stacked content. Navigation requires JavaScript.
 
 == Changelog ==
 
+= Unreleased =
+* Added: block transforms between core/Gallery and GlidePress Slider. Convert a
+  Gallery into a slider — each image becomes its own slide, preserving the
+  image, alt text, caption and link settings — and convert a slider back to a
+  Gallery (the first image in each slide is kept; slides with no image are
+  dropped). Selecting several Image blocks and converting them also builds a
+  slider with one slide per image. Galleries of three or more images default to
+  1 / 2 / 3 slides per view on mobile / tablet / desktop.
+* Added: a pagination type control — bullets (default), a "1 / N" fraction or a
+  progress bar — with the Pagination Style preview mirroring the chosen type.
+  The progress bar always hugs the bottom edge of the slider.
+* Added: a pagination placement control for bullets and fraction — overlay them
+  on the slides (default) or render them below in normal flow. Both options
+  default to the previous behaviour, so existing sliders render unchanged and
+  need no re-save.
+* Added: a "Drag and swipe" toggle (on by default) to turn off mouse-drag and
+  touch-swipe navigation, leaving the arrows, pagination and keyboard.
+* Changed: every slider setting now has a hover/focus info tooltip instead of
+  help text beneath the control, keeping the settings panels compact.
+
 = 2.3.0 =
 * Added: a visible pause/play button on autoplaying sliders for WCAG 2.2.2
   (Pause, Stop, Hide). Toggle it with the new "Show pause button" option in the

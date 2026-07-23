@@ -7,11 +7,16 @@ import {
 } from '@wordpress/block-editor';
 import {
 	BaseControl,
+	Button,
 	PanelBody,
 	ToggleControl,
 	RangeControl,
 	SelectControl,
 	TextControl,
+	/* eslint-disable @wordpress/no-unsafe-wp-apis -- no stable equivalents exist; core's own tools use these controls. */
+	__experimentalToggleGroupControl as ToggleGroupControl,
+	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
+	/* eslint-enable @wordpress/no-unsafe-wp-apis */
 } from '@wordpress/components';
 import { useMemo } from '@wordpress/element';
 import { useSelect } from '@wordpress/data';
@@ -31,10 +36,16 @@ const EFFECT_OPTIONS = [
 	{ label: __( 'Creative', 'glidepress-slider' ), value: 'creative' },
 ];
 
-const OVERFLOW_HELP = __(
-	'Only available with the Slide effect.',
-	'glidepress-slider'
-);
+const PAGINATION_TYPE_OPTIONS = [
+	{ label: __( 'Bullets', 'glidepress-slider' ), value: 'bullets' },
+	{ label: __( 'Fraction', 'glidepress-slider' ), value: 'fraction' },
+	{ label: __( 'Progress', 'glidepress-slider' ), value: 'progressbar' },
+];
+
+const PAGINATION_PLACEMENT_OPTIONS = [
+	{ label: __( 'Over slides', 'glidepress-slider' ), value: 'overlay' },
+	{ label: __( 'Below slides', 'glidepress-slider' ), value: 'below' },
+];
 
 const ARROW_PATHS = {
 	prev: 'M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z',
@@ -106,7 +117,70 @@ function LabeledColorPalette( { label, value, onChange } ) {
 	);
 }
 
-function PaginationPreview( { size, color, colorInactive, count } ) {
+// Mirrors the three frontend pagination types so the sidebar preview matches
+// what publishes: dots, a "1 / N" fraction, or a part-filled progress bar.
+// A control label with a trailing info icon that reveals its explanation on
+// hover or focus, replacing the help text that used to sit beneath each
+// setting. The trigger is a real Button, so it carries its own accessible
+// tooltip and keyboard focus; per the HTML spec, clicking an interactive
+// element inside a <label> does not activate the labelled control, so the
+// icon can live inside the label without toggling it.
+function HintLabel( { text, hint } ) {
+	return (
+		<span className="glidepress-hint">
+			{ text }
+			<Button
+				className="glidepress-hint__icon"
+				icon="info-outline"
+				iconSize={ 16 }
+				label={ hint }
+				showTooltip
+				tooltipPosition="top center"
+			/>
+		</span>
+	);
+}
+
+function PaginationPreview( { type, size, color, colorInactive, count } ) {
+	if ( type === 'fraction' ) {
+		return (
+			<div style={ PREVIEW_STYLE } aria-hidden="true">
+				<span style={ { fontSize: '16px', fontWeight: 600 } }>
+					<span style={ { color } }>1</span>
+					<span style={ { color: colorInactive } }>
+						{ ` / ${ count }` }
+					</span>
+				</span>
+			</div>
+		);
+	}
+
+	if ( type === 'progressbar' ) {
+		return (
+			<div style={ PREVIEW_STYLE } aria-hidden="true">
+				<span
+					style={ {
+						position: 'relative',
+						width: '80%',
+						height: '4px',
+						borderRadius: '2px',
+						overflow: 'hidden',
+						background: colorInactive,
+					} }
+				>
+					<span
+						style={ {
+							position: 'absolute',
+							inset: 0,
+							width: `${ 100 / Math.max( count, 1 ) }%`,
+							background: color,
+						} }
+					/>
+				</span>
+			</div>
+		);
+	}
+
 	return (
 		<div style={ { ...PREVIEW_STYLE, gap: '6px' } } aria-hidden="true">
 			{ Array.from( { length: count }, ( _, i ) => (
@@ -138,7 +212,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		autoplayShowPauseButton,
 		arrows,
 		pagination,
+		paginationType,
+		paginationPlacement,
 		keyboard,
+		draggable,
 		overflow,
 		equalHeight,
 		slidesPerViewMobile,
@@ -215,11 +292,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	);
 
 	const blockProps = useBlockProps( {
-		// Mirrors save.js, which keys the frontend class off `equalHeight`
-		// alone, so the canvas and the published page always agree.
+		// Mirrors save.js, which keys the frontend classes off `equalHeight`
+		// and `paginationPlacement`, so the canvas and the published page
+		// always agree.
 		className: [
 			'glidepress-slider-editor',
 			equalHeight && 'glidepress-slider-editor--equal-height',
+			paginationPlacement === 'below' &&
+				'glidepress-slider-editor--pagination-below',
 		]
 			.filter( Boolean )
 			.join( ' ' ),
@@ -235,28 +315,48 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				>
 					<TextControl
 						__nextHasNoMarginBottom
-						label={ __( 'ARIA Label', 'glidepress-slider' ) }
+						label={
+							<HintLabel
+								text={ __( 'ARIA Label', 'glidepress-slider' ) }
+								hint={ __(
+									'The accessible name announced to screen readers for the whole slider.',
+									'glidepress-slider'
+								) }
+							/>
+						}
 						value={ ariaLabel }
 						onChange={ ( val ) =>
 							setAttributes( { ariaLabel: val } )
 						}
-						help={ __(
-							'Identifies the slider to screen readers.',
-							'glidepress-slider'
-						) }
 					/>
 					<ToggleControl
 						__nextHasNoMarginBottom
-						label={ __( 'Loop', 'glidepress-slider' ) }
+						label={
+							<HintLabel
+								text={ __( 'Loop', 'glidepress-slider' ) }
+								hint={ __(
+									'Continue from the last slide back to the first instead of stopping at the end.',
+									'glidepress-slider'
+								) }
+							/>
+						}
 						checked={ loop }
 						onChange={ ( val ) => setAttributes( { loop: val } ) }
 					/>
 					<ToggleControl
 						__nextHasNoMarginBottom
-						label={ __(
-							'Equal height slides',
-							'glidepress-slider'
-						) }
+						label={
+							<HintLabel
+								text={ __(
+									'Equal height slides',
+									'glidepress-slider'
+								) }
+								hint={ __(
+									'Stretch every slide to match the tallest one. Slide effect only.',
+									'glidepress-slider'
+								) }
+							/>
+						}
 						checked={ equalHeight }
 						onChange={ ( val ) =>
 							setAttributes( { equalHeight: val } )
@@ -265,18 +365,23 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					/>
 					<ToggleControl
 						__nextHasNoMarginBottom
-						label={ __(
-							'Overflow / peek effect',
-							'glidepress-slider'
-						) }
+						label={
+							<HintLabel
+								text={ __(
+									'Overflow / peek effect',
+									'glidepress-slider'
+								) }
+								hint={ __(
+									'Reveal a sliver of the neighbouring slides on each side. Slide effect only.',
+									'glidepress-slider'
+								) }
+							/>
+						}
 						checked={ overflow }
 						onChange={ ( val ) =>
 							setAttributes( { overflow: val } )
 						}
 						disabled={ ! isSlideEffect }
-						help={
-							isSlideEffect ? undefined : OVERFLOW_HELP
-						}
 					/>
 				</PanelBody>
 
@@ -286,14 +391,30 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				>
 					<SelectControl
 						__nextHasNoMarginBottom
-						label={ __( 'Effect', 'glidepress-slider' ) }
+						label={
+							<HintLabel
+								text={ __( 'Effect', 'glidepress-slider' ) }
+								hint={ __(
+									'The animation used when moving from one slide to the next.',
+									'glidepress-slider'
+								) }
+							/>
+						}
 						value={ effect }
 						options={ EFFECT_OPTIONS }
 						onChange={ ( val ) => setAttributes( { effect: val } ) }
 					/>
 					<RangeControl
 						__nextHasNoMarginBottom
-						label={ __( 'Duration (ms)', 'glidepress-slider' ) }
+						label={
+							<HintLabel
+								text={ __( 'Duration (ms)', 'glidepress-slider' ) }
+								hint={ __(
+									'How long each slide transition takes, in milliseconds.',
+									'glidepress-slider'
+								) }
+							/>
+						}
 						value={ speed }
 						onChange={ ( val ) => setAttributes( { speed: val } ) }
 						min={ 100 }
@@ -308,7 +429,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				>
 					<ToggleControl
 						__nextHasNoMarginBottom
-						label={ __( 'Enable autoplay', 'glidepress-slider' ) }
+						label={
+							<HintLabel
+								text={ __(
+									'Enable autoplay',
+									'glidepress-slider'
+								) }
+								hint={ __(
+									'Advance the slides automatically without visitor interaction.',
+									'glidepress-slider'
+								) }
+							/>
+						}
 						checked={ autoplay }
 						onChange={ ( val ) =>
 							setAttributes( { autoplay: val } )
@@ -318,7 +450,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						<>
 							<RangeControl
 								__nextHasNoMarginBottom
-								label={ __( 'Delay (ms)', 'glidepress-slider' ) }
+								label={
+									<HintLabel
+										text={ __(
+											'Delay (ms)',
+											'glidepress-slider'
+										) }
+										hint={ __(
+											'How long each slide stays on screen before the next advances.',
+											'glidepress-slider'
+										) }
+									/>
+								}
 								value={ autoplayDelay }
 								onChange={ ( val ) =>
 									setAttributes( { autoplayDelay: val } )
@@ -329,37 +472,45 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							/>
 							<ToggleControl
 								__nextHasNoMarginBottom
-								label={ __(
-									'Pause on hover',
-									'glidepress-slider'
-								) }
+								label={
+									<HintLabel
+										text={ __(
+											'Pause on hover',
+											'glidepress-slider'
+										) }
+										hint={ __(
+											'Pause autoplay while the pointer is over the slider.',
+											'glidepress-slider'
+										) }
+									/>
+								}
 								checked={ autoplayPauseOnHover }
 								onChange={ ( val ) =>
 									setAttributes( {
 										autoplayPauseOnHover: val,
 									} )
 								}
-								help={ __(
-									'Pause autoplay while the pointer is over the slider.',
-									'glidepress-slider'
-								) }
 							/>
 							<ToggleControl
 								__nextHasNoMarginBottom
-								label={ __(
-									'Show pause button',
-									'glidepress-slider'
-								) }
+								label={
+									<HintLabel
+										text={ __(
+											'Show pause button',
+											'glidepress-slider'
+										) }
+										hint={ __(
+											'Show a visible pause/play button so visitors can stop the slideshow (WCAG 2.2.2).',
+											'glidepress-slider'
+										) }
+									/>
+								}
 								checked={ autoplayShowPauseButton }
 								onChange={ ( val ) =>
 									setAttributes( {
 										autoplayShowPauseButton: val,
 									} )
 								}
-								help={ __(
-									'Show a visible pause/play button so visitors can stop the slideshow (WCAG 2.2.2).',
-									'glidepress-slider'
-								) }
 							/>
 						</>
 					) }
@@ -371,13 +522,32 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				>
 					<ToggleControl
 						__nextHasNoMarginBottom
-						label={ __( 'Show arrows', 'glidepress-slider' ) }
+						label={
+							<HintLabel
+								text={ __( 'Show arrows', 'glidepress-slider' ) }
+								hint={ __(
+									'Display the previous and next arrow buttons.',
+									'glidepress-slider'
+								) }
+							/>
+						}
 						checked={ arrows }
 						onChange={ ( val ) => setAttributes( { arrows: val } ) }
 					/>
 					<ToggleControl
 						__nextHasNoMarginBottom
-						label={ __( 'Show pagination', 'glidepress-slider' ) }
+						label={
+							<HintLabel
+								text={ __(
+									'Show pagination',
+									'glidepress-slider'
+								) }
+								hint={ __(
+									'Display the slide-position indicator (bullets, fraction or progress bar).',
+									'glidepress-slider'
+								) }
+							/>
+						}
 						checked={ pagination }
 						onChange={ ( val ) =>
 							setAttributes( { pagination: val } )
@@ -385,13 +555,40 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					/>
 					<ToggleControl
 						__nextHasNoMarginBottom
-						label={ __(
-							'Keyboard navigation',
-							'glidepress-slider'
-						) }
+						label={
+							<HintLabel
+								text={ __(
+									'Keyboard navigation',
+									'glidepress-slider'
+								) }
+								hint={ __(
+									'Let visitors move between slides with the left and right arrow keys.',
+									'glidepress-slider'
+								) }
+							/>
+						}
 						checked={ keyboard }
 						onChange={ ( val ) =>
 							setAttributes( { keyboard: val } )
+						}
+					/>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={
+							<HintLabel
+								text={ __(
+									'Drag and swipe',
+									'glidepress-slider'
+								) }
+								hint={ __(
+									'Let visitors change slides by dragging with the mouse or swiping on touch.',
+									'glidepress-slider'
+								) }
+							/>
+						}
+						checked={ draggable }
+						onChange={ ( val ) =>
+							setAttributes( { draggable: val } )
 						}
 					/>
 				</PanelBody>
@@ -409,7 +606,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						/>
 						<RangeControl
 							__nextHasNoMarginBottom
-							label={ __( 'Size (px)', 'glidepress-slider' ) }
+							label={
+								<HintLabel
+									text={ __( 'Size (px)', 'glidepress-slider' ) }
+									hint={ __(
+										'Width and height of the round arrow buttons.',
+										'glidepress-slider'
+									) }
+								/>
+							}
 							value={ arrowSize }
 							onChange={ ( val ) =>
 								setAttributes( { arrowSize: val } )
@@ -419,10 +624,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						/>
 						<RangeControl
 							__nextHasNoMarginBottom
-							label={ __(
-								'Border radius (%)',
-								'glidepress-slider'
-							) }
+							label={
+								<HintLabel
+									text={ __(
+										'Border radius (%)',
+										'glidepress-slider'
+									) }
+									hint={ __(
+										'Corner rounding of the arrow buttons; 50% makes a full circle.',
+										'glidepress-slider'
+									) }
+								/>
+							}
 							value={ arrowBorderRadius }
 							onChange={ ( val ) =>
 								setAttributes( { arrowBorderRadius: val } )
@@ -431,7 +644,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							max={ 50 }
 						/>
 						<LabeledColorPalette
-							label={ __( 'Icon color', 'glidepress-slider' ) }
+							label={
+								<HintLabel
+									text={ __(
+										'Icon color',
+										'glidepress-slider'
+									) }
+									hint={ __(
+										'Colour of the arrow glyph.',
+										'glidepress-slider'
+									) }
+								/>
+							}
 							value={ arrowColor }
 							onChange={ ( val ) =>
 								setAttributes( {
@@ -440,10 +664,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							}
 						/>
 						<LabeledColorPalette
-							label={ __(
-								'Background color',
-								'glidepress-slider'
-							) }
+							label={
+								<HintLabel
+									text={ __(
+										'Background color',
+										'glidepress-slider'
+									) }
+									hint={ __(
+										'Colour of the circle behind each arrow.',
+										'glidepress-slider'
+									) }
+								/>
+							}
 							value={ arrowBackground }
 							onChange={ ( val ) =>
 								setAttributes( {
@@ -460,26 +692,109 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						initialOpen={ false }
 					>
 						<PaginationPreview
+							type={ paginationType }
 							size={ paginationSize }
 							color={ paginationColor }
 							colorInactive={ paginationColorInactive }
 							count={ slideCount || 3 }
 						/>
-						<RangeControl
+						<ToggleGroupControl
 							__nextHasNoMarginBottom
-							label={ __( 'Dot size (px)', 'glidepress-slider' ) }
-							value={ paginationSize }
-							onChange={ ( val ) =>
-								setAttributes( { paginationSize: val } )
+							isBlock
+							label={
+								<HintLabel
+									text={ __( 'Type', 'glidepress-slider' ) }
+									hint={ __(
+										'Show bullets, a “1 / N” fraction, or a progress bar.',
+										'glidepress-slider'
+									) }
+								/>
 							}
-							min={ 4 }
-							max={ 24 }
-						/>
+							value={ paginationType }
+							onChange={ ( val ) =>
+								setAttributes( { paginationType: val } )
+							}
+						>
+							{ PAGINATION_TYPE_OPTIONS.map( ( option ) => (
+								<ToggleGroupControlOption
+									key={ option.value }
+									value={ option.value }
+									label={ option.label }
+								/>
+							) ) }
+						</ToggleGroupControl>
+						{ /* The progress bar always hugs the bottom edge of the
+						     slider, so it has no placement choice. */ }
+						{ paginationType !== 'progressbar' && (
+							<ToggleGroupControl
+								__nextHasNoMarginBottom
+								isBlock
+								label={
+									<HintLabel
+										text={ __(
+											'Placement',
+											'glidepress-slider'
+										) }
+										hint={ __(
+											'Overlay the indicator on the slides or place it in flow below them.',
+											'glidepress-slider'
+										) }
+									/>
+								}
+								value={ paginationPlacement }
+								onChange={ ( val ) =>
+									setAttributes( {
+										paginationPlacement: val,
+									} )
+								}
+							>
+								{ PAGINATION_PLACEMENT_OPTIONS.map(
+									( option ) => (
+										<ToggleGroupControlOption
+											key={ option.value }
+											value={ option.value }
+											label={ option.label }
+										/>
+									)
+								) }
+							</ToggleGroupControl>
+						) }
+						{ paginationType === 'bullets' && (
+							<RangeControl
+								__nextHasNoMarginBottom
+								label={
+									<HintLabel
+										text={ __(
+											'Dot size (px)',
+											'glidepress-slider'
+										) }
+										hint={ __(
+											'Diameter of each pagination bullet.',
+											'glidepress-slider'
+										) }
+									/>
+								}
+								value={ paginationSize }
+								onChange={ ( val ) =>
+									setAttributes( { paginationSize: val } )
+								}
+								min={ 4 }
+								max={ 24 }
+							/>
+						) }
 						<LabeledColorPalette
-							label={ __(
-								'Active dot color',
-								'glidepress-slider'
-							) }
+							label={
+								<HintLabel
+									text={ __(
+										'Active dot color',
+										'glidepress-slider'
+									) }
+									hint={ __(
+										'Colour of the indicator for the current slide.',
+										'glidepress-slider'
+									) }
+								/>
+							}
 							value={ paginationColor }
 							onChange={ ( val ) =>
 								setAttributes( {
@@ -488,10 +803,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							}
 						/>
 						<LabeledColorPalette
-							label={ __(
-								'Inactive dot color',
-								'glidepress-slider'
-							) }
+							label={
+								<HintLabel
+									text={ __(
+										'Inactive dot color',
+										'glidepress-slider'
+									) }
+									hint={ __(
+										'Colour of the indicator for the other slides.',
+										'glidepress-slider'
+									) }
+								/>
+							}
 							value={ paginationColorInactive }
 							onChange={ ( val ) =>
 								setAttributes( {
@@ -516,7 +839,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					</p>
 					<RangeControl
 						__nextHasNoMarginBottom
-						label={ __( 'Slides per view', 'glidepress-slider' ) }
+						label={
+							<HintLabel
+								text={ __(
+									'Slides per view',
+									'glidepress-slider'
+								) }
+								hint={ __(
+									'How many slides are visible at once below 768px. Slide effect only.',
+									'glidepress-slider'
+								) }
+							/>
+						}
 						value={ slidesPerViewMobile }
 						onChange={ ( val ) =>
 							setAttributes( { slidesPerViewMobile: val } )
@@ -527,10 +861,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					/>
 					<RangeControl
 						__nextHasNoMarginBottom
-						label={ __(
-							'Space between (px)',
-							'glidepress-slider'
-						) }
+						label={
+							<HintLabel
+								text={ __(
+									'Space between (px)',
+									'glidepress-slider'
+								) }
+								hint={ __(
+									'Gap between slides below 768px.',
+									'glidepress-slider'
+								) }
+							/>
+						}
 						value={ spaceBetweenMobile }
 						onChange={ ( val ) =>
 							setAttributes( { spaceBetweenMobile: val } )
@@ -548,7 +890,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					</p>
 					<RangeControl
 						__nextHasNoMarginBottom
-						label={ __( 'Slides per view', 'glidepress-slider' ) }
+						label={
+							<HintLabel
+								text={ __(
+									'Slides per view',
+									'glidepress-slider'
+								) }
+								hint={ __(
+									'How many slides are visible at once from 768px to 1023px. Slide effect only.',
+									'glidepress-slider'
+								) }
+							/>
+						}
 						value={ slidesPerViewTablet }
 						onChange={ ( val ) =>
 							setAttributes( { slidesPerViewTablet: val } )
@@ -559,10 +912,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					/>
 					<RangeControl
 						__nextHasNoMarginBottom
-						label={ __(
-							'Space between (px)',
-							'glidepress-slider'
-						) }
+						label={
+							<HintLabel
+								text={ __(
+									'Space between (px)',
+									'glidepress-slider'
+								) }
+								hint={ __(
+									'Gap between slides from 768px to 1023px.',
+									'glidepress-slider'
+								) }
+							/>
+						}
 						value={ spaceBetweenTablet }
 						onChange={ ( val ) =>
 							setAttributes( { spaceBetweenTablet: val } )
@@ -580,7 +941,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					</p>
 					<RangeControl
 						__nextHasNoMarginBottom
-						label={ __( 'Slides per view', 'glidepress-slider' ) }
+						label={
+							<HintLabel
+								text={ __(
+									'Slides per view',
+									'glidepress-slider'
+								) }
+								hint={ __(
+									'How many slides are visible at once at 1024px and up. Slide effect only.',
+									'glidepress-slider'
+								) }
+							/>
+						}
 						value={ slidesPerViewDesktop }
 						onChange={ ( val ) =>
 							setAttributes( { slidesPerViewDesktop: val } )
@@ -591,10 +963,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					/>
 					<RangeControl
 						__nextHasNoMarginBottom
-						label={ __(
-							'Space between (px)',
-							'glidepress-slider'
-						) }
+						label={
+							<HintLabel
+								text={ __(
+									'Space between (px)',
+									'glidepress-slider'
+								) }
+								hint={ __(
+									'Gap between slides at 1024px and up.',
+									'glidepress-slider'
+								) }
+							/>
+						}
 						value={ spaceBetweenDesktop }
 						onChange={ ( val ) =>
 							setAttributes( { spaceBetweenDesktop: val } )
