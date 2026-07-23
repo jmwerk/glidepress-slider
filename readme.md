@@ -112,6 +112,22 @@ of passing parsed JSON to Swiper directly.
 
 ## Changelog
 
+### Unreleased
+
+**Added**
+
+- "Slide height" control on the Slide block accepting any CSS unit (px, %, em,
+  rem, vh, vw) — 100vh makes a full-screen slide. An explicit height wins over
+  the background-image match, since browsers ignore aspect-ratio once both
+  dimensions are determined.
+- "Match background image height" toggle on the Slide block: the slide adopts the
+  background image's intrinsic aspect ratio (measured in the editor and saved with
+  the block, so the frontend never waits on the image loading) and shows the whole
+  image edge to edge.
+- "Space content evenly" toggle on the Slide block: the slide's blocks are
+  distributed evenly from top to bottom — combined with "Equal height slides" the
+  content spreads across the full equalised height.
+
 ### 2.1.0
 
 **Added**

@@ -19,6 +19,31 @@
 	box-sizing: border-box;
 }
 
+// Background-image height: edit.js measures the image and writes its
+// intrinsic ratio to --glidepress-slide-ratio (inline, via save.js). Sizing
+// the slide by that ratio keeps the entire image visible — Swiper drives the
+// width, the ratio yields the height. An explicit min-height (dimensions
+// support) or the slider's equal-height stretch can still make it taller,
+// at which point the background (cover) crops as usual.
+.glidepress-slide--match-bg {
+	aspect-ratio: var(--glidepress-slide-ratio, auto);
+}
+
+// Even vertical distribution of the slide's direct child blocks. The
+// doubled generated-class selector outweighs the layout support's
+// .wp-container gap rules (margin-block-start on siblings) — leftover
+// margins would make the between-gaps larger than the edge gaps, so the
+// distribution is left as the only source of spacing.
+.glidepress-slide--space-evenly {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-evenly;
+}
+
+.wp-block-glidepress-slide.glidepress-slide--space-evenly > * {
+	margin-block: 0;
+}
+
 // Border support serializes radius as an inline style; clip edge-touching
 // content (images, backgrounds) so corners don't poke past the radius.
 // Targets the generated block class so it applies in both editor and frontend.

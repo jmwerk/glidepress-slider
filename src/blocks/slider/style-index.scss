@@ -152,6 +152,14 @@
 			> * {
 				height: 100%;
 			}
+
+			// A slide distributing its content evenly needs natural child
+			// heights — full-height children would leave no free space for
+			// space-evenly to hand out. The stretched slide height is kept,
+			// so the content distributes across the full equalised height.
+			&.glidepress-slide--space-evenly > * {
+				height: auto;
+			}
 		}
 	}
 

@@ -10,6 +10,22 @@
 	"parent": [ "glidepress/slider" ],
 	"textdomain": "glidepress-slider",
 	"attributes": {
+		"slideHeight": {
+			"type": "string",
+			"default": ""
+		},
+		"matchBackgroundHeight": {
+			"type": "boolean",
+			"default": false
+		},
+		"backgroundAspectRatio": {
+			"type": "string",
+			"default": ""
+		},
+		"spaceContentEvenly": {
+			"type": "boolean",
+			"default": false
+		},
 		"hideOnMobile": {
 			"type": "boolean",
 			"default": false

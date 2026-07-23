@@ -57,6 +57,16 @@ The slides render as ordinary stacked content. Navigation requires JavaScript.
 
 == Changelog ==
 
+= Unreleased =
+* Added: a "Slide height" control on the Slide block accepting any CSS unit
+  (px, %, em, rem, vh, vw) — set 100vh for a full-screen slide. An explicit
+  height overrides the background-image match.
+* Added: a "Match background image height" toggle on the Slide block — the slide
+  adopts the background image's aspect ratio so the entire image is visible.
+* Added: a "Space content evenly" toggle on the Slide block that distributes the
+  slide's blocks evenly from top to bottom, including across the full height of
+  equal-height slides.
+
 = 2.1.1 =
 * feat(build): add private Composer repo tooling and automated releases
 
