@@ -18,7 +18,7 @@ import {
 	Pagination,
 } from 'swiper/modules';
 
-import { sanitizeSwiperConfig, toEffect } from './config';
+import { normalizeLegacyConfig, sanitizeSwiperConfig, toEffect } from './config';
 
 const SELECTOR = '.glidepress-slider, .jw-slider';
 const INITIALISED = 'glidepressSliderReady';
@@ -69,38 +69,6 @@ function arrowSvg( direction ) {
 		'aria-hidden="true" focusable="false">' +
 		`<path d="${ ARROW_PATHS[ direction ] }" /></svg>`
 	);
-}
-
-/**
- * Reshape a 1.x `data-config` payload into the modern option shape.
- *
- * 1.x stored a single author-defined breakpoint and wrote lengths as CSS
- * strings ("40px"); both are normalised here before validation runs.
- *
- * @param {Object} raw Parsed legacy config.
- * @return {Object} Config in the modern shape.
- */
-function normalizeLegacyConfig( raw ) {
-	const legacyBreakpoints =
-		raw.breakpoints && typeof raw.breakpoints === 'object'
-			? raw.breakpoints
-			: {};
-
-	// 1.x only ever wrote one breakpoint; if several exist take the widest.
-	const widest = Object.keys( legacyBreakpoints )
-		.map( Number )
-		.filter( Number.isFinite )
-		.sort( ( a, b ) => b - a )[ 0 ];
-
-	const wide = widest !== undefined ? legacyBreakpoints[ widest ] : undefined;
-
-	return {
-		...raw,
-		breakpoints: {
-			768: wide ?? {},
-			1024: wide ?? {},
-		},
-	};
 }
 
 /**

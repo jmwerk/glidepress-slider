@@ -86,6 +86,7 @@ The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
 | --- | --- |
 | `npm run build` | Build production assets |
 | `npm run start` | Rebuild on change |
+| `npm test` | Run the Jest unit tests |
 | `npm run lint:js` | Lint JavaScript |
 | `npm run lint:css` | Lint SCSS |
 | `npm run format` | Format source files |
