@@ -231,6 +231,29 @@ describe( 'sanitizeSwiperConfig', () => {
 				sanitizeSwiperConfig( { autoplay: {} } ).autoplay.delay
 			).toBe( 5000 );
 		} );
+
+		it( 'defaults showPauseButton to true', () => {
+			expect(
+				sanitizeSwiperConfig( { autoplay: {} } ).autoplay
+					.showPauseButton
+			).toBe( true );
+		} );
+
+		it( 'honours an explicit showPauseButton false', () => {
+			expect(
+				sanitizeSwiperConfig( {
+					autoplay: { showPauseButton: false },
+				} ).autoplay.showPauseButton
+			).toBe( false );
+		} );
+
+		it( 'coerces a non-boolean showPauseButton to the default', () => {
+			expect(
+				sanitizeSwiperConfig( {
+					autoplay: { showPauseButton: 'nope' },
+				} ).autoplay.showPauseButton
+			).toBe( true );
+		} );
 	} );
 
 	describe( 'breakpoints', () => {

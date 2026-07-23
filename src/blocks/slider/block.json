@@ -39,6 +39,10 @@
 			"type": "boolean",
 			"default": true
 		},
+		"autoplayShowPauseButton": {
+			"type": "boolean",
+			"default": true
+		},
 		"arrows": {
 			"type": "boolean",
 			"default": true

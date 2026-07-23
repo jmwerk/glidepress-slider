@@ -120,6 +120,46 @@
 		}
 	}
 
+	// ─── Autoplay pause/play toggle ───────────────────────────────────────────
+
+	// Shares the arrows' size/colour family via the --arrow-* properties, but
+	// sits bottom-right so it clears the centred pagination row.
+	&__autoplay-toggle {
+		position: absolute;
+		bottom: 12px;
+		right: 12px;
+		z-index: 10;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--arrow-size, 44px);
+		height: var(--arrow-size, 44px);
+		padding: 0;
+		border: 0;
+		border-radius: var(--arrow-radius, 50%);
+		background: var(--arrow-bg, rgba(0, 0, 0, 0.5));
+		color: var(--arrow-color, #fff);
+		cursor: pointer;
+		transition: opacity 0.2s ease;
+
+		&:hover {
+			opacity: 0.8;
+		}
+
+		&:focus-visible {
+			outline: 3px solid var(--arrow-color, #fff);
+			outline-offset: 2px;
+		}
+
+		svg {
+			display: block;
+			width: 55%;
+			height: 55%;
+			fill: currentColor;
+			pointer-events: none;
+		}
+	}
+
 	// ─── Overflow / peek ──────────────────────────────────────────────────────
 
 	&--overflow {
@@ -191,7 +231,8 @@
 	@media (prefers-reduced-motion: reduce) {
 		.swiper-slide,
 		&__prev,
-		&__next {
+		&__next,
+		&__autoplay-toggle {
 			transition: none;
 		}
 
