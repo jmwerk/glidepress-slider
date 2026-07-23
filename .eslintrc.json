@@ -18,7 +18,9 @@
     }
   },
   "ignorePatterns": [
-    "/build/*"
+    "/build/*",
+    "/bin/*",
+    "/tools/*"
   ],
   "rules": {
   }
