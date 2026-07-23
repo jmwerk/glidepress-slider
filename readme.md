@@ -19,7 +19,8 @@ admin screens.
 - Multiple transition effects: slide, fade, flip and creative
 - Per-breakpoint slides-per-view and spacing (mobile / tablet / desktop)
 - Configurable arrows and pagination, with colour and size controls
-- Autoplay with loop support, pausing on hover and on `prefers-reduced-motion`
+- Autoplay with loop support and pause-on-hover; `prefers-reduced-motion` both
+  stops autoplay and collapses manual slide transitions to a near-instant jump
 - Keyboard navigation and screen-reader announcements via Swiper's A11y module
 - Equal-height slides and an overflow/peek mode
 - Assets load only on pages that actually contain a slider
@@ -123,6 +124,13 @@ of passing parsed JSON to Swiper directly.
   before this release gain it without a re-save and its label is localised to
   the visitor; it reflects the reduced-motion and explicit-pause state rather
   than the transient hover pause.
+
+**Accessibility**
+
+- `prefers-reduced-motion` now also collapses manual slide transitions (arrows,
+  pagination, keyboard) to a near-instant jump, not just autoplay. Applied at
+  runtime and updated live when the preference changes, so existing sliders are
+  covered without a re-save.
 
 ### 2.2.0
 

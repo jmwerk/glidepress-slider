@@ -325,6 +325,23 @@ function initSlider( sliderEl ) {
 		} ),
 	};
 
+	// Reduced motion is a live visitor preference, never stored via save.js.
+	// One matchMedia is shared here by the manual-transition speed and, once
+	// autoplay is wired up, its start/stop control. Collapsing `speed` to 1
+	// (not 0, so Swiper still runs its transition lifecycle) turns a manual
+	// slide change into a near-instant jump: a fast crossfade reads fine for
+	// the fade effect, while flip/creative animate in 3D and must jump.
+	const reducedMotion = window.matchMedia(
+		'(prefers-reduced-motion: reduce)'
+	);
+	if ( reducedMotion.matches ) {
+		config.speed = 1;
+	}
+
+	// Assigned on every (re)build so the shared reduced-motion listener below
+	// can re-sync autoplay against the current instance.
+	let autoplaySync;
+
 	// Swiper refuses to loop when the slides cannot fill the viewport plus
 	// its looped buffer (slides < slidesPerView + slidesPerGroup +
 	// loopAdditionalSlides), so the peek buffer must give way when the slide
@@ -368,11 +385,12 @@ function initSlider( sliderEl ) {
 		}
 
 		if ( userConfig.autoplay ) {
-			setupAutoplayControl(
+			autoplaySync = setupAutoplayControl(
 				swiper,
 				sliderEl,
 				pauseOnHover,
-				pauseButton
+				pauseButton,
+				reducedMotion
 			);
 		}
 
@@ -432,6 +450,18 @@ function initSlider( sliderEl ) {
 	let swiper = create();
 	sliderEl.dataset[ INITIALISED ] = 'true';
 
+	// The one listener both reduced-motion responses share: retune the manual
+	// transition speed on the live instance (and on `config`, so the next
+	// rebuild inherits it), then re-sync autoplay. Registered once here rather
+	// than per-build, so rebuilds never stack duplicates.
+	reducedMotion.addEventListener( 'change', () => {
+		config.speed = reducedMotion.matches ? 1 : userConfig.speed;
+		if ( ! swiper.destroyed ) {
+			swiper.params.speed = config.speed;
+		}
+		autoplaySync?.();
+	} );
+
 	// Slides hide or reappear when the viewport crosses a breakpoint, and
 	// Swiper cannot add/remove slides through its own breakpoint system —
 	// tear the instance down and rebuild it from the refiltered DOM.
@@ -468,15 +498,24 @@ function initSlider( sliderEl ) {
  * used rather than `pause()` because Swiper's internal transition-end
  * handler resumes a paused autoplay but respects a stopped one.
  *
+ * The reduced-motion media query is owned by the caller (it also drives the
+ * manual-transition speed) and passed in; the caller invokes the returned
+ * `sync` on change, so this does not attach its own listener.
+ *
  * @param {import('swiper').Swiper} swiper
  * @param {HTMLElement}             sliderEl
  * @param {boolean}                 pauseOnHover
  * @param {HTMLButtonElement|null}  pauseButton
+ * @param {MediaQueryList}          reducedMotion
+ * @return {() => void} The sync function, to re-run when reduced motion changes.
  */
-function setupAutoplayControl( swiper, sliderEl, pauseOnHover, pauseButton ) {
-	const reducedMotion = window.matchMedia(
-		'(prefers-reduced-motion: reduce)'
-	);
+function setupAutoplayControl(
+	swiper,
+	sliderEl,
+	pauseOnHover,
+	pauseButton,
+	reducedMotion
+) {
 	let hovered = false;
 	let userPaused = false;
 
@@ -513,8 +552,6 @@ function setupAutoplayControl( swiper, sliderEl, pauseOnHover, pauseButton ) {
 		updateButton();
 	};
 
-	reducedMotion.addEventListener( 'change', sync );
-
 	let onEnter;
 	let onLeave;
 
@@ -547,10 +584,8 @@ function setupAutoplayControl( swiper, sliderEl, pauseOnHover, pauseButton ) {
 
 	// Responsive visibility rebuilds destroy and recreate the Swiper
 	// instance; without this, each rebuild would stack another set of
-	// listeners onto the block root and the media query.
+	// listeners onto the block root and the pause button.
 	swiper.on( 'destroy', () => {
-		reducedMotion.removeEventListener( 'change', sync );
-
 		if ( onEnter ) {
 			sliderEl.removeEventListener( 'pointerenter', onEnter );
 			sliderEl.removeEventListener( 'pointerleave', onLeave );
@@ -562,6 +597,8 @@ function setupAutoplayControl( swiper, sliderEl, pauseOnHover, pauseButton ) {
 	} );
 
 	sync();
+
+	return sync;
 }
 
 /**

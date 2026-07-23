@@ -62,6 +62,9 @@ The slides render as ordinary stacked content. Navigation requires JavaScript.
   (Pause, Stop, Hide). Toggle it with the new "Show pause button" option in the
   Autoplay panel. It renders at runtime, so existing sliders gain it without a
   re-save and its label is shown in the visitor's language.
+* Accessibility: prefers-reduced-motion now also collapses manual slide
+  transitions (arrows, pagination, keyboard) to a near-instant jump, not just
+  autoplay, and reacts live when the preference changes.
 
 = 2.2.0 =
 * Added: a "Slide height" control on the Slide block accepting any CSS unit
