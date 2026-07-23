@@ -1,19 +1,16 @@
-# Private Composer repository (Cloudflare Worker + KV)
+# Private Composer distribution (Cloudflare Worker + KV)
 
-A token-protected Composer repo for `glidepress/glidepress-slider`, served by a
-Cloudflare Worker with dist zips and metadata stored in Workers KV
-(namespace `glidepress-composer-repo`).
+`glidepress/glidepress-slider` is distributed through a token-protected Composer
+repo at **https://glidepress.jmwerk.com** (same domain as the showcase site).
+
+The Worker source lives in the [glidepress-site](https://github.com/jmwerk/glidepress-site)
+repo — it serves the static site plus `/packages.json`, `/dist/*.zip`, and the
+`/admin` token UI. This repo only *publishes into* the shared KV namespace
+(`glidepress-composer-repo`, id `aa76fbd3fc1d46949e678aa4ff87512d`), so plugin
+releases never require a Worker deploy.
 
 Consumers download **built zips only** — no git history, and `.distignore`
 exclusions apply, so dev files never ship.
-
-## Deploy / update the Worker
-
-```sh
-npx wrangler login          # one-time
-cd tools/composer-repo
-npx wrangler deploy
-```
 
 ## Publish a release
 
@@ -39,12 +36,13 @@ Re-publishing the same version overwrites it.
 
 ## Manage access tokens
 
-Web UI: **https://glidepress-composer-repo.j-m-werkheiser9004.workers.dev/admin**
+Web UI: **https://glidepress.jmwerk.com/admin**
 
-Unlock it with the admin key (stored as the `ADMIN_KEY` worker secret; rotate with
-`wrangler secret put ADMIN_KEY`). Create, list, copy, and revoke tokens there —
-each new token comes with a ready-made `composer config` command to hand to the
-consumer. Revocation takes effect within ~60s everywhere (KV edge propagation).
+Unlock it with the admin key (stored as the `ADMIN_KEY` worker secret; rotate
+from a glidepress-site checkout with `wrangler secret put ADMIN_KEY`). Create,
+list, copy, and revoke tokens there — each new token comes with a ready-made
+`composer config` command to hand to the consumer. Revocation takes effect
+within ~60s everywhere (KV edge propagation).
 
 CLI alternative:
 
@@ -60,7 +58,7 @@ npx wrangler kv key delete "token:gp_..." --namespace-id=aa76fbd3fc1d46949e678aa
 ```json
 {
     "repositories": [
-        { "type": "composer", "url": "https://glidepress-composer-repo.j-m-werkheiser9004.workers.dev" }
+        { "type": "composer", "url": "https://glidepress.jmwerk.com" }
     ],
     "require": {
         "composer/installers": "^2.0",
@@ -72,13 +70,13 @@ npx wrangler kv key delete "token:gp_..." --namespace-id=aa76fbd3fc1d46949e678aa
 Credentials (never commit `auth.json`):
 
 ```sh
-composer config --global http-basic.glidepress-composer-repo.j-m-werkheiser9004.workers.dev token <TOKEN>
+composer config --global http-basic.glidepress.jmwerk.com token <TOKEN>
 ```
 
 In CI, use the `COMPOSER_AUTH` env var instead:
 
 ```json
-{"http-basic":{"glidepress-composer-repo.j-m-werkheiser9004.workers.dev":{"username":"token","password":"<TOKEN>"}}}
+{"http-basic":{"glidepress.jmwerk.com":{"username":"token","password":"<TOKEN>"}}}
 ```
 
 ## KV schema
