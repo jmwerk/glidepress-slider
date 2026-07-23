@@ -4,7 +4,7 @@ Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.5
 Tested up to: 7.0.2
 Requires PHP: 7.4
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,7 +57,7 @@ The slides render as ordinary stacked content. Navigation requires JavaScript.
 
 == Changelog ==
 
-= Unreleased =
+= 2.3.0 =
 * Added: a visible pause/play button on autoplaying sliders for WCAG 2.2.2
   (Pause, Stop, Hide). Toggle it with the new "Show pause button" option in the
   Autoplay panel. It renders at runtime, so existing sliders gain it without a
