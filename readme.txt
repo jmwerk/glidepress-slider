@@ -4,7 +4,7 @@ Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.5
 Tested up to: 7.0.2
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,7 +57,7 @@ The slides render as ordinary stacked content. Navigation requires JavaScript.
 
 == Changelog ==
 
-= 2.2.0-beta.2 =
+= 2.2.0 =
 * Added: a "Slide height" control on the Slide block accepting any CSS unit
   (px, %, em, rem, vh, vw) — set 100vh for a full-screen slide. An explicit
   height overrides the background-image match.
