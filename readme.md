@@ -116,7 +116,7 @@ of passing parsed JSON to Swiper directly.
 
 ## Changelog
 
-### Unreleased
+### 2.5.0
 
 **Added**
 
