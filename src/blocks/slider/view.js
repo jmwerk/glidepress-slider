@@ -19,8 +19,8 @@ import {
 } from 'swiper/modules';
 
 import { normalizeLegacyConfig, sanitizeSwiperConfig, toEffect } from './config';
+import { SELECTOR, isNestedSlider, ownElement } from './dom';
 
-const SELECTOR = '.glidepress-slider, .jw-slider';
 const INITIALISED = 'glidepressSliderReady';
 
 // Per-device hide classes written by the slide block's save.js.
@@ -127,9 +127,7 @@ function upgradeLegacyMarkup( sliderEl ) {
 	}
 
 	for ( const direction of [ 'prev', 'next' ] ) {
-		const button = sliderEl.querySelector(
-			`.swiper-button-${ direction }`
-		);
+		const button = ownElement( sliderEl, `.swiper-button-${ direction }` );
 		if ( ! button ) {
 			continue;
 		}
@@ -144,7 +142,7 @@ function upgradeLegacyMarkup( sliderEl ) {
 		}
 	}
 
-	const pagination = sliderEl.querySelector( '.swiper-pagination' );
+	const pagination = ownElement( sliderEl, '.swiper-pagination' );
 	if ( pagination ) {
 		pagination.classList.remove( 'swiper-pagination' );
 		pagination.classList.add( 'glidepress-slider__pagination' );
@@ -217,11 +215,16 @@ function initSlider( sliderEl ) {
 		return;
 	}
 
-	const swiperEl = sliderEl.querySelector( '.swiper' );
+	const swiperEl = ownElement( sliderEl, '.swiper' );
 
 	if ( ! swiperEl ) {
 		return;
 	}
+
+	// A slide can hold another slider. Swiper needs to know when it is the
+	// inner one so it stops a drag from propagating out and dragging the
+	// parent track along with it.
+	const isNested = isNestedSlider( sliderEl );
 
 	// Hover-pausing is handled at the block level (see setupAutoplayControl),
 	// so disarm Swiper's own listener — left on, it would resume autoplay the
@@ -231,9 +234,10 @@ function initSlider( sliderEl ) {
 		userConfig.autoplay.pauseOnMouseEnter = false;
 	}
 
-	const prevEl = sliderEl.querySelector( '.glidepress-slider__prev' );
-	const nextEl = sliderEl.querySelector( '.glidepress-slider__next' );
-	const paginationEl = sliderEl.querySelector(
+	const prevEl = ownElement( sliderEl, '.glidepress-slider__prev' );
+	const nextEl = ownElement( sliderEl, '.glidepress-slider__next' );
+	const paginationEl = ownElement(
+		sliderEl,
 		'.glidepress-slider__pagination'
 	);
 
@@ -300,6 +304,7 @@ function initSlider( sliderEl ) {
 	const config = {
 		...userConfig,
 		modules,
+		...( isNested && { nested: true } ),
 		a11y: {
 			enabled: true,
 			prevSlideMessage: __( 'Previous slide', 'glidepress-slider' ),
@@ -361,8 +366,11 @@ function initSlider( sliderEl ) {
 			return;
 		}
 
-		const slideCount =
-			swiperEl.querySelectorAll( '.swiper-slide' ).length;
+		// Direct children only — a nested slider's slides are not this
+		// slider's, and counting them would overstate the buffer it can spare.
+		const slideCount = swiperEl.querySelectorAll(
+			':scope > .swiper-wrapper > .swiper-slide'
+		).length;
 		const clamp = ( perView, perGroup ) =>
 			Math.max(
 				0,
@@ -391,6 +399,10 @@ function initSlider( sliderEl ) {
 		clampLoopBuffer();
 
 		const swiper = new Swiper( swiperEl, config );
+
+		if ( isNested && userConfig.keyboard?.enabled ) {
+			gateKeyboardOnFocus( swiper, sliderEl );
+		}
 
 		if ( isOverflow ) {
 			observeOverflowHeight( swiper );
@@ -490,6 +502,44 @@ function initSlider( sliderEl ) {
 				.addEventListener( 'change', rebuild );
 		}
 	}
+}
+
+/**
+ * Hand arrow keys to a nested slider only while the focus is inside it.
+ *
+ * Swiper's Keyboard module listens on the document and acts whenever the
+ * slider is in the viewport, so in a nesting both instances would answer the
+ * same keypress and the visitor's arrow key would advance two carousels at
+ * once. Swiper's own guard is not enough: it only silences an inner slider
+ * whose containing slide is off-screen.
+ *
+ * The outer slider keeps the unfocused default — it reads as the primary
+ * carousel — and the inner one takes over while the visitor is actually in it.
+ *
+ * @param {import('swiper').Swiper} swiper
+ * @param {HTMLElement}             sliderEl
+ */
+function gateKeyboardOnFocus( swiper, sliderEl ) {
+	swiper.keyboard?.disable();
+
+	const onFocusIn = () => swiper.keyboard?.enable();
+	const onFocusOut = ( event ) => {
+		// focusout fires before focus lands; relatedTarget is where it is
+		// heading, and null when it leaves the document entirely.
+		if ( ! sliderEl.contains( event.relatedTarget ) ) {
+			swiper.keyboard?.disable();
+		}
+	};
+
+	sliderEl.addEventListener( 'focusin', onFocusIn );
+	sliderEl.addEventListener( 'focusout', onFocusOut );
+
+	// Responsive-visibility rebuilds recreate the instance; without this each
+	// rebuild would stack another pair of listeners on the block root.
+	swiper.on( 'destroy', () => {
+		sliderEl.removeEventListener( 'focusin', onFocusIn );
+		sliderEl.removeEventListener( 'focusout', onFocusOut );
+	} );
 }
 
 /**

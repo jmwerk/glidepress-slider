@@ -1,9 +1,11 @@
 import { __ } from '@wordpress/i18n';
 import {
 	InspectorControls,
+	store as blockEditorStore,
 	useBlockProps,
 	useInnerBlocksProps,
 } from '@wordpress/block-editor';
+import { store as blocksStore } from '@wordpress/blocks';
 import {
 	PanelBody,
 	ToggleControl,
@@ -36,7 +38,7 @@ const TEMPLATE = [
 	],
 ];
 
-export default function Edit( { attributes, setAttributes } ) {
+export default function Edit( { attributes, clientId, setAttributes } ) {
 	const {
 		hideOnMobile,
 		hideOnTablet,
@@ -204,8 +206,32 @@ export default function Edit( { attributes, setAttributes } ) {
 			.join( ' ' ),
 		style: Object.keys( wrapperStyle ).length ? wrapperStyle : undefined,
 	} );
+	// The frontend only disambiguates a single level of slider nesting: at two
+	// levels deep the keyboard focus-gating breaks down (focusin bubbles to
+	// every slider ancestor, so one arrow key advances them all). A slide with
+	// two slider ancestors already sits inside a nested slider, so forbid
+	// dropping a further slider into it. Everything else stays allowed, and
+	// ordinary slides (no restriction) are untouched.
+	const allowedBlocks = useSelect(
+		( select ) => {
+			const depth = select( blockEditorStore ).getBlockParentsByBlockName(
+				clientId,
+				'glidepress/slider'
+			).length;
+			if ( depth < 2 ) {
+				return undefined;
+			}
+			return select( blocksStore )
+				.getBlockTypes()
+				.map( ( { name } ) => name )
+				.filter( ( name ) => name !== 'glidepress/slider' );
+		},
+		[ clientId ]
+	);
+
 	const innerBlocksProps = useInnerBlocksProps( blockProps, {
 		template: TEMPLATE,
+		allowedBlocks,
 	} );
 
 	return (

@@ -23,6 +23,7 @@ admin screens.
   stops autoplay and collapses manual slide transitions to a near-instant jump
 - Keyboard navigation and screen-reader announcements via Swiper's A11y module
 - Equal-height slides and an overflow/peek mode
+- Nested sliders that initialise and navigate independently of their parent
 - Assets load only on pages that actually contain a slider
 
 ## Installation
@@ -140,6 +141,12 @@ of passing parsed JSON to Swiper directly.
 - "Drag and swipe" toggle (on by default) in the Navigation panel to turn off
   mouse-drag and touch-swipe navigation, leaving the arrows, pagination and
   keyboard as the only controls.
+- Nested slider support — a slider placed inside another slider's slide now
+  initialises independently. Dragging, swiping or arrow-keying the inner slider
+  no longer advances the outer one, and each slider only controls its own
+  arrows, pagination and slides. Nesting is limited to one level: a slide that
+  already sits inside a nested slider will not accept a further slider, since
+  the keyboard handling only stays unambiguous one level deep.
 
 Both pagination options default to the previous behaviour, so existing sliders
 render unchanged and need no re-save.

@@ -28,6 +28,7 @@ Features:
 * Autoplay and loop, pausing on hover and when the visitor prefers reduced motion
 * Keyboard navigation and screen-reader announcements
 * Equal-height slides and an overflow/peek mode
+* Nested sliders that initialise and navigate independently of their parent
 
 == Installation ==
 
@@ -79,6 +80,11 @@ The slides render as ordinary stacked content. Navigation requires JavaScript.
   defaults to one at a time, leaving existing sliders unchanged.
 * Added: a "Drag and swipe" toggle (on by default) to turn off mouse-drag and
   touch-swipe navigation, leaving the arrows, pagination and keyboard.
+* Added: nested slider support — a slider inside another slider's slide now
+  initialises on its own. Dragging, swiping or arrow-keying the inner slider no
+  longer advances the outer one, and each slider controls only its own arrows,
+  pagination and slides. Nesting is capped at one level: a slide already inside
+  a nested slider will not accept a further slider.
 * Changed: every slider setting now has a hover/focus info tooltip instead of
   help text beneath the control, keeping the settings panels compact.
 * Changed: the Responsive panel is now a single Mobile / Tablet / Desktop

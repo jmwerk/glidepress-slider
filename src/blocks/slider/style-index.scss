@@ -17,16 +17,25 @@
 	width: 100%;
 }
 
+// This slider's own viewport, track and slides, always addressed as a
+// direct-child chain. A slide can hold any block, including another slider, and
+// a descendant selector would push this slider's presentation — peek, equal
+// height, the effect rules — onto the nested slider's internals. The nested
+// slider styles itself through its own root class.
+$viewport: '> .swiper';
+$track: '> .swiper > .swiper-wrapper';
+$slides: '> .swiper > .swiper-wrapper > .swiper-slide';
+
 .glidepress-slider {
 	position: relative;
 	width: 100%;
 
-	.swiper {
+	#{$viewport} {
 		width: 100%;
 		overflow: hidden;
 	}
 
-	.swiper-slide {
+	#{$slides} {
 		height: auto;
 		transition: opacity 0.3s ease, transform 0.3s ease;
 	}
@@ -168,7 +177,7 @@
 	// Pull the pagination out of the overlay and into normal flow beneath the
 	// slides. Does not apply to the progress bar, which always hugs the bottom
 	// edge (see its rule above) and offers no placement choice.
-	&--pagination-below &__pagination:not(.swiper-pagination-progressbar) {
+	&--pagination-below > &__pagination:not(.swiper-pagination-progressbar) {
 		position: static;
 		margin-top: 16px;
 	}
@@ -218,7 +227,7 @@
 	&--overflow {
 		overflow: visible;
 
-		.swiper {
+		#{$viewport} {
 			overflow: visible;
 		}
 
@@ -227,7 +236,7 @@
 		// instead of spilling over the section below. `swiper-slide-visible`
 		// (not `-active`) because with slides-per-view > 1 several uncapped
 		// slides are inside the viewport at once.
-		.swiper-slide:not(.swiper-slide-visible) {
+		#{$slides}:not(.swiper-slide-visible) {
 			overflow: hidden;
 		}
 	}
@@ -235,11 +244,11 @@
 	// ─── Equal height ─────────────────────────────────────────────────────────
 
 	&--equal-height {
-		.swiper-wrapper {
+		#{$track} {
 			align-items: stretch;
 		}
 
-		.swiper-slide {
+		#{$slides} {
 			height: auto;
 
 			> * {
@@ -261,7 +270,7 @@
 	// ─── Effect: fade ─────────────────────────────────────────────────────────
 
 	&--fade {
-		.swiper-slide {
+		#{$slides} {
 			pointer-events: none;
 
 			&-active {
@@ -274,7 +283,7 @@
 
 	&--flip,
 	&--creative {
-		.swiper-slide {
+		#{$slides} {
 			backface-visibility: hidden;
 		}
 	}
@@ -282,7 +291,7 @@
 	// ─── Reduced motion ───────────────────────────────────────────────────────
 
 	@media (prefers-reduced-motion: reduce) {
-		.swiper-slide,
+		#{$slides},
 		&__prev,
 		&__next,
 		&__autoplay-toggle {
@@ -293,5 +302,112 @@
 		&__pagination .swiper-pagination-progressbar-fill {
 			transition: none;
 		}
+	}
+
+	// ─── Clearance published to nested sliders ────────────────────────────────
+
+	// A slide can hold another slider, and both sliders position their overlay
+	// controls against their own root — so left alone the nested slider's
+	// arrows and pagination land on top of the parent's, and lose: the two tie
+	// on z-index, and the parent's controls follow the nested slider in the
+	// markup, so they paint over it and swallow its clicks.
+
+	// Each slider publishes how much room its own overlay controls take up, and
+	// a nested slider (see the section below) stays out of it. The properties
+	// land on the viewport rather than on the root because custom properties
+	// inherit: a nested root sets its own --arrow-size and --pagination-size, so
+	// resolving them any deeper would measure the nested slider instead of its
+	// parent. Every level re-publishes on its own viewport, so a slider nested
+	// two deep reads its immediate parent's values.
+
+	// Only controls that actually render are reserved for — save.js omits the
+	// element entirely when arrows or pagination are switched off, and a
+	// pagination placed 'below' is in flow and overlays nothing.
+
+	&:has(> &__prev) > .swiper {
+		// The parent's 12px edge inset, its arrow, and 12px of breathing room.
+		--gp-nested-inline-clearance: calc(24px + var(--arrow-size, 44px));
+	}
+
+	// The progress bar is deliberately excluded: it is a 4px strip flush to the
+	// bottom edge by design, and reserving a band for it would undo that.
+	&:not(&--pagination-below):has(
+			> &__pagination:not(.swiper-pagination-progressbar)
+		)
+		> .swiper {
+		--gp-nested-block-clearance: calc(24px + var(--pagination-size, 8px));
+	}
+
+	// The toggle is the taller of the two bottom controls, so this rule has to
+	// come after the pagination one: they tie on specificity, and when both are
+	// on it is the larger clearance that has to land.
+	&:has(> &__autoplay-toggle) > .swiper {
+		--gp-nested-block-clearance: calc(24px + var(--arrow-size, 44px));
+	}
+}
+
+// ─── Nested sliders ───────────────────────────────────────────────────────────
+
+// Consumes the clearance its parent published above. A descendant combinator,
+// not a child one: the nested slider sits at whatever depth the slide's own
+// block structure puts it.
+.glidepress-slider .glidepress-slider {
+	// Wide/full alignment has no meaning here: the slide sets no constrained
+	// layout, so there is no local wide-size for the breakout to resolve
+	// against. Left alone, the theme's root alignfull/alignwide rules leak in
+	// and try to span the *page* width from inside the slide, spilling the
+	// nested slider past it. Neutralise the breakout so the control — still
+	// offered in the toolbar — is a harmless no-op. Frontend CSS, so it also
+	// covers posts saved with an alignment before this rule existed.
+	&.alignwide,
+	&.alignfull {
+		max-width: 100%;
+		margin-inline: 0;
+	}
+
+	> .glidepress-slider__prev,
+	> .glidepress-slider__next,
+	> .glidepress-slider__pagination,
+	> .glidepress-slider__autoplay-toggle {
+		// The clearances below should already hold the two sets apart; this is
+		// the backstop for a nested slider too small to move its controls
+		// entirely out of the parent's, where the overlap still has to stay
+		// clickable rather than being swallowed by the parent's controls.
+		z-index: 11;
+	}
+
+	// Above the parent's bottom row. The offset has to land on `bottom`
+	// itself: an absolutely positioned control resolves it against this
+	// slider's *padding* box, so adding padding to the root would move the
+	// slides down without moving these at all.
+	> .glidepress-slider__pagination,
+	> .glidepress-slider__autoplay-toggle {
+		bottom: calc(12px + var(--gp-nested-block-clearance, 0px));
+	}
+
+	// The progress bar hugs the bottom edge rather than floating above it, so
+	// it clears the parent's row without the 12px the others are inset by.
+	> .glidepress-slider__pagination.swiper-pagination-progressbar {
+		bottom: var(--gp-nested-block-clearance, 0px);
+	}
+
+	// A pagination placed 'below' is in flow, so `bottom` does not reach it.
+	// It is the one case that needs the room actually reserved — and padding
+	// does move in-flow content. Padding rather than margin because the block
+	// supports author margins (which serialize inline and would win) but not
+	// author padding, so nothing here can be overwritten from the editor.
+	&.glidepress-slider--pagination-below {
+		padding-bottom: var(--gp-nested-block-clearance, 0px);
+	}
+
+	// Clear of the parent's arrow column. Capped so a narrow nested slider —
+	// one slide of a multi-per-view parent, say — cannot push its own two
+	// arrows into each other.
+	> .glidepress-slider__prev {
+		left: min(var(--gp-nested-inline-clearance, 12px), 30%);
+	}
+
+	> .glidepress-slider__next {
+		right: min(var(--gp-nested-inline-clearance, 12px), 30%);
 	}
 }
