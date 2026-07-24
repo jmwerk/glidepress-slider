@@ -47,6 +47,12 @@ const PAGINATION_PLACEMENT_OPTIONS = [
 	{ label: __( 'Below slides', 'glidepress-slider' ), value: 'below' },
 ];
 
+const ARROW_PLACEMENT_OPTIONS = [
+	{ label: __( 'Overlay', 'glidepress-slider' ), value: 'overlay' },
+	{ label: __( 'Inset', 'glidepress-slider' ), value: 'inset' },
+	{ label: __( 'Gutter', 'glidepress-slider' ), value: 'gutter' },
+];
+
 const RESPONSIVE_DEVICE_OPTIONS = [
 	{ label: __( 'Mobile', 'glidepress-slider' ), value: 'Mobile' },
 	{ label: __( 'Tablet', 'glidepress-slider' ), value: 'Tablet' },
@@ -98,8 +104,26 @@ const PREVIEW_STYLE = {
 		'repeating-conic-gradient(#e8e8e8 0% 25%, #f8f8f8 0% 50%) 0 0 / 16px 16px',
 };
 
-function ArrowPreview( { size, radius, color, background } ) {
+// A mini slider showing where the arrows land for the chosen placement, and
+// what they look like (size, radius, colour). Placement is the setting that
+// most needs seeing, and drawing the arrows styled lets this double as the
+// appearance preview. A grey bar stands in for the slide's content: under the
+// arrows for 'overlay', pushed clear for 'inset', filling a narrowed slide for
+// 'gutter'.
+function ArrowPreview( { placement, size, radius, color, background } ) {
+	const isGutter = placement === 'gutter';
+	const isInset = placement === 'inset';
+
+	// The room a 'gutter' arrow reserves beside the slides, and the distance an
+	// 'inset' slide's content is pushed in: the button plus a little breathing
+	// space, echoing the stylesheet's --gp-arrow-clearance.
+	const clearance = size + 12;
+
 	const arrowStyle = {
+		position: 'absolute',
+		top: '50%',
+		transform: 'translateY(-50%)',
+		zIndex: 2,
 		display: 'inline-flex',
 		alignItems: 'center',
 		justifyContent: 'center',
@@ -110,25 +134,78 @@ function ArrowPreview( { size, radius, color, background } ) {
 		color,
 	};
 
+	const svgStyle = {
+		width: '55%',
+		height: '55%',
+		fill: 'currentColor',
+		display: 'block',
+	};
+
 	return (
-		<div style={ PREVIEW_STYLE } aria-hidden="true">
-			{ [ 'prev', 'next' ].map( ( direction ) => (
-				<span key={ direction } style={ arrowStyle }>
+		<div style={ { ...PREVIEW_STYLE, display: 'block' } } aria-hidden="true">
+			<div
+				style={ {
+					position: 'relative',
+					display: 'flex',
+					alignItems: 'center',
+					minHeight: `${ size + 8 }px`,
+				} }
+			>
+				<span
+					style={ {
+						...arrowStyle,
+						insetInlineStart: isGutter ? '0' : '4px',
+					} }
+				>
 					<svg
 						viewBox="0 0 24 24"
 						xmlns="http://www.w3.org/2000/svg"
 						focusable="false"
-						style={ {
-							width: '55%',
-							height: '55%',
-							fill: 'currentColor',
-							display: 'block',
-						} }
+						style={ svgStyle }
 					>
-						<path d={ ARROW_PATHS[ direction ] } />
+						<path d={ ARROW_PATHS.prev } />
 					</svg>
 				</span>
-			) ) }
+
+				<div
+					style={ {
+						flex: '1 1 auto',
+						height: `${ size }px`,
+						borderRadius: '4px',
+						background: '#dfe4ec',
+						overflow: 'hidden',
+						display: 'flex',
+						alignItems: 'center',
+						marginInline: isGutter ? `${ clearance }px` : 0,
+					} }
+				>
+					<div
+						style={ {
+							flex: '1 1 auto',
+							height: '8px',
+							borderRadius: '4px',
+							background: '#9aa7ba',
+							marginInline: isInset ? `${ clearance }px` : '8px',
+						} }
+					/>
+				</div>
+
+				<span
+					style={ {
+						...arrowStyle,
+						insetInlineEnd: isGutter ? '0' : '4px',
+					} }
+				>
+					<svg
+						viewBox="0 0 24 24"
+						xmlns="http://www.w3.org/2000/svg"
+						focusable="false"
+						style={ svgStyle }
+					>
+						<path d={ ARROW_PATHS.next } />
+					</svg>
+				</span>
+			</div>
 		</div>
 	);
 }
@@ -243,6 +320,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		autoplayPauseOnHover,
 		autoplayShowPauseButton,
 		arrows,
+		arrowPlacement,
 		pagination,
 		paginationType,
 		paginationPlacement,
@@ -653,15 +731,44 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 				{ arrows && (
 					<PanelBody
-						title={ __( 'Arrow Style', 'glidepress-slider' ) }
+						title={ __( 'Arrows', 'glidepress-slider' ) }
 						initialOpen={ false }
 					>
 						<ArrowPreview
+							placement={ arrowPlacement }
 							size={ arrowSize }
 							radius={ arrowBorderRadius }
 							color={ arrowColor }
 							background={ arrowBackground }
 						/>
+						<ToggleGroupControl
+							__nextHasNoMarginBottom
+							isBlock
+							label={
+								<HintLabel
+									text={ __(
+										'Placement',
+										'glidepress-slider'
+									) }
+									hint={ __(
+										'Overlay: arrows sit on top of the slides and can cover edge content. Inset: slides stay full width and their content is padded inward so the arrows clear it. Gutter: the slides are narrowed so the arrows sit in the gutters to either side. Inset and Gutter keep the arrows on screen at any width.',
+										'glidepress-slider'
+									) }
+								/>
+							}
+							value={ arrowPlacement }
+							onChange={ ( val ) =>
+								setAttributes( { arrowPlacement: val } )
+							}
+						>
+							{ ARROW_PLACEMENT_OPTIONS.map( ( option ) => (
+								<ToggleGroupControlOption
+									key={ option.value }
+									value={ option.value }
+									label={ option.label }
+								/>
+							) ) }
+						</ToggleGroupControl>
 						<RangeControl
 							__nextHasNoMarginBottom
 							label={
@@ -746,7 +853,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 				{ pagination && (
 					<PanelBody
-						title={ __( 'Pagination Style', 'glidepress-slider' ) }
+						title={ __( 'Pagination', 'glidepress-slider' ) }
 						initialOpen={ false }
 					>
 						<PaginationPreview

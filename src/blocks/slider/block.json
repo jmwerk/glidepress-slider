@@ -47,6 +47,11 @@
 			"type": "boolean",
 			"default": true
 		},
+		"arrowPlacement": {
+			"type": "string",
+			"default": "overlay",
+			"enum": [ "overlay", "inset", "gutter" ]
+		},
 		"pagination": {
 			"type": "boolean",
 			"default": true

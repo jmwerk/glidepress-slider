@@ -110,6 +110,66 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		transform: scaleX(-1);
 	}
 
+	// ─── Arrow placement ──────────────────────────────────────────────────────
+
+	// Horizontal room one arrow column needs: the button, its 12px edge inset,
+	// and 12px of breathing space after it. Both non-overlay placements key off
+	// this. Overlay (the default) reserves nothing and lets the arrows sit over
+	// the slides — the original behaviour — which is compact but can bury edge
+	// content. Wrapped in `& {}` so Sass keeps it a nested rule rather than a
+	// bare declaration trailing the arrow rules above (the mixed-decl warning).
+	& {
+		--gp-arrow-clearance: calc(var(--arrow-size, 44px) + 24px);
+	}
+
+	// Inset: the slides stay full width — a background colour or image still
+	// reaches both edges — and only their content is pushed inward, clear of
+	// the arrows that overlay the edges. A transparent inline border does this,
+	// not padding: the slide carries its horizontal padding inline (the block's
+	// spacing support serialises it there), which a stylesheet cannot override
+	// without !important. The border stacks on top of that padding to reserve
+	// the arrow clearance while leaving the author's own spacing intact, and —
+	// with the default border-box background clip — the background still fills
+	// to the slide edge while the content sits inside the border. Every slide
+	// is treated, not only the two at the viewport edges, since any slide can
+	// scroll to an edge. Arrows keep their default overlay position. A slide
+	// given its own visible border (also serialised inline) opts out.
+	&--arrows-inset {
+		#{$slides} {
+			border-inline: var(--gp-arrow-clearance) solid transparent;
+		}
+	}
+
+	// Gutter: pull the viewport in by the clearance on each side and drop each
+	// arrow into the gutter that opens up beside the slides, still inside the
+	// slider's box. The reserved room comes from within, so this holds at any
+	// width, full-bleed included, and the arrows never leave the screen. `width:
+	// auto` lets the margins actually narrow the viewport (the base rule pins it
+	// to 100%, which margins cannot shrink); Swiper measures the smaller
+	// viewport and sizes its slides to it.
+	&--arrows-gutter {
+		#{$viewport} {
+			width: auto;
+			margin-inline: var(--gp-arrow-clearance);
+		}
+
+		// Direct-child selectors, matching the base arrow rules and the nested
+		// section below: they target this slider's own arrows and never a
+		// slider nested inside one of its slides. Centre each arrow in its
+		// gutter — half the room left over once the button is placed.
+		> .glidepress-slider__prev {
+			inset-inline-start: calc(
+				(var(--gp-arrow-clearance) - var(--arrow-size, 44px)) / 2
+			);
+		}
+
+		> .glidepress-slider__next {
+			inset-inline-end: calc(
+				(var(--gp-arrow-clearance) - var(--arrow-size, 44px)) / 2
+			);
+		}
+	}
+
 	// ─── Pagination dots ──────────────────────────────────────────────────────
 
 	&__pagination {
@@ -340,7 +400,14 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 	// element entirely when arrows or pagination are switched off, and a
 	// pagination placed 'below' is in flow and overlays nothing.
 
-	&:has(> &__prev) > .swiper {
+	// Only an overlay parent publishes this. Its arrows sit over the slide
+	// edges, and a slide that fills the viewport puts a nested slider directly
+	// under them — so the nested slider reads this and pushes its own controls
+	// clear. An 'inset' or 'gutter' parent has already inset its slides — and
+	// so any nested slider within them — past the arrow column, so it reserves
+	// nothing and the nested controls stay at their own edges (see the nested
+	// section's 12px fallback).
+	&:not(&--arrows-inset):not(&--arrows-gutter):has(> &__prev) > .swiper {
 		// The parent's 12px edge inset, its arrow, and 12px of breathing room.
 		--gp-nested-inline-clearance: calc(24px + var(--arrow-size, 44px));
 	}
@@ -418,12 +485,33 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 
 	// Clear of the parent's arrow column. Capped so a narrow nested slider —
 	// one slide of a multi-per-view parent, say — cannot push its own two
-	// arrows into each other.
+	// arrows into each other. With no overlay parent publishing a clearance the
+	// value falls back to 12px, leaving the arrows at their own edges.
 	> .glidepress-slider__prev {
 		inset-inline-start: min(var(--gp-nested-inline-clearance, 12px), 30%);
 	}
 
 	> .glidepress-slider__next {
 		inset-inline-end: min(var(--gp-nested-inline-clearance, 12px), 30%);
+	}
+
+	// A nested slider set to 'gutter' has already narrowed its own viewport,
+	// so its arrows belong in the gutter it opened — not driven further in by
+	// the parent-clearance rule above, which would land them on the nested
+	// slides. Comes after that rule so it wins the specificity tie. The
+	// gutter-centre offset resolves to the same 12px the base arrows use, but
+	// is written as the formula so it tracks the clearance if that changes.
+	&.glidepress-slider--arrows-gutter {
+		> .glidepress-slider__prev {
+			inset-inline-start: calc(
+				(var(--gp-arrow-clearance) - var(--arrow-size, 44px)) / 2
+			);
+		}
+
+		> .glidepress-slider__next {
+			inset-inline-end: calc(
+				(var(--gp-arrow-clearance) - var(--arrow-size, 44px)) / 2
+			);
+		}
 	}
 }

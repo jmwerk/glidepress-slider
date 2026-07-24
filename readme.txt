@@ -24,9 +24,10 @@ Features:
 
 * Slide, fade, flip and creative transition effects
 * Per-breakpoint slides-per-view and spacing (mobile, tablet, desktop)
-* Configurable arrows and pagination with colour and size controls
+* Configurable arrows and pagination with colour, size and placement controls
 * Autoplay and loop, pausing on hover and when the visitor prefers reduced motion
 * Keyboard navigation and screen-reader announcements
+* Right-to-left locale support, with mirrored arrows and controls
 * Equal-height slides and an overflow/peek mode
 * Nested sliders that initialise and navigate independently of their parent
 
@@ -57,6 +58,21 @@ preference.
 The slides render as ordinary stacked content. Navigation requires JavaScript.
 
 == Changelog ==
+
+= Unreleased =
+* Added: an arrow placement control in the renamed "Arrows" panel (was "Arrow
+  Style") — Overlay (over the slides, the default), Inset (the slides stay full
+  width, with a background colour or image still reaching both edges, and only
+  their content padded inward so the arrows clear it) or Gutter (the slides are
+  narrowed so the arrows sit in the gutters to either side). A preview shows
+  where the arrows land. It defaults to Overlay, so existing sliders render
+  unchanged and need no re-save, and a nested slider places its own arrows
+  correctly under each mode.
+* Accessibility: right-to-left (RTL) support — in an RTL locale the arrows swap
+  sides, the chevron glyphs mirror, and Swiper flows the slides right-to-left
+  with the arrow keys following suit. Driven by the page direction, and the
+  pre-generated RTL stylesheet is served automatically, so there is nothing to
+  configure.
 
 = 2.4.0 =
 * Added: block transforms between core/Gallery and GlidePress Slider. Convert a

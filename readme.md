@@ -18,10 +18,11 @@ admin screens.
 
 - Multiple transition effects: slide, fade, flip and creative
 - Per-breakpoint slides-per-view and spacing (mobile / tablet / desktop)
-- Configurable arrows and pagination, with colour and size controls
+- Configurable arrows and pagination, with colour, size and placement controls
 - Autoplay with loop support and pause-on-hover; `prefers-reduced-motion` both
   stops autoplay and collapses manual slide transitions to a near-instant jump
 - Keyboard navigation and screen-reader announcements via Swiper's A11y module
+- Right-to-left locale support, with mirrored arrows and controls
 - Equal-height slides and an overflow/peek mode
 - Nested sliders that initialise and navigate independently of their parent
 - Assets load only on pages that actually contain a slider
@@ -114,6 +115,35 @@ that post — so the view script rebuilds the options object from an allowlist i
 of passing parsed JSON to Swiper directly.
 
 ## Changelog
+
+### Unreleased
+
+**Added**
+
+- Arrow placement control — in the renamed **Arrows** panel (was "Arrow
+  Style"), choose where the previous/next arrows sit: **Overlay** (over the
+  slides, the default), **Inset** (the slides stay full width — a background
+  colour or image still reaches both edges — and only their content is padded
+  inward so the arrows clear it) or **Gutter** (the slides are narrowed so the
+  arrows sit in the gutters to either side). A preview in the panel shows where
+  the arrows land for the chosen mode. Inset and Gutter keep the arrows on
+  screen at any width, full-bleed included, and a nested slider positions its
+  own arrows correctly under each mode. Defaults to Overlay, so existing
+  sliders render unchanged and need no re-save.
+
+**Accessibility**
+
+- Right-to-left (RTL) support — in an RTL locale the arrows swap sides, the
+  chevron glyphs mirror, and Swiper flows the slides right-to-left with the
+  arrow keys following suit. Driven by the page direction, so there is nothing
+  to configure, and WordPress serves the pre-generated RTL stylesheet
+  automatically.
+
+**Changed**
+
+- The "Arrow Style" settings panel is renamed **Arrows** and now holds the new
+  placement control alongside the existing size, radius and colour settings.
+- The "Pagination Style" settings panel is renamed **Pagination**
 
 ### 2.4.0
 
