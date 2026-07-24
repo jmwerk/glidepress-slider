@@ -238,7 +238,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		<>
 			<InspectorControls>
 				<PanelBody
-					title={ __( 'Slide layout', 'glidepress-slider' ) }
+					title={ __( 'Slide size & spacing', 'glidepress-slider' ) }
 					initialOpen
 				>
 					<ToggleGroupControl
