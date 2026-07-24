@@ -138,9 +138,9 @@
 		// swiper/css/pagination is not imported, so the track and fill get
 		// their full appearance here. Swiper sets the fill's scaleX inline.
 		// The progress bar always hugs the very bottom edge of the slider, full
-		// width and flush — it has no placement option, and this rule is
-		// specific enough to override the `--pagination-below` flow positioning
-		// below should the attribute ever say otherwise.
+		// width and flush — it has no placement option, so the
+		// `--pagination-below` rule below excludes it explicitly rather than
+		// relying on specificity (the two selectors tie).
 		&.swiper-pagination-progressbar {
 			position: absolute;
 			bottom: 0;
@@ -168,7 +168,7 @@
 	// Pull the pagination out of the overlay and into normal flow beneath the
 	// slides. Does not apply to the progress bar, which always hugs the bottom
 	// edge (see its rule above) and offers no placement choice.
-	&--pagination-below &__pagination {
+	&--pagination-below &__pagination:not(.swiper-pagination-progressbar) {
 		position: static;
 		margin-top: 16px;
 	}
