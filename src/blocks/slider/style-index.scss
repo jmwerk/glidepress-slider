@@ -84,12 +84,30 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		}
 	}
 
+	// Logical inset so the arrows swap sides in an RTL document without a
+	// separate rule: `start` is the left edge under LTR and the right edge
+	// under RTL. Swiper resolves its own direction the same way (from the
+	// inherited computed `direction`), so the controls and the track stay in
+	// step.
 	&__prev {
-		left: 12px;
+		inset-inline-start: 12px;
 	}
 
 	&__next {
-		right: 12px;
+		inset-inline-end: 12px;
+	}
+
+	// The glyphs are drawn for LTR — prev points left, next right. Once the
+	// buttons swap sides above, an unmirrored chevron points back the way the
+	// visitor just came, so flip both horizontally in an RTL document. Keyed
+	// off an ancestor `[dir="rtl"]` (the html element under an RTL locale)
+	// rather than the locale-driven stylesheet swap, so it tracks the real
+	// direction of the element even for a lone RTL slider on an LTR page.
+	// rtlcss leaves `scaleX(-1)` untouched when it regenerates the -rtl sheet,
+	// so this survives intact there too.
+	[dir='rtl'] &__prev svg,
+	[dir='rtl'] &__next svg {
+		transform: scaleX(-1);
 	}
 
 	// ─── Pagination dots ──────────────────────────────────────────────────────
@@ -97,8 +115,7 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 	&__pagination {
 		position: absolute;
 		bottom: 12px;
-		left: 0;
-		right: 0;
+		inset-inline: 0;
 		z-index: 10;
 		display: flex;
 		justify-content: center;
@@ -153,8 +170,7 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		&.swiper-pagination-progressbar {
 			position: absolute;
 			bottom: 0;
-			left: 0;
-			right: 0;
+			inset-inline: 0;
 			display: block;
 			height: 4px;
 			margin: 0;
@@ -189,7 +205,7 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 	&__autoplay-toggle {
 		position: absolute;
 		bottom: 12px;
-		right: 12px;
+		inset-inline-end: 12px;
 		z-index: 10;
 		display: inline-flex;
 		align-items: center;
@@ -404,10 +420,10 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 	// one slide of a multi-per-view parent, say — cannot push its own two
 	// arrows into each other.
 	> .glidepress-slider__prev {
-		left: min(var(--gp-nested-inline-clearance, 12px), 30%);
+		inset-inline-start: min(var(--gp-nested-inline-clearance, 12px), 30%);
 	}
 
 	> .glidepress-slider__next {
-		right: min(var(--gp-nested-inline-clearance, 12px), 30%);
+		inset-inline-end: min(var(--gp-nested-inline-clearance, 12px), 30%);
 	}
 }
