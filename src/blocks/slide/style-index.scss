@@ -54,6 +54,22 @@
 	margin-block: 0;
 }
 
+// The flex column above overrides the constrained layout's cross-axis stretch:
+// with "Inner blocks use content width" each child carries margin-inline:auto,
+// and auto cross-axis margins collapse a flex item to its content width instead
+// of filling the track — so the block shrinks to its intrinsic size rather than
+// the chosen content width (visible in the editor; masked on the frontend only
+// when the child's content happens to be wide). Restoring a full inline size
+// lets that max-width govern again while the auto margins still centre it.
+// Aligned blocks opt out, mirroring the layout support's own alignment
+// exclusions.
+.wp-block-glidepress-slide.glidepress-slide--space-between
+	> :where(:not(.alignleft):not(.alignright):not(.alignfull)),
+.wp-block-glidepress-slide.glidepress-slide--space-evenly
+	> :where(:not(.alignleft):not(.alignright):not(.alignfull)) {
+	inline-size: 100%;
+}
+
 // Border support serializes radius as an inline style; clip edge-touching
 // content (images, backgrounds) so corners don't poke past the radius.
 // Targets the generated block class so it applies in both editor and frontend.
