@@ -98,8 +98,10 @@ The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
 | `npm run format` | Format source files |
 | `npm run env -- start` | Start a local WordPress at http://localhost:8888 with the plugin installed |
 | `npm run env -- stop` | Stop it (the database is kept) |
-| `npm run env -- clean all` | Reset the database to a fresh install |
+| `npm run env -- reset` | Reset the database to a fresh install |
 | `npm run env -- run cli -- wp <command>` | Run any WP-CLI command against it |
+| `npm run env -- status` | Show the environment's URLs and state |
+| `npm run env -- destroy` | Delete the containers and volumes entirely |
 | `npm run makepot` | Regenerate `languages/glidepress-slider.pot` (requires WP-CLI) |
 | `npm run makejson` | Convert translated `.po` files to the JSON files WordPress loads for JS strings (requires WP-CLI) |
 | `composer lint` | Lint PHP against WordPress Coding Standards |
