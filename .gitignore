@@ -6,6 +6,9 @@ vendor/
 build/
 dist/
 
+# Test output
+coverage/
+
 # Logs
 *.log
 

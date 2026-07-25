@@ -1,0 +1,1587 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`align-full matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Full","align":"full"} -->
+<div class="wp-block-glidepress-slider alignfull glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Full" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`align-wide matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Wide","align":"wide"} -->
+<div class="wp-block-glidepress-slider alignwide glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Wide" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`arrows-custom-style matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Styled arrows","arrowColor":"#111111","arrowBackground":"#facc15","arrowBorderRadius":12,"arrowSize":64} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#111111;--arrow-bg:#facc15;--arrow-radius:12%;--arrow-size:64px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Styled arrows" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`arrows-gutter matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Gutter arrows","arrowPlacement":"gutter"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-gutter" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Gutter arrows" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`arrows-off matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"No arrows","arrows":false} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="No arrows" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`arrows-off-with-gutter-placement matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"No arrows, gutter stored","arrows":false,"arrowPlacement":"gutter"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="No arrows, gutter stored" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`arrows-overlay matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Overlay arrows","arrowPlacement":"overlay"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Overlay arrows" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`autoplay-with-pause-button matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Autoplay","loop":true,"autoplay":true,"autoplayDelay":2500} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:true,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}},&quot;autoplay&quot;:{&quot;delay&quot;:2500,&quot;disableOnInteraction&quot;:false,&quot;pauseOnMouseEnter&quot;:true,&quot;showPauseButton&quot;:true}}" role="region" aria-label="Autoplay" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`autoplay-without-pause-button matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Autoplay bare","autoplay":true,"autoplayDelay":3000,"autoplayPauseOnHover":false,"autoplayShowPauseButton":false} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}},&quot;autoplay&quot;:{&quot;delay&quot;:3000,&quot;disableOnInteraction&quot;:false,&quot;pauseOnMouseEnter&quot;:false,&quot;showPauseButton&quot;:false}}" role="region" aria-label="Autoplay bare" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`defaults matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Defaults"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Defaults" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`effect-creative matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Creative effect","effect":"creative"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--creative glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;creative&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}},&quot;creativeEffect&quot;:{&quot;prev&quot;:{&quot;shadow&quot;:false,&quot;translate&quot;:[&quot;-120%&quot;,0,-500]},&quot;next&quot;:{&quot;translate&quot;:[&quot;120%&quot;,0,0]}}}" role="region" aria-label="Creative effect" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`effect-fade matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Fade effect","effect":"fade"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--fade glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;fade&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}},&quot;fadeEffect&quot;:{&quot;crossFade&quot;:true}}" role="region" aria-label="Fade effect" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`effect-fade-with-multi-view-attributes matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Fade with per-view set","effect":"fade","slidesPerViewTablet":2,"slidesPerViewDesktop":3,"slidesPerGroupDesktop":3} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--fade glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;fade&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}},&quot;fadeEffect&quot;:{&quot;crossFade&quot;:true}}" role="region" aria-label="Fade with per-view set" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#7c2d12"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#7c2d12;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 4</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`effect-flip matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Flip effect","effect":"flip"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--flip glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;flip&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}},&quot;flipEffect&quot;:{&quot;slideShadows&quot;:false}}" role="region" aria-label="Flip effect" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`equal-height matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Equal height","equalHeight":true} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--equal-height glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:false,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Equal height" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Short</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Tall</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A much longer body so this slide is clearly the tallest of the three and the others stretch to match it.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Short again</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`grouped-stepping-all-tiers matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Grouped stepping","slidesPerViewMobile":2,"slidesPerViewTablet":3,"slidesPerViewDesktop":4,"slidesPerGroupMobile":2,"slidesPerGroupTablet":3,"slidesPerGroupDesktop":4} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:2,&quot;slidesPerGroup&quot;:2,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:3,&quot;slidesPerGroup&quot;:3,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:4,&quot;slidesPerGroup&quot;:4,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Grouped stepping" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#7c2d12"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#7c2d12;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 4</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#3730a3"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#3730a3;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 5</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 6</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 7</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 8</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`grouped-stepping-one-tier matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Grouped desktop only","slidesPerViewDesktop":3,"slidesPerGroupDesktop":3} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;slidesPerGroup&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;slidesPerGroup&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:3,&quot;slidesPerGroup&quot;:3,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Grouped desktop only" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#7c2d12"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#7c2d12;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 4</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#3730a3"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#3730a3;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 5</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 6</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`grouped-stepping-over-capped matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Group over per-view","slidesPerViewMobile":2,"slidesPerViewTablet":3,"slidesPerGroupMobile":4,"slidesPerGroupTablet":6} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:2,&quot;slidesPerGroup&quot;:2,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:3,&quot;slidesPerGroup&quot;:3,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;slidesPerGroup&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Group over per-view" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#7c2d12"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#7c2d12;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 4</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#3730a3"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#3730a3;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 5</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 6</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`interaction-off matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"No interaction","keyboard":false,"draggable":false} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:false,&quot;onlyInViewport&quot;:true},&quot;allowTouchMove&quot;:false,&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="No interaction" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`multi-view-responsive matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Responsive per view","slidesPerViewTablet":2,"slidesPerViewDesktop":3} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:2,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:3,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Responsive per view" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#7c2d12"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#7c2d12;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 4</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#3730a3"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#3730a3;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 5</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 6</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`nested-slider matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Outer slider"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Outer slider" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Outer slide with a nested slider</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:glidepress/slider {"ariaLabel":"Inner slider","arrowPlacement":"gutter","paginationPlacement":"below"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--pagination-below glidepress-slider--arrows-gutter" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Inner slider" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Inner 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Inner 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Inner 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Plain outer slide</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`nested-slider-autoplay matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Outer static"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Outer static" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Outer slide</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:glidepress/slider {"ariaLabel":"Inner autoplay","loop":true,"autoplay":true,"autoplayDelay":2000} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:true,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}},&quot;autoplay&quot;:{&quot;delay&quot;:2000,&quot;disableOnInteraction&quot;:false,&quot;pauseOnMouseEnter&quot;:true,&quot;showPauseButton&quot;:true}}" role="region" aria-label="Inner autoplay" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Inner 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Inner 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Inner 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Second outer slide</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`overflow-peek matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Peek","overflow":true} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--overflow glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}},&quot;watchSlidesProgress&quot;:true}" role="region" aria-label="Peek" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#7c2d12"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#7c2d12;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 4</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#3730a3"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#3730a3;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 5</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`overflow-peek-loop matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Peek loop","loop":true,"overflow":true} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--overflow glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:true,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}},&quot;watchSlidesProgress&quot;:true,&quot;loopAdditionalSlides&quot;:1}" role="region" aria-label="Peek loop" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#7c2d12"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#7c2d12;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 4</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#3730a3"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#3730a3;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 5</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`pagination-below matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Pagination below","paginationPlacement":"below"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--pagination-below glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Pagination below" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`pagination-custom-style matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Styled pagination","paginationColor":"#dc2626","paginationColorInactive":"rgba(255,255,255,0.4)","paginationSize":16} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#dc2626;--pagination-color-inactive:rgba(255,255,255,0.4);--pagination-size:16px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Styled pagination" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`pagination-fraction matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Fraction pagination","paginationType":"fraction"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;paginationType&quot;:&quot;fraction&quot;,&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Fraction pagination" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#7c2d12"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#7c2d12;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 4</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`pagination-fraction-below matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Fraction below","paginationType":"fraction","paginationPlacement":"below"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--pagination-below glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;paginationType&quot;:&quot;fraction&quot;,&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Fraction below" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`pagination-off matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"No pagination","pagination":false} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="No pagination" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`pagination-progressbar matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Progress pagination","paginationType":"progressbar"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;paginationType&quot;:&quot;progressbar&quot;,&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Progress pagination" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#7c2d12"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#7c2d12;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 4</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`pagination-progressbar-below matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Progress below","paginationType":"progressbar","paginationPlacement":"below"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--pagination-below glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;paginationType&quot;:&quot;progressbar&quot;,&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Progress below" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 3</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`single-slide matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Single slide"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Single slide" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Slide 1</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`slide-content-positions matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Content positions"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Content positions" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"slideHeight":"360px","contentPosition":"top left","style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--position-top-left has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;height:360px" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">top left</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"slideHeight":"360px","contentPosition":"top center","style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--position-top-center has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;height:360px" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">top center</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"slideHeight":"360px","contentPosition":"top right","style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--position-top-right has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;height:360px" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">top right</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"slideHeight":"360px","contentPosition":"center left","style":{"color":{"text":"#ffffff","background":"#7c2d12"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--position-center-left has-text-color has-background" style="color:#ffffff;background-color:#7c2d12;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;height:360px" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">center left</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"slideHeight":"360px","contentPosition":"center center","style":{"color":{"text":"#ffffff","background":"#3730a3"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--position-center-center has-text-color has-background" style="color:#ffffff;background-color:#3730a3;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;height:360px" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">center center</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"slideHeight":"360px","contentPosition":"center right","style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--position-center-right has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;height:360px" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">center right</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"slideHeight":"360px","contentPosition":"bottom left","style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--position-bottom-left has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;height:360px" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">bottom left</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"slideHeight":"360px","contentPosition":"bottom center","style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--position-bottom-center has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;height:360px" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">bottom center</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"slideHeight":"360px","contentPosition":"bottom right","style":{"color":{"text":"#ffffff","background":"#7c2d12"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--position-bottom-right has-text-color has-background" style="color:#ffffff;background-color:#7c2d12;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;height:360px" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">bottom right</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`slide-heights-and-spacing matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Slide heights"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Slide heights" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"slideHeight":"420px","style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;height:420px" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Fixed 420px</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"slideHeight":"420px","contentSpacing":"between","style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--space-between has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;height:420px" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Between</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"slideHeight":"420px","contentSpacing":"evenly","style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--space-evenly has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;height:420px" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Evenly</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"slideHeight":"60vh","style":{"color":{"text":"#ffffff","background":"#7c2d12"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#7c2d12;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;height:60vh" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Viewport height</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`slide-legacy-space-evenly-boolean matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Legacy evenly boolean"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Legacy evenly boolean" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"slideHeight":"360px","spaceContentEvenly":true,"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--space-evenly has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;height:360px" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Beta boolean</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`slide-match-background-height matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Match background"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Match background" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"matchBackgroundHeight":true,"backgroundAspectRatio":"1600 / 900","style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}},"background":{"backgroundImage":{"url":"https://example.com/backdrop.jpg","id":42,"source":"file"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--match-bg has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;--glidepress-slide-ratio:1600 / 900" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Matched</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"matchBackgroundHeight":true,"backgroundAspectRatio":"1600 / 900","style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Matched but imageless</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"slideHeight":"300px","matchBackgroundHeight":true,"backgroundAspectRatio":"1600 / 900","style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}},"background":{"backgroundImage":{"url":"https://example.com/backdrop.jpg","id":42,"source":"file"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--match-bg has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;--glidepress-slide-ratio:1600 / 900;height:300px" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Height beats ratio</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`slide-position-with-spacing matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Position and spacing"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Position and spacing" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"slideHeight":"360px","contentPosition":"top right","contentSpacing":"between","style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--space-between glidepress-slide--position-top-right has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;height:360px" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Between + top right</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"slideHeight":"360px","contentPosition":"center center","contentSpacing":"evenly","style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--space-evenly glidepress-slide--position-center-center has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem;height:360px" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Evenly + center center</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;
+
+exports[`slide-responsive-visibility matches its saved markup 1`] = `
+"<!-- wp:glidepress/slider {"ariaLabel":"Responsive visibility"} -->
+<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide glidepress-slider--arrows-inset" style="--arrow-color:#ffffff;--arrow-bg:rgba(0,0,0,0.5);--arrow-radius:50%;--arrow-size:44px;--pagination-color:#007aff;--pagination-color-inactive:rgba(0,0,0,0.3);--pagination-size:8px" data-swiper-config="{&quot;effect&quot;:&quot;slide&quot;,&quot;speed&quot;:300,&quot;loop&quot;:false,&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:20,&quot;autoHeight&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true,&quot;onlyInViewport&quot;:true},&quot;breakpoints&quot;:{&quot;768&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:30},&quot;1024&quot;:{&quot;slidesPerView&quot;:1,&quot;spaceBetween&quot;:40}}}" role="region" aria-label="Responsive visibility" aria-roledescription="carousel"><div class="swiper"><div class="swiper-wrapper"><!-- wp:glidepress/slide {"style":{"color":{"text":"#ffffff","background":"#1e3a8a"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide has-text-color has-background" style="color:#ffffff;background-color:#1e3a8a;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Always visible</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"hideOnMobile":true,"style":{"color":{"text":"#ffffff","background":"#9d174d"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--hide-mobile has-text-color has-background" style="color:#ffffff;background-color:#9d174d;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Hidden on mobile</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"hideOnTablet":true,"style":{"color":{"text":"#ffffff","background":"#065f46"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--hide-tablet has-text-color has-background" style="color:#ffffff;background-color:#065f46;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Hidden on tablet</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"hideOnDesktop":true,"style":{"color":{"text":"#ffffff","background":"#7c2d12"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--hide-desktop has-text-color has-background" style="color:#ffffff;background-color:#7c2d12;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Hidden on desktop</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide -->
+
+<!-- wp:glidepress/slide {"hideOnMobile":true,"hideOnTablet":true,"hideOnDesktop":true,"style":{"color":{"text":"#ffffff","background":"#3730a3"},"spacing":{"padding":{"top":"3rem","right":"2rem","bottom":"3rem","left":"2rem"}}}} -->
+<div class="wp-block-glidepress-slide swiper-slide glidepress-slide--hide-mobile glidepress-slide--hide-tablet glidepress-slide--hide-desktop has-text-color has-background" style="color:#ffffff;background-color:#3730a3;padding-top:3rem;padding-right:2rem;padding-bottom:3rem;padding-left:2rem" aria-roledescription="slide"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Hidden everywhere</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Slide content for the kitchen sink page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:glidepress/slide --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
+<!-- /wp:glidepress/slider -->"
+`;

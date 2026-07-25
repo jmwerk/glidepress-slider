@@ -94,6 +94,7 @@ The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
 | `npm run build` | Build production assets |
 | `npm run start` | Rebuild on change |
 | `npm test` | Run the Jest unit tests |
+| `npm test -- -u` | Update the block markup snapshots — read the diff first, see *Block validity* |
 | `npm run lint:js` | Lint JavaScript |
 | `npm run lint:css` | Lint SCSS |
 | `npm run format` | Format source files |
@@ -124,7 +125,32 @@ src/blocks/slider/         Slider block: edit, save, view script, styles
   config.js                Shared validation used by both save and view
 src/blocks/slide/          Slide block
 src/blocks/legacy/         1.x compatibility: block aliases, deprecations, transforms
+src/blocks/test/           Block validity tests
+  support/fixtures.js      Every slider configuration, as data
 ```
+
+### Block validity
+
+`save.js` output is the contract every published post was parsed against. If it
+changes, existing sliders show as invalid and their author has to choose between
+losing their settings and editing HTML by hand.
+
+`src/blocks/test/` guards that. It registers the real blocks — from their
+block.json metadata, with their deprecations and transforms — and runs every
+configuration in `support/fixtures.js` through the real `serialize()` and
+`parse()`. Each one has to round-trip as valid, re-serialize byte-identically,
+and match a committed snapshot of its markup.
+
+The round trip and the snapshot catch different things. A round trip only proves
+save and parse agree with *each other*, and both change together when `save.js`
+does; the snapshot pins the actual bytes, so a markup change fails until someone
+looks at the diff and accepts it. **A snapshot failure is not a test to update on
+autopilot — it means content already in the wild will stop validating.**
+
+`bin/kitchen-sink.cjs` serializes the same fixtures into the page `wp-env` seeds,
+so the page you eyeball is built by the same code the tests cover. Add a
+configuration to `support/fixtures.js` and it appears in both; give it a
+`heading` and it gets a titled section on the page.
 
 `src/blocks/slider/config.js` is the single place where slider options are validated.
 The frontend reads its configuration from a `data-swiper-config` attribute stored in

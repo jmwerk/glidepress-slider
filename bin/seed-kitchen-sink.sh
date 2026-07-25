@@ -14,7 +14,7 @@ TITLE="Slider Kitchen Sink"
 CONTENT_FILE="$(mktemp -t glidepress-kitchen-sink)"
 trap 'rm -f "$CONTENT_FILE"' EXIT
 
-node bin/kitchen-sink.mjs > "$CONTENT_FILE"
+node bin/kitchen-sink.cjs > "$CONTENT_FILE"
 
 # wp-env mounts the plugin directory at /var/www/html/wp-content/plugins/<name>,
 # so the generated file is readable from inside the container by that path.

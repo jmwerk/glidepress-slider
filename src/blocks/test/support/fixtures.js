@@ -1,0 +1,522 @@
+/**
+ * The shared corpus of slider configurations.
+ *
+ * One list, two consumers:
+ *
+ * - `serialization.test.js` round-trips every entry through the real save
+ *   components and the real parser, so a markup change that would invalidate
+ *   published posts fails the build.
+ * - `bin/kitchen-sink.mjs` serializes the same entries into the page wp-env
+ *   seeds, so the thing a human eyeballs is the thing the tests cover.
+ *
+ * Fixtures are plain data. `heading` and `notes` exist for the kitchen-sink
+ * page and are ignored by the tests; everything else describes the blocks.
+ */
+
+const SLIDE_COLORS = [ '#1e3a8a', '#9d174d', '#065f46', '#7c2d12', '#3730a3' ];
+
+/**
+ * The nine values the toolbar's alignment matrix can produce, in reading order.
+ */
+export const CONTENT_POSITIONS = [
+	'top left',
+	'top center',
+	'top right',
+	'center left',
+	'center center',
+	'center right',
+	'bottom left',
+	'bottom center',
+	'bottom right',
+];
+
+/**
+ * Plain numbered slides.
+ *
+ * @param {number} count
+ * @param {string} [label]
+ * @return {Object[]} Slide definitions.
+ */
+export function slides( count, label = 'Slide' ) {
+	return Array.from( { length: count }, ( _, index ) => ( {
+		title: `${ label } ${ index + 1 }`,
+	} ) );
+}
+
+/**
+ * The colour a slide at a given index takes, so the two consumers agree.
+ *
+ * @param {number} index
+ * @return {string} Hex colour.
+ */
+export function slideBackground( index ) {
+	return SLIDE_COLORS[ index % SLIDE_COLORS.length ];
+}
+
+export const FIXTURES = [
+	{
+		name: 'defaults',
+		heading: 'Defaults',
+		notes: 'Every attribute left at its block.json default: slide effect, inset arrows, overlay bullets.',
+		attributes: { ariaLabel: 'Defaults' },
+		slides: slides( 3 ),
+	},
+	{
+		name: 'single-slide',
+		heading: 'Single slide',
+		notes: 'One slide: arrows and pagination still render, but there is nowhere to go.',
+		attributes: { ariaLabel: 'Single slide' },
+		slides: slides( 1 ),
+	},
+
+	// ─── Effects ──────────────────────────────────────────────────────────────
+	{
+		name: 'effect-fade',
+		heading: 'Effect: fade',
+		notes: 'Cross-fades between slides; slides-per-view is pinned to 1 for every non-slide effect.',
+		attributes: { ariaLabel: 'Fade effect', effect: 'fade' },
+		slides: slides( 3 ),
+	},
+	{
+		name: 'effect-flip',
+		heading: 'Effect: flip',
+		notes: 'Flip effect with slide shadows off.',
+		attributes: { ariaLabel: 'Flip effect', effect: 'flip' },
+		slides: slides( 3 ),
+	},
+	{
+		name: 'effect-creative',
+		heading: 'Effect: creative',
+		notes: 'Creative effect with the plugin’s fixed translate values.',
+		attributes: { ariaLabel: 'Creative effect', effect: 'creative' },
+		slides: slides( 3 ),
+	},
+	{
+		// A non-slide effect must pin every tier to one slide per view and a
+		// group of one, whatever the responsive attributes say.
+		name: 'effect-fade-with-multi-view-attributes',
+		attributes: {
+			ariaLabel: 'Fade with per-view set',
+			effect: 'fade',
+			slidesPerViewTablet: 2,
+			slidesPerViewDesktop: 3,
+			slidesPerGroupDesktop: 3,
+		},
+		slides: slides( 4 ),
+	},
+
+	// ─── Arrows ───────────────────────────────────────────────────────────────
+	{
+		name: 'arrows-overlay',
+		heading: 'Arrows: overlay placement',
+		notes: 'Arrows sit on top of the slides — the pre-2.6.0 default.',
+		attributes: { ariaLabel: 'Overlay arrows', arrowPlacement: 'overlay' },
+		slides: slides( 3 ),
+	},
+	{
+		name: 'arrows-gutter',
+		heading: 'Arrows: gutter placement',
+		notes: 'Slides narrow so the arrows sit in a column to either side.',
+		attributes: { ariaLabel: 'Gutter arrows', arrowPlacement: 'gutter' },
+		slides: slides( 3 ),
+	},
+	{
+		name: 'arrows-off',
+		heading: 'Arrows: off',
+		notes: 'No arrows; the placement attribute must emit no class when arrows are hidden.',
+		attributes: { ariaLabel: 'No arrows', arrows: false },
+		slides: slides( 3 ),
+	},
+	{
+		// Arrows off but a non-default placement stored: the class is keyed off
+		// `arrows &&`, so neither placement class may appear.
+		name: 'arrows-off-with-gutter-placement',
+		attributes: {
+			ariaLabel: 'No arrows, gutter stored',
+			arrows: false,
+			arrowPlacement: 'gutter',
+		},
+		slides: slides( 3 ),
+	},
+	{
+		name: 'arrows-custom-style',
+		heading: 'Arrows: custom colours and size',
+		notes: 'Non-default arrow colour, background, size and radius, all serialized as custom properties.',
+		attributes: {
+			ariaLabel: 'Styled arrows',
+			arrowColor: '#111111',
+			arrowBackground: '#facc15',
+			arrowSize: 64,
+			arrowBorderRadius: 12,
+		},
+		slides: slides( 3 ),
+	},
+
+	// ─── Pagination ───────────────────────────────────────────────────────────
+	{
+		name: 'pagination-fraction',
+		heading: 'Pagination: fraction',
+		notes: 'A “1 / N” counter instead of bullets.',
+		attributes: {
+			ariaLabel: 'Fraction pagination',
+			paginationType: 'fraction',
+		},
+		slides: slides( 4 ),
+	},
+	{
+		name: 'pagination-progressbar',
+		heading: 'Pagination: progress bar',
+		notes: 'A progress bar pinned to the bottom edge; it has no placement choice.',
+		attributes: {
+			ariaLabel: 'Progress pagination',
+			paginationType: 'progressbar',
+		},
+		slides: slides( 4 ),
+	},
+	{
+		name: 'pagination-below',
+		heading: 'Pagination: below the slider',
+		notes: 'Bullets render in normal flow under the slides rather than overlaid.',
+		attributes: {
+			ariaLabel: 'Pagination below',
+			paginationPlacement: 'below',
+		},
+		slides: slides( 3 ),
+	},
+	{
+		name: 'pagination-fraction-below',
+		attributes: {
+			ariaLabel: 'Fraction below',
+			paginationType: 'fraction',
+			paginationPlacement: 'below',
+		},
+		slides: slides( 3 ),
+	},
+	{
+		// The progress bar ignores placement, so 'below' must still not emit the
+		// pagination-below class alongside it in a way that contradicts the type.
+		name: 'pagination-progressbar-below',
+		attributes: {
+			ariaLabel: 'Progress below',
+			paginationType: 'progressbar',
+			paginationPlacement: 'below',
+		},
+		slides: slides( 3 ),
+	},
+	{
+		name: 'pagination-off',
+		heading: 'Pagination: off',
+		notes: 'No pagination element is rendered at all.',
+		attributes: { ariaLabel: 'No pagination', pagination: false },
+		slides: slides( 3 ),
+	},
+	{
+		name: 'pagination-custom-style',
+		attributes: {
+			ariaLabel: 'Styled pagination',
+			paginationColor: '#dc2626',
+			paginationColorInactive: 'rgba(255,255,255,0.4)',
+			paginationSize: 16,
+		},
+		slides: slides( 3 ),
+	},
+
+	// ─── Autoplay ─────────────────────────────────────────────────────────────
+	{
+		name: 'autoplay-with-pause-button',
+		heading: 'Autoplay with pause button',
+		notes: 'Autoplays every 2.5s, pauses on hover, and renders the WCAG 2.2.2 pause control at runtime.',
+		attributes: {
+			ariaLabel: 'Autoplay',
+			autoplay: true,
+			autoplayDelay: 2500,
+			loop: true,
+		},
+		slides: slides( 3 ),
+	},
+	{
+		name: 'autoplay-without-pause-button',
+		heading: 'Autoplay without pause button or hover pause',
+		notes: 'Both autoplay conveniences off, so only the arrows and keyboard interrupt it.',
+		attributes: {
+			ariaLabel: 'Autoplay bare',
+			autoplay: true,
+			autoplayDelay: 3000,
+			autoplayPauseOnHover: false,
+			autoplayShowPauseButton: false,
+		},
+		slides: slides( 3 ),
+	},
+
+	// ─── Responsive ───────────────────────────────────────────────────────────
+	{
+		name: 'multi-view-responsive',
+		heading: 'Multi-slide: responsive per-view',
+		notes: '1 / 2 / 3 slides per view across mobile, tablet and desktop.',
+		attributes: {
+			ariaLabel: 'Responsive per view',
+			slidesPerViewTablet: 2,
+			slidesPerViewDesktop: 3,
+		},
+		slides: slides( 6 ),
+	},
+	{
+		// slidesPerGroup is emitted at every tier or none, so a single grouped
+		// tier has to force the other two to state their group explicitly.
+		name: 'grouped-stepping-one-tier',
+		attributes: {
+			ariaLabel: 'Grouped desktop only',
+			slidesPerViewDesktop: 3,
+			slidesPerGroupDesktop: 3,
+		},
+		slides: slides( 6 ),
+	},
+	{
+		name: 'grouped-stepping-all-tiers',
+		heading: 'Multi-slide: grouped stepping',
+		notes: 'Each step advances a full screenful rather than one slide.',
+		attributes: {
+			ariaLabel: 'Grouped stepping',
+			slidesPerViewMobile: 2,
+			slidesPerViewTablet: 3,
+			slidesPerViewDesktop: 4,
+			slidesPerGroupMobile: 2,
+			slidesPerGroupTablet: 3,
+			slidesPerGroupDesktop: 4,
+		},
+		slides: slides( 8 ),
+	},
+	{
+		// The group is capped at that tier's per-view: a group of 4 on a tier
+		// showing 2 must serialize as 2.
+		name: 'grouped-stepping-over-capped',
+		attributes: {
+			ariaLabel: 'Group over per-view',
+			slidesPerViewMobile: 2,
+			slidesPerGroupMobile: 4,
+			slidesPerViewTablet: 3,
+			slidesPerGroupTablet: 6,
+		},
+		slides: slides( 6 ),
+	},
+
+	// ─── Layout modes ─────────────────────────────────────────────────────────
+	{
+		name: 'overflow-peek',
+		heading: 'Overflow peek',
+		notes: 'Neighbouring slides peek into the slider’s gutters.',
+		attributes: { ariaLabel: 'Peek', overflow: true },
+		slides: slides( 5 ),
+	},
+	{
+		// overflow + loop is the combination that adds loopAdditionalSlides.
+		name: 'overflow-peek-loop',
+		heading: 'Overflow peek with loop',
+		notes: 'Peek plus loop, which fills both gutters from the first paint.',
+		attributes: { ariaLabel: 'Peek loop', overflow: true, loop: true },
+		slides: slides( 5 ),
+	},
+	{
+		name: 'equal-height',
+		heading: 'Equal height',
+		notes: 'Every slide stretches to the tallest; autoHeight is off in the saved config.',
+		attributes: { ariaLabel: 'Equal height', equalHeight: true },
+		slides: [
+			{ title: 'Short' },
+			{
+				title: 'Tall',
+				text: 'A much longer body so this slide is clearly the tallest of the three and the others stretch to match it.',
+			},
+			{ title: 'Short again' },
+		],
+	},
+	{
+		name: 'interaction-off',
+		heading: 'Interaction off',
+		notes: 'Drag, swipe and keyboard navigation all disabled; only the arrows and bullets move it.',
+		attributes: {
+			ariaLabel: 'No interaction',
+			draggable: false,
+			keyboard: false,
+		},
+		slides: slides( 3 ),
+	},
+	{
+		name: 'align-wide',
+		heading: 'Alignment: wide',
+		notes: 'Wide alignment via block supports.',
+		attributes: { ariaLabel: 'Wide', align: 'wide' },
+		slides: slides( 3 ),
+	},
+	{
+		name: 'align-full',
+		heading: 'Alignment: full',
+		notes: 'Full-bleed alignment; the block must reach both screen edges.',
+		attributes: { ariaLabel: 'Full', align: 'full' },
+		slides: slides( 3 ),
+	},
+
+	// ─── Slide-level options ──────────────────────────────────────────────────
+	{
+		name: 'slide-heights-and-spacing',
+		heading: 'Slide options: fixed height and content distribution',
+		notes: 'A fixed-height slide, a “between” distribution and an “evenly” distribution.',
+		attributes: { ariaLabel: 'Slide heights' },
+		slides: [
+			{ title: 'Fixed 420px', slideHeight: '420px' },
+			{
+				title: 'Between',
+				slideHeight: '420px',
+				contentSpacing: 'between',
+			},
+			{
+				title: 'Evenly',
+				slideHeight: '420px',
+				contentSpacing: 'evenly',
+			},
+			{ title: 'Viewport height', slideHeight: '60vh' },
+		],
+	},
+	{
+		name: 'slide-match-background-height',
+		heading: 'Slide options: match background image height',
+		notes: 'The slide adopts the background image’s aspect ratio, measured in the editor.',
+		attributes: { ariaLabel: 'Match background' },
+		slides: [
+			{
+				title: 'Matched',
+				matchBackgroundHeight: true,
+				backgroundAspectRatio: '1600 / 900',
+				backgroundImage: {
+					url: 'https://example.com/backdrop.jpg',
+					id: 42,
+					source: 'file',
+				},
+			},
+			{
+				// matchBackgroundHeight on but no image: the class and custom
+				// property must both stay off.
+				title: 'Matched but imageless',
+				matchBackgroundHeight: true,
+				backgroundAspectRatio: '1600 / 900',
+			},
+			{
+				// An explicit height must win over the ratio match.
+				title: 'Height beats ratio',
+				slideHeight: '300px',
+				matchBackgroundHeight: true,
+				backgroundAspectRatio: '1600 / 900',
+				backgroundImage: {
+					url: 'https://example.com/backdrop.jpg',
+					id: 42,
+					source: 'file',
+				},
+			},
+		],
+	},
+	{
+		name: 'slide-content-positions',
+		heading: 'Slide options: content position',
+		notes: 'The nine alignment-matrix positions, one per slide, in reading order.',
+		attributes: { ariaLabel: 'Content positions' },
+		slides: CONTENT_POSITIONS.map( ( contentPosition ) => ( {
+			title: contentPosition,
+			slideHeight: '360px',
+			contentPosition,
+		} ) ),
+	},
+	{
+		name: 'slide-position-with-spacing',
+		heading: 'Slide options: content position + vertical spacing',
+		notes: 'Vertical spacing keeps the vertical axis; the position supplies only the horizontal half.',
+		attributes: { ariaLabel: 'Position and spacing' },
+		slides: [
+			{
+				title: 'Between + top right',
+				slideHeight: '360px',
+				contentSpacing: 'between',
+				contentPosition: 'top right',
+			},
+			{
+				title: 'Evenly + center center',
+				slideHeight: '360px',
+				contentSpacing: 'evenly',
+				contentPosition: 'center center',
+			},
+		],
+	},
+	{
+		name: 'slide-legacy-space-evenly-boolean',
+		// The 2.2.0-beta.1 boolean that `contentSpacing` replaced. Blocks saved
+		// with the beta must still render as 'evenly'.
+		attributes: { ariaLabel: 'Legacy evenly boolean' },
+		slides: [
+			{
+				title: 'Beta boolean',
+				slideHeight: '360px',
+				spaceContentEvenly: true,
+			},
+		],
+	},
+	{
+		name: 'slide-responsive-visibility',
+		heading: 'Slide options: responsive visibility',
+		notes: 'One slide hidden per device tier, plus one visible everywhere.',
+		attributes: { ariaLabel: 'Responsive visibility' },
+		slides: [
+			{ title: 'Always visible' },
+			{ title: 'Hidden on mobile', hideOnMobile: true },
+			{ title: 'Hidden on tablet', hideOnTablet: true },
+			{ title: 'Hidden on desktop', hideOnDesktop: true },
+			{
+				title: 'Hidden everywhere',
+				hideOnMobile: true,
+				hideOnTablet: true,
+				hideOnDesktop: true,
+			},
+		],
+	},
+
+	// ─── Nesting ──────────────────────────────────────────────────────────────
+	{
+		name: 'nested-slider',
+		heading: 'Nested slider (one level)',
+		notes: 'A slider inside a slide. Each initialises and navigates independently.',
+		attributes: { ariaLabel: 'Outer slider' },
+		slides: [
+			{
+				title: 'Outer slide with a nested slider',
+				nested: {
+					attributes: {
+						ariaLabel: 'Inner slider',
+						arrowPlacement: 'gutter',
+						paginationPlacement: 'below',
+					},
+					slides: slides( 3, 'Inner' ),
+				},
+			},
+			{ title: 'Plain outer slide' },
+		],
+	},
+	{
+		name: 'nested-slider-autoplay',
+		heading: 'Nested slider with autoplay inside',
+		notes: 'The inner slider autoplays while the outer one stays still.',
+		attributes: { ariaLabel: 'Outer static' },
+		slides: [
+			{
+				title: 'Outer slide',
+				nested: {
+					attributes: {
+						ariaLabel: 'Inner autoplay',
+						autoplay: true,
+						autoplayDelay: 2000,
+						loop: true,
+					},
+					slides: slides( 3, 'Inner' ),
+				},
+			},
+			{ title: 'Second outer slide' },
+		],
+	},
+];

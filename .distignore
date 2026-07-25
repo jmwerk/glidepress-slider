@@ -16,8 +16,10 @@ node_modules
 src
 bin
 dist
+coverage
 tools
 webpack.config.js
+jest.config.js
 package.json
 package-lock.json
 
