@@ -79,8 +79,11 @@ The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 20–24. Newer majors have no prebuilt binary for one of `wp-env`'s
+  dependencies, which then falls back to a `node-gyp` build (MSVC on Windows);
+  everything else in the toolchain is happy on any recent version.
 - npm
+- Docker, running (only for the local WordPress environment)
 - Composer (only for PHP linting)
 
 ### Scripts
@@ -93,9 +96,21 @@ The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
 | `npm run lint:js` | Lint JavaScript |
 | `npm run lint:css` | Lint SCSS |
 | `npm run format` | Format source files |
+| `npm run env -- start` | Start a local WordPress at http://localhost:8888 with the plugin installed |
+| `npm run env -- stop` | Stop it (the database is kept) |
+| `npm run env -- clean all` | Reset the database to a fresh install |
+| `npm run env -- run cli -- wp <command>` | Run any WP-CLI command against it |
 | `npm run makepot` | Regenerate `languages/glidepress-slider.pot` (requires WP-CLI) |
 | `npm run makejson` | Convert translated `.po` files to the JSON files WordPress loads for JS strings (requires WP-CLI) |
 | `composer lint` | Lint PHP against WordPress Coding Standards |
+
+### Local WordPress
+
+`npm run env -- start` boots WordPress in Docker with this repo mounted as the
+plugin, so `npm run build` lands straight in the running site — reload the page,
+no reinstall. Sign in at `/wp-admin` with `admin` / `password`. The settings live
+in `.wp-env.json` (port, `WP_DEBUG`, `SCRIPT_DEBUG`); it is excluded from the
+packaged plugin via `.distignore`.
 
 ### Architecture
 
