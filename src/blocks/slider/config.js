@@ -203,11 +203,11 @@ export function sanitizeSwiperConfig( raw ) {
 		config.watchSlidesProgress = true;
 	}
 
-	// In overflow (peek) + loop mode the neighbours are revealed purely by CSS
-	// (overflow: visible), so Swiper counts only the in-viewport slides as
-	// visible and keeps no wrap-around slide in the off-viewport peek slots —
-	// the boundary slides show blank on the wrapping side. One extra looped
-	// slide per side fills both peeks. Derived here rather than trusted from
+	// In overflow (peek) + loop mode the neighbours show in the viewport's own
+	// padding, which sits outside the area Swiper sizes its slides against, so
+	// it keeps no wrap-around slide in those peek slots — the boundary slides
+	// show blank on the wrapping side. One extra looped slide per side fills
+	// both peeks. Derived here rather than trusted from
 	// `save.js` so that posts saved before this fix pick it up on the next
 	// load without a re-save; an explicit attribute may still raise it
 	// (clamped) for wider peeks, and 0 is honoured as an opt-out. `view.js`

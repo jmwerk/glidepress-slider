@@ -109,11 +109,11 @@ export default function Save( { attributes } ) {
 			},
 		} ),
 		...( overflow && { watchSlidesProgress: true } ),
-		// The peek is a pure-CSS reveal (overflow: visible), so Swiper counts
-		// only one slide as visible and, in loop mode, keeps no wrap-around
-		// slide positioned in the off-viewport peek slots on either side — the
-		// first slide shows nothing to its left, the last nothing to its
-		// right. Keep one extra looped slide on each side so both peeks fill.
+		// The peek slots sit outside the slides Swiper sizes itself against
+		// (they are the viewport's padding), so in loop mode it keeps no
+		// wrap-around slide positioned in them — the first slide shows nothing
+		// to its left, the last nothing to its right. Keep one extra looped
+		// slide on each side so both peeks fill.
 		...( overflow && loop && { loopAdditionalSlides: 1 } ),
 	};
 

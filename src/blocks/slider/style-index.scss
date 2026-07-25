@@ -300,20 +300,24 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 
 	// ─── Overflow / peek ──────────────────────────────────────────────────────
 
+	// The peek room is the viewport's own inline padding, and the viewport stays
+	// clipped. Swiper subtracts a container's padding before sizing the slides
+	// (its updateSize), so the slides still fill the column and the padding is
+	// pure peek space, while `overflow: hidden` clips at the padding edge — the
+	// neighbours show in the gutters and stop there.
+	// Revealing them with `overflow: visible` instead does not peek: with
+	// nothing clipping the track, every following slide renders across the page
+	// and the document itself grows wider than the window.
 	&--overflow {
-		overflow: visible;
-
 		#{$viewport} {
-			overflow: visible;
-		}
-
-		// The runtime caps peeked slides to the in-view slides' height (see
-		// applyOverflowScaling); clipping makes their content stop at the cap
-		// instead of spilling over the section below. `swiper-slide-visible`
-		// (not `-active`) because with slides-per-view > 1 several uncapped
-		// slides are inside the viewport at once.
-		#{$slides}:not(.swiper-slide-visible) {
-			overflow: hidden;
+			// The padding has to come out of the declared width, not add to it;
+			// a content-box theme would otherwise push the viewport wider than
+			// the block and reintroduce the horizontal overflow.
+			box-sizing: border-box;
+			// The gap between slides is subtracted from this, so a gutter much
+			// narrower than one shows no neighbour at all; the floor keeps a
+			// sliver on the narrowest screens.
+			padding-inline: var(--peek-size, clamp(24px, 10%, 96px));
 		}
 	}
 

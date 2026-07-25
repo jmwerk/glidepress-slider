@@ -199,8 +199,8 @@ function initSlider( sliderEl ) {
 		'glidepress-slider--overflow'
 	);
 
-	// The peek presentation keys off Swiper's `swiper-slide-visible` classes,
-	// which only exist with `watchSlidesProgress` on. Derive it from the class
+	// The peek presentation keys off Swiper's per-slide offsets, which it only
+	// keeps up to date with `watchSlidesProgress` on. Derive it from the class
 	// rather than the stored config so legacy sliders and posts saved before
 	// the option was written pick it up without a re-save.
 	if ( isOverflow && parsed && typeof parsed === 'object' ) {
@@ -405,6 +405,7 @@ function initSlider( sliderEl ) {
 		}
 
 		if ( isOverflow ) {
+			fillLeadingPeek( swiper );
 			observeOverflowHeight( swiper );
 		}
 
@@ -664,54 +665,114 @@ function setupAutoplayControl(
 }
 
 /**
- * Scale, dim and height-cap inactive slides in overflow/peek mode.
+ * Fill the peek slot ahead of the first slide in overflow + loop mode.
+ *
+ * A looping Swiper only wraps slides round in the direction of travel, and it
+ * builds its loop facing 'next', so on load nothing sits in the slot before the
+ * first slide and the slider opens with one blank gutter. A direction-less
+ * `loopFix` wraps slides into both slots at once; it re-seats the active slide
+ * without running callbacks, so the visitor sees only the filled gutter.
+ *
+ * @param {import('swiper').Swiper} swiper
+ */
+function fillLeadingPeek( swiper ) {
+	const fill = () => {
+		if ( swiper.destroyed || ! swiper.params.loop ) {
+			return;
+		}
+
+		// When the slide count is not a multiple of the group size, Swiper pads
+		// the run with blank slides. They sit at the end of the run, so wrapping
+		// slides forward would pull a blank into the reading position — a blank
+		// gutter is the lesser problem.
+		const hasBlanks = swiper.slides.some( ( slide ) =>
+			slide.classList.contains(
+				swiper.params.slideBlankClass ?? 'swiper-slide-blank'
+			)
+		);
+
+		if ( ! hasBlanks ) {
+			swiper.loopFix();
+		}
+	};
+
+	fill();
+
+	// Crossing a breakpoint can rebuild the loop (a new slides-per-view needs a
+	// different wrap-around buffer), which leaves the leading slot blank again.
+	swiper.on( 'breakpoint', fill );
+}
+
+/**
+ * Scale and dim the peeked slides in overflow/peek mode.
  *
  * @param {import('swiper').Swiper} swiper
  */
 function applyOverflowScaling( swiper ) {
-	// With slides-per-view > 1 several slides sit inside the viewport at
-	// once, and only the leftmost carries `swiper-slide-active` — keying the
-	// treatment off that class would dim, shrink and inert slides the visitor
-	// is looking at. `watchSlidesProgress` (forced on in overflow mode) marks
-	// every in-viewport slide `swiper-slide-visible`; the peeked neighbours,
-	// revealed purely by CSS overflow, never get it.
-	let inView = swiper.slides.filter( ( slide ) =>
-		slide.classList.contains( 'swiper-slide-visible' )
-	);
-
-	if ( ! inView.length ) {
-		inView = swiper.slides.filter( ( slide ) =>
-			slide.classList.contains( 'swiper-slide-active' )
-		);
+	// The peek room is the viewport's own padding (see the `--overflow` rules),
+	// so a peeked slide is one that does not sit entirely inside the viewport's
+	// content box — which, with slides-per-view > 1, is several slides wide.
+	//
+	// Derived from Swiper's layout numbers rather than its
+	// `swiper-slide-visible` class: that class counts a partly-shown slide as
+	// visible, so the two peeks would be classified differently depending on
+	// which side of the viewport they hang off. getBoundingClientRect is no use
+	// either — it would fold in the scale transform applied below.
+	if ( ! swiper.slidesSizesGrid?.length ) {
+		return;
 	}
 
-	// Peek mode needs `overflow: visible` on the viewport to show the
-	// neighbours, and CSS cannot clip one axis without clipping the other, so
-	// a peeked slide taller than the in-view row would otherwise render past
-	// the slider and over whatever follows it on the page. Cap the peeked
-	// slides to the tallest in-view slide instead.
-	//
-	// Release the incoming slides' own caps before measuring them — they were
-	// peeked slides a moment ago, and measuring them capped would ratchet
-	// every slide down to the previous row's height.
-	inView.forEach( ( slide ) => {
-		slide.style.maxHeight = '';
+	// Slide widths are fractional; without a little slack the last slide of a
+	// full row can measure a fraction past the edge and be treated as peeked.
+	const tolerance = 2;
+	const measured = swiper.slides.map( ( slide, index ) => {
+		const offset = slide.swiperSlideOffset;
+		const size = swiper.slidesSizesGrid[ index ];
+
+		if ( typeof offset !== 'number' || typeof size !== 'number' ) {
+			return { slide, isInView: false };
+		}
+
+		// Distance from the viewport's leading edge to the slide's, in the
+		// reading direction — Swiper flips the sign of its translate in RTL.
+		const before = swiper.rtlTranslate
+			? offset - swiper.translate
+			: swiper.translate + offset;
+
+		return {
+			slide,
+			isInView:
+				before >= -tolerance &&
+				before + size <= swiper.size + tolerance,
+			// Which gutter this slide hangs into, as a physical side: the
+			// leading one is on the left until RTL swaps the two over.
+			isLeftOfView: ( before < 0 ) !== Boolean( swiper.rtlTranslate ),
+		};
 	} );
 
-	const cap = inView.length
-		? `${ Math.max( ...inView.map( ( slide ) => slide.offsetHeight ) ) }px`
-		: '';
+	// A slider measured mid-layout can report nothing as fitting; dimming every
+	// slide including the one being read is worse than dimming none.
+	const hasInView = measured.some( ( entry ) => entry.isInView );
 
-	swiper.slides.forEach( ( slide ) => {
-		const isInView = inView.includes( slide );
-		slide.style.opacity = isInView ? '1' : '0.7';
-		slide.style.transform = isInView ? 'scale(1)' : 'scale(0.9)';
-		slide.style.maxHeight = isInView ? '' : cap;
+	measured.forEach( ( { slide, isInView, isLeftOfView } ) => {
+		const inView = hasInView
+			? isInView
+			: slide.classList.contains( 'swiper-slide-active' );
+
+		slide.style.opacity = inView ? '1' : '0.7';
+		slide.style.transform = inView ? 'scale(1)' : 'scale(0.9)';
+		// Shrink a peeked slide away from the viewport rather than about its
+		// own centre: scaling from the centre pulls its inner edge out of the
+		// gutter, and on a narrow screen the gutter is barely wider than that
+		// inset — the peek would show nothing at all.
+		slide.style.transformOrigin = inView
+			? ''
+			: `${ isLeftOfView ? 'right' : 'left' } center`;
 
 		// `inert` rather than `aria-hidden`: these slides hold real links and
 		// buttons, and hiding a focusable element from assistive tech while
 		// leaving it tabbable is a WCAG 4.1.2 failure.
-		if ( isInView ) {
+		if ( inView ) {
 			slide.removeAttribute( 'inert' );
 		} else {
 			slide.setAttribute( 'inert', '' );
@@ -736,7 +797,7 @@ function observeOverflowHeight( swiper ) {
 			return;
 		}
 
-		// Capping the peeked slides resizes them, which re-triggers the
+		// Scaling the peeked slides resizes them, which re-triggers the
 		// observer; coalescing into one frame keeps that from looping.
 		queued = true;
 		window.requestAnimationFrame( () => {
@@ -751,9 +812,8 @@ function observeOverflowHeight( swiper ) {
 			// late iframe or image, or reflowed text — and Swiper only
 			// recomputes the container height on transition/resize. Without
 			// this the slide overflows the container. `updateAutoHeight`
-			// resizes the wrapper to the (now released and re-measured)
-			// in-view slides; the 0ms arg skips its transition so there is
-			// no lag.
+			// resizes the wrapper to the re-measured in-view slides; the
+			// 0ms arg skips its transition so there is no lag.
 			if ( swiper.params.autoHeight ) {
 				swiper.updateAutoHeight( 0 );
 			}
