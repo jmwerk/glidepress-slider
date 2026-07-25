@@ -11,7 +11,11 @@ cd "$(dirname "$0")/.."
 
 SLUG="slider-kitchen-sink"
 TITLE="Slider Kitchen Sink"
-CONTENT_FILE="$(mktemp -t glidepress-kitchen-sink)"
+# An explicit path template rather than `mktemp -t <prefix>`: BSD/macOS treats
+# the argument to -t as a prefix and appends its own random characters, while
+# GNU coreutils treats it as a template and rejects one that does not end in
+# XXX. Spelling the template out works the same way on both.
+CONTENT_FILE="$(mktemp "${TMPDIR:-/tmp}/glidepress-kitchen-sink.XXXXXX")"
 trap 'rm -f "$CONTENT_FILE"' EXIT
 
 node bin/kitchen-sink.cjs > "$CONTENT_FILE"
