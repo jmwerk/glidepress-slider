@@ -514,6 +514,49 @@ export const FIXTURES = [
 		],
 	},
 	{
+		// The outer slider has keyboard navigation switched off while the inner
+		// one has it on. Handing the keys back when focus leaves the inner
+		// slider must respect that: Swiper's `enable()` ignores its own params,
+		// so a careless restore would switch the outer slider's keyboard on.
+		name: 'nested-outer-keyboard-off',
+		heading: 'Nested slider, outer keyboard off',
+		notes: 'Keyboard navigation is off on the outer slider and on for the inner one. Arrow keys must move the inner slider while focus is inside it, and nothing at all once focus leaves.',
+		attributes: { ariaLabel: 'Outer no keyboard', keyboard: false },
+		slides: [
+			{
+				title: 'Outer slide',
+				nested: {
+					attributes: { ariaLabel: 'Inner keyboard on' },
+					slides: slides( 3, 'Keyed' ),
+				},
+			},
+			{ title: 'Second outer slide' },
+		],
+	},
+	{
+		// The inner slider hides a slide below 768px, so crossing that
+		// breakpoint tears its instance down and rebuilds it — while the
+		// visitor may still be focused inside it, with no focus event to say so.
+		name: 'nested-responsive-inner',
+		heading: 'Nested slider that rebuilds on a breakpoint',
+		notes: 'The inner slider drops a slide below 768px, so it is destroyed and rebuilt when the viewport crosses that width. It must keep the arrow keys if the visitor is still inside it.',
+		attributes: { ariaLabel: 'Outer rebuilding' },
+		slides: [
+			{
+				title: 'Outer slide',
+				nested: {
+					attributes: { ariaLabel: 'Inner rebuilding' },
+					slides: [
+						{ title: 'Rebuilt 1' },
+						{ title: 'Rebuilt 2' },
+						{ title: 'Rebuilt 3', hideOnMobile: true },
+					],
+				},
+			},
+			{ title: 'Second outer slide' },
+		],
+	},
+	{
 		name: 'nested-slider-autoplay',
 		heading: 'Nested slider with autoplay inside',
 		notes: 'The inner slider autoplays while the outer one stays still.',

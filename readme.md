@@ -138,23 +138,6 @@ a Linux one — so a test whose baseline is missing for the current platform ski
 rather than fails. To add baselines for a platform, run there once with
 `npm run test:e2e -- --update-snapshots` and commit the PNGs.
 
-#### Known failure: keyboard focus gating in nested sliders
-
-One spec is marked `test.fail()`. With focus inside a nested slider, an arrow
-key moves the **outer** slider and the inner one does not move at all — the
-opposite of what the feature promises.
-
-`gateKeyboardOnFocus()` in `src/blocks/slider/view.js` disables the inner
-slider's keyboard and re-enables it on `focusin`, but nothing disables the
-outer slider's. Both are live at once, and the outer's document listener was
-registered first, so it wins the keypress; moving the outer then takes the
-active class off the slide holding the inner slider, and Swiper's own nested
-guard makes the inner handler bail. Disabling the outer's keyboard at runtime
-makes the inner advance correctly, which confirms the diagnosis.
-
-The annotation makes CI fail if the test ever starts passing, which is the
-prompt to fix the cause and delete it.
-
 ### Asset size
 
 `view.js` loads on every page that contains a slider, so its weight is paid by

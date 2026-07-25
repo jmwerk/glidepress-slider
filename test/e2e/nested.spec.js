@@ -112,28 +112,6 @@ test.describe( 'nested sliders', () => {
 	test( 'an arrow key with focus inside the inner slider moves only it', async ( {
 		page,
 	} ) => {
-		// KNOWN FAILURE — see the "keyboard focus gating" note in readme.md.
-		//
-		// With focus inside the inner slider, ArrowRight moves the OUTER slider
-		// and the inner one does not move at all — the opposite of what the
-		// feature promises.
-		//
-		// gateKeyboardOnFocus() in src/blocks/slider/view.js disables the inner
-		// slider's keyboard and re-enables it on focusin, but nothing ever
-		// disables the outer slider's. Both are therefore live at once, and the
-		// outer's document listener was registered first (it initialises first),
-		// so it wins the keypress. Moving the outer then takes the active class
-		// off the slide holding the inner slider, at which point Swiper's own
-		// nested guard — "bail if my containing slide is not active" — makes the
-		// inner handler return without doing anything.
-		//
-		// Confirmed by disabling the outer's keyboard at runtime, after which
-		// the inner advances and the outer stays put.
-		//
-		// `test.fail()` keeps CI honest: the run fails if this ever starts
-		// passing, which is the prompt to delete this annotation.
-		test.fail();
-
 		const outer = slider( page, 'Outer slider' );
 		const inner = slider( page, 'Inner slider' );
 
@@ -142,14 +120,141 @@ test.describe( 'nested sliders', () => {
 		const outerBefore = await activeSlideText( outer );
 
 		// Focus inside the inner slider hands it the arrow keys; the outer one
-		// keeps the unfocused default and must not answer the same keypress.
+		// must not answer the same keypress.
 		await inner.locator( '.glidepress-slider__next' ).focus();
 		await page.keyboard.press( 'ArrowRight' );
 
-		await expect
-			.poll( () => activeSlideText( inner ), { timeout: 3000 } )
-			.toBe( 'Inner 2' );
+		await expect.poll( () => activeSlideText( inner ) ).toBe( 'Inner 2' );
 		expect( await activeSlideText( outer ) ).toBe( outerBefore );
+	} );
+
+	test( 'only one slider holds the keys at a time', async ( { page } ) => {
+		// The state behind the behaviour above. Both being live is what let the
+		// outer slider win a keypress aimed at the inner one, so assert the
+		// handover directly rather than only its visible effect.
+		const inner = slider( page, 'Inner slider' );
+
+		/**
+		 * @return {Promise<{outer: boolean, inner: boolean}>} Keyboard states.
+		 */
+		const keyboards = () =>
+			page.evaluate( () => {
+				const root = ( label ) =>
+					document.querySelector(
+						`.glidepress-slider[aria-label="${ label }"]`
+					);
+
+				return {
+					outer: root( 'Outer slider' ).querySelector(
+						':scope > .swiper'
+					).swiper.keyboard.enabled,
+					inner: root( 'Inner slider' ).querySelector( '.swiper' )
+						.swiper.keyboard.enabled,
+				};
+			} );
+
+		// Unfocused: the outer slider reads as the primary carousel.
+		expect( await keyboards() ).toEqual( { outer: true, inner: false } );
+
+		await inner.locator( '.glidepress-slider__next' ).focus();
+		await expect.poll( keyboards ).toEqual( { outer: false, inner: true } );
+
+		// And the keys come back on the way out.
+		await page.locator( 'h1, h2' ).first().click();
+		await expect.poll( keyboards ).toEqual( { outer: true, inner: false } );
+	} );
+
+	test( 'the outer slider answers arrow keys again once focus leaves', async ( {
+		page,
+	} ) => {
+		const outer = slider( page, 'Outer slider' );
+		const inner = slider( page, 'Inner slider' );
+
+		await outer.scrollIntoViewIfNeeded();
+
+		// In, then out again.
+		await inner.locator( '.glidepress-slider__next' ).focus();
+		await outer.locator( ':scope > .glidepress-slider__next' ).focus();
+
+		const innerBefore = await activeSlideText( inner );
+		await page.keyboard.press( 'ArrowRight' );
+
+		await expect
+			.poll( () => activeSlideText( outer ) )
+			.toBe( 'Plain outer slide' );
+		expect( await activeSlideText( inner ) ).toBe( innerBefore );
+	} );
+
+	test( 'handing the keys back respects an outer slider with keyboard off', async ( {
+		page,
+	} ) => {
+		// Swiper's `enable()` ignores its own params, so restoring the outer
+		// slider's keyboard unconditionally would switch on navigation the
+		// author deliberately turned off.
+		const outer = slider( page, 'Outer no keyboard' );
+		const inner = slider( page, 'Inner keyboard on' );
+
+		await outer.scrollIntoViewIfNeeded();
+
+		await inner.locator( '.glidepress-slider__next' ).focus();
+		await expect.poll( () => activeSlideText( inner ) ).toBe( 'Keyed 1' );
+
+		// Leave the inner slider entirely.
+		await page.locator( 'h1, h2' ).first().click();
+
+		const outerEnabled = await outer
+			.locator( ':scope > .swiper' )
+			.evaluate( ( node ) => node.swiper.keyboard.enabled );
+		expect( outerEnabled ).toBe( false );
+
+		// And pressing a key really does nothing to either slider.
+		const outerBefore = await activeSlideText( outer );
+		const innerBefore = await activeSlideText( inner );
+		await page.keyboard.press( 'ArrowRight' );
+		await page.waitForTimeout( 400 );
+
+		expect( await activeSlideText( outer ) ).toBe( outerBefore );
+		expect( await activeSlideText( inner ) ).toBe( innerBefore );
+	} );
+
+	test( 'the inner slider keeps the keys across a responsive rebuild', async ( {
+		page,
+	} ) => {
+		// A rebuild recreates the instance while the visitor is still inside it,
+		// and no focus event fires for that — the gate has to seed itself from
+		// where the focus actually is. The inner slider here hides a slide below
+		// 768px, so crossing that width really does destroy and rebuild it.
+		await page.setViewportSize( { width: 1280, height: 900 } );
+		await gotoKitchenSink( page );
+
+		const inner = slider( page, 'Inner rebuilding' );
+		await inner.scrollIntoViewIfNeeded();
+
+		await inner.locator( '.glidepress-slider__next' ).focus();
+
+		await page.setViewportSize( { width: 375, height: 800 } );
+		await expect
+			.poll( () =>
+				slides( inner ).evaluateAll( ( nodes ) => nodes.length )
+			)
+			.toBe( 2 );
+
+		const states = await page.evaluate( () => {
+			const root = ( label ) =>
+				document.querySelector(
+					`.glidepress-slider[aria-label="${ label }"]`
+				);
+
+			return {
+				outer: root( 'Outer rebuilding' ).querySelector(
+					':scope > .swiper'
+				).swiper.keyboard.enabled,
+				inner: root( 'Inner rebuilding' ).querySelector( '.swiper' )
+					.swiper.keyboard.enabled,
+			};
+		} );
+
+		expect( states ).toEqual( { outer: false, inner: true } );
 	} );
 
 	test( 'an arrow key with focus outside any slider moves the outer one', async ( {
