@@ -182,6 +182,11 @@ function renderSlide( slide, index ) {
 		'swiper-slide',
 		attributes.contentSpacing &&
 			`glidepress-slide--space-${ attributes.contentSpacing }`,
+		attributes.contentPosition &&
+			`glidepress-slide--position-${ attributes.contentPosition.replace(
+				' ',
+				'-'
+			) }`,
 		attributes.hideOnMobile && 'glidepress-slide--hide-mobile',
 		attributes.hideOnTablet && 'glidepress-slide--hide-tablet',
 		attributes.hideOnDesktop && 'glidepress-slide--hide-desktop',
@@ -310,6 +315,20 @@ function slides( count, label = 'Slide' ) {
 		title: `${ label } ${ index + 1 }`,
 	} ) );
 }
+
+// The nine values the toolbar's alignment matrix can produce, in reading
+// order, so the slider walks the grid row by row.
+const CONTENT_POSITIONS = [
+	'top left',
+	'top center',
+	'top right',
+	'center left',
+	'center center',
+	'center right',
+	'bottom left',
+	'bottom center',
+	'bottom right',
+];
 
 const VARIANTS = [
 	{
@@ -519,6 +538,42 @@ const VARIANTS = [
 				title: 'Content spaced between',
 				slideHeight: '400px',
 				contentSpacing: 'between',
+			},
+		],
+	},
+	{
+		heading: 'Slide options: content position',
+		notes: 'All nine positions from the toolbar matrix, one per slide, on a fixed height so the vertical half is visible. The heading and paragraph should sit in the named corner or edge.',
+		attributes: { ariaLabel: 'Content position', equalHeight: true },
+		slides: CONTENT_POSITIONS.map( ( contentPosition ) => ( {
+			title: contentPosition,
+			text: 'Short line, so the horizontal alignment is obvious.',
+			slideHeight: '360px',
+			contentPosition,
+		} ) ),
+	},
+	{
+		heading: 'Slide options: content position + vertical spacing',
+		notes: 'Both controls at once. Between/Evenly own the vertical axis, so all three slides distribute identically top-to-bottom while the position still decides left/centre/right.',
+		attributes: { ariaLabel: 'Position and spacing', equalHeight: true },
+		slides: [
+			{
+				title: 'Between + top left',
+				slideHeight: '360px',
+				contentSpacing: 'between',
+				contentPosition: 'top left',
+			},
+			{
+				title: 'Between + center center',
+				slideHeight: '360px',
+				contentSpacing: 'between',
+				contentPosition: 'center center',
+			},
+			{
+				title: 'Evenly + bottom right',
+				slideHeight: '360px',
+				contentSpacing: 'evenly',
+				contentPosition: 'bottom right',
 			},
 		],
 	},

@@ -1,9 +1,12 @@
 import { __ } from '@wordpress/i18n';
 import {
+	BlockControls,
 	InspectorControls,
 	store as blockEditorStore,
 	useBlockProps,
 	useInnerBlocksProps,
+	/* eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- no stable equivalent; core/cover uses this same control. */
+	__experimentalBlockAlignmentMatrixControl as BlockAlignmentMatrixControl,
 } from '@wordpress/block-editor';
 import { store as blocksStore } from '@wordpress/blocks';
 import {
@@ -18,6 +21,8 @@ import {
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import { useEffect } from '@wordpress/element';
+
+import { getContentPositionClassName } from './content-position';
 
 // The sensible per-unit starting values UnitControl applies when the user
 // switches unit with the field empty.
@@ -48,6 +53,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		backgroundAspectRatio,
 		spaceContentEvenly,
 		contentSpacing,
+		contentPosition,
 	} = attributes;
 
 	// spaceContentEvenly is the 2.2.0-beta.1 boolean this control shipped
@@ -200,6 +206,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 			'swiper-slide',
 			matchesBackground && 'glidepress-slide--match-bg',
 			distribution && `glidepress-slide--space-${ distribution }`,
+			getContentPositionClassName( contentPosition ),
 			hiddenByDevice[ deviceType ] && 'glidepress-slide--editor-hidden',
 		]
 			.filter( Boolean )
@@ -212,6 +219,13 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 	// two slider ancestors already sits inside a nested slider, so forbid
 	// dropping a further slider into it. Everything else stays allowed, and
 	// ordinary slides (no restriction) are untouched.
+	// The matrix has nothing to move around in an empty slide.
+	const hasInnerBlocks = useSelect(
+		( select ) =>
+			select( blockEditorStore ).getBlocks( clientId ).length > 0,
+		[ clientId ]
+	);
+
 	const allowedBlocks = useSelect(
 		( select ) => {
 			const depth = select( blockEditorStore ).getBlockParentsByBlockName(
@@ -236,6 +250,21 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 
 	return (
 		<>
+			<BlockControls group="block">
+				<BlockAlignmentMatrixControl
+					label={ __(
+						'Change content position',
+						'glidepress-slider'
+					) }
+					value={ contentPosition }
+					onChange={ ( nextPosition ) =>
+						setAttributes( {
+							contentPosition: nextPosition,
+						} )
+					}
+					isDisabled={ ! hasInnerBlocks }
+				/>
+			</BlockControls>
 			<InspectorControls>
 				<PanelBody
 					title={ __( 'Slide size & spacing', 'glidepress-slider' ) }
@@ -309,6 +338,14 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 					<p className="components-base-control__help">
 						{ spacingHelp }
 					</p>
+					{ !! distribution && !! contentPosition && (
+						<p className="components-base-control__help">
+							{ __(
+								'This overrides the vertical half of the content position; the horizontal half still applies.',
+								'glidepress-slider'
+							) }
+						</p>
+					) }
 				</PanelBody>
 				<PanelBody
 					title={ __( 'Responsive visibility', 'glidepress-slider' ) }
