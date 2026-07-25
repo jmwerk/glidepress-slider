@@ -4,7 +4,7 @@ Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.5
 Tested up to: 7.0.2
 Requires PHP: 7.4
-Stable tag: 2.5.0
+Stable tag: 2.5.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,23 @@ preference.
 The slides render as ordinary stacked content. Navigation requires JavaScript.
 
 == Changelog ==
+
+= 2.5.1 =
+* Fixed: overflow / peek mode is a peek again. The neighbouring slides were
+  revealed by dropping the clip on the slider entirely, which does not peek —
+  with nothing holding the track in, every following slide rendered across the
+  page and the document itself grew wider than the window, scrolling sideways.
+  The peek room is now the slider's own gutters, so the neighbours show there
+  and stop, at any width.
+* Fixed: a peek slider set to loop no longer opens with a blank gutter on one
+  side. Both gutters are filled from the start and stay filled through the wrap
+  in either direction.
+* Fixed: the peeked neighbours shrink away from the slider edge rather than
+  about their own centre, so the peek still shows on a phone, where the gutter
+  is barely wider than that inset.
+* Fixed: a slider nested inside a slide no longer hangs past that slide's edge
+  in the editor, and its "GlidePress Slider" badge no longer lands on top of
+  the block above it.
 
 = 2.5.0 =
 * Added: an arrow placement control in the renamed "Arrows" panel (was "Arrow
