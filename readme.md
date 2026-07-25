@@ -116,6 +116,27 @@ of passing parsed JSON to Swiper directly.
 
 ## Changelog
 
+### 2.5.1
+
+**Fixed**
+
+- Overflow / peek mode is a peek again. The neighbouring slides used to be
+  revealed by dropping the clip on the slider entirely, which does not peek:
+  with nothing holding the track in, every following slide rendered right
+  across the page and the document itself grew wider than the window,
+  scrolling sideways. The peek room is now the slider's own gutters, so the
+  neighbours show there and stop — nothing escapes the slider at any width.
+- A peek slider set to loop no longer opens with a blank gutter on one side.
+  Swiper only wraps slides round in the direction of travel, so on load there
+  was nothing sitting before the first slide; both gutters are now filled from
+  the start, and stay filled through the wrap in either direction.
+- The peeked neighbours shrink away from the slider edge rather than about
+  their own centre, so the peek still shows on a phone, where the gutter is
+  barely wider than that inset.
+- A slider nested inside a slide no longer hangs past that slide's edge in the
+  editor, and its "GlidePress Slider" badge no longer lands on top of the
+  block above it.
+
 ### 2.5.0
 
 **Added**
