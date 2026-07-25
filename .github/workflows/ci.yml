@@ -71,9 +71,49 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+
+      # Fails the build if a compiled asset outgrows its budget in
+      # package.json. view.js is the one that matters: it loads on every page
+      # containing a slider, so its weight is paid by visitors.
+      - name: Check asset size budget
+        run: npm run size
+
+      - name: Summarise asset sizes
+        if: always()
+        run: |
+          {
+            echo '### Compiled asset sizes'
+            echo ''
+            echo '```'
+            node bin/check-size.mjs --print
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: build
           path: build/
           retention-days: 7
+
+  audit:
+    name: Audit dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+
+      # Runtime dependencies ship to visitors' browsers, so anything high or
+      # above there fails the build. 2.0.0 existed largely to carry a fix for a
+      # critical prototype-pollution advisory in Swiper, found by hand.
+      - name: Audit runtime dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      # Dev dependencies cannot reach a visitor, so only a critical advisory is
+      # worth stopping a pull request for. Anything lower is Dependabot's job.
+      - name: Audit all dependencies
+        run: npm audit --audit-level=critical
