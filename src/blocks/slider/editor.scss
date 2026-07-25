@@ -24,6 +24,13 @@
 
 .glidepress-slider-editor {
 	position: relative;
+	// The canvas has no global border-box reset (the slide block sets its own
+	// box-sizing for the same reason), and a slider dropped into a slide is
+	// sized to that slide's content box — a slide distributing its content
+	// sets `inline-size: 100%` on each child. Left as content-box, this frame's
+	// padding and border are added to that width instead of coming out of it,
+	// so the nested slider hangs 36px past the slide's trailing edge.
+	box-sizing: border-box;
 	border: 2px dashed #bde8e7;
 	border-radius: 4px;
 	padding: 24px 16px 16px;
@@ -97,5 +104,32 @@
 		border: 1px solid #bde8e7;
 		pointer-events: none;
 		white-space: nowrap;
+	}
+}
+
+// A slider nested in a slide has the slide for its width — never more, whatever
+// a theme rule aimed at the canvas root would give it. Kept off the top-level
+// wrapper, whose own width is the alignment's to decide.
+.glidepress-slider-editor .glidepress-slider-editor {
+	max-width: 100%;
+
+	// Mirrors the frontend rule (see style-index.scss): a slide sets no
+	// constrained layout, so a wide or full alignment has no local width to
+	// resolve against and the theme's root breakout rules spill the nested
+	// slider past the slide. Neutralised here too, so the canvas shows what
+	// publishes.
+	&.alignwide,
+	&.alignfull {
+		margin-inline: 0;
+	}
+
+	// The badge straddles the frame's top edge, which needs clear space above
+	// it. A top-level slider has the canvas block gap for that; a nested one
+	// often has none — a slide distributing its content zeroes its children's
+	// margins — so the badge lands on the block above. Drop it inside the frame
+	// instead, where the 24px top padding already holds room for it.
+	> .glidepress-slider-editor__label {
+		top: 4px;
+		transform: none;
 	}
 }
