@@ -29,6 +29,7 @@ Features:
 * Keyboard navigation and screen-reader announcements
 * Right-to-left locale support, with mirrored arrows and controls
 * Equal-height slides and an overflow/peek mode
+* Per-slide height, content position and vertical spacing controls
 * Nested sliders that initialise and navigate independently of their parent
 
 == Installation ==
@@ -58,6 +59,23 @@ preference.
 The slides render as ordinary stacked content. Navigation requires JavaScript.
 
 == Changelog ==
+
+= 2.7.0 =
+* Added: a "Change content position" control on the Slide block's toolbar — the
+  same nine-point matrix the Cover block uses. It places the slide's content in
+  any corner, edge or the centre. On an Auto-height slide there is no spare room
+  for the vertical half to use.
+* Added: content position composes with "Vertical spacing" — when both are set,
+  Between/Evenly keep the vertical axis and the position supplies only the
+  horizontal, so the two controls never fight over the same axis.
+* Note: the centre column behaves slightly differently from Cover's. In Cover a
+  centred position leaves its container full width, so the content still sits
+  flush left until a text alignment is set as well. Here all three columns
+  shrink to their content, so "Center" visibly centres.
+* Fixed: equal-height mode no longer stretches every block in a slide to the
+  full slide height, which made a slide holding several blocks overflow by a
+  multiple of its own height. Only a lone wrapper block — the pre-2.0 Group, or
+  any single block meant to fill the slide — is stretched.
 
 = 2.6.1 =
 * fix(slider): keep gutter-mode controls inside the viewport
