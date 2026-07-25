@@ -18,3 +18,6 @@ Thumbs.db
 
 # Wrangler local cache
 .wrangler/
+
+# Temp file the kitchen sink seeder hands to wp-cli inside the container.
+.kitchen-sink.html
