@@ -133,6 +133,17 @@ of passing parsed JSON to Swiper directly.
 
 ## Changelog
 
+### 2.5.2
+
+**Fixed**
+
+- A full-width slider reaches both edges of the screen again. It sat flush
+  against the leading edge but stopped one page gutter short of the other,
+  because the block pinned its own width to the content column — and a theme
+  breaks a full-width block out with margins, which have nothing to widen
+  against a width that is already fixed. Wide and default alignments are
+  unaffected.
+
 ### 2.5.1
 
 **Fixed**

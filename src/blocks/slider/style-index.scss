@@ -30,6 +30,19 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 	position: relative;
 	width: 100%;
 
+	// A theme breaks a full-aligned block out of the content column with
+	// negative inline margins (core's root-padding-aware alignment rules), and
+	// those only widen a box whose width is auto. Against the explicit 100%
+	// above the box is over-constrained: it stays as wide as the content
+	// column, the leading margin slides it outward and the trailing one is
+	// dropped, leaving the slider one root padding short of the far edge. The
+	// root is block-level, so `auto` still fills whatever room the breakout
+	// opens. Kept off the other alignments, which cap their width with
+	// max-width and so resolve correctly either way.
+	&.alignfull {
+		width: auto;
+	}
+
 	#{$viewport} {
 		width: 100%;
 		overflow: hidden;
