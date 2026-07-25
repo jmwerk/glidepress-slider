@@ -374,18 +374,15 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		#{$slides} {
 			height: auto;
 
-			> * {
+			// Only a lone wrapper child (the pre-2.0 Group, or any single
+			// block meant to fill the slide) is stretched to the equalised
+			// height. Applying this to every child instead gives each one
+			// the full slide height, so a slide with several blocks
+			// overflows by a multiple of its own height — and it would
+			// leave a distributing slide (space-between/evenly) no free
+			// space to hand out.
+			> :only-child {
 				height: 100%;
-			}
-
-			// A slide distributing its content vertically needs natural
-			// child heights — full-height children would leave no free
-			// space for the distribution to hand out. The stretched slide
-			// height is kept, so the content distributes across the full
-			// equalised height.
-			&.glidepress-slide--space-between > *,
-			&.glidepress-slide--space-evenly > * {
-				height: auto;
 			}
 		}
 	}
