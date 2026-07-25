@@ -24,12 +24,6 @@ import {
 	mapLegacyAttributes,
 } from './migrate';
 
-/**
- * Rebuild a legacy block tree using the 2.0 block names.
- *
- * @param {Object[]} innerBlocks Legacy inner blocks.
- * @return {Object[]} Converted inner blocks.
- */
 function convertSlides( innerBlocks = [] ) {
 	return innerBlocks.map( ( block ) => {
 		if ( block.name !== 'jw/slide' ) {
@@ -94,11 +88,6 @@ function LegacySliderEdit( { attributes, clientId } ) {
 	);
 }
 
-/**
- * Editor view for a 1.x slide.
- *
- * @return {JSX.Element} Element to render.
- */
 function LegacySlideEdit() {
 	const blockProps = useBlockProps( {
 		className: 'glidepress-slide swiper-slide',

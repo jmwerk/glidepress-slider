@@ -1,5 +1,7 @@
 import { useBlockProps, useInnerBlocksProps } from '@wordpress/block-editor';
 
+import { getContentPositionClassName } from './content-position';
+
 export default function Save( { attributes } ) {
 	const {
 		hideOnMobile,
@@ -10,6 +12,7 @@ export default function Save( { attributes } ) {
 		backgroundAspectRatio,
 		spaceContentEvenly,
 		contentSpacing,
+		contentPosition,
 	} = attributes;
 
 	// spaceContentEvenly is the 2.2.0-beta.1 boolean this control shipped
@@ -43,6 +46,7 @@ export default function Save( { attributes } ) {
 			'swiper-slide',
 			matchesBackground && 'glidepress-slide--match-bg',
 			distribution && `glidepress-slide--space-${ distribution }`,
+			getContentPositionClassName( contentPosition ),
 			hideOnMobile && 'glidepress-slide--hide-mobile',
 			hideOnTablet && 'glidepress-slide--hide-tablet',
 			hideOnDesktop && 'glidepress-slide--hide-desktop',

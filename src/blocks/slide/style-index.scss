@@ -29,24 +29,90 @@
 	aspect-ratio: var(--glidepress-slide-ratio, auto);
 }
 
+// Content position (the 9-point matrix in the toolbar) and vertical
+// distribution both turn the slide into a single-column grid. Grid rather
+// than flex because of what core/cover gets from its inner container: with a
+// left or right position cover shrink-wraps that container to `width: auto`,
+// so every child shares the width of the *widest* one and a shorter child's
+// own text-align still has room to move within it. The slide has no inner
+// container — its children are the items directly — and flex would size each
+// item to its own content, quietly making text-align a no-op. A single
+// `max-content` grid column reproduces the shared shrink-wrapped width: the
+// track sizes to the widest child and every item stretches to fill it.
+
+// One deliberate departure from cover: its `width: auto` rule lists only the
+// left and right positions, so a centred container stays full width and the
+// content still sits flush left until a text-align is set as well — a control
+// labelled "centre" that appears to do nothing. Here all three columns
+// shrink-wrap, so centre visibly centres the content block.
+
+// Every selector doubles up on the block class because Swiper's own
+// `.swiper-slide { display: block }` ships later in the cascade at the same
+// specificity — without the doubling the slide never becomes a grid on the
+// frontend (it does in the editor, where Swiper's stylesheet is absent).
+$positions: top start, center center, bottom end;
+$alignments: left start, center center, right end;
+
+@each $y, $align-content in $positions {
+	@each $x, $justify in $alignments {
+		.wp-block-glidepress-slide.glidepress-slide--position-#{$y}-#{$x} {
+			display: grid;
+			// minmax() caps the shrink-wrapped track at the slide's width so a
+			// long line wraps instead of overflowing.
+			grid-template-columns: minmax(0, max-content);
+			align-content: $align-content;
+			justify-content: $justify;
+		}
+	}
+}
+
+// Every child fills the track, which is what makes a shorter child's own
+// text-align do something: it gets the width of the widest sibling to move
+// within, exactly as cover's children share their inner container's width.
+
+// It has to be an explicit inline-size rather than the grid's default stretch,
+// because the constrained layout ("Inner blocks use content width") gives each
+// child margin-inline:auto and an auto inline margin suppresses stretch — the
+// child would collapse to its intrinsic size and the chosen content width
+// would stop applying. With a definite 100% there is no free space left for
+// those auto margins to absorb, and a content max-width still caps the child
+// and re-centres it in the track. Percentages resolve as auto against an
+// intrinsically-sized track, so this does not feed back into the max-content
+// track sizing above. Aligned blocks opt out, mirroring the layout support's
+// own alignment exclusions.
+.wp-block-glidepress-slide[class*="glidepress-slide--position-"]
+	> :where(:not(.alignleft):not(.alignright):not(.alignfull)) {
+	inline-size: 100%;
+}
+
 // Vertical distribution of the slide's direct child blocks. "Between" pins
 // the first block flush to the top and the last flush to the bottom with
 // equal gaps between; "evenly" adds equal gaps above and below as well. The
-// doubled-class selector below outweighs the layout support's .wp-container
+// doubled-class selectors also outweigh the layout support's .wp-container
 // gap rules (margin-block-start on siblings) — leftover margins would
 // unbalance the distribution, so it is left as the only source of spacing.
-.glidepress-slide--space-between,
-.glidepress-slide--space-evenly {
-	display: flex;
-	flex-direction: column;
+
+// These come after the position rules at the same specificity, so when both
+// are set the distribution owns the block axis (align-content) and the
+// position is left supplying only the column track and its inline placement.
+.wp-block-glidepress-slide.glidepress-slide--space-between,
+.wp-block-glidepress-slide.glidepress-slide--space-evenly {
+	display: grid;
 }
 
-.glidepress-slide--space-between {
-	justify-content: space-between;
+// Guarded so it can't clobber the shrink-wrapped track a left/right position
+// set above; the :where() keeps specificity unchanged.
+.wp-block-glidepress-slide:where(:not([class*="glidepress-slide--position-"])).glidepress-slide--space-between,
+.wp-block-glidepress-slide:where(:not([class*="glidepress-slide--position-"])).glidepress-slide--space-evenly {
+	grid-template-columns: minmax(0, 1fr);
 }
 
-.glidepress-slide--space-evenly {
-	justify-content: space-evenly;
+.wp-block-glidepress-slide.glidepress-slide--space-between {
+	align-content: space-between;
+}
+
+.wp-block-glidepress-slide.glidepress-slide--space-evenly {
+	align-content: space-evenly;
 }
 
 .wp-block-glidepress-slide.glidepress-slide--space-between > *,
@@ -54,18 +120,12 @@
 	margin-block: 0;
 }
 
-// The flex column above overrides the constrained layout's cross-axis stretch:
-// with "Inner blocks use content width" each child carries margin-inline:auto,
-// and auto cross-axis margins collapse a flex item to its content width instead
-// of filling the track — so the block shrinks to its intrinsic size rather than
-// the chosen content width (visible in the editor; masked on the frontend only
-// when the child's content happens to be wide). Restoring a full inline size
-// lets that max-width govern again while the auto margins still centre it.
-// Aligned blocks opt out, mirroring the layout support's own alignment
-// exclusions.
-.wp-block-glidepress-slide.glidepress-slide--space-between
+// Same constrained-layout fix as above, for a distribution with no position
+// set (with one set, the position's own child rule already covers it — and
+// stretching to the full slide width would flatten a left/right position).
+.wp-block-glidepress-slide:where(:not([class*="glidepress-slide--position-"])).glidepress-slide--space-between
 	> :where(:not(.alignleft):not(.alignright):not(.alignfull)),
-.wp-block-glidepress-slide.glidepress-slide--space-evenly
+.wp-block-glidepress-slide:where(:not([class*="glidepress-slide--position-"])).glidepress-slide--space-evenly
 	> :where(:not(.alignleft):not(.alignright):not(.alignfull)) {
 	inline-size: 100%;
 }

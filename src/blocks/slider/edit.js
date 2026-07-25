@@ -226,8 +226,6 @@ function LabeledColorPalette( { label, value, onChange } ) {
 	);
 }
 
-// Mirrors the three frontend pagination types so the sidebar preview matches
-// what publishes: dots, a "1 / N" fraction, or a part-filled progress bar.
 // A control label with a trailing info icon that reveals its explanation on
 // hover or focus, replacing the help text that used to sit beneath each
 // setting. The trigger is a real Button, so it carries its own accessible
@@ -250,6 +248,8 @@ function HintLabel( { text, hint } ) {
 	);
 }
 
+// Mirrors the three frontend pagination types so the sidebar preview matches
+// what publishes: dots, a "1 / N" fraction, or a part-filled progress bar.
 function PaginationPreview( { type, size, color, colorInactive, count } ) {
 	if ( type === 'fraction' ) {
 		return (

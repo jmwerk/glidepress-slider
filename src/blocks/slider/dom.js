@@ -34,10 +34,6 @@ export function ownElement( sliderEl, selector ) {
 	return null;
 }
 
-/**
- * @param {HTMLElement} sliderEl Block root.
- * @return {boolean} Whether this slider sits inside another slider's slide.
- */
 export function isNestedSlider( sliderEl ) {
 	return Boolean( sliderEl.parentElement?.closest( SELECTOR ) );
 }

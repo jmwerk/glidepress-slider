@@ -24,6 +24,7 @@ admin screens.
 - Keyboard navigation and screen-reader announcements via Swiper's A11y module
 - Right-to-left locale support, with mirrored arrows and controls
 - Equal-height slides and an overflow/peek mode
+- Per-slide height, content position and vertical spacing controls
 - Nested sliders that initialise and navigate independently of their parent
 - Assets load only on pages that actually contain a slider
 
@@ -132,6 +133,32 @@ that post — so the view script rebuilds the options object from an allowlist i
 of passing parsed JSON to Swiper directly.
 
 ## Changelog
+
+### 2.7.0
+
+**Added**
+
+- A **Change content position** control on the Slide block's toolbar — the same
+  nine-point matrix core's Cover block uses. It places the slide's content in
+  any corner, edge or the centre, and works with the height controls: on an
+  Auto-height slide there is no spare room for the vertical half to use.
+- Content position composes with **Vertical spacing**. When both are set,
+  Between/Evenly keep the vertical axis and the position supplies only the
+  horizontal, so the two controls never fight over the same axis.
+
+**Note**
+
+- The centre column behaves slightly differently from Cover's. In Cover, a
+  centred position leaves its container full width, so the content still sits
+  flush left until a text alignment is set as well. Here all three columns
+  shrink to their content, so **Center** visibly centres.
+
+**Fixed**
+
+- Equal-height mode no longer stretches every block in a slide to the full
+  slide height, which made a slide holding several blocks overflow by a
+  multiple of its own height. Only a lone wrapper block — the pre-2.0 Group, or
+  any single block meant to fill the slide — is stretched.
 
 ### 2.6.1
 

@@ -26,12 +26,6 @@ const IMAGE_ATTRIBUTES = [
 	'rel',
 ];
 
-/**
- * Copy only the image attributes we preserve across a conversion.
- *
- * @param {Object} attributes Source core/image attributes.
- * @return {Object} The subset listed in IMAGE_ATTRIBUTES that is present.
- */
 function pickImageAttributes( attributes = {} ) {
 	return IMAGE_ATTRIBUTES.reduce( ( picked, key ) => {
 		if ( attributes[ key ] !== undefined ) {
@@ -41,14 +35,6 @@ function pickImageAttributes( attributes = {} ) {
 	}, {} );
 }
 
-/**
- * Sensible slider defaults for a set of converted images. With three or more
- * images the slider shows a growing number per view up the breakpoints;
- * otherwise it shows one across the board.
- *
- * @param {number} imageCount Number of images being converted.
- * @return {Object} Slider block attributes.
- */
 function sliderDefaults( imageCount ) {
 	const multiUp = imageCount >= 3;
 	return {
@@ -59,12 +45,6 @@ function sliderDefaults( imageCount ) {
 	};
 }
 
-/**
- * Wrap a single image in a slide.
- *
- * @param {Object} imageAttributes core/image attributes to preserve.
- * @return {Object} A glidepress/slide block containing the image.
- */
 function slideFromImage( imageAttributes ) {
 	return createBlock(
 		'glidepress/slide',
@@ -75,12 +55,6 @@ function slideFromImage( imageAttributes ) {
 	);
 }
 
-/**
- * Build a slider from a list of image attributes, one slide per image.
- *
- * @param {Object[]} imageAttributesList core/image attributes, in order.
- * @return {Object} A glidepress/slider block.
- */
 function sliderFromImages( imageAttributesList ) {
 	return createBlock(
 		'glidepress/slider',

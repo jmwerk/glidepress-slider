@@ -374,18 +374,15 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		#{$slides} {
 			height: auto;
 
-			> * {
+			// Only a lone wrapper child (the pre-2.0 Group, or any single
+			// block meant to fill the slide) is stretched to the equalised
+			// height. Applying this to every child instead gives each one
+			// the full slide height, so a slide with several blocks
+			// overflows by a multiple of its own height — and it would
+			// leave a distributing slide (space-between/evenly) no free
+			// space to hand out.
+			> :only-child {
 				height: 100%;
-			}
-
-			// A slide distributing its content vertically needs natural
-			// child heights — full-height children would leave no free
-			// space for the distribution to hand out. The stretched slide
-			// height is kept, so the content distributes across the full
-			// equalised height.
-			&.glidepress-slide--space-between > *,
-			&.glidepress-slide--space-evenly > * {
-				height: auto;
 			}
 		}
 	}
@@ -429,29 +426,25 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 
 	// ─── Clearance published to nested sliders ────────────────────────────────
 
-	// A slide can hold another slider, and both sliders position their overlay
-	// controls against their own root — so left alone the nested slider's
-	// arrows and pagination land on top of the parent's, and lose: the two tie
-	// on z-index, and the parent's controls follow the nested slider in the
-	// markup, so they paint over it and swallow its clicks.
+	// Both sliders position their overlay controls against their own root, so a
+	// nested slider's arrows and pagination land on the parent's and lose: the
+	// two tie on z-index, and the parent's controls come later in the markup,
+	// so they paint over and swallow the clicks. Each slider publishes the room
+	// its own overlay controls take, and the nested one (see below) stays clear.
 
-	// Each slider publishes how much room its own overlay controls take up, and
-	// a nested slider (see the section below) stays out of it. The properties
-	// land on the viewport rather than on the root because custom properties
-	// inherit: a nested root sets its own --arrow-size and --pagination-size, so
-	// resolving them any deeper would measure the nested slider instead of its
-	// parent. Every level re-publishes on its own viewport, so a slider nested
-	// two deep reads its immediate parent's values.
+	// Published on the viewport, not the root: custom properties inherit, and a
+	// nested root sets its own --arrow-size / --pagination-size, so resolving
+	// deeper would measure the nested slider instead of its parent. Every level
+	// re-publishes, so a slider two deep reads its immediate parent.
 
-	// Only controls that actually render are reserved for — save.js omits the
-	// element entirely when arrows or pagination are switched off, and a
-	// pagination placed 'below' is in flow and overlays nothing.
+	// Guarded so only controls that actually render reserve room — save.js
+	// omits the element when arrows or pagination are off, and a 'below'
+	// pagination is in flow and overlays nothing.
 
-	// Only an overlay parent publishes this. Its arrows sit over the slide
-	// edges, and a slide that fills the viewport puts a nested slider directly
-	// under them — so the nested slider reads this and pushes its own controls
-	// clear. An 'inset' or 'gutter' parent has already inset its slides — and
-	// so any nested slider within them — past the arrow column, so it reserves
+	// Only an overlay parent publishes this: its arrows sit over the slide
+	// edges, so a slide filling the viewport puts a nested slider directly
+	// under them. An 'inset' or 'gutter' parent has already pushed its slides —
+	// and any nested slider within them — past the arrow column, so it reserves
 	// nothing and the nested controls stay at their own edges (see the nested
 	// section's 12px fallback).
 	&:not(&--arrows-inset):not(&--arrows-gutter):has(> &__prev) > .swiper {
