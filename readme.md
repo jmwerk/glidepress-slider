@@ -134,9 +134,14 @@ file.
 
 **Screenshots** (`visual.spec.js`) cover only the layout modes that have
 regressed before. Baselines are platform-specific — a macOS PNG will never match
-a Linux one — so a test whose baseline is missing for the current platform skips
-rather than fails. To add baselines for a platform, run there once with
-`npm run test:e2e -- --update-snapshots` and commit the PNGs.
+a Linux one — so each is committed per platform, `…-chromium-darwin.png` and
+`…-chromium-linux.png`. macOS and the Linux CI runner are both covered; a test
+whose baseline is missing for some other platform skips rather than fails.
+
+To add baselines for a new platform, run the suite there once with
+`npm run test:e2e -- --update-snapshots` and commit the PNGs. The Linux set was
+taken from a CI run's uploaded artifact, which is the surest way to match the
+environment that will compare against it.
 
 ### Asset size
 

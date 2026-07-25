@@ -53,8 +53,16 @@ test.describe( 'visual layout', () => {
 				`${ name }-${ testInfo.project.name }-${ process.platform }.png`
 			);
 
+			// `updateSnapshots` defaults to 'missing', not to a falsy value, so
+			// this has to name the modes that mean "the run was asked to
+			// regenerate" — `! testInfo.config.updateSnapshots` is false by
+			// default and would never skip anything.
+			const regenerating = [ 'all', 'changed' ].includes(
+				testInfo.config.updateSnapshots
+			);
+
 			test.skip(
-				! existsSync( baseline ) && ! testInfo.config.updateSnapshots,
+				! existsSync( baseline ) && ! regenerating,
 				`No ${ process.platform } baseline for "${ name }". Generate one with: npm run test:e2e -- --update-snapshots`
 			);
 
