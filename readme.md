@@ -133,6 +133,21 @@ of passing parsed JSON to Swiper directly.
 
 ## Changelog
 
+### 2.6.1
+
+**Fixed**
+
+- With the arrows placed in the **Gutter**, the pagination is now exactly as
+  wide as the slides. Gutter mode narrows the slider to open a column for each
+  arrow, but the pagination kept reaching for the slider's own edges instead:
+  the progress bar ran on underneath both arrows, and the dot and fraction rows
+  centred on the wrong axis. Every pagination type now lines up with the slides
+  it tracks.
+- The autoplay pause/play button no longer lands on top of the next arrow in
+  Gutter mode. It sat out in the gutter, in exactly the space the arrow
+  occupies, so the two overlapped on a short slider. It now sits just inside the
+  slides, at the same inset it keeps in every other mode.
+
 ### 2.6.0
 
 **Changed**

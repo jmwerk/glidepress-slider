@@ -312,6 +312,35 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		}
 	}
 
+	// ─── Overlay controls beside gutter arrows ────────────────────────────────
+
+	// Gutter arrows narrow the viewport by the clearance on each side, but the
+	// overlay controls are positioned against the slider root and so keep
+	// reaching for its edges instead: the pagination spans the whole box — a
+	// dot or fraction row centred on the wrong axis, a progress bar running on
+	// under both arrows — and the toggle lands squarely on the next arrow,
+	// which sits in exactly the span of gutter the toggle's own 12px inset
+	// puts it in. Bring both back to the viewport: the pagination to its edges,
+	// the toggle to the same 12px inside them it keeps everywhere else.
+
+	// This sits after the pagination and toggle rules rather than up in the
+	// gutter section because the progressbar pins its own `inset-inline: 0` at
+	// equal specificity, and only a later rule overrides it. Written out in
+	// full — `&__pagination` nested here would resolve against the modifier
+	// class, not the block — matching the arrow rules in the gutter section.
+	// A 'below' pagination is in flow and so untouched, which is right: it is
+	// already centred on the same axis, and the symmetric gutters leave it
+	// there.
+	&--arrows-gutter {
+		> .glidepress-slider__pagination {
+			inset-inline: var(--gp-arrow-clearance);
+		}
+
+		> .glidepress-slider__autoplay-toggle {
+			inset-inline-end: calc(var(--gp-arrow-clearance) + 12px);
+		}
+	}
+
 	// ─── Overflow / peek ──────────────────────────────────────────────────────
 
 	// The peek room is the viewport's own inline padding, and the viewport stays
