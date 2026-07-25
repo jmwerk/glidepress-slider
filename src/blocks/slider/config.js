@@ -20,23 +20,10 @@ export const PAGINATION_TYPES = [ 'bullets', 'fraction', 'progressbar' ];
 const COLOR_PATTERN =
 	/^(#[0-9a-f]{3,8}|(?:rgb|hsl)a?\([\d\s.,%/-]+\)|var\(\s*--[\w-]+\s*\))$/i;
 
-/**
- * @param {*}       value
- * @param {boolean} fallback
- * @return {boolean} A real boolean.
- */
 export function toBool( value, fallback = false ) {
 	return typeof value === 'boolean' ? value : fallback;
 }
 
-/**
- * @param {*}      value
- * @param {Object} bounds
- * @param {number} bounds.min
- * @param {number} bounds.max
- * @param {number} bounds.fallback
- * @return {number} A finite number clamped into range.
- */
 export function toNumber( value, { min, max, fallback } ) {
 	const number = typeof value === 'number' ? value : parseFloat( value );
 
@@ -47,27 +34,14 @@ export function toNumber( value, { min, max, fallback } ) {
 	return Math.min( max, Math.max( min, number ) );
 }
 
-/**
- * @param {*} value
- * @return {string} A known effect name.
- */
 export function toEffect( value ) {
 	return EFFECTS.includes( value ) ? value : 'slide';
 }
 
-/**
- * @param {*} value
- * @return {string} A known pagination type; anything else falls back to bullets.
- */
 export function toPaginationType( value ) {
 	return PAGINATION_TYPES.includes( value ) ? value : 'bullets';
 }
 
-/**
- * @param {*}      value
- * @param {string} fallback
- * @return {string} A CSS colour safe to inline.
- */
 export function toColor( value, fallback ) {
 	return typeof value === 'string' && COLOR_PATTERN.test( value.trim() )
 		? value.trim()

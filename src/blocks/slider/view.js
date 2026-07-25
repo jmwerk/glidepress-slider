@@ -37,9 +37,6 @@ const DEVICE_QUERIES = {
 	desktop: '(min-width: 1024px)',
 };
 
-/**
- * @return {string} The device bucket the viewport currently falls in.
- */
 function currentDevice() {
 	if ( window.matchMedia( DEVICE_QUERIES.desktop ).matches ) {
 		return 'desktop';
@@ -57,12 +54,6 @@ const ARROW_PATHS = {
 	next: 'M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z',
 };
 
-/**
- * Build the arrow glyph markup used by both modern and migrated 1.x sliders.
- *
- * @param {string} direction Either `prev` or `next`.
- * @return {string} SVG markup.
- */
 function arrowSvg( direction ) {
 	return (
 		'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" ' +
@@ -76,12 +67,6 @@ const CONTROL_PATHS = {
 	play: 'M8 5v14l11-7z',
 };
 
-/**
- * Build the pause/play glyph markup for the autoplay toggle.
- *
- * @param {string} type Either `pause` or `play`.
- * @return {string} SVG markup.
- */
 function controlSvg( type ) {
 	return (
 		'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" ' +
@@ -166,9 +151,6 @@ function upgradeLegacyMarkup( sliderEl ) {
 	}
 }
 
-/**
- * @param {HTMLElement} sliderEl
- */
 function initSlider( sliderEl ) {
 	if ( sliderEl.dataset[ INITIALISED ] ) {
 		return;
