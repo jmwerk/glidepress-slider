@@ -9,6 +9,7 @@
 .npmrc
 .eslintrc.json
 .stylelintrc.json
+.wp-env.json
 .DS_Store
 
 node_modules

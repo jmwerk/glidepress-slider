@@ -11,6 +11,7 @@
   "scripts": {
     "build": "wp-scripts build",
     "deploy:local": "bash bin/deploy-local.sh",
+    "env": "wp-env",
     "plugin-zip": "bash bin/package.sh",
     "release": "node bin/release.mjs",
     "start": "wp-scripts start",
@@ -26,6 +27,7 @@
     "swiper": "^12.2.0"
   },
   "devDependencies": {
+    "@wordpress/env": "^11.11.0",
     "@wordpress/scripts": "^30.0.0",
     "eslint-import-resolver-typescript": "^3.10.1",
     "stylelint": "^17.14.1",
