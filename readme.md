@@ -133,7 +133,16 @@ of passing parsed JSON to Swiper directly.
 
 ## Changelog
 
-### 2.5.2
+### 2.6.0
+
+**Changed**
+
+- Arrows sit **Inset** by default instead of overlaying the slides. The slides
+  still run full width — a background colour or image reaches both edges — and
+  only their content is padded inward so the arrows clear it, rather than the
+  arrows sitting on top of whatever is at the slide's edge. Existing sliders are
+  untouched: one saved before this release keeps its overlay arrows, and the
+  editor records that placement explicitly the next time the post is saved.
 
 **Fixed**
 

@@ -49,7 +49,7 @@
 		},
 		"arrowPlacement": {
 			"type": "string",
-			"default": "overlay",
+			"default": "inset",
 			"enum": [ "overlay", "inset", "gutter" ]
 		},
 		"pagination": {

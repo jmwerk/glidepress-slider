@@ -153,9 +153,12 @@ export default function Save( { attributes } ) {
 		// list untouched so pre-2.4 markup stays byte-identical.
 		paginationPlacement === 'below' &&
 			'glidepress-slider--pagination-below',
-		// Arrow placement only matters when arrows render, and the default
-		// 'overlay' emits nothing — so a slider saved before this option
-		// existed keeps its exact class list and needs no deprecation.
+		// Arrow placement only matters when arrows render. The default is
+		// 'inset' from 2.6.0, so unlike the options above this one does emit a
+		// class by default, and a slider saved before the change — which stored
+		// no placement and rendered as overlay — no longer matches this save.
+		// The deprecation in index.js parses those against the old default and
+		// keeps them valid.
 		arrows &&
 			arrowPlacement === 'inset' &&
 			'glidepress-slider--arrows-inset',

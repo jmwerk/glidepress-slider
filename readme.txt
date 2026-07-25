@@ -59,7 +59,13 @@ The slides render as ordinary stacked content. Navigation requires JavaScript.
 
 == Changelog ==
 
-= 2.5.2 =
+= 2.6.0 =
+* Changed: arrows sit "Inset" by default instead of overlaying the slides. The
+  slides still run full width, with a background colour or image reaching both
+  edges, and only their content is padded inward so the arrows clear it.
+  Existing sliders are untouched — one saved before this release keeps its
+  overlay arrows, and the editor records that placement explicitly the next
+  time the post is saved.
 * Fixed: a full-width slider reaches both edges of the screen again. It sat
   flush against the leading edge but stopped one page gutter short of the
   other, because the block pinned its own width to the content column — and a

@@ -89,9 +89,36 @@ function sliderFromImages( imageAttributesList ) {
 	);
 }
 
+/**
+ * 2.6.0 made 'inset' the default arrow placement. A slider saved before that
+ * stored no placement at all — the old default, 'overlay', emitted nothing — so
+ * it now parses as 'inset' and the current save gives it an arrows-inset class
+ * its stored markup does not carry, which reads as an invalid block.
+ *
+ * Parsing those posts against the old default restores the match, and the block
+ * loads with 'overlay' set explicitly, so it keeps rendering as it always has
+ * and the editor writes that placement out on the next save. Nothing about the
+ * markup changed, only which value fills the gap when the attribute is absent —
+ * so the current save doubles as the deprecated one.
+ */
+const deprecated = [
+	{
+		attributes: {
+			...metadata.attributes,
+			arrowPlacement: {
+				...metadata.attributes.arrowPlacement,
+				default: 'overlay',
+			},
+		},
+		supports: metadata.supports,
+		save: Save,
+	},
+];
+
 registerBlockType( metadata.name, {
 	edit: Edit,
 	save: Save,
+	deprecated,
 	transforms: {
 		from: [
 			{

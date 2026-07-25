@@ -127,9 +127,10 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 
 	// Horizontal room one arrow column needs: the button, its 12px edge inset,
 	// and 12px of breathing space after it. Both non-overlay placements key off
-	// this. Overlay (the default) reserves nothing and lets the arrows sit over
-	// the slides — the original behaviour — which is compact but can bury edge
-	// content. Wrapped in `& {}` so Sass keeps it a nested rule rather than a
+	// this — Inset is the default from 2.6.0. Overlay reserves nothing and lets
+	// the arrows sit over the slides — the original behaviour — which is compact
+	// but can bury edge content, and is what a slider saved before 2.6.0 keeps.
+	// Wrapped in `& {}` so Sass keeps it a nested rule rather than a
 	// bare declaration trailing the arrow rules above (the mixed-decl warning).
 	& {
 		--gp-arrow-clearance: calc(var(--arrow-size, 44px) + 24px);
