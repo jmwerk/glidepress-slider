@@ -113,9 +113,20 @@ if ( missing ) {
 }
 
 if ( failed ) {
+	// `npm run start` leaves unminified development bundles in build/, which
+	// come out several times over budget across the board. That reads as a
+	// catastrophic regression rather than the wrong build, so say so.
+	const everythingOver = rows.every( ( row ) =>
+		row.status.startsWith( 'OVER' )
+	);
+
 	console.error(
 		'Gzipped size budget exceeded.\n' +
-			'If the growth is intended, raise the matching entry in package.json\n' +
+			( everythingOver
+				? '\nEvery asset is over, which usually means build/ holds a development\n' +
+				  'build left by `npm run start`. Run `npm run build` and try again.\n'
+				: '' ) +
+			'\nIf the growth is intended, raise the matching entry in package.json\n' +
 			'"sizeBudget" in this same change, so the increase is reviewed with it.'
 	);
 	process.exit( 1 );

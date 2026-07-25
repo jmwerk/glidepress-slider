@@ -121,6 +121,21 @@ export const FIXTURES = [
 		slides: slides( 3 ),
 	},
 	{
+		// Gutter arrows plus autoplay. In 2.6.0 the pause button sat out in the
+		// gutter, in exactly the space the next arrow occupies, so the two
+		// overlapped on a short slider — this is the combination that shows it.
+		name: 'arrows-gutter-autoplay',
+		heading: 'Arrows: gutter, with autoplay',
+		notes: 'Gutter arrows alongside the autoplay pause button, which must sit clear of the next arrow.',
+		attributes: {
+			ariaLabel: 'Gutter autoplay',
+			arrowPlacement: 'gutter',
+			autoplay: true,
+			autoplayDelay: 3000,
+		},
+		slides: slides( 3 ),
+	},
+	{
 		name: 'arrows-off',
 		heading: 'Arrows: off',
 		notes: 'No arrows; the placement attribute must emit no class when arrows are hidden.',

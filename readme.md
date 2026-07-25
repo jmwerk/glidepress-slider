@@ -95,6 +95,7 @@ The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
 | `npm run start` | Rebuild on change |
 | `npm test` | Run the Jest unit tests |
 | `npm test -- -u` | Update the block markup snapshots — read the diff first, see *Block validity* |
+| `npm run test:e2e` | Run the Playwright end-to-end tests (needs `npm run env -- start`) |
 | `npm run size` | Check the compiled assets against their gzipped budget |
 | `npm run lint:js` | Lint JavaScript |
 | `npm run lint:css` | Lint SCSS |
@@ -108,6 +109,51 @@ The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
 | `npm run makepot` | Regenerate `languages/glidepress-slider.pot` (requires WP-CLI) |
 | `npm run makejson` | Convert translated `.po` files to the JSON files WordPress loads for JS strings (requires WP-CLI) |
 | `composer lint` | Lint PHP against WordPress Coding Standards |
+
+### End-to-end tests
+
+`test/e2e/` drives a real browser against the seeded kitchen sink page. It
+exists because the failures this plugin has actually shipped were layout and
+runtime ones — peek gutters escaping their container, a full-width block
+stopping short of a screen edge, pagination misaligning under gutter arrows —
+and none of them are reachable from a unit test.
+
+```bash
+npm run env -- start     # boots WordPress and seeds the kitchen sink page
+npm run build            # the blocks only register once build/ exists
+npm run test:e2e
+```
+
+Sliders are addressed by their ARIA label, which comes from the same fixture
+corpus as the block validity tests, so a configuration added there becomes
+reachable from a spec.
+
+The suite runs on one worker on purpose: every spec drives the same WordPress
+install, and `rtl.spec.js` switches the site language for the duration of its
+file.
+
+**Screenshots** (`visual.spec.js`) cover only the layout modes that have
+regressed before. Baselines are platform-specific — a macOS PNG will never match
+a Linux one — so a test whose baseline is missing for the current platform skips
+rather than fails. To add baselines for a platform, run there once with
+`npm run test:e2e -- --update-snapshots` and commit the PNGs.
+
+#### Known failure: keyboard focus gating in nested sliders
+
+One spec is marked `test.fail()`. With focus inside a nested slider, an arrow
+key moves the **outer** slider and the inner one does not move at all — the
+opposite of what the feature promises.
+
+`gateKeyboardOnFocus()` in `src/blocks/slider/view.js` disables the inner
+slider's keyboard and re-enables it on `focusin`, but nothing disables the
+outer slider's. Both are live at once, and the outer's document listener was
+registered first, so it wins the keypress; moving the outer then takes the
+active class off the slide holding the inner slider, and Swiper's own nested
+guard makes the inner handler bail. Disabling the outer's keyboard at runtime
+makes the inner advance correctly, which confirms the diagnosis.
+
+The annotation makes CI fail if the test ever starts passing, which is the
+prompt to fix the cause and delete it.
 
 ### Asset size
 

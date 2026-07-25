@@ -29,3 +29,8 @@ phpcs.xml
 vendor
 
 readme.md
+
+playwright.config.js
+test
+test-results
+playwright-report

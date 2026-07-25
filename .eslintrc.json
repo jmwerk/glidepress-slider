@@ -30,6 +30,23 @@
       "extends": [
         "plugin:@wordpress/eslint-plugin/test-unit"
       ]
+    },
+    {
+      "files": [ "test/e2e/**/*.js" ],
+      "env": {
+        "browser": true,
+        "node": true
+      },
+      "globals": {
+        "DOMMatrixReadOnly": "readonly"
+      },
+      "rules": {
+        "jest/no-done-callback": "off",
+        "jest/expect-expect": "off",
+        "jest/no-conditional-expect": "off",
+        "jest/require-top-level-describe": "off",
+        "jest/no-standalone-expect": "off"
+      }
     }
   ]
 }

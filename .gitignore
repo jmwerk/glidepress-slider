@@ -24,3 +24,9 @@ Thumbs.db
 
 # Temp file the kitchen sink seeder hands to wp-cli inside the container.
 .kitchen-sink.html
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/.playwright/
