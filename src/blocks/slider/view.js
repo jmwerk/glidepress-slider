@@ -18,36 +18,14 @@ import {
 	Pagination,
 } from 'swiper/modules';
 
+import { createAutoplayState } from './autoplay-state';
 import { normalizeLegacyConfig, sanitizeSwiperConfig, toEffect } from './config';
+import { DEVICE_QUERIES, HIDE_CLASSES, currentDevice } from './device';
 import { SELECTOR, isNestedSlider, ownElement } from './dom';
+import { applyLoopBuffer } from './loop';
+import { hasSlideInView, measurePeek } from './peek';
 
 const INITIALISED = 'glidepressSliderReady';
-
-// Per-device hide classes written by the slide block's save.js.
-const HIDE_CLASSES = {
-	mobile: 'glidepress-slide--hide-mobile',
-	tablet: 'glidepress-slide--hide-tablet',
-	desktop: 'glidepress-slide--hide-desktop',
-};
-
-// Must line up with the 768/1024 Swiper breakpoints in config.js and the
-// no-JS fallback media queries in the slide stylesheet.
-const DEVICE_QUERIES = {
-	tablet: '(min-width: 768px)',
-	desktop: '(min-width: 1024px)',
-};
-
-function currentDevice() {
-	if ( window.matchMedia( DEVICE_QUERIES.desktop ).matches ) {
-		return 'desktop';
-	}
-
-	if ( window.matchMedia( DEVICE_QUERIES.tablet ).matches ) {
-		return 'tablet';
-	}
-
-	return 'mobile';
-}
 
 const ARROW_PATHS = {
 	prev: 'M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z',
@@ -344,37 +322,13 @@ function initSlider( sliderEl ) {
 	// than once, because responsive visibility can change the slide count.
 	const requestedLoopBuffer = userConfig.loopAdditionalSlides;
 	const clampLoopBuffer = () => {
-		if ( ! config.loop || ! requestedLoopBuffer ) {
-			return;
-		}
-
 		// Direct children only — a nested slider's slides are not this
 		// slider's, and counting them would overstate the buffer it can spare.
 		const slideCount = swiperEl.querySelectorAll(
 			':scope > .swiper-wrapper > .swiper-slide',
 		).length;
-		const clamp = ( perView, perGroup ) =>
-			Math.max(
-				0,
-				Math.min(
-					requestedLoopBuffer,
-					slideCount - perView - perGroup,
-				),
-			);
 
-		for ( const breakpoint of Object.values(
-			config.breakpoints ?? {},
-		) ) {
-			breakpoint.loopAdditionalSlides = clamp(
-				breakpoint.slidesPerView,
-				breakpoint.slidesPerGroup,
-			);
-		}
-
-		config.loopAdditionalSlides = clamp(
-			config.slidesPerView,
-			config.slidesPerGroup,
-		);
+		applyLoopBuffer( config, requestedLoopBuffer, slideCount );
 	};
 
 	const create = () => {
@@ -606,26 +560,22 @@ function setupAutoplayControl(
 	pauseButton,
 	reducedMotion,
 ) {
-	let hovered = false;
-	let userPaused = false;
+	const state = createAutoplayState();
+	state.setReducedMotion( reducedMotion.matches );
 
-	// The button reflects the persistent play/pause intent — reduced motion or
-	// an explicit pause — not the transient hover pause, which would otherwise
-	// flip the glyph on every pointer pass. Reduced motion is a stopped state
-	// the visitor cannot override, so the button shows "play" for it too.
 	const updateButton = () => {
 		if ( ! pauseButton ) {
 			return;
 		}
 
-		const paused = reducedMotion.matches || userPaused;
+		const next = state.buttonState();
 		pauseButton.setAttribute(
 			'aria-label',
-			paused
+			next === 'play'
 				? __( 'Play slideshow', 'glidepress-slider' )
 				: __( 'Pause slideshow', 'glidepress-slider' ),
 		);
-		pauseButton.innerHTML = controlSvg( paused ? 'play' : 'pause' );
+		pauseButton.innerHTML = controlSvg( next );
 	};
 
 	const sync = () => {
@@ -633,10 +583,12 @@ function setupAutoplayControl(
 			return;
 		}
 
-		if ( reducedMotion.matches || hovered || userPaused ) {
-			swiper.autoplay?.stop();
-		} else {
+		state.setReducedMotion( reducedMotion.matches );
+
+		if ( state.shouldRun() ) {
 			swiper.autoplay?.start();
+		} else {
+			swiper.autoplay?.stop();
 		}
 
 		updateButton();
@@ -652,7 +604,7 @@ function setupAutoplayControl(
 			if ( event.pointerType !== 'mouse' ) {
 				return;
 			}
-			hovered = isInside;
+			state.setHovered( isInside );
 			sync();
 		};
 
@@ -666,7 +618,7 @@ function setupAutoplayControl(
 
 	if ( pauseButton ) {
 		onClick = () => {
-			userPaused = ! userPaused;
+			state.togglePaused();
 			sync();
 		};
 		pauseButton.addEventListener( 'click', onClick );
@@ -749,39 +701,19 @@ function applyOverflowScaling( swiper ) {
 		return;
 	}
 
-	// Slide widths are fractional; without a little slack the last slide of a
-	// full row can measure a fraction past the edge and be treated as peeked.
-	const tolerance = 2;
-	const measured = swiper.slides.map( ( slide, index ) => {
-		const offset = slide.swiperSlideOffset;
-		const size = swiper.slidesSizesGrid[ index ];
-
-		if ( typeof offset !== 'number' || typeof size !== 'number' ) {
-			return { slide, isInView: false };
-		}
-
-		// Distance from the viewport's leading edge to the slide's, in the
-		// reading direction — Swiper flips the sign of its translate in RTL.
-		const before = swiper.rtlTranslate
-			? offset - swiper.translate
-			: swiper.translate + offset;
-
-		return {
-			slide,
-			isInView:
-				before >= -tolerance &&
-				before + size <= swiper.size + tolerance,
-			// Which gutter this slide hangs into, as a physical side: the
-			// leading one is on the left until RTL swaps the two over.
-			isLeftOfView: ( before < 0 ) !== Boolean( swiper.rtlTranslate ),
-		};
+	const measured = measurePeek( {
+		slideCount: swiper.slides.length,
+		offsets: swiper.slides.map( ( slide ) => slide.swiperSlideOffset ),
+		sizes: swiper.slidesSizesGrid,
+		translate: swiper.translate,
+		size: swiper.size,
+		rtlTranslate: swiper.rtlTranslate,
 	} );
 
-	// A slider measured mid-layout can report nothing as fitting; dimming every
-	// slide including the one being read is worse than dimming none.
-	const hasInView = measured.some( ( entry ) => entry.isInView );
+	const hasInView = hasSlideInView( measured );
 
-	measured.forEach( ( { slide, isInView, isLeftOfView } ) => {
+	measured.forEach( ( { index, isInView, isLeftOfView } ) => {
+		const slide = swiper.slides[ index ];
 		const inView = hasInView
 			? isInView
 			: slide.classList.contains( 'swiper-slide-active' );

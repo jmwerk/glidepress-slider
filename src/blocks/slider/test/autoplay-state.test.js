@@ -1,0 +1,124 @@
+/**
+ * Unit tests for the autoplay suspend signals.
+ *
+ * The interactions are the point. Any one signal stopping autoplay is easy;
+ * what is easy to get wrong — and invisible when wrong — is one signal clearing
+ * while another still holds.
+ */
+
+import { createAutoplayState } from '../autoplay-state';
+
+describe( 'createAutoplayState', () => {
+	it( 'runs by default', () => {
+		const state = createAutoplayState();
+
+		expect( state.shouldRun() ).toBe( true );
+		expect( state.buttonState() ).toBe( 'pause' );
+	} );
+
+	it.each( [
+		[ 'reduced motion', ( s ) => s.setReducedMotion( true ) ],
+		[ 'hover', ( s ) => s.setHovered( true ) ],
+		[ 'an explicit pause', ( s ) => s.togglePaused() ],
+	] )( 'stops for %s', ( _label, suspend ) => {
+		const state = createAutoplayState();
+		suspend( state );
+
+		expect( state.shouldRun() ).toBe( false );
+	} );
+
+	it( 'resumes when a hover ends', () => {
+		const state = createAutoplayState();
+
+		state.setHovered( true );
+		state.setHovered( false );
+
+		expect( state.shouldRun() ).toBe( true );
+	} );
+
+	it( 'does not resume on un-hover while explicitly paused', () => {
+		const state = createAutoplayState();
+
+		state.togglePaused();
+		state.setHovered( true );
+		state.setHovered( false );
+
+		expect( state.shouldRun() ).toBe( false );
+	} );
+
+	it( 'does not resume on un-hover for a reduced-motion visitor', () => {
+		const state = createAutoplayState();
+
+		state.setReducedMotion( true );
+		state.setHovered( true );
+		state.setHovered( false );
+
+		expect( state.shouldRun() ).toBe( false );
+	} );
+
+	it( 'does not resume on unpause while still hovered', () => {
+		const state = createAutoplayState();
+
+		state.setHovered( true );
+		state.togglePaused();
+		state.togglePaused();
+
+		expect( state.shouldRun() ).toBe( false );
+	} );
+
+	it( 'still refuses to run when the visitor unpauses under reduced motion', () => {
+		// Reduced motion is a stopped state the visitor cannot override.
+		const state = createAutoplayState();
+
+		state.setReducedMotion( true );
+		state.togglePaused();
+		state.togglePaused();
+
+		expect( state.shouldRun() ).toBe( false );
+	} );
+
+	it( 'resumes when the reduced-motion preference is turned off', () => {
+		// The preference is live; the runtime re-syncs on change.
+		const state = createAutoplayState();
+
+		state.setReducedMotion( true );
+		expect( state.shouldRun() ).toBe( false );
+
+		state.setReducedMotion( false );
+		expect( state.shouldRun() ).toBe( true );
+	} );
+
+	describe( 'button state', () => {
+		it( 'ignores a transient hover', () => {
+			// Otherwise the glyph flips on every pointer pass.
+			const state = createAutoplayState();
+			state.setHovered( true );
+
+			expect( state.shouldRun() ).toBe( false );
+			expect( state.buttonState() ).toBe( 'pause' );
+		} );
+
+		it( 'shows play for an explicit pause', () => {
+			const state = createAutoplayState();
+			state.togglePaused();
+
+			expect( state.buttonState() ).toBe( 'play' );
+		} );
+
+		it( 'shows play under reduced motion', () => {
+			const state = createAutoplayState();
+			state.setReducedMotion( true );
+
+			expect( state.buttonState() ).toBe( 'play' );
+		} );
+
+		it( 'returns to pause when the visitor resumes', () => {
+			const state = createAutoplayState();
+
+			state.togglePaused();
+			state.togglePaused();
+
+			expect( state.buttonState() ).toBe( 'pause' );
+		} );
+	} );
+} );
