@@ -33,7 +33,7 @@ function convertSlides( innerBlocks = [] ) {
 		return createBlock(
 			'glidepress/slide',
 			{},
-			convertSlides( block.innerBlocks )
+			convertSlides( block.innerBlocks ),
 		);
 	} );
 }
@@ -44,7 +44,7 @@ function convertSlides( innerBlocks = [] ) {
  * @param {Object} props
  * @param {Object} props.attributes
  * @param {string} props.clientId
- * @return {JSX.Element} Element to render.
+ * @return {Element} Element to render.
  */
 function LegacySliderEdit( { attributes, clientId } ) {
 	const blockProps = useBlockProps( {
@@ -54,7 +54,7 @@ function LegacySliderEdit( { attributes, clientId } ) {
 	const { replaceBlocks } = useDispatch( blockEditorStore );
 	const innerBlocks = useSelect(
 		( select ) => select( blockEditorStore ).getBlocks( clientId ),
-		[ clientId ]
+		[ clientId ],
 	);
 
 	const convert = () =>
@@ -63,8 +63,8 @@ function LegacySliderEdit( { attributes, clientId } ) {
 			createBlock(
 				'glidepress/slider',
 				mapLegacyAttributes( attributes ),
-				convertSlides( innerBlocks )
-			)
+				convertSlides( innerBlocks ),
+			),
 		);
 
 	return (
@@ -73,13 +73,13 @@ function LegacySliderEdit( { attributes, clientId } ) {
 				<p>
 					{ __(
 						'This slider was built with GlidePress Slider 1.x. It still works, but converting it enables the 2.0 settings.',
-						'glidepress-slider'
+						'glidepress-slider',
 					) }
 				</p>
 				<Button variant="primary" onClick={ convert }>
 					{ __(
 						'Convert to GlidePress Slider',
-						'glidepress-slider'
+						'glidepress-slider',
 					) }
 				</Button>
 			</Notice>
@@ -105,7 +105,7 @@ registerBlockType( 'jw/slider', {
 	title: __( 'GlidePress Slider (1.x)', 'glidepress-slider' ),
 	description: __(
 		'A slider created with GlidePress Slider 1.x. Convert it to the current block to unlock the 2.0 settings.',
-		'glidepress-slider'
+		'glidepress-slider',
 	),
 	category: 'media',
 	icon: 'slides',
@@ -137,7 +137,7 @@ registerBlockType( 'jw/slider', {
 					createBlock(
 						'glidepress/slider',
 						mapLegacyAttributes( attributes ),
-						convertSlides( innerBlocks )
+						convertSlides( innerBlocks ),
 					),
 			},
 		],

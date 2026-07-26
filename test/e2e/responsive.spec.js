@@ -41,7 +41,7 @@ function slideTitles( sliderEl ) {
 		nodes
 			// Loop mode clones slides; only the real ones carry content we set.
 			.map( ( node ) => node.querySelector( 'h3' )?.textContent?.trim() )
-			.filter( Boolean )
+			.filter( Boolean ),
 	);
 }
 
@@ -72,7 +72,7 @@ test.describe( 'responsive visibility', () => {
 			await el.scrollIntoViewIfNeeded();
 
 			const bullets = el.locator(
-				'.glidepress-slider__pagination .swiper-pagination-bullet'
+				'.glidepress-slider__pagination .swiper-pagination-bullet',
 			);
 
 			await expect( bullets ).toHaveCount( expected.length );
@@ -89,7 +89,7 @@ test.describe( 'responsive visibility', () => {
 		await el.scrollIntoViewIfNeeded();
 
 		expect( ( await slideTitles( el ) ).sort() ).toEqual(
-			[ ...EXPECTED.mobile ].sort()
+			[ ...EXPECTED.mobile ].sort(),
 		);
 
 		await page.setViewportSize( VIEWPORTS.desktop );
@@ -122,13 +122,13 @@ test.describe( 'responsive visibility', () => {
 		const backgrounds = () =>
 			slides( el ).evaluateAll( ( nodes ) =>
 				nodes.map(
-					( node ) => getComputedStyle( node ).backgroundColor
-				)
+					( node ) => getComputedStyle( node ).backgroundColor,
+				),
 			);
 
 		const before = await backgrounds();
 		expect( before.every( ( colour ) => colour !== 'rgba(0, 0, 0, 0)' ) ).toBe(
-			true
+			true,
 		);
 
 		await page.setViewportSize( VIEWPORTS.desktop );
@@ -138,7 +138,7 @@ test.describe( 'responsive visibility', () => {
 
 		const after = await backgrounds();
 		expect( after.every( ( colour ) => colour !== 'rgba(0, 0, 0, 0)' ) ).toBe(
-			true
+			true,
 		);
 	} );
 
@@ -165,7 +165,7 @@ test.describe( 'responsive visibility', () => {
 		const instances = await el.evaluate(
 			( node ) =>
 				node.querySelectorAll( ':scope > .swiper.swiper-initialized' )
-					.length
+					.length,
 		);
 		expect( instances ).toBe( 1 );
 
@@ -175,9 +175,9 @@ test.describe( 'responsive visibility', () => {
 				el.evaluate(
 					( node ) =>
 						node.querySelectorAll(
-							':scope > .swiper > .swiper-wrapper > .swiper-slide.swiper-slide-active'
-						).length
-				)
+							':scope > .swiper > .swiper-wrapper > .swiper-slide.swiper-slide-active',
+						).length,
+				),
 			)
 			.toBe( 1 );
 	} );

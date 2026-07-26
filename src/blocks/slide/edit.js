@@ -69,7 +69,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 	const media = useSelect(
 		( select ) =>
 			imageId ? select( coreStore ).getMedia( imageId ) : null,
-		[ imageId ]
+		[ imageId ],
 	);
 
 	// Keep the stored ratio in sync with the chosen background image. It
@@ -151,38 +151,38 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 
 	let heightHelp = __(
 		'Height follows the slide’s content.',
-		'glidepress-slider'
+		'glidepress-slider',
 	);
 	if ( heightMode === 'fixed' ) {
 		heightHelp = __(
 			'Any CSS unit — 100vh fills the screen.',
-			'glidepress-slider'
+			'glidepress-slider',
 		);
 	} else if ( heightMode === 'match' && imageUrl ) {
 		heightHelp = __(
 			'The slide adopts the background image’s aspect ratio so the whole image is visible.',
-			'glidepress-slider'
+			'glidepress-slider',
 		);
 	} else if ( heightMode === 'match' ) {
 		heightHelp = __(
 			'Set a background image first (Styles → Background).',
-			'glidepress-slider'
+			'glidepress-slider',
 		);
 	}
 
 	let spacingHelp = __(
 		'Blocks stack from the top with their usual spacing.',
-		'glidepress-slider'
+		'glidepress-slider',
 	);
 	if ( distribution === 'between' ) {
 		spacingHelp = __(
 			'First block pinned to the very top, last to the very bottom, equal gaps between.',
-			'glidepress-slider'
+			'glidepress-slider',
 		);
 	} else if ( distribution === 'evenly' ) {
 		spacingHelp = __(
 			'Equal gaps above, between and below the blocks.',
-			'glidepress-slider'
+			'glidepress-slider',
 		);
 	}
 
@@ -191,7 +191,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 	// store/selector is absent in some editors (widgets), hence the fallback.
 	const deviceType = useSelect(
 		( select ) => select( 'core/editor' )?.getDeviceType?.() ?? 'Desktop',
-		[]
+		[],
 	);
 
 	const hiddenByDevice = {
@@ -223,14 +223,14 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 	const hasInnerBlocks = useSelect(
 		( select ) =>
 			select( blockEditorStore ).getBlocks( clientId ).length > 0,
-		[ clientId ]
+		[ clientId ],
 	);
 
 	const allowedBlocks = useSelect(
 		( select ) => {
 			const depth = select( blockEditorStore ).getBlockParentsByBlockName(
 				clientId,
-				'glidepress/slider'
+				'glidepress/slider',
 			).length;
 			if ( depth < 2 ) {
 				return undefined;
@@ -240,7 +240,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 				.map( ( { name } ) => name )
 				.filter( ( name ) => name !== 'glidepress/slider' );
 		},
-		[ clientId ]
+		[ clientId ],
 	);
 
 	const innerBlocksProps = useInnerBlocksProps( blockProps, {
@@ -254,7 +254,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 				<BlockAlignmentMatrixControl
 					label={ __(
 						'Change content position',
-						'glidepress-slider'
+						'glidepress-slider',
 					) }
 					value={ contentPosition }
 					onChange={ ( nextPosition ) =>
@@ -312,7 +312,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 						isBlock
 						label={ __(
 							'Vertical spacing',
-							'glidepress-slider'
+							'glidepress-slider',
 						) }
 						value={ distribution || 'none' }
 						onChange={ ( mode ) =>
@@ -342,7 +342,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 						<p className="components-base-control__help">
 							{ __(
 								'This overrides the vertical half of the content position; the horizontal half still applies.',
-								'glidepress-slider'
+								'glidepress-slider',
 							) }
 						</p>
 					) }
@@ -382,7 +382,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 						<p style={ { color: '#cc1818', marginBottom: 0 } }>
 							{ __(
 								'This slide is hidden on every screen size.',
-								'glidepress-slider'
+								'glidepress-slider',
 							) }
 						</p>
 					) }

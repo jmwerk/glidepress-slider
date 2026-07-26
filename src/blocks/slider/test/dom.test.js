@@ -55,7 +55,7 @@ describe( 'ownElement', () => {
 			'.glidepress-slider__pagination',
 		] ) {
 			expect( ownElement( slider, selector ).dataset.owner ).toBe(
-				'solo'
+				'solo',
 			);
 		}
 	} );
@@ -65,13 +65,13 @@ describe( 'ownElement', () => {
 			sliderMarkup( {
 				name: 'outer',
 				inner: sliderMarkup( { name: 'inner' } ),
-			} )
+			} ),
 		);
 
 		// The regression: `querySelector` finds the inner controls first,
 		// because they precede the outer ones in document order.
 		expect(
-			outer.querySelector( '.glidepress-slider__prev' ).dataset.owner
+			outer.querySelector( '.glidepress-slider__prev' ).dataset.owner,
 		).toBe( 'inner' );
 
 		for ( const selector of [
@@ -81,10 +81,10 @@ describe( 'ownElement', () => {
 			'.glidepress-slider__pagination',
 		] ) {
 			expect( ownElement( outer, selector ).dataset.owner ).toBe(
-				'outer'
+				'outer',
 			);
 			expect( ownElement( inner, selector ).dataset.owner ).toBe(
-				'inner'
+				'inner',
 			);
 		}
 	} );
@@ -107,7 +107,7 @@ describe( 'ownElement', () => {
 		` );
 
 		expect( ownElement( outer, '.swiper-button-prev' ).dataset.owner ).toBe(
-			'outer'
+			'outer',
 		);
 	} );
 
@@ -116,19 +116,19 @@ describe( 'ownElement', () => {
 		slider.querySelector( '.glidepress-slider__pagination' ).remove();
 
 		expect(
-			ownElement( slider, '.glidepress-slider__pagination' )
+			ownElement( slider, '.glidepress-slider__pagination' ),
 		).toBeNull();
 	} );
 
 	it( 'does not borrow a sibling slider’s parts', () => {
 		const [ first, second ] = mount(
-			sliderMarkup( { name: 'first' } ) + sliderMarkup( { name: 'second' } )
+			sliderMarkup( { name: 'first' } ) + sliderMarkup( { name: 'second' } ),
 		);
 		first.querySelector( '.glidepress-slider__pagination' ).remove();
 
 		expect( ownElement( first, '.glidepress-slider__pagination' ) ).toBeNull();
 		expect(
-			ownElement( second, '.glidepress-slider__pagination' ).dataset.owner
+			ownElement( second, '.glidepress-slider__pagination' ).dataset.owner,
 		).toBe( 'second' );
 	} );
 } );
@@ -145,7 +145,7 @@ describe( 'isNestedSlider', () => {
 			sliderMarkup( {
 				name: 'outer',
 				inner: sliderMarkup( { name: 'inner' } ),
-			} )
+			} ),
 		);
 
 		expect( isNestedSlider( outer ) ).toBe( false );

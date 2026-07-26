@@ -351,7 +351,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// Number of slides, used to mirror the pagination dots in the preview.
 	const slideCount = useSelect(
 		( select ) => select( 'core/block-editor' ).getBlockCount( clientId ),
-		[ clientId ]
+		[ clientId ],
 	);
 
 	// The editor's device-preview toggle; the canvas mirrors the responsive
@@ -359,7 +359,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// store/selector is absent in some editors (widgets), hence the fallback.
 	const deviceType = useSelect(
 		( select ) => select( 'core/editor' )?.getDeviceType?.() ?? 'Desktop',
-		[]
+		[],
 	);
 
 	// Which device the Responsive panel is editing. Seeded once from the
@@ -424,7 +424,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			paginationSize,
 			perView,
 			perViewGap,
-		]
+		],
 	);
 
 	const blockProps = useBlockProps( {
@@ -456,7 +456,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								text={ __( 'ARIA Label', 'glidepress-slider' ) }
 								hint={ __(
 									'The accessible name announced to screen readers for the whole slider.',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 							/>
 						}
@@ -472,7 +472,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								text={ __( 'Loop', 'glidepress-slider' ) }
 								hint={ __(
 									'Continue from the last slide back to the first instead of stopping at the end.',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 							/>
 						}
@@ -485,11 +485,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							<HintLabel
 								text={ __(
 									'Equal height slides',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 								hint={ __(
 									'Stretch every slide to match the tallest one. Slide effect only.',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 							/>
 						}
@@ -505,11 +505,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							<HintLabel
 								text={ __(
 									'Overflow / peek effect',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 								hint={ __(
 									'Reveal a sliver of the neighbouring slides on each side. Slide effect only.',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 							/>
 						}
@@ -532,7 +532,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								text={ __( 'Effect', 'glidepress-slider' ) }
 								hint={ __(
 									'The animation used when moving from one slide to the next.',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 							/>
 						}
@@ -547,7 +547,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								text={ __( 'Duration (ms)', 'glidepress-slider' ) }
 								hint={ __(
 									'How long each slide transition takes, in milliseconds.',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 							/>
 						}
@@ -569,11 +569,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							<HintLabel
 								text={ __(
 									'Enable autoplay',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 								hint={ __(
 									'Advance the slides automatically without visitor interaction.',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 							/>
 						}
@@ -590,11 +590,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									<HintLabel
 										text={ __(
 											'Delay (ms)',
-											'glidepress-slider'
+											'glidepress-slider',
 										) }
 										hint={ __(
 											'How long each slide stays on screen before the next advances.',
-											'glidepress-slider'
+											'glidepress-slider',
 										) }
 									/>
 								}
@@ -612,11 +612,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									<HintLabel
 										text={ __(
 											'Pause on hover',
-											'glidepress-slider'
+											'glidepress-slider',
 										) }
 										hint={ __(
 											'Pause autoplay while the pointer is over the slider.',
-											'glidepress-slider'
+											'glidepress-slider',
 										) }
 									/>
 								}
@@ -633,11 +633,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									<HintLabel
 										text={ __(
 											'Show pause button',
-											'glidepress-slider'
+											'glidepress-slider',
 										) }
 										hint={ __(
 											'Show a visible pause/play button so visitors can stop the slideshow (WCAG 2.2.2).',
-											'glidepress-slider'
+											'glidepress-slider',
 										) }
 									/>
 								}
@@ -663,7 +663,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								text={ __( 'Show arrows', 'glidepress-slider' ) }
 								hint={ __(
 									'Display the previous and next arrow buttons.',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 							/>
 						}
@@ -676,11 +676,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							<HintLabel
 								text={ __(
 									'Show pagination',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 								hint={ __(
 									'Display the slide-position indicator (bullets, fraction or progress bar).',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 							/>
 						}
@@ -695,11 +695,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							<HintLabel
 								text={ __(
 									'Keyboard navigation',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 								hint={ __(
 									'Let visitors move between slides with the left and right arrow keys.',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 							/>
 						}
@@ -714,11 +714,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							<HintLabel
 								text={ __(
 									'Drag and swipe',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 								hint={ __(
 									'Let visitors change slides by dragging with the mouse or swiping on touch.',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 							/>
 						}
@@ -748,11 +748,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								<HintLabel
 									text={ __(
 										'Placement',
-										'glidepress-slider'
+										'glidepress-slider',
 									) }
 									hint={ __(
 										'Overlay: arrows sit on top of the slides and can cover edge content. Inset: slides stay full width and their content is padded inward so the arrows clear it. Gutter: the slides are narrowed so the arrows sit in the gutters to either side. Inset and Gutter keep the arrows on screen at any width.',
-										'glidepress-slider'
+										'glidepress-slider',
 									) }
 								/>
 							}
@@ -776,7 +776,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									text={ __( 'Size (px)', 'glidepress-slider' ) }
 									hint={ __(
 										'Width and height of the round arrow buttons.',
-										'glidepress-slider'
+										'glidepress-slider',
 									) }
 								/>
 							}
@@ -793,11 +793,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								<HintLabel
 									text={ __(
 										'Border radius (%)',
-										'glidepress-slider'
+										'glidepress-slider',
 									) }
 									hint={ __(
 										'Corner rounding of the arrow buttons; 50% makes a full circle.',
-										'glidepress-slider'
+										'glidepress-slider',
 									) }
 								/>
 							}
@@ -813,11 +813,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								<HintLabel
 									text={ __(
 										'Icon color',
-										'glidepress-slider'
+										'glidepress-slider',
 									) }
 									hint={ __(
 										'Colour of the arrow glyph.',
-										'glidepress-slider'
+										'glidepress-slider',
 									) }
 								/>
 							}
@@ -833,11 +833,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								<HintLabel
 									text={ __(
 										'Background color',
-										'glidepress-slider'
+										'glidepress-slider',
 									) }
 									hint={ __(
 										'Colour of the circle behind each arrow.',
-										'glidepress-slider'
+										'glidepress-slider',
 									) }
 								/>
 							}
@@ -871,7 +871,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									text={ __( 'Type', 'glidepress-slider' ) }
 									hint={ __(
 										'Show bullets, a “1 / N” fraction, or a progress bar.',
-										'glidepress-slider'
+										'glidepress-slider',
 									) }
 								/>
 							}
@@ -898,11 +898,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									<HintLabel
 										text={ __(
 											'Placement',
-											'glidepress-slider'
+											'glidepress-slider',
 										) }
 										hint={ __(
 											'Overlay the indicator on the slides or place it in flow below them.',
-											'glidepress-slider'
+											'glidepress-slider',
 										) }
 									/>
 								}
@@ -920,7 +920,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 											value={ option.value }
 											label={ option.label }
 										/>
-									)
+									),
 								) }
 							</ToggleGroupControl>
 						) }
@@ -931,11 +931,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									<HintLabel
 										text={ __(
 											'Dot size (px)',
-											'glidepress-slider'
+											'glidepress-slider',
 										) }
 										hint={ __(
 											'Diameter of each pagination bullet.',
-											'glidepress-slider'
+											'glidepress-slider',
 										) }
 									/>
 								}
@@ -952,11 +952,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								<HintLabel
 									text={ __(
 										'Active dot color',
-										'glidepress-slider'
+										'glidepress-slider',
 									) }
 									hint={ __(
 										'Colour of the indicator for the current slide.',
-										'glidepress-slider'
+										'glidepress-slider',
 									) }
 								/>
 							}
@@ -972,11 +972,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								<HintLabel
 									text={ __(
 										'Inactive dot color',
-										'glidepress-slider'
+										'glidepress-slider',
 									) }
 									hint={ __(
 										'Colour of the indicator for the other slides.',
-										'glidepress-slider'
+										'glidepress-slider',
 									) }
 								/>
 							}
@@ -1003,7 +1003,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								text={ __( 'Device', 'glidepress-slider' ) }
 								hint={ __(
 									'Choose which breakpoint the settings below apply to. This does not change the editor’s device preview.',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 							/>
 						}
@@ -1029,11 +1029,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							<HintLabel
 								text={ __(
 									'Slides per view',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 								hint={ __(
 									'How many slides are visible at once on the selected device. Slide effect only.',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 							/>
 						}
@@ -1049,11 +1049,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							<HintLabel
 								text={ __(
 									'Slides to advance',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 								hint={ __(
 									'How many slides each arrow, swipe or keyboard step moves. Never more than are on screen, so it needs more than one slide per view.',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 							/>
 						}
@@ -1074,11 +1074,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							<HintLabel
 								text={ __(
 									'Space between (px)',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 								hint={ __(
 									'Gap between slides on the selected device.',
-									'glidepress-slider'
+									'glidepress-slider',
 								) }
 							/>
 						}

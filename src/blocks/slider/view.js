@@ -89,7 +89,7 @@ function upgradeLegacyMarkup( sliderEl ) {
 	const effect = toEffect(
 		[ ...sliderEl.classList ]
 			.find( ( name ) => name.startsWith( 'jw-slider--effect-' ) )
-			?.replace( 'jw-slider--effect-', '' )
+			?.replace( 'jw-slider--effect-', '' ),
 	);
 	sliderEl.classList.add( `glidepress-slider--${ effect }` );
 
@@ -178,7 +178,7 @@ function initSlider( sliderEl ) {
 	}
 
 	const isOverflow = sliderEl.classList.contains(
-		'glidepress-slider--overflow'
+		'glidepress-slider--overflow',
 	);
 
 	// The peek presentation keys off Swiper's per-slide offsets, which it only
@@ -190,7 +190,7 @@ function initSlider( sliderEl ) {
 	}
 
 	const userConfig = sanitizeSwiperConfig(
-		isLegacy ? normalizeLegacyConfig( parsed ) : parsed
+		isLegacy ? normalizeLegacyConfig( parsed ) : parsed,
 	);
 
 	if ( ! userConfig ) {
@@ -220,7 +220,7 @@ function initSlider( sliderEl ) {
 	const nextEl = ownElement( sliderEl, '.glidepress-slider__next' );
 	const paginationEl = ownElement(
 		sliderEl,
-		'.glidepress-slider__pagination'
+		'.glidepress-slider__pagination',
 	);
 
 	// The saved markup carries English fallbacks for the no-JS case; replace
@@ -228,14 +228,14 @@ function initSlider( sliderEl ) {
 	if ( prevEl ) {
 		prevEl.setAttribute(
 			'aria-label',
-			__( 'Previous slide', 'glidepress-slider' )
+			__( 'Previous slide', 'glidepress-slider' ),
 		);
 	}
 
 	if ( nextEl ) {
 		nextEl.setAttribute(
 			'aria-label',
-			__( 'Next slide', 'glidepress-slider' )
+			__( 'Next slide', 'glidepress-slider' ),
 		);
 	}
 
@@ -258,7 +258,7 @@ function initSlider( sliderEl ) {
 	if ( ! sliderEl.getAttribute( 'aria-label' ) ) {
 		sliderEl.setAttribute(
 			'aria-label',
-			__( 'Slider', 'glidepress-slider' )
+			__( 'Slider', 'glidepress-slider' ),
 		);
 	}
 
@@ -294,7 +294,7 @@ function initSlider( sliderEl ) {
 			paginationBulletMessage: sprintf(
 				/* translators: %s: slide number. */
 				__( 'Go to slide %s', 'glidepress-slider' ),
-				'{{index}}'
+				'{{index}}',
 			),
 		},
 		...( prevEl &&
@@ -324,7 +324,7 @@ function initSlider( sliderEl ) {
 	// slide change into a near-instant jump: a fast crossfade reads fine for
 	// the fade effect, while flip/creative animate in 3D and must jump.
 	const reducedMotion = window.matchMedia(
-		'(prefers-reduced-motion: reduce)'
+		'(prefers-reduced-motion: reduce)',
 	);
 	if ( reducedMotion.matches ) {
 		config.speed = 1;
@@ -351,29 +351,29 @@ function initSlider( sliderEl ) {
 		// Direct children only — a nested slider's slides are not this
 		// slider's, and counting them would overstate the buffer it can spare.
 		const slideCount = swiperEl.querySelectorAll(
-			':scope > .swiper-wrapper > .swiper-slide'
+			':scope > .swiper-wrapper > .swiper-slide',
 		).length;
 		const clamp = ( perView, perGroup ) =>
 			Math.max(
 				0,
 				Math.min(
 					requestedLoopBuffer,
-					slideCount - perView - perGroup
-				)
+					slideCount - perView - perGroup,
+				),
 			);
 
 		for ( const breakpoint of Object.values(
-			config.breakpoints ?? {}
+			config.breakpoints ?? {},
 		) ) {
 			breakpoint.loopAdditionalSlides = clamp(
 				breakpoint.slidesPerView,
-				breakpoint.slidesPerGroup
+				breakpoint.slidesPerGroup,
 			);
 		}
 
 		config.loopAdditionalSlides = clamp(
 			config.slidesPerView,
-			config.slidesPerGroup
+			config.slidesPerGroup,
 		);
 	};
 
@@ -397,7 +397,7 @@ function initSlider( sliderEl ) {
 				sliderEl,
 				pauseOnHover,
 				pauseButton,
-				reducedMotion
+				reducedMotion,
 			);
 		}
 
@@ -414,8 +414,8 @@ function initSlider( sliderEl ) {
 		: [];
 	const hasResponsiveHidden = allSlides.some( ( slide ) =>
 		Object.values( HIDE_CLASSES ).some( ( name ) =>
-			slide.classList.contains( name )
-		)
+			slide.classList.contains( name ),
+		),
 	);
 
 	// Snapshot the pristine inline styles before Swiper ever touches the
@@ -423,7 +423,7 @@ function initSlider( sliderEl ) {
 	// would also erase author styles serialized by block supports (padding,
 	// min-height, border radius).
 	const pristineStyles = new Map(
-		allSlides.map( ( slide ) => [ slide, slide.getAttribute( 'style' ) ] )
+		allSlides.map( ( slide ) => [ slide, slide.getAttribute( 'style' ) ] ),
 	);
 
 	const applyVisibility = () => {
@@ -604,7 +604,7 @@ function setupAutoplayControl(
 	sliderEl,
 	pauseOnHover,
 	pauseButton,
-	reducedMotion
+	reducedMotion,
 ) {
 	let hovered = false;
 	let userPaused = false;
@@ -623,7 +623,7 @@ function setupAutoplayControl(
 			'aria-label',
 			paused
 				? __( 'Play slideshow', 'glidepress-slider' )
-				: __( 'Pause slideshow', 'glidepress-slider' )
+				: __( 'Pause slideshow', 'glidepress-slider' ),
 		);
 		pauseButton.innerHTML = controlSvg( paused ? 'play' : 'pause' );
 	};
@@ -714,8 +714,8 @@ function fillLeadingPeek( swiper ) {
 		// gutter is the lesser problem.
 		const hasBlanks = swiper.slides.some( ( slide ) =>
 			slide.classList.contains(
-				swiper.params.slideBlankClass ?? 'swiper-slide-blank'
-			)
+				swiper.params.slideBlankClass ?? 'swiper-slide-blank',
+			),
 		);
 
 		if ( ! hasBlanks ) {

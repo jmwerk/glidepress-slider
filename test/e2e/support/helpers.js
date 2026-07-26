@@ -35,7 +35,7 @@ function slider( page, label ) {
  */
 function slides( sliderEl ) {
 	return sliderEl.locator(
-		':scope > .swiper > .swiper-wrapper > .swiper-slide'
+		':scope > .swiper > .swiper-wrapper > .swiper-slide',
 	);
 }
 
@@ -56,7 +56,7 @@ function activeIndex( sliderEl ) {
 		const all = [ ...wrapper.children ];
 
 		return all.findIndex( ( slide ) =>
-			slide.classList.contains( 'swiper-slide-active' )
+			slide.classList.contains( 'swiper-slide-active' ),
 		);
 	} );
 }
@@ -70,7 +70,7 @@ function activeIndex( sliderEl ) {
 function activeSlideText( sliderEl ) {
 	return sliderEl.evaluate( ( el ) => {
 		const active = el.querySelector(
-			':scope > .swiper > .swiper-wrapper > .swiper-slide.swiper-slide-active'
+			':scope > .swiper > .swiper-wrapper > .swiper-slide.swiper-slide-active',
 		);
 
 		return active?.querySelector( 'h3' )?.textContent?.trim() ?? '';
@@ -100,17 +100,17 @@ async function waitForSlidersReady( page ) {
 				page.evaluate(
 					( attr ) => {
 						const all = document.querySelectorAll(
-							'.glidepress-slider'
+							'.glidepress-slider',
 						);
 						const ready = document.querySelectorAll(
-							`.glidepress-slider[${ attr }]`
+							`.glidepress-slider[${ attr }]`,
 						);
 
 						return all.length > 0 && all.length === ready.length;
 					},
-					READY
+					READY,
 				),
-			{ timeout: 20_000 }
+			{ timeout: 20_000 },
 		)
 		.toBe( true );
 
@@ -139,7 +139,7 @@ async function expectNoHorizontalOverflow( page ) {
 
 	// One pixel of slack for sub-pixel layout rounding.
 	expect( overflow.scrollWidth ).toBeLessThanOrEqual(
-		overflow.clientWidth + 1
+		overflow.clientWidth + 1,
 	);
 }
 

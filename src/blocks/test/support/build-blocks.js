@@ -96,7 +96,7 @@ export function buildSlider( fixture, backgroundFor ) {
 		'glidepress/slider',
 		{ ...fixture.attributes },
 		fixture.slides.map( ( slide, index ) =>
-			buildSlide( slide, index, backgroundFor )
-		)
+			buildSlide( slide, index, backgroundFor ),
+		),
 	);
 }

@@ -135,7 +135,7 @@ export default function Save( { attributes } ) {
 		'--pagination-color': toColor( paginationColor, '#007aff' ),
 		'--pagination-color-inactive': toColor(
 			paginationColorInactive,
-			'rgba(0,0,0,0.3)'
+			'rgba(0,0,0,0.3)',
 		),
 		'--pagination-size': `${ toNumber( paginationSize, {
 			min: 4,

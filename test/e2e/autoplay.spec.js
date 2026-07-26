@@ -57,7 +57,7 @@ test.describe( 'autoplay', () => {
 		await expect( button ).toHaveCount( 1 );
 		await expect( button ).toHaveAttribute(
 			'aria-label',
-			'Pause slideshow'
+			'Pause slideshow',
 		);
 
 		await button.click();
@@ -73,7 +73,7 @@ test.describe( 'autoplay', () => {
 		await button.click();
 		await expect( button ).toHaveAttribute(
 			'aria-label',
-			'Pause slideshow'
+			'Pause slideshow',
 		);
 
 		// Clicking leaves the pointer on the button, which is inside the block
@@ -128,7 +128,7 @@ test.describe( 'autoplay', () => {
 		const el = slider( page, 'Autoplay bare' );
 
 		await expect(
-			el.locator( '.glidepress-slider__autoplay-toggle' )
+			el.locator( '.glidepress-slider__autoplay-toggle' ),
 		).toHaveCount( 0 );
 	} );
 
@@ -178,8 +178,8 @@ test.describe( 'reduced motion', () => {
 		// button reports "play" rather than offering to pause a still slider.
 		await expect(
 			slider( page, 'Autoplay' ).locator(
-				'.glidepress-slider__autoplay-toggle'
-			)
+				'.glidepress-slider__autoplay-toggle',
+			),
 		).toHaveAttribute( 'aria-label', 'Play slideshow' );
 	} );
 

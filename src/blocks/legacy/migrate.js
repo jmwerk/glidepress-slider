@@ -142,7 +142,7 @@ export function mapLegacyAttributes( attributes = {} ) {
 		paginationColor: toColor( paginationColor, '#007aff' ),
 		paginationColorInactive: toColor(
 			paginationColorInactive,
-			'rgba(0,0,0,0.3)'
+			'rgba(0,0,0,0.3)',
 		),
 		paginationSize: toNumber( paginationSize, {
 			min: 4,
@@ -160,7 +160,7 @@ export function mapLegacyAttributes( attributes = {} ) {
  *
  * @param {Object} props
  * @param {Object} props.attributes
- * @return {JSX.Element} 1.x markup.
+ * @return {Element} 1.x markup.
  */
 export function LegacySliderSave( { attributes } ) {
 	return (
@@ -216,7 +216,7 @@ export function LegacySliderSave( { attributes } ) {
 /**
  * The exact markup 1.x wrote for a single slide.
  *
- * @return {JSX.Element} 1.x markup.
+ * @return {Element} 1.x markup.
  */
 export function LegacySlideSave() {
 	return (

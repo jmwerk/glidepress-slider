@@ -14,6 +14,6 @@ export function getContentPositionClassName( contentPosition ) {
 	}
 	return `glidepress-slide--position-${ contentPosition.replace(
 		' ',
-		'-'
+		'-',
 	) }`;
 }
