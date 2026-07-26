@@ -31,6 +31,24 @@ class Patterns {
 	private const CATEGORY = 'glidepress';
 
 	/**
+	 * Absolute path to the plugin directory, with a trailing slash.
+	 *
+	 * @var string
+	 */
+	private $path;
+
+	/**
+	 * Defaults to the constant the main file defines; injectable so the tests
+	 * can point the markup lookup at a directory of their own, which is how the
+	 * missing- and empty-file branches below are reachable at all.
+	 *
+	 * @param string|null $path Plugin directory, with a trailing slash.
+	 */
+	public function __construct( ?string $path = null ) {
+		$this->path = $path ?? GLIDEPRESS_SLIDER_PATH;
+	}
+
+	/**
 	 * Attach WordPress hooks.
 	 */
 	public function init(): void {
@@ -121,7 +139,7 @@ class Patterns {
 		);
 
 		foreach ( $this->definitions() as $file => $args ) {
-			$path = GLIDEPRESS_SLIDER_PATH . 'patterns/' . $file . '.php';
+			$path = $this->path . 'patterns/' . $file . '.php';
 
 			// A source checkout that has not been built has no patterns/
 			// directory; skip rather than fatal, matching how the blocks

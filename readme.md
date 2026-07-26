@@ -124,7 +124,7 @@ The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
   everything else in the toolchain is happy on any recent version.
 - npm
 - Docker, running (only for the local WordPress environment)
-- Composer (only for PHP linting)
+- Composer (for PHP linting and the PHPUnit tests)
 
 ### Scripts
 
@@ -135,6 +135,7 @@ The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
 | `npm test` | Run the Jest unit tests |
 | `npm test -- -u` | Update the block markup snapshots — read the diff first, see *Block validity* |
 | `npm run test:e2e` | Run the Playwright end-to-end tests (needs `npm run env -- start`) |
+| `npm run test:php` | Run the PHPUnit integration tests (needs `npm run env -- start` and `composer install`) |
 | `npm run size` | Check the compiled assets against their gzipped budget |
 | `npm run audit` | Audit dependencies against the runtime/dev severity thresholds |
 | `npm run patterns` | Regenerate `patterns/*.php` from the block save components |
@@ -150,6 +151,38 @@ The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
 | `npm run makepot` | Regenerate `languages/glidepress-slider.pot` (requires WP-CLI) |
 | `npm run makejson` | Convert translated `.po` files to the JSON files WordPress loads for JS strings (requires WP-CLI) |
 | `composer lint` | Lint PHP against WordPress Coding Standards |
+
+### PHP tests
+
+`test/php/` covers `includes/Plugin.php` and `includes/Patterns.php` against a
+real WordPress in `wp-env`'s tests container, not against mocked WordPress
+functions. Almost everything those two classes do is a conversation with
+WordPress — merging theme.json through `WP_Theme_JSON_Data`, registering
+patterns through `WP_Block_Patterns_Registry`, registering blocks from
+`block.json` — and standing doubles in for those would only test the doubles.
+
+```bash
+composer install
+npm run env -- start
+npm run build            # the blocks only register once build/ exists
+npm run test:php
+```
+
+PHPUnit is pinned to 9.x in `composer.json` and run from `vendor/` rather than
+from the container's own copy: WordPress 7.0's test case still calls
+`PHPUnit\Util\Test::parseTestMethodAnnotations()`, which PHPUnit 10 removed, and
+the container ships PHPUnit 10.
+
+`composer.json` also pins `config.platform.php` to 8.3, the container's version.
+Composer otherwise resolves against whatever PHP the *host* runs, which is not
+the PHP these tests execute on — one of PHPUnit's own dependencies needs 8.1, so
+without the pin the installed set varies by machine. The plugin itself still
+supports PHP 7.4; this only constrains dev dependencies.
+
+Both classes take their plugin directory as an optional constructor argument,
+defaulting to `GLIDEPRESS_SLIDER_PATH`. That is what makes the "assets are
+missing" branches reachable — a single installed copy of the plugin can only
+ever demonstrate one side of them.
 
 ### End-to-end tests
 

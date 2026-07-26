@@ -8,6 +8,8 @@ dist/
 
 # Test output
 coverage/
+.phpunit.cache/
+phpunit.xml
 
 # Logs
 *.log

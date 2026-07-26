@@ -20,6 +20,31 @@
 		<exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
 	</rule>
 
+	<!--
+		A test method's name is its description, and restating it above every
+		one buries the handful of tests that genuinely need explaining.
+	-->
+	<rule ref="Generic.Commenting.DocComment.MissingShort">
+		<exclude-pattern>/test/php/*</exclude-pattern>
+	</rule>
+
+	<!--
+		WP_Filesystem is for code running inside WordPress. The test helper
+		builds throwaway directories before there is a request to speak of.
+	-->
+	<rule ref="WordPress.WP.AlternativeFunctions">
+		<exclude-pattern>/test/php/*</exclude-pattern>
+	</rule>
+
+	<!--
+		The bootstrap prints diagnostics to a terminal before WordPress exists.
+		There is no correct escaping function for stdout, and HTML-escaping the
+		path in an error message would only make it harder to read.
+	-->
+	<rule ref="WordPress.Security.EscapeOutput">
+		<exclude-pattern>/test/php/bootstrap.php</exclude-pattern>
+	</rule>
+
 	<config name="minimum_wp_version" value="6.5"/>
 	<config name="testVersion" value="7.4-"/>
 
