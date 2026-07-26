@@ -136,6 +136,7 @@ The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
 | `npm test -- -u` | Update the block markup snapshots — read the diff first, see *Block validity* |
 | `npm run test:e2e` | Run the Playwright end-to-end tests (needs `npm run env -- start`) |
 | `npm run size` | Check the compiled assets against their gzipped budget |
+| `npm run audit` | Audit dependencies against the runtime/dev severity thresholds |
 | `npm run patterns` | Regenerate `patterns/*.php` from the block save components |
 | `npm run lint:js` | Lint JavaScript |
 | `npm run lint:css` | Lint SCSS |
@@ -200,10 +201,16 @@ Dependabot proposes weekly updates for npm, Composer and the GitHub Actions
 themselves, grouping routine bumps into one pull request while security updates
 arrive on their own.
 
-CI treats the two dependency trees differently. Runtime dependencies ship to
-visitors, so a high-severity advisory there fails the build. Dev dependencies
-cannot reach a visitor, so only a critical advisory does — anything lower is
-Dependabot's to handle rather than a reason to block a pull request.
+CI treats the two dependency trees differently, via `npm run audit`. Runtime
+dependencies ship to visitors, so a high-severity advisory there fails the
+build. Dev dependencies cannot reach a visitor, so only a critical advisory
+does — anything lower is Dependabot's to handle rather than a reason to block a
+pull request.
+
+The check also tells a missing advisory endpoint apart from a real finding.
+`npm audit` exits non-zero for both, and npmjs.org's advisory endpoint does go
+down; failing a build on that is how a security check earns a reputation for
+crying wolf and stops being read.
 
 A couple of entries in `overrides` exist to keep that honest: they pin patched
 releases of two leaf packages that reach the tree through `webpack-dev-server`,

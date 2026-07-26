@@ -9,6 +9,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "audit": "node bin/check-audit.mjs",
     "build": "wp-scripts build",
     "deploy:local": "bash bin/deploy-local.sh",
     "env": "wp-env",
