@@ -43,13 +43,13 @@ With Composer (recommended):
 1. Add the repository and require the package:
 
    "repositories": [ { "type": "composer", "url": "https://glidepress.jmwerk.com" } ],
-   "require": { "composer/installers": "^2.0", "glidepress/glidepress-slider": "^2.7" }
+   "require": { "composer/installers": "^2.0", "glidepress/glidepress-slider": "^2.8" }
 
 2. Authenticate once with your access token:
 
    composer config --global http-basic.glidepress.jmwerk.com token <TOKEN>
 
-3. composer require glidepress/glidepress-slider:^2.7
+3. composer require glidepress/glidepress-slider:^2.8
 
 From a release zip:
 

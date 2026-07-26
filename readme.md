@@ -43,7 +43,7 @@ supported way to move between versions.
 "repositories": [ { "type": "composer", "url": "https://glidepress.jmwerk.com" } ],
 "require": {
   "composer/installers": "^2.0",
-  "glidepress/glidepress-slider": "^2.7"
+  "glidepress/glidepress-slider": "^2.8"
 }
 ```
 
@@ -51,7 +51,7 @@ Authenticate once with your access token, then install:
 
 ```bash
 composer config --global http-basic.glidepress.jmwerk.com token <TOKEN>
-composer require glidepress/glidepress-slider:^2.7
+composer require glidepress/glidepress-slider:^2.8
 ```
 
 Updating is `composer update glidepress/glidepress-slider`. Released versions and
@@ -304,6 +304,43 @@ of passing parsed JSON to Swiper directly.
 
 ## Changelog
 
+### 2.8.0
+
+**Added**
+
+- Five starter block patterns, grouped under a **GlidePress** category in the
+  inserter: a full-screen hero, a testimonial rotator, a logo strip, an image
+  showcase with peek, and a card carousel. Each one is a worked example of a
+  configuration the settings panels support but do not suggest.
+- The pattern markup is generated from the blocks' own save components rather
+  than written by hand, so a pattern cannot drift from what the blocks actually
+  save and start showing "this block contains unexpected content".
+
+**Fixed**
+
+- Arrow keys now move the slider the visitor is actually in. With focus inside a
+  nested slider, an arrow key moved the **outer** slider and the inner one did
+  not move at all. Both sliders' keyboards were live at once and Swiper listens
+  on the document, so the outer one — registered first — won the keypress; that
+  moved the slide holding the inner slider out of the active position, at which
+  point Swiper's own nested guard made the inner handler bail. The keys now
+  belong to exactly one slider at a time: entering an inner slider takes them
+  from the outer, and leaving hands them back — but only if that outer slider
+  has keyboard navigation switched on in the first place.
+
+**Changed**
+
+- Both readmes now say that Composer is the supported way to install the plugin
+  and the supported way to move between versions. readme.txt previously told
+  people to install it from the WordPress.org plugin directory, where it has
+  never been listed.
+- The plugin now ships `Update URI: false`. WordPress therefore finds no update
+  source of its own for it, and the header tells WordPress.org not to serve
+  updates for this slug. That second half is the point: `glidepress-slider` is
+  an unregistered slug there, so without the header anyone who published a
+  plugin under that name would have it offered as an update to every site
+  running this one — and sites with auto-updates on would take it.
+
 ### 2.7.0
 
 **Added**
@@ -447,6 +484,11 @@ of passing parsed JSON to Swiper directly.
   arrows, pagination and slides. Nesting is limited to one level: a slide that
   already sits inside a nested slider will not accept a further slider, since
   the keyboard handling only stays unambiguous one level deep.
+
+  **Correction (2.8.0):** the arrow-key half of that was not true as shipped.
+  With focus inside a nested slider, an arrow key moved the outer slider and the
+  inner one did not move at all. Dragging and swiping did behave as described.
+  Fixed in 2.8.0.
 
 Both pagination options default to the previous behaviour, so existing sliders
 render unchanged and need no re-save.
