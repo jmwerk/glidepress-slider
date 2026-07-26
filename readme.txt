@@ -34,12 +34,41 @@ Features:
 
 == Installation ==
 
-1. Upload the plugin through Plugins → Add New → Upload Plugin, or install it from
-   the plugin directory.
+GlidePress Slider is distributed through a private Composer repository at
+https://glidepress.jmwerk.com. It is not on the WordPress.org plugin directory.
+
+With Composer (recommended):
+
+1. Add the repository and require the package:
+
+   "repositories": [ { "type": "composer", "url": "https://glidepress.jmwerk.com" } ],
+   "require": { "composer/installers": "^2.0", "glidepress/glidepress-slider": "^2.7" }
+
+2. Authenticate once with your access token:
+
+   composer config --global http-basic.glidepress.jmwerk.com token <TOKEN>
+
+3. composer require glidepress/glidepress-slider:^2.7
+
+From a release zip:
+
+1. Upload the plugin through Plugins → Add New → Upload Plugin.
 2. Activate the plugin.
 3. Insert the GlidePress Slider block in the editor and add slides inside it.
 
 == Frequently Asked Questions ==
+
+= How do I update the plugin? =
+
+Run composer update glidepress/glidepress-slider. If you installed from a zip,
+upload the newer zip through Plugins → Add New → Upload Plugin.
+
+WordPress will not offer this plugin an update on its own. It ships
+Update URI: false, which leaves WordPress with no update source to consult for
+it and tells the WordPress.org directory not to serve updates for this slug —
+so a plugin published there under the same name can never be offered as an
+update to your site. Released versions and their notes are listed at
+https://glidepress.jmwerk.com/changelog.
 
 = I upgraded from 1.x and my sliders still look right. Do I need to do anything? =
 

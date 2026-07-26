@@ -30,10 +30,48 @@ admin screens.
 
 ## Installation
 
-### From a release package
+GlidePress Slider is distributed through a private Composer repository at
+`https://glidepress.jmwerk.com`. It is not on the WordPress.org plugin directory
+and does not update itself — Composer is the supported way to install it and the
+supported way to move between versions.
 
-Upload the plugin zip through **Plugins → Add New → Upload Plugin** and activate it.
+### With Composer (recommended)
+
+```jsonc
+// composer.json
+"repositories": [ { "type": "composer", "url": "https://glidepress.jmwerk.com" } ],
+"require": {
+  "composer/installers": "^2.0",
+  "glidepress/glidepress-slider": "^2.7"
+}
+```
+
+Authenticate once with your access token, then install:
+
+```bash
+composer config --global http-basic.glidepress.jmwerk.com token <TOKEN>
+composer require glidepress/glidepress-slider:^2.7
+```
+
+Updating is `composer update glidepress/glidepress-slider`. Released versions and
+their notes are listed at <https://glidepress.jmwerk.com/changelog>.
+
+### From a release zip
+
+Upload the zip through **Plugins → Add New → Upload Plugin** and activate it.
 Release packages contain the compiled `build/` directory.
+
+**A zip install will not notify you of new versions.** To move to a newer
+version, upload the new zip or switch to Composer.
+
+The plugin ships `Update URI: false`. That does two things: WordPress finds no
+update source of its own for the plugin (the `update_plugins_{$hostname}` filter
+it would consult is never hooked), and the header is passed to WordPress.org on
+every update check, which is the documented way of telling the directory not to
+serve updates for this slug. The second half matters because `glidepress-slider`
+is not a registered slug there — without the header, anyone who published a
+plugin under that name would have it offered as an update to every site running
+this one.
 
 ### From source
 
