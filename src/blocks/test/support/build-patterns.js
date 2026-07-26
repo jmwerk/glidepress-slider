@@ -66,6 +66,6 @@ export function buildPattern( pattern, wrap = ( text ) => text ) {
 	return createBlock(
 		'glidepress/slider',
 		{ ...pattern.attributes },
-		slides
+		slides,
 	);
 }

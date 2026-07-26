@@ -68,19 +68,19 @@ describe.each( PATTERNS.map( ( pattern ) => [ pattern.slug, pattern ] ) )(
 			// since patterns.js or save.js changed, the two diverge here.
 			const file = readFileSync(
 				join( PATTERN_DIR, patternFileName( pattern ) ),
-				'utf8'
+				'utf8',
 			);
 			const shipped = file
 				.slice( file.indexOf( '?>' ) + 2 )
 				.replace(
 					/<\?php echo esc_html__\( '((?:[^'\\]|\\.)*)', 'glidepress-slider' \); \?>/g,
-					( _match, text ) => text.replace( /\\'/g, "'" )
+					( _match, text ) => text.replace( /\\'/g, "'" ),
 				)
 				.trim();
 
 			expect( shipped ).toBe( markup );
 		} );
-	}
+	},
 );
 
 describe( 'shipped pattern files', () => {
@@ -99,14 +99,14 @@ describe( 'shipped pattern files', () => {
 		// duplicate honest.
 		const php = readFileSync(
 			join( ROOT, 'includes', 'Patterns.php' ),
-			'utf8'
+			'utf8',
 		);
 		const registered = [ ...php.matchAll( /'slug'\s*=>\s*'([^']+)'/g ) ]
 			.map( ( match ) => match[ 1 ] )
 			.sort();
 
 		expect( registered ).toEqual(
-			PATTERNS.map( ( pattern ) => pattern.slug ).sort()
+			PATTERNS.map( ( pattern ) => pattern.slug ).sort(),
 		);
 	} );
 
@@ -116,7 +116,7 @@ describe( 'shipped pattern files', () => {
 		for ( const pattern of PATTERNS ) {
 			const file = readFileSync(
 				join( PATTERN_DIR, patternFileName( pattern ) ),
-				'utf8'
+				'utf8',
 			);
 
 			expect( file ).not.toMatch( /https?:\/\/(?!www\.w3\.org)/ );
