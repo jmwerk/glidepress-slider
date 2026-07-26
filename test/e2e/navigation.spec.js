@@ -187,6 +187,118 @@ test.describe( 'keyboard', () => {
 
 		expect( await activeSlideText( el ) ).toBe( before );
 	} );
+
+	test( 'arrow keys work on a slider below the fold', async ( { page } ) => {
+		// Swiper decides whether to answer a keypress by comparing the
+		// slider's offset against the window (its `onlyInViewport` option), so
+		// a mistake in that comparison only shows once the page is scrolled
+		// past one screenful. The test above uses the first slider on the page,
+		// which sits inside the opening viewport and cannot catch it.
+		const el = slider( page, 'Equal height' );
+		await el.scrollIntoViewIfNeeded();
+
+		// Assert the premise rather than assume it. If the page ever shortens
+		// and this slider drifts above the fold, this fails loudly instead of
+		// passing while covering nothing.
+		const scrolled = await page.evaluate( () => window.scrollY );
+		expect( scrolled ).toBeGreaterThan( page.viewportSize().height );
+
+		await el.locator( '.glidepress-slider__next' ).focus();
+
+		await page.keyboard.press( 'ArrowRight' );
+		await expect.poll( () => activeIndex( el ) ).toBe( 1 );
+
+		await page.keyboard.press( 'ArrowLeft' );
+		await expect.poll( () => activeIndex( el ) ).toBe( 0 );
+	} );
+
+	test( 'every keyboard-navigable slider answers an arrow key', async ( {
+		page,
+	} ) => {
+		// The sweep exists because a positional bug reads as a handful of
+		// unrelated failures otherwise: when Swiper 14 broke the viewport
+		// comparison, only the three nested specs failed, which badly
+		// understated a regression affecting every slider past the first
+		// screenful.
+		//
+		// Eligibility is derived from each slider's own Swiper params rather
+		// than a hardcoded list, so adding a fixture extends this test for free
+		// and a fixture that turns keyboard off is skipped automatically.
+		const labels = await page.evaluate( () =>
+			[ ...document.querySelectorAll( '.glidepress-slider' ) ]
+				// Nested sliders hand their keys back and forth with the
+				// slider containing them; nested.spec.js covers that pairing.
+				.filter(
+					( node ) =>
+						! node.parentElement.closest( '.glidepress-slider' )
+				)
+				.map( ( node ) => node.getAttribute( 'aria-label' ) )
+		);
+
+		const stuck = [];
+
+		for ( const label of labels ) {
+			const el = slider( page, label );
+			const next = el.locator( ':scope > .glidepress-slider__next' );
+
+			const eligible = await el.evaluate( ( node ) => {
+				const swiper = node.querySelector( ':scope > .swiper' )?.swiper;
+
+				return Boolean(
+					swiper?.params?.keyboard?.enabled &&
+						// Autoplay would advance the slider on its own and make
+						// a dead keypress look like a working one.
+						! swiper.params.autoplay &&
+						swiper.slides.length > 1
+				);
+			} );
+
+			if ( ! eligible || ( await next.count() ) === 0 ) {
+				continue;
+			}
+
+			// Positioned with deliberate clearance below the viewport top.
+			// Swiper's viewport test asks whether any *corner* of the slider
+			// sits within the window, and it is fussier than it looks: a
+			// slider taller than the viewport has its bottom corners off-screen,
+			// so everything rests on the top pair — which `scrollIntoView`
+			// leaves at y≈0, close enough to fail the `>= 0` comparison on a
+			// fractional layout. Scrolling to a fixed offset keeps the top
+			// corners unambiguously inside the window. This is Swiper's own
+			// behaviour, not something the plugin controls; without it the
+			// sweep reports perfectly healthy sliders.
+			await el.evaluate( ( node ) => {
+				const top =
+					node.getBoundingClientRect().top + window.scrollY - 100;
+				window.scrollTo( 0, Math.max( 0, top ) );
+			} );
+			await page.waitForTimeout( 100 );
+
+			// Rewound immediately before its own keypress. A key event is
+			// dispatched on the document, so *every* in-view slider with the
+			// keyboard enabled answers it — by the time the sweep reaches a
+			// three-slide slider, earlier presses have already walked it to its
+			// last slide, where it cannot advance and looks broken. Rewinding
+			// makes each slider's result depend only on its own press.
+			await el.evaluate( ( node ) =>
+				node.querySelector( ':scope > .swiper' ).swiper.slideTo( 0, 0 )
+			);
+			await page.waitForTimeout( 100 );
+
+			const before = await activeIndex( el );
+			await next.focus();
+			await page.keyboard.press( 'ArrowRight' );
+			await page.waitForTimeout( 400 );
+			const after = await activeIndex( el );
+
+			if ( after === before ) {
+				stuck.push( label );
+			}
+		}
+
+		// Named rather than counted, so a failure says which sliders went deaf.
+		expect( stuck ).toEqual( [] );
+	} );
 } );
 
 test.describe( 'grouped stepping', () => {
