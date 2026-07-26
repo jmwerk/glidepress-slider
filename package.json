@@ -12,19 +12,20 @@
     "build": "wp-scripts build",
     "deploy:local": "bash bin/deploy-local.sh",
     "env": "wp-env",
+    "format": "wp-scripts format",
+    "lint:css": "wp-scripts lint-style",
+    "lint:js": "wp-scripts lint-js",
+    "makejson": "wp i18n make-json languages --no-purge",
+    "makepot": "wp i18n make-pot . languages/glidepress-slider.pot --exclude=node_modules,vendor,build,dist",
+    "packages-update": "wp-scripts packages-update",
+    "patterns": "node bin/generate-patterns.cjs",
     "plugin-zip": "bash bin/package.sh",
     "release": "node bin/release.mjs",
     "seed:kitchen-sink": "bash bin/seed-kitchen-sink.sh",
+    "size": "node bin/check-size.mjs",
     "start": "wp-scripts start",
     "test": "wp-scripts test-unit-js",
-    "test:e2e": "playwright test",
-    "size": "node bin/check-size.mjs",
-    "lint:js": "wp-scripts lint-js",
-    "lint:css": "wp-scripts lint-style",
-    "makepot": "wp i18n make-pot . languages/glidepress-slider.pot --exclude=node_modules,vendor,build,dist",
-    "makejson": "wp i18n make-json languages --no-purge",
-    "format": "wp-scripts format",
-    "packages-update": "wp-scripts packages-update"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "swiper": "^12.2.0"

@@ -8,6 +8,7 @@
 .babelrc
 .npmrc
 .eslintrc.json
+eslint.config.js
 .stylelintrc.json
 .wp-env.json
 .DS_Store

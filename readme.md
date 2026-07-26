@@ -26,6 +26,7 @@ admin screens.
 - Equal-height slides and an overflow/peek mode
 - Per-slide height, content position and vertical spacing controls
 - Nested sliders that initialise and navigate independently of their parent
+- Five starter block patterns: hero, testimonials, logo strip, showcase, cards
 - Assets load only on pages that actually contain a slider
 
 ## Installation
@@ -135,6 +136,7 @@ The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
 | `npm test -- -u` | Update the block markup snapshots — read the diff first, see *Block validity* |
 | `npm run test:e2e` | Run the Playwright end-to-end tests (needs `npm run env -- start`) |
 | `npm run size` | Check the compiled assets against their gzipped budget |
+| `npm run patterns` | Regenerate `patterns/*.php` from the block save components |
 | `npm run lint:js` | Lint JavaScript |
 | `npm run lint:css` | Lint SCSS |
 | `npm run format` | Format source files |
@@ -225,6 +227,8 @@ src/blocks/slider/         Slider block: edit, save, view script, styles
   config.js                Shared validation used by both save and view
 src/blocks/slide/          Slide block
 src/blocks/legacy/         1.x compatibility: block aliases, deprecations, transforms
+includes/Patterns.php      Block pattern registration (titles, descriptions)
+patterns/                  Generated pattern markup — see `npm run patterns`
 src/blocks/test/           Block validity tests
   support/fixtures.js      Every slider configuration, as data
 ```
