@@ -1,0 +1,214 @@
+/**
+ * Autoplay, its pause control, and the reduced-motion preference.
+ *
+ * WCAG 2.2.2 requires a visible mechanism to stop moving content, and the three
+ * signals that can suspend autoplay — reduced motion, an explicit pause, and
+ * pause-on-hover — feed one sync so they cannot fight each other. The cases
+ * worth testing are the interactions: leaving a hover must not restart autoplay
+ * for someone who explicitly paused it, or who prefers reduced motion.
+ */
+
+const { test, expect } = require( '@playwright/test' );
+
+const {
+	activeSlideText,
+	gotoKitchenSink,
+	slider,
+} = require( './support/helpers' );
+
+/** The 'Autoplay' fixture advances every 2.5s. */
+const DELAY = 2500;
+
+/**
+ * @param {import('@playwright/test').Locator} sliderEl
+ * @return {Promise<boolean>} Whether Swiper's autoplay is currently running.
+ */
+function isRunning( sliderEl ) {
+	return sliderEl
+		.locator( '.swiper' )
+		.evaluate( ( node ) => node.swiper?.autoplay?.running === true );
+}
+
+test.describe( 'autoplay', () => {
+	test.beforeEach( async ( { page } ) => {
+		await gotoKitchenSink( page );
+	} );
+
+	test( 'advances on its own', async ( { page } ) => {
+		const el = slider( page, 'Autoplay' );
+		await el.scrollIntoViewIfNeeded();
+
+		const first = await activeSlideText( el );
+
+		await expect
+			.poll( () => activeSlideText( el ), { timeout: DELAY * 3 } )
+			.not.toBe( first );
+	} );
+
+	test( 'renders a pause button that stops and restarts it', async ( {
+		page,
+	} ) => {
+		const el = slider( page, 'Autoplay' );
+		await el.scrollIntoViewIfNeeded();
+
+		// Rendered at runtime rather than saved, so sliders published before
+		// 2.3.0 gain it without a re-save.
+		const button = el.locator( '.glidepress-slider__autoplay-toggle' );
+		await expect( button ).toHaveCount( 1 );
+		await expect( button ).toHaveAttribute(
+			'aria-label',
+			'Pause slideshow'
+		);
+
+		await button.click();
+		await expect( button ).toHaveAttribute( 'aria-label', 'Play slideshow' );
+		await expect.poll( () => isRunning( el ) ).toBe( false );
+
+		// Paused means paused: it must still be on the same slide after a full
+		// delay has passed.
+		const paused = await activeSlideText( el );
+		await page.waitForTimeout( DELAY + 800 );
+		expect( await activeSlideText( el ) ).toBe( paused );
+
+		await button.click();
+		await expect( button ).toHaveAttribute(
+			'aria-label',
+			'Pause slideshow'
+		);
+
+		// Clicking leaves the pointer on the button, which is inside the block
+		// root — so hover-pause is legitimately still holding autoplay. It only
+		// resumes once the pointer actually leaves.
+		expect( await isRunning( el ) ).toBe( false );
+		await page.mouse.move( 0, 0 );
+		await expect.poll( () => isRunning( el ) ).toBe( true );
+	} );
+
+	test( 'pauses while hovered and resumes on leave', async ( { page } ) => {
+		const el = slider( page, 'Autoplay' );
+		await el.scrollIntoViewIfNeeded();
+
+		await el.hover();
+		await expect.poll( () => isRunning( el ) ).toBe( false );
+
+		// Away from any slider, so the pointer cannot land on another one.
+		await page.mouse.move( 0, 0 );
+		await expect.poll( () => isRunning( el ) ).toBe( true );
+	} );
+
+	test( 'hovering an arrow pauses too', async ( { page } ) => {
+		// Swiper's own pauseOnMouseEnter only watches the inner viewport, while
+		// the arrows render outside it — hovering one would not pause, and
+		// moving from a slide onto an arrow would resume mid-hover. The
+		// listener is on the block root for exactly this reason.
+		const el = slider( page, 'Autoplay' );
+		await el.scrollIntoViewIfNeeded();
+
+		await el.locator( '.glidepress-slider__next' ).hover();
+		await expect.poll( () => isRunning( el ) ).toBe( false );
+	} );
+
+	test( 'leaving a hover does not restart an explicitly paused slider', async ( {
+		page,
+	} ) => {
+		const el = slider( page, 'Autoplay' );
+		await el.scrollIntoViewIfNeeded();
+
+		await el.locator( '.glidepress-slider__autoplay-toggle' ).click();
+		await expect.poll( () => isRunning( el ) ).toBe( false );
+
+		await el.hover();
+		await page.mouse.move( 0, 0 );
+		await page.waitForTimeout( 400 );
+
+		expect( await isRunning( el ) ).toBe( false );
+	} );
+
+	test( 'omits the pause button when the option is off', async ( { page } ) => {
+		const el = slider( page, 'Autoplay bare' );
+
+		await expect(
+			el.locator( '.glidepress-slider__autoplay-toggle' )
+		).toHaveCount( 0 );
+	} );
+
+	test( 'does not pause on hover when that option is off', async ( {
+		page,
+	} ) => {
+		const el = slider( page, 'Autoplay bare' );
+		await el.scrollIntoViewIfNeeded();
+
+		await el.hover();
+		await page.waitForTimeout( 400 );
+
+		expect( await isRunning( el ) ).toBe( true );
+	} );
+
+	test( 'a slider without autoplay has none running', async ( { page } ) => {
+		expect( await isRunning( slider( page, 'Defaults' ) ) ).toBe( false );
+	} );
+} );
+
+test.describe( 'reduced motion', () => {
+	// Emulated per page rather than via `test.use({ reducedMotion })`, which the
+	// project's device preset overrides. It has to be set before navigation:
+	// view.js reads the preference at init to decide whether autoplay starts at
+	// all and what the manual transition speed should be.
+	test.beforeEach( async ( { page } ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+	} );
+
+	test( 'autoplay never starts', async ( { page } ) => {
+		await gotoKitchenSink( page );
+
+		const el = slider( page, 'Autoplay' );
+		await el.scrollIntoViewIfNeeded();
+
+		expect( await isRunning( el ) ).toBe( false );
+
+		const first = await activeSlideText( el );
+		await page.waitForTimeout( DELAY + 800 );
+		expect( await activeSlideText( el ) ).toBe( first );
+	} );
+
+	test( 'the pause button shows the play state', async ( { page } ) => {
+		await gotoKitchenSink( page );
+
+		// Reduced motion is a stopped state the visitor cannot override, so the
+		// button reports "play" rather than offering to pause a still slider.
+		await expect(
+			slider( page, 'Autoplay' ).locator(
+				'.glidepress-slider__autoplay-toggle'
+			)
+		).toHaveAttribute( 'aria-label', 'Play slideshow' );
+	} );
+
+	test( 'manual transitions collapse to a near-instant jump', async ( {
+		page,
+	} ) => {
+		await gotoKitchenSink( page );
+
+		// Collapsed to 1ms rather than 0 so Swiper still runs its transition
+		// lifecycle; flip and creative animate in 3D and have to jump.
+		const speed = await slider( page, 'Defaults' )
+			.locator( '.swiper' )
+			.evaluate( ( node ) => node.swiper?.params?.speed );
+
+		expect( speed ).toBe( 1 );
+	} );
+
+	test( 'a normal-motion visitor keeps the configured speed', async ( {
+		page,
+	} ) => {
+		// Overrides this describe's beforeEach, so the pair of assertions makes
+		// the point: 1ms is the reduced-motion response, not the default.
+		await page.emulateMedia( { reducedMotion: 'no-preference' } );
+		await gotoKitchenSink( page );
+
+		const speed = await slider( page, 'Defaults' )
+			.locator( '.swiper' )
+			.evaluate( ( node ) => node.swiper?.params?.speed );
+
+		expect( speed ).toBe( 300 );
+	} );
+} );

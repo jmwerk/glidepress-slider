@@ -132,6 +132,9 @@ The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
 | `npm run build` | Build production assets |
 | `npm run start` | Rebuild on change |
 | `npm test` | Run the Jest unit tests |
+| `npm test -- -u` | Update the block markup snapshots — read the diff first, see *Block validity* |
+| `npm run test:e2e` | Run the Playwright end-to-end tests (needs `npm run env -- start`) |
+| `npm run size` | Check the compiled assets against their gzipped budget |
 | `npm run lint:js` | Lint JavaScript |
 | `npm run lint:css` | Lint SCSS |
 | `npm run format` | Format source files |
@@ -144,6 +147,66 @@ The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
 | `npm run makepot` | Regenerate `languages/glidepress-slider.pot` (requires WP-CLI) |
 | `npm run makejson` | Convert translated `.po` files to the JSON files WordPress loads for JS strings (requires WP-CLI) |
 | `composer lint` | Lint PHP against WordPress Coding Standards |
+
+### End-to-end tests
+
+`test/e2e/` drives a real browser against the seeded kitchen sink page. It
+exists because the failures this plugin has actually shipped were layout and
+runtime ones — peek gutters escaping their container, a full-width block
+stopping short of a screen edge, pagination misaligning under gutter arrows —
+and none of them are reachable from a unit test.
+
+```bash
+npm run env -- start     # boots WordPress and seeds the kitchen sink page
+npm run build            # the blocks only register once build/ exists
+npm run test:e2e
+```
+
+Sliders are addressed by their ARIA label, which comes from the same fixture
+corpus as the block validity tests, so a configuration added there becomes
+reachable from a spec.
+
+The suite runs on one worker on purpose: every spec drives the same WordPress
+install, and `rtl.spec.js` switches the site language for the duration of its
+file.
+
+**Screenshots** (`visual.spec.js`) cover only the layout modes that have
+regressed before. Baselines are platform-specific — a macOS PNG will never match
+a Linux one — so each is committed per platform, `…-chromium-darwin.png` and
+`…-chromium-linux.png`. macOS and the Linux CI runner are both covered; a test
+whose baseline is missing for some other platform skips rather than fails.
+
+To add baselines for a new platform, run the suite there once with
+`npm run test:e2e -- --update-snapshots` and commit the PNGs. The Linux set was
+taken from a CI run's uploaded artifact, which is the surest way to match the
+environment that will compare against it.
+
+### Asset size
+
+`view.js` loads on every page that contains a slider, so its weight is paid by
+visitors rather than editors. `npm run size` gzips each compiled asset and
+checks it against a ceiling in package.json's `sizeBudget`; CI runs the same
+check and prints the table to the job summary.
+
+The budgets are meant to be edited. When an asset legitimately grows, raise its
+entry in the same change — that keeps the increase in front of a reviewer
+instead of letting the bundle drift upward unnoticed.
+
+### Dependencies
+
+Dependabot proposes weekly updates for npm, Composer and the GitHub Actions
+themselves, grouping routine bumps into one pull request while security updates
+arrive on their own.
+
+CI treats the two dependency trees differently. Runtime dependencies ship to
+visitors, so a high-severity advisory there fails the build. Dev dependencies
+cannot reach a visitor, so only a critical advisory does — anything lower is
+Dependabot's to handle rather than a reason to block a pull request.
+
+A couple of entries in `overrides` exist to keep that honest: they pin patched
+releases of two leaf packages that reach the tree through `webpack-dev-server`,
+so `npm audit` reports a real state rather than a permanent failure everyone
+learns to scroll past.
 
 ### Local WordPress
 
@@ -162,7 +225,32 @@ src/blocks/slider/         Slider block: edit, save, view script, styles
   config.js                Shared validation used by both save and view
 src/blocks/slide/          Slide block
 src/blocks/legacy/         1.x compatibility: block aliases, deprecations, transforms
+src/blocks/test/           Block validity tests
+  support/fixtures.js      Every slider configuration, as data
 ```
+
+### Block validity
+
+`save.js` output is the contract every published post was parsed against. If it
+changes, existing sliders show as invalid and their author has to choose between
+losing their settings and editing HTML by hand.
+
+`src/blocks/test/` guards that. It registers the real blocks — from their
+block.json metadata, with their deprecations and transforms — and runs every
+configuration in `support/fixtures.js` through the real `serialize()` and
+`parse()`. Each one has to round-trip as valid, re-serialize byte-identically,
+and match a committed snapshot of its markup.
+
+The round trip and the snapshot catch different things. A round trip only proves
+save and parse agree with *each other*, and both change together when `save.js`
+does; the snapshot pins the actual bytes, so a markup change fails until someone
+looks at the diff and accepts it. **A snapshot failure is not a test to update on
+autopilot — it means content already in the wild will stop validating.**
+
+`bin/kitchen-sink.cjs` serializes the same fixtures into the page `wp-env` seeds,
+so the page you eyeball is built by the same code the tests cover. Add a
+configuration to `support/fixtures.js` and it appears in both; give it a
+`heading` and it gets a titled section on the page.
 
 `src/blocks/slider/config.js` is the single place where slider options are validated.
 The frontend reads its configuration from a `data-swiper-config` attribute stored in

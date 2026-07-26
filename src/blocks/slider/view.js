@@ -488,29 +488,71 @@ function initSlider( sliderEl ) {
 }
 
 /**
- * Hand arrow keys to a nested slider only while the focus is inside it.
+ * Hand the arrow keys between a nested slider and the one containing it.
  *
  * Swiper's Keyboard module listens on the document and acts whenever the
  * slider is in the viewport, so in a nesting both instances would answer the
- * same keypress and the visitor's arrow key would advance two carousels at
- * once. Swiper's own guard is not enough: it only silences an inner slider
- * whose containing slide is off-screen.
+ * same keypress. Swiper's own guard is not enough: it only silences an inner
+ * slider whose containing slide is off-screen.
  *
- * The outer slider keeps the unfocused default — it reads as the primary
- * carousel — and the inner one takes over while the visitor is actually in it.
+ * The keys belong to exactly one slider at a time. The outer one keeps the
+ * unfocused default — it reads as the primary carousel — and the inner one
+ * takes them over while the visitor is actually inside it, handing them back on
+ * the way out.
+ *
+ * Disabling the inner slider alone is not enough, which is the trap this used
+ * to fall into: with both live, the outer slider's document listener runs first
+ * (it initialises first) and wins the keypress, and moving it takes the active
+ * class off the slide holding the inner slider — at which point Swiper's own
+ * nested guard makes the inner handler bail. The visitor pressed a key inside
+ * the inner carousel and the outer one moved instead.
  *
  * @param {import('swiper').Swiper} swiper
  * @param {HTMLElement}             sliderEl
  */
 function gateKeyboardOnFocus( swiper, sliderEl ) {
-	swiper.keyboard?.disable();
+	// Resolved on demand rather than captured once: a responsive-visibility
+	// rebuild replaces the outer slider's Swiper instance, so a reference taken
+	// at setup would go stale the first time the viewport crossed a breakpoint.
+	const outerSwiper = () => {
+		const outerEl = sliderEl.parentElement?.closest( SELECTOR );
 
-	const onFocusIn = () => swiper.keyboard?.enable();
+		return outerEl ? ownElement( outerEl, '.swiper' )?.swiper : null;
+	};
+
+	const takeKeys = () => {
+		swiper.keyboard?.enable();
+		outerSwiper()?.keyboard?.disable();
+	};
+
+	const releaseKeys = () => {
+		swiper.keyboard?.disable();
+
+		// Only give back what the author asked for. Swiper's `enable()` does not
+		// consult its own params, so calling it unconditionally would switch
+		// keyboard navigation on for an outer slider that has it turned off.
+		const outer = outerSwiper();
+		if ( outer?.params?.keyboard?.enabled ) {
+			outer.keyboard?.enable();
+		}
+	};
+
+	// Seeded from where the focus actually is, not from a fixed starting state:
+	// a rebuild can recreate this slider while the visitor is still inside it,
+	// and no focus event fires for that. Read through the slider's own document
+	// so this still holds when it renders inside an iframe.
+	if ( sliderEl.contains( sliderEl.ownerDocument.activeElement ) ) {
+		takeKeys();
+	} else {
+		swiper.keyboard?.disable();
+	}
+
+	const onFocusIn = takeKeys;
 	const onFocusOut = ( event ) => {
 		// focusout fires before focus lands; relatedTarget is where it is
 		// heading, and null when it leaves the document entirely.
 		if ( ! sliderEl.contains( event.relatedTarget ) ) {
-			swiper.keyboard?.disable();
+			releaseKeys();
 		}
 	};
 
@@ -518,10 +560,13 @@ function gateKeyboardOnFocus( swiper, sliderEl ) {
 	sliderEl.addEventListener( 'focusout', onFocusOut );
 
 	// Responsive-visibility rebuilds recreate the instance; without this each
-	// rebuild would stack another pair of listeners on the block root.
+	// rebuild would stack another pair of listeners on the block root. Handing
+	// the keys back matters just as much: a slider torn down while focused would
+	// otherwise leave the outer one mute for good.
 	swiper.on( 'destroy', () => {
 		sliderEl.removeEventListener( 'focusin', onFocusIn );
 		sliderEl.removeEventListener( 'focusout', onFocusOut );
+		releaseKeys();
 	} );
 }
 

@@ -11,10 +11,14 @@ cd "$(dirname "$0")/.."
 
 SLUG="slider-kitchen-sink"
 TITLE="Slider Kitchen Sink"
-CONTENT_FILE="$(mktemp -t glidepress-kitchen-sink)"
+# An explicit path template rather than `mktemp -t <prefix>`: BSD/macOS treats
+# the argument to -t as a prefix and appends its own random characters, while
+# GNU coreutils treats it as a template and rejects one that does not end in
+# XXX. Spelling the template out works the same way on both.
+CONTENT_FILE="$(mktemp "${TMPDIR:-/tmp}/glidepress-kitchen-sink.XXXXXX")"
 trap 'rm -f "$CONTENT_FILE"' EXIT
 
-node bin/kitchen-sink.mjs > "$CONTENT_FILE"
+node bin/kitchen-sink.cjs > "$CONTENT_FILE"
 
 # wp-env mounts the plugin directory at /var/www/html/wp-content/plugins/<name>,
 # so the generated file is readable from inside the container by that path.
