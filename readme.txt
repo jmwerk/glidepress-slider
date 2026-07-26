@@ -31,6 +31,7 @@ Features:
 * Equal-height slides and an overflow/peek mode
 * Per-slide height, content position and vertical spacing controls
 * Nested sliders that initialise and navigate independently of their parent
+* Five starter block patterns: hero, testimonials, logo strip, showcase and cards
 
 == Installation ==
 

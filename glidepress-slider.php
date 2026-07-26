@@ -28,10 +28,12 @@ define( 'GLIDEPRESS_SLIDER_FILE', __FILE__ );
 define( 'GLIDEPRESS_SLIDER_PATH', plugin_dir_path( __FILE__ ) );
 
 require_once GLIDEPRESS_SLIDER_PATH . 'includes/Plugin.php';
+require_once GLIDEPRESS_SLIDER_PATH . 'includes/Patterns.php';
 
 add_action(
 	'plugins_loaded',
 	static function (): void {
 		( new GlidePressSlider\Plugin() )->init();
+		( new GlidePressSlider\Patterns() )->init();
 	}
 );

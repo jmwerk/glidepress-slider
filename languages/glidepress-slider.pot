@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: GlidePress Slider 2.5.0\n"
+"Project-Id-Version: GlidePress Slider 2.7.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/glidepress-slider\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-07-24T20:00:23+00:00\n"
+"POT-Creation-Date: 2026-07-26T03:30:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
@@ -35,133 +35,413 @@ msgstr ""
 msgid "Joe Werkheiser"
 msgstr ""
 
+#: includes/Patterns.php:54
+msgid "Full-screen hero slider"
+msgstr ""
+
+#: includes/Patterns.php:55
+msgid "A full-bleed slider of screen-height slides, cross-fading between them."
+msgstr ""
+
+#: includes/Patterns.php:58
+msgid "hero"
+msgstr ""
+
+#: includes/Patterns.php:59
+msgid "banner"
+msgstr ""
+
+#: includes/Patterns.php:60
+msgid "header"
+msgstr ""
+
+#: includes/Patterns.php:66
+msgid "Testimonial rotator"
+msgstr ""
+
+#: includes/Patterns.php:67
+msgid "Quotes shown one at a time on mobile and three at a time on desktop, all matched to the tallest."
+msgstr ""
+
+#: includes/Patterns.php:70
+msgid "testimonial"
+msgstr ""
+
+#: includes/Patterns.php:71
+msgid "quote"
+msgstr ""
+
+#: includes/Patterns.php:72
+msgid "review"
+msgstr ""
+
+#: includes/Patterns.php:77
+msgid "Logo strip"
+msgstr ""
+
+#: includes/Patterns.php:78
+msgid "A continuously looping row of logos or client names, with the arrows out in the gutters."
+msgstr ""
+
+#: includes/Patterns.php:81
+msgid "logo"
+msgstr ""
+
+#: includes/Patterns.php:82
+msgid "clients"
+msgstr ""
+
+#: includes/Patterns.php:83
+msgid "partners"
+msgstr ""
+
+#: includes/Patterns.php:88
+msgid "Image showcase with peek"
+msgstr ""
+
+#: includes/Patterns.php:89
+msgid "A looping carousel that reveals a sliver of the neighbouring slides, with a progress bar beneath."
+msgstr ""
+
+#: includes/Patterns.php:92
+msgid "gallery"
+msgstr ""
+
+#: includes/Patterns.php:93
+msgid "carousel"
+msgstr ""
+
+#: includes/Patterns.php:94
+msgid "images"
+msgstr ""
+
+#: includes/Patterns.php:99
+msgid "Card carousel"
+msgstr ""
+
+#: includes/Patterns.php:100
+msgid "Cards advancing a full row at a time, one up on mobile and three on desktop."
+msgstr ""
+
+#: includes/Patterns.php:103
+msgid "cards"
+msgstr ""
+
+#: includes/Patterns.php:104
+msgid "features"
+msgstr ""
+
+#: includes/Patterns.php:120
+msgid "GlidePress"
+msgstr ""
+
 #. translators: %s: the build command to run.
 #: includes/Plugin.php:169
 #, php-format
 msgid "GlidePress Slider: compiled assets are missing, so the slider blocks are not available. Run %s in the plugin directory, or install the packaged release instead of a source checkout."
 msgstr ""
 
-#: src/blocks/legacy/index.js:80
+#: patterns/cards.php:20
+msgid "Advances a row at a time"
+msgstr ""
+
+#: patterns/cards.php:24
+msgid "Slides to advance is set to match slides per view, so nothing is skipped past."
+msgstr ""
+
+#: patterns/cards.php:30
+msgid "Equal height"
+msgstr ""
+
+#: patterns/cards.php:34
+msgid "Every card matches the tallest, whatever you put inside it."
+msgstr ""
+
+#: patterns/cards.php:40
+msgid "Any blocks you like"
+msgstr ""
+
+#: patterns/cards.php:44
+msgid "A slide accepts arbitrary inner blocks — swap this text for anything."
+msgstr ""
+
+#: patterns/cards.php:50
+msgid "Responsive by breakpoint"
+msgstr ""
+
+#: patterns/cards.php:54
+msgid "One card on mobile, two on tablet, three on desktop."
+msgstr ""
+
+#: patterns/cards.php:60
+msgid "Keyboard and screen reader"
+msgstr ""
+
+#: patterns/cards.php:64
+msgid "Arrow keys move between cards and each one is announced."
+msgstr ""
+
+#: patterns/cards.php:70
+msgid "Add or remove freely"
+msgstr ""
+
+#: patterns/cards.php:74
+msgid "The counts adapt; there is nothing per-slide to keep in step."
+msgstr ""
+
+#: patterns/hero.php:20
+msgid "Tell them what you do"
+msgstr ""
+
+#: patterns/hero.php:24
+msgid "One clear sentence, and a slide tall enough to give it room."
+msgstr ""
+
+#: patterns/hero.php:30
+msgid "Then why it matters"
+msgstr ""
+
+#: patterns/hero.php:34
+msgid "Keep each slide to a single idea; the visitor is reading at a glance."
+msgstr ""
+
+#: patterns/hero.php:40
+msgid "Then what to do next"
+msgstr ""
+
+#: patterns/hero.php:44
+msgid "End on the action you want them to take."
+msgstr ""
+
+#: patterns/logos.php:20
+msgid "Client 1"
+msgstr ""
+
+#: patterns/logos.php:24
+#: patterns/logos.php:34
+#: patterns/logos.php:44
+#: patterns/logos.php:54
+#: patterns/logos.php:64
+#: patterns/logos.php:74
+#: patterns/logos.php:84
+#: patterns/logos.php:94
+#: patterns/showcase.php:24
+#: patterns/showcase.php:34
+#: patterns/showcase.php:44
+#: patterns/showcase.php:54
+#: patterns/showcase.php:64
+msgid "Replace this with whatever the slide should say. A slide accepts any blocks."
+msgstr ""
+
+#: patterns/logos.php:30
+msgid "Client 2"
+msgstr ""
+
+#: patterns/logos.php:40
+msgid "Client 3"
+msgstr ""
+
+#: patterns/logos.php:50
+msgid "Client 4"
+msgstr ""
+
+#: patterns/logos.php:60
+msgid "Client 5"
+msgstr ""
+
+#: patterns/logos.php:70
+msgid "Client 6"
+msgstr ""
+
+#: patterns/logos.php:80
+msgid "Client 7"
+msgstr ""
+
+#: patterns/logos.php:90
+msgid "Client 8"
+msgstr ""
+
+#: patterns/showcase.php:20
+msgid "Project 1"
+msgstr ""
+
+#: patterns/showcase.php:30
+msgid "Project 2"
+msgstr ""
+
+#: patterns/showcase.php:40
+msgid "Project 3"
+msgstr ""
+
+#: patterns/showcase.php:50
+msgid "Project 4"
+msgstr ""
+
+#: patterns/showcase.php:60
+msgid "Project 5"
+msgstr ""
+
+#: patterns/testimonials.php:20
+msgid "Ada Lovelace"
+msgstr ""
+
+#: patterns/testimonials.php:24
+msgid "Short quotes work best here — two lines, three at most, so every card stays readable."
+msgstr ""
+
+#: patterns/testimonials.php:30
+msgid "Grace Hopper"
+msgstr ""
+
+#: patterns/testimonials.php:34
+msgid "Equal height is on, so the shorter quotes stretch to match the longest one."
+msgstr ""
+
+#: patterns/testimonials.php:40
+msgid "Alan Turing"
+msgstr ""
+
+#: patterns/testimonials.php:44
+msgid "The pagination sits below the slides rather than over them, which suits text."
+msgstr ""
+
+#: patterns/testimonials.php:50
+msgid "Katherine Johnson"
+msgstr ""
+
+#: patterns/testimonials.php:54
+msgid "Add or remove slides freely; the per-breakpoint counts do the rest."
+msgstr ""
+
+#: src/blocks/legacy/index.js:74
 msgid "This slider was built with GlidePress Slider 1.x. It still works, but converting it enables the 2.0 settings."
 msgstr ""
 
-#: src/blocks/legacy/index.js:86
+#: src/blocks/legacy/index.js:80
 msgid "Convert to GlidePress Slider"
 msgstr ""
 
-#: src/blocks/legacy/index.js:116
+#: src/blocks/legacy/index.js:105
 msgid "GlidePress Slider (1.x)"
 msgstr ""
 
-#: src/blocks/legacy/index.js:117
+#: src/blocks/legacy/index.js:106
 msgid "A slider created with GlidePress Slider 1.x. Convert it to the current block to unlock the 2.0 settings."
 msgstr ""
 
-#: src/blocks/legacy/index.js:160
+#: src/blocks/legacy/index.js:149
 msgid "GlidePress Slide (1.x)"
 msgstr ""
 
-#: src/blocks/slide/edit.js:37
+#: src/blocks/slide/edit.js:42
 msgid "Slide content…"
 msgstr ""
 
-#: src/blocks/slide/edit.js:146
+#: src/blocks/slide/edit.js:152
 msgid "Height follows the slide’s content."
 msgstr ""
 
-#: src/blocks/slide/edit.js:151
+#: src/blocks/slide/edit.js:157
 msgid "Any CSS unit — 100vh fills the screen."
 msgstr ""
 
-#: src/blocks/slide/edit.js:156
+#: src/blocks/slide/edit.js:162
 msgid "The slide adopts the background image’s aspect ratio so the whole image is visible."
 msgstr ""
 
-#: src/blocks/slide/edit.js:161
+#: src/blocks/slide/edit.js:167
 msgid "Set a background image first (Styles → Background)."
 msgstr ""
 
-#: src/blocks/slide/edit.js:167
+#: src/blocks/slide/edit.js:173
 msgid "Blocks stack from the top with their usual spacing."
 msgstr ""
 
-#: src/blocks/slide/edit.js:172
+#: src/blocks/slide/edit.js:178
 msgid "First block pinned to the very top, last to the very bottom, equal gaps between."
 msgstr ""
 
-#: src/blocks/slide/edit.js:177
+#: src/blocks/slide/edit.js:183
 msgid "Equal gaps above, between and below the blocks."
 msgstr ""
 
-#: src/blocks/slide/edit.js:241
+#: src/blocks/slide/edit.js:255
+msgid "Change content position"
+msgstr ""
+
+#: src/blocks/slide/edit.js:270
 msgid "Slide size & spacing"
 msgstr ""
 
-#: src/blocks/slide/edit.js:247
+#: src/blocks/slide/edit.js:276
 msgid "Height"
 msgstr ""
 
-#: src/blocks/slide/edit.js:253
+#: src/blocks/slide/edit.js:282
 msgid "Auto"
 msgstr ""
 
-#: src/blocks/slide/edit.js:257
+#: src/blocks/slide/edit.js:286
 msgid "Fixed"
 msgstr ""
 
-#: src/blocks/slide/edit.js:261
+#: src/blocks/slide/edit.js:290
 msgid "Match image"
 msgstr ""
 
-#: src/blocks/slide/edit.js:267
+#: src/blocks/slide/edit.js:296
 msgid "Slide height"
 msgstr ""
 
-#: src/blocks/slide/edit.js:284
+#: src/blocks/slide/edit.js:313
 msgid "Vertical spacing"
 msgstr ""
 
-#: src/blocks/slide/edit.js:298
+#: src/blocks/slide/edit.js:327
 msgid "Normal"
 msgstr ""
 
-#: src/blocks/slide/edit.js:302
+#: src/blocks/slide/edit.js:331
 msgid "Between"
 msgstr ""
 
-#: src/blocks/slide/edit.js:306
+#: src/blocks/slide/edit.js:335
 msgid "Evenly"
 msgstr ""
 
-#: src/blocks/slide/edit.js:314
+#: src/blocks/slide/edit.js:343
+msgid "This overrides the vertical half of the content position; the horizontal half still applies."
+msgstr ""
+
+#: src/blocks/slide/edit.js:351
 msgid "Responsive visibility"
 msgstr ""
 
-#: src/blocks/slide/edit.js:319
+#: src/blocks/slide/edit.js:356
 msgid "Hide on mobile"
 msgstr ""
 
-#: src/blocks/slide/edit.js:324
+#: src/blocks/slide/edit.js:361
 msgid "< 768px"
 msgstr ""
 
-#: src/blocks/slide/edit.js:328
+#: src/blocks/slide/edit.js:365
 msgid "Hide on tablet"
 msgstr ""
 
-#: src/blocks/slide/edit.js:333
+#: src/blocks/slide/edit.js:370
 msgid "768px – 1023px"
 msgstr ""
 
-#: src/blocks/slide/edit.js:337
+#: src/blocks/slide/edit.js:374
 msgid "Hide on desktop"
 msgstr ""
 
-#: src/blocks/slide/edit.js:342
+#: src/blocks/slide/edit.js:379
 msgid "≥ 1024px"
 msgstr ""
 
-#: src/blocks/slide/edit.js:346
+#: src/blocks/slide/edit.js:383
 msgid "This slide is hidden on every screen size."
 msgstr ""
 
@@ -486,31 +766,31 @@ msgstr ""
 msgid "Gap between slides on the selected device."
 msgstr ""
 
-#: src/blocks/slider/view.js:249
-#: src/blocks/slider/view.js:310
+#: src/blocks/slider/view.js:231
+#: src/blocks/slider/view.js:292
 msgid "Previous slide"
 msgstr ""
 
-#: src/blocks/slider/view.js:256
-#: src/blocks/slider/view.js:311
+#: src/blocks/slider/view.js:238
+#: src/blocks/slider/view.js:293
 msgid "Next slide"
 msgstr ""
 
-#: src/blocks/slider/view.js:279
+#: src/blocks/slider/view.js:261
 msgid "Slider"
 msgstr ""
 
 #. translators: %s: slide number.
-#: src/blocks/slider/view.js:314
+#: src/blocks/slider/view.js:296
 #, js-format
 msgid "Go to slide %s"
 msgstr ""
 
-#: src/blocks/slider/view.js:597
+#: src/blocks/slider/view.js:625
 msgid "Play slideshow"
 msgstr ""
 
-#: src/blocks/slider/view.js:598
+#: src/blocks/slider/view.js:626
 msgid "Pause slideshow"
 msgstr ""
 
