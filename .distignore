@@ -27,6 +27,9 @@ package-lock.json
 composer.json
 composer.lock
 phpcs.xml
+phpunit.xml.dist
+phpunit.xml
+.phpunit.cache
 vendor
 
 readme.md

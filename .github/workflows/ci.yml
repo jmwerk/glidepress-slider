@@ -60,6 +60,40 @@ jobs:
       - run: composer install --prefer-dist --no-progress
       - run: composer lint
 
+  test-php:
+    name: Test PHP (PHPUnit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+      - run: composer install --prefer-dist --no-progress
+      - run: npm ci
+
+      # These are integration tests against a real WordPress, and most of what
+      # they assert is the state a registered block leaves it in — so the
+      # blocks have to exist, which means build/ has to exist.
+      - run: npm run build
+      - name: Start WordPress
+        run: npx wp-env start
+
+      # Runs PHPUnit inside the tests container, where the WordPress test
+      # suite lives. The copy in vendor/ is deliberate: WordPress 7.0's test
+      # case needs PHPUnit 9, and the container ships 10.
+      - run: npm run test:php
+
   build:
     name: Build
     runs-on: ubuntu-latest

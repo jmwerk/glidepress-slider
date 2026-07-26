@@ -26,7 +26,8 @@
     "size": "node bin/check-size.mjs",
     "start": "wp-scripts start",
     "test": "wp-scripts test-unit-js",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:php": "wp-env run tests-wordpress --env-cwd=wp-content/plugins/glidepress-slider vendor/bin/phpunit"
   },
   "dependencies": {
     "swiper": "^12.2.0"

@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!--
+	PHPUnit 9 is not a free choice: WordPress 7.0's own abstract test case calls
+	PHPUnit\Util\Test::parseTestMethodAnnotations(), which PHPUnit 10 removed, so
+	the WP test suite errors out on anything newer. wp-env's containers happen to
+	ship PHPUnit 10, which is why these tests run the copy in vendor/ instead.
+-->
+<phpunit
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+	bootstrap="test/php/bootstrap.php"
+	cacheResultFile=".phpunit.cache/test-results"
+	colors="true"
+	beStrictAboutTestsThatDoNotTestAnything="true"
+	failOnRisky="true"
+	failOnWarning="true"
+	>
+	<testsuites>
+		<testsuite name="glidepress">
+			<directory suffix="Test.php">test/php</directory>
+		</testsuite>
+	</testsuites>
+
+	<coverage>
+		<include>
+			<directory>includes</directory>
+		</include>
+	</coverage>
+</phpunit>

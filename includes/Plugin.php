@@ -33,6 +33,34 @@ class Plugin {
 	private const LEGACY_HANDLE = 'glidepress-slider-legacy';
 
 	/**
+	 * Absolute path to the plugin directory, with a trailing slash.
+	 *
+	 * @var string
+	 */
+	private $path;
+
+	/**
+	 * Absolute path to the plugin's main file.
+	 *
+	 * @var string
+	 */
+	private $file;
+
+	/**
+	 * Both locations default to the constants the main file defines; they are
+	 * injectable so the tests can aim the "assets are missing" guards at a
+	 * directory of their own, which is not something a single installed copy of
+	 * the plugin can otherwise be made to demonstrate.
+	 *
+	 * @param string|null $path Plugin directory, with a trailing slash.
+	 * @param string|null $file Plugin main file.
+	 */
+	public function __construct( ?string $path = null, ?string $file = null ) {
+		$this->path = $path ?? GLIDEPRESS_SLIDER_PATH;
+		$this->file = $file ?? GLIDEPRESS_SLIDER_FILE;
+	}
+
+	/**
 	 * Attach WordPress hooks.
 	 */
 	public function init(): void {
@@ -52,7 +80,7 @@ class Plugin {
 	 */
 	public function register_blocks(): void {
 		foreach ( self::BLOCKS as $block ) {
-			$path = GLIDEPRESS_SLIDER_PATH . 'build/blocks/' . $block;
+			$path = $this->path . 'build/blocks/' . $block;
 
 			if ( ! is_dir( $path ) ) {
 				continue;
@@ -64,14 +92,15 @@ class Plugin {
 				continue;
 			}
 
-			// Without this the __() calls compiled into the editor and view
-			// bundles are never handed their translations.
+			// WordPress already sets the text domain from block.json, but
+			// without a path, so it only looks in wp-content/languages. This
+			// points each handle at the translations shipped in the plugin.
 			foreach ( [ $block_type->editor_script_handles, $block_type->view_script_handles ] as $handles ) {
 				foreach ( (array) $handles as $handle ) {
 					wp_set_script_translations(
 						$handle,
 						'glidepress-slider',
-						GLIDEPRESS_SLIDER_PATH . 'languages'
+						$this->path . 'languages'
 					);
 				}
 			}
@@ -125,7 +154,7 @@ class Plugin {
 	 * existing content parses instead of showing as an unrecognised block.
 	 */
 	public function enqueue_legacy_support(): void {
-		$asset_file = GLIDEPRESS_SLIDER_PATH . 'build/blocks/legacy/index.asset.php';
+		$asset_file = $this->path . 'build/blocks/legacy/index.asset.php';
 
 		if ( ! is_readable( $asset_file ) ) {
 			return;
@@ -135,7 +164,7 @@ class Plugin {
 
 		wp_enqueue_script(
 			self::LEGACY_HANDLE,
-			plugins_url( 'build/blocks/legacy/index.js', GLIDEPRESS_SLIDER_FILE ),
+			plugins_url( 'build/blocks/legacy/index.js', $this->file ),
 			$asset['dependencies'] ?? [],
 			$asset['version'] ?? GLIDEPRESS_SLIDER_VERSION,
 			true
@@ -144,7 +173,7 @@ class Plugin {
 		wp_set_script_translations(
 			self::LEGACY_HANDLE,
 			'glidepress-slider',
-			GLIDEPRESS_SLIDER_PATH . 'languages'
+			$this->path . 'languages'
 		);
 	}
 
@@ -159,7 +188,7 @@ class Plugin {
 			return;
 		}
 
-		if ( is_dir( GLIDEPRESS_SLIDER_PATH . 'build/blocks/slider' ) ) {
+		if ( is_dir( $this->path . 'build/blocks/slider' ) ) {
 			return;
 		}
 
@@ -184,7 +213,7 @@ class Plugin {
 		load_plugin_textdomain(
 			'glidepress-slider',
 			false,
-			dirname( plugin_basename( GLIDEPRESS_SLIDER_FILE ) ) . '/languages'
+			dirname( plugin_basename( $this->file ) ) . '/languages'
 		);
 	}
 }
