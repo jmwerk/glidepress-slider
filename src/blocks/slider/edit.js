@@ -21,6 +21,8 @@ import {
 import { useMemo, useState } from '@wordpress/element';
 import { useSelect } from '@wordpress/data';
 
+import { rangeProps } from './schema';
+
 const ALLOWED_BLOCKS = [ 'glidepress/slide' ];
 
 const TEMPLATE = [
@@ -553,9 +555,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						}
 						value={ speed }
 						onChange={ ( val ) => setAttributes( { speed: val } ) }
-						min={ 100 }
-						max={ 2000 }
-						step={ 50 }
+						{ ...rangeProps( 'speed' ) }
 					/>
 				</PanelBody>
 
@@ -602,9 +602,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								onChange={ ( val ) =>
 									setAttributes( { autoplayDelay: val } )
 								}
-								min={ 500 }
-								max={ 10000 }
-								step={ 500 }
+								{ ...rangeProps( 'autoplayDelay' ) }
 							/>
 							<ToggleControl
 								__nextHasNoMarginBottom
@@ -784,8 +782,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							onChange={ ( val ) =>
 								setAttributes( { arrowSize: val } )
 							}
-							min={ 24 }
-							max={ 80 }
+							{ ...rangeProps( 'arrowSize' ) }
 						/>
 						<RangeControl
 							__nextHasNoMarginBottom
@@ -805,8 +802,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							onChange={ ( val ) =>
 								setAttributes( { arrowBorderRadius: val } )
 							}
-							min={ 0 }
-							max={ 50 }
+							{ ...rangeProps( 'arrowBorderRadius' ) }
 						/>
 						<LabeledColorPalette
 							label={
@@ -943,8 +939,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								onChange={ ( val ) =>
 									setAttributes( { paginationSize: val } )
 								}
-								min={ 4 }
-								max={ 24 }
+								{ ...rangeProps( 'paginationSize' ) }
 							/>
 						) }
 						<LabeledColorPalette
@@ -1039,8 +1034,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						}
 						value={ selectedPerView }
 						onChange={ onPerViewChange }
-						min={ 1 }
-						max={ 6 }
+						{ ...rangeProps( 'slidesPerView' ) }
 						disabled={ ! isSlideEffect }
 					/>
 					<RangeControl
@@ -1064,7 +1058,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									val,
 							} )
 						}
-						min={ 1 }
+						min={ rangeProps( 'slidesPerGroup' ).min }
+						// Capped at this tier's slides per view, so a step can
+						// never jump over a slide nobody has seen.
 						max={ Math.max( selectedPerView, 1 ) }
 						disabled={ ! isSlideEffect || selectedPerView < 2 }
 					/>
@@ -1090,8 +1086,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								] ]: val,
 							} )
 						}
-						min={ 0 }
-						max={ 100 }
+						{ ...rangeProps( 'spaceBetween' ) }
 					/>
 				</PanelBody>
 			</InspectorControls>

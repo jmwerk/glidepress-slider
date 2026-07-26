@@ -8,6 +8,8 @@
  * which keeps keys like `__proto__` from ever reaching Swiper's option merge.
  */
 
+import { clampArgs } from './schema';
+
 export const EFFECTS = [ 'slide', 'fade', 'flip', 'creative' ];
 
 export const PAGINATION_TYPES = [ 'bullets', 'fraction', 'progressbar' ];
@@ -95,14 +97,14 @@ export function sanitizeSwiperConfig( raw ) {
 	const isSlideEffect = effect === 'slide';
 
 	const slidesPerView = ( value ) =>
-		isSlideEffect ? toNumber( value, { min: 1, max: 6, fallback: 1 } ) : 1;
+		isSlideEffect ? toNumber( value, clampArgs( 'slidesPerView' ) ) : 1;
 	const spaceBetween = ( value ) =>
-		toNumber( value, { min: 0, max: 100, fallback: 0 } );
+		toNumber( value, clampArgs( 'spaceBetween' ) );
 	// Advancing by more than a viewport would step over slides the visitor
 	// never sees, so the group is capped at that breakpoint's slides per view
 	// — which also pins it to 1 for the single-slide effects.
 	const slidesPerGroup = ( value, perView ) =>
-		Math.min( perView, toNumber( value, { min: 1, max: 6, fallback: 1 } ) );
+		Math.min( perView, toNumber( value, clampArgs( 'slidesPerGroup' ) ) );
 
 	const breakpoints = {};
 	for ( const width of [ 768, 1024 ] ) {
@@ -124,7 +126,7 @@ export function sanitizeSwiperConfig( raw ) {
 
 	const config = {
 		effect,
-		speed: toNumber( raw.speed, { min: 100, max: 2000, fallback: 300 } ),
+		speed: toNumber( raw.speed, clampArgs( 'speed' ) ),
 		loop: toBool( raw.loop ),
 		autoHeight: toBool( raw.autoHeight, true ),
 		allowTouchMove: toBool( raw.allowTouchMove, true ),
@@ -141,11 +143,7 @@ export function sanitizeSwiperConfig( raw ) {
 
 	if ( raw.autoplay ) {
 		config.autoplay = {
-			delay: toNumber( raw.autoplay?.delay, {
-				min: 500,
-				max: 10000,
-				fallback: 5000,
-			} ),
+			delay: toNumber( raw.autoplay?.delay, clampArgs( 'autoplayDelay' ) ),
 			disableOnInteraction: false,
 			pauseOnMouseEnter: toBool(
 				raw.autoplay?.pauseOnMouseEnter,
@@ -188,11 +186,10 @@ export function sanitizeSwiperConfig( raw ) {
 	// clamps it again against the real slide count at init — Swiper refuses
 	// to loop at all when slides < slidesPerView + slidesPerGroup + this.
 	if ( config.loop && config.watchSlidesProgress ) {
-		config.loopAdditionalSlides = toNumber( raw.loopAdditionalSlides, {
-			min: 0,
-			max: 3,
-			fallback: 1,
-		} );
+		config.loopAdditionalSlides = toNumber(
+			raw.loopAdditionalSlides,
+			clampArgs( 'loopAdditionalSlides' ),
+		);
 	}
 
 	return config;

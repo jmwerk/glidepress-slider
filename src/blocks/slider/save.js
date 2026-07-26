@@ -1,6 +1,7 @@
 import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
 
 import { toColor, toEffect, toNumber, toPaginationType } from './config';
+import { COLOR_FALLBACKS, clampArgs } from './schema';
 
 export default function Save( { attributes } ) {
 	const {
@@ -120,28 +121,28 @@ export default function Save( { attributes } ) {
 	// Colours and lengths land in an inline `style` attribute, so validate
 	// them here rather than trusting whatever is stored on the block.
 	const cssVars = {
-		'--arrow-color': toColor( arrowColor, '#ffffff' ),
-		'--arrow-bg': toColor( arrowBackground, 'rgba(0,0,0,0.5)' ),
-		'--arrow-radius': `${ toNumber( arrowBorderRadius, {
-			min: 0,
-			max: 50,
-			fallback: 50,
-		} ) }%`,
-		'--arrow-size': `${ toNumber( arrowSize, {
-			min: 24,
-			max: 80,
-			fallback: 44,
-		} ) }px`,
-		'--pagination-color': toColor( paginationColor, '#007aff' ),
+		'--arrow-color': toColor( arrowColor, COLOR_FALLBACKS.arrowColor ),
+		'--arrow-bg': toColor(
+			arrowBackground,
+			COLOR_FALLBACKS.arrowBackground,
+		),
+		'--arrow-radius': `${ toNumber(
+			arrowBorderRadius,
+			clampArgs( 'arrowBorderRadius' ),
+		) }%`,
+		'--arrow-size': `${ toNumber( arrowSize, clampArgs( 'arrowSize' ) ) }px`,
+		'--pagination-color': toColor(
+			paginationColor,
+			COLOR_FALLBACKS.paginationColor,
+		),
 		'--pagination-color-inactive': toColor(
 			paginationColorInactive,
-			'rgba(0,0,0,0.3)',
+			COLOR_FALLBACKS.paginationColorInactive,
 		),
-		'--pagination-size': `${ toNumber( paginationSize, {
-			min: 4,
-			max: 24,
-			fallback: 8,
-		} ) }px`,
+		'--pagination-size': `${ toNumber(
+			paginationSize,
+			clampArgs( 'paginationSize' ),
+		) }px`,
 	};
 
 	const classes = [
