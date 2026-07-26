@@ -21,7 +21,7 @@
 const path = require( 'path' );
 
 const PACKAGE_ROOT = path.dirname(
-	require.resolve( '@wordpress/block-library/package.json' )
+	require.resolve( '@wordpress/block-library/package.json' ),
 );
 
 /**
@@ -29,9 +29,8 @@ const PACKAGE_ROOT = path.dirname(
  * @return {{metadata: Object, settings: Object}} The block's registration pair.
  */
 function loadCoreBlock( name ) {
-	// eslint-disable-next-line import/no-dynamic-require -- resolved from the package root above.
 	const { metadata, settings } = require(
-		path.join( PACKAGE_ROOT, 'build', name, 'index.cjs' )
+		path.join( PACKAGE_ROOT, 'build', name, 'index.cjs' ),
 	);
 
 	return { metadata, settings };

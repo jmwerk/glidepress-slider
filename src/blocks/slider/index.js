@@ -51,7 +51,7 @@ function slideFromImage( imageAttributes ) {
 		{},
 		createBlocksFromInnerBlocksTemplate( [
 			[ 'core/image', pickImageAttributes( imageAttributes ) ],
-		] )
+		] ),
 	);
 }
 
@@ -59,7 +59,7 @@ function sliderFromImages( imageAttributesList ) {
 	return createBlock(
 		'glidepress/slider',
 		sliderDefaults( imageAttributesList.length ),
-		imageAttributesList.map( slideFromImage )
+		imageAttributesList.map( slideFromImage ),
 	);
 }
 
@@ -102,9 +102,9 @@ registerBlockType( metadata.name, {
 					sliderFromImages(
 						innerBlocks
 							.filter(
-								( block ) => block.name === 'core/image'
+								( block ) => block.name === 'core/image',
 							)
-							.map( ( block ) => block.attributes )
+							.map( ( block ) => block.attributes ),
 					),
 			},
 			{
@@ -123,16 +123,16 @@ registerBlockType( metadata.name, {
 					const images = innerBlocks
 						.map( ( slide ) =>
 							slide.innerBlocks.find(
-								( block ) => block.name === 'core/image'
-							)
+								( block ) => block.name === 'core/image',
+							),
 						)
 						// Drop slides that hold no image.
 						.filter( Boolean )
 						.map( ( image ) =>
 							createBlock(
 								'core/image',
-								pickImageAttributes( image.attributes )
-							)
+								pickImageAttributes( image.attributes ),
+							),
 						);
 					return createBlock( 'core/gallery', {}, images );
 				},

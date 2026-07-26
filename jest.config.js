@@ -32,7 +32,7 @@ module.exports = {
 		'\\.[cm]?[jt]sx?$': path.join(
 			path.dirname( require.resolve( '@wordpress/scripts/package.json' ) ),
 			'config',
-			'babel-transform.js'
+			'babel-transform.js',
 		),
 	},
 	// Nothing in node_modules can be skipped. @wordpress/blocks is CommonJS

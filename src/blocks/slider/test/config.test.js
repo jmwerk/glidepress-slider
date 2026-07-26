@@ -12,22 +12,22 @@ describe( 'sanitizeSwiperConfig', () => {
 	describe( 'prototype pollution', () => {
 		it( 'drops a top-level __proto__ key', () => {
 			const config = sanitizeSwiperConfig(
-				JSON.parse( '{ "__proto__": { "polluted": true } }' )
+				JSON.parse( '{ "__proto__": { "polluted": true } }' ),
 			);
 
 			expect( config ).not.toBeNull();
 			expect( config.polluted ).toBeUndefined();
 			expect( {}.polluted ).toBeUndefined();
 			expect(
-				Object.prototype.hasOwnProperty.call( config, '__proto__' )
+				Object.prototype.hasOwnProperty.call( config, '__proto__' ),
 			).toBe( false );
 		} );
 
 		it( 'drops a constructor.prototype payload', () => {
 			const config = sanitizeSwiperConfig(
 				JSON.parse(
-					'{ "constructor": { "prototype": { "polluted": true } } }'
-				)
+					'{ "constructor": { "prototype": { "polluted": true } } }',
+				),
 			);
 
 			expect( config ).not.toBeNull();
@@ -38,8 +38,8 @@ describe( 'sanitizeSwiperConfig', () => {
 		it( 'ignores a __proto__ nested in breakpoints', () => {
 			const config = sanitizeSwiperConfig(
 				JSON.parse(
-					'{ "breakpoints": { "__proto__": { "slidesPerView": 99 } } }'
-				)
+					'{ "breakpoints": { "__proto__": { "slidesPerView": 99 } } }',
+				),
 			);
 
 			expect( config.breakpoints[ 768 ].slidesPerView ).toBe( 1 );
@@ -88,31 +88,31 @@ describe( 'sanitizeSwiperConfig', () => {
 		it( 'clamps speed to its 100–2000 range', () => {
 			expect( sanitizeSwiperConfig( { speed: 5 } ).speed ).toBe( 100 );
 			expect( sanitizeSwiperConfig( { speed: 9999 } ).speed ).toBe(
-				2000
+				2000,
 			);
 		} );
 
 		it( 'clamps slidesPerView to its 1–6 range', () => {
 			expect(
-				sanitizeSwiperConfig( { slidesPerView: 0 } ).slidesPerView
+				sanitizeSwiperConfig( { slidesPerView: 0 } ).slidesPerView,
 			).toBe( 1 );
 			expect(
-				sanitizeSwiperConfig( { slidesPerView: 42 } ).slidesPerView
+				sanitizeSwiperConfig( { slidesPerView: 42 } ).slidesPerView,
 			).toBe( 6 );
 		} );
 
 		it( 'clamps spaceBetween to its 0–100 range', () => {
 			expect(
-				sanitizeSwiperConfig( { spaceBetween: -10 } ).spaceBetween
+				sanitizeSwiperConfig( { spaceBetween: -10 } ).spaceBetween,
 			).toBe( 0 );
 			expect(
-				sanitizeSwiperConfig( { spaceBetween: 500 } ).spaceBetween
+				sanitizeSwiperConfig( { spaceBetween: 500 } ).spaceBetween,
 			).toBe( 100 );
 		} );
 
 		it( 'falls back on a non-numeric value', () => {
 			expect(
-				sanitizeSwiperConfig( { speed: 'fast' } ).speed
+				sanitizeSwiperConfig( { speed: 'fast' } ).speed,
 			).toBe( 300 );
 		} );
 	} );
@@ -120,7 +120,7 @@ describe( 'sanitizeSwiperConfig', () => {
 	describe( 'effects', () => {
 		it( 'falls back to slide for an unknown effect', () => {
 			expect( sanitizeSwiperConfig( { effect: 'warp' } ).effect ).toBe(
-				'slide'
+				'slide',
 			);
 		} );
 
@@ -139,7 +139,7 @@ describe( 'sanitizeSwiperConfig', () => {
 				expect( config.slidesPerView ).toBe( 1 );
 				expect( config.breakpoints[ 768 ].slidesPerView ).toBe( 1 );
 				expect( config.breakpoints[ 1024 ].slidesPerView ).toBe( 1 );
-			}
+			},
 		);
 
 		it( 'honours slidesPerView for the slide effect', () => {
@@ -153,13 +153,13 @@ describe( 'sanitizeSwiperConfig', () => {
 
 		it( 'attaches the matching effect option object', () => {
 			expect(
-				sanitizeSwiperConfig( { effect: 'fade' } ).fadeEffect
+				sanitizeSwiperConfig( { effect: 'fade' } ).fadeEffect,
 			).toEqual( { crossFade: true } );
 			expect(
-				sanitizeSwiperConfig( { effect: 'flip' } ).flipEffect
+				sanitizeSwiperConfig( { effect: 'flip' } ).flipEffect,
 			).toEqual( { slideShadows: false } );
 			expect(
-				sanitizeSwiperConfig( { effect: 'creative' } ).creativeEffect
+				sanitizeSwiperConfig( { effect: 'creative' } ).creativeEffect,
 			).toBeDefined();
 		} );
 	} );
@@ -197,15 +197,15 @@ describe( 'sanitizeSwiperConfig', () => {
 			const base = { loop: true, watchSlidesProgress: true };
 
 			expect(
-				sanitizeSwiperConfig( base ).loopAdditionalSlides
+				sanitizeSwiperConfig( base ).loopAdditionalSlides,
 			).toBe( 1 );
 			expect(
 				sanitizeSwiperConfig( { ...base, loopAdditionalSlides: 9 } )
-					.loopAdditionalSlides
+					.loopAdditionalSlides,
 			).toBe( 3 );
 			expect(
 				sanitizeSwiperConfig( { ...base, loopAdditionalSlides: 0 } )
-					.loopAdditionalSlides
+					.loopAdditionalSlides,
 			).toBe( 0 );
 		} );
 	} );
@@ -218,24 +218,24 @@ describe( 'sanitizeSwiperConfig', () => {
 		it( 'clamps the delay to 500–10000', () => {
 			expect(
 				sanitizeSwiperConfig( { autoplay: { delay: 10 } } ).autoplay
-					.delay
+					.delay,
 			).toBe( 500 );
 			expect(
 				sanitizeSwiperConfig( { autoplay: { delay: 99999 } } ).autoplay
-					.delay
+					.delay,
 			).toBe( 10000 );
 		} );
 
 		it( 'defaults the delay to 5000', () => {
 			expect(
-				sanitizeSwiperConfig( { autoplay: {} } ).autoplay.delay
+				sanitizeSwiperConfig( { autoplay: {} } ).autoplay.delay,
 			).toBe( 5000 );
 		} );
 
 		it( 'defaults showPauseButton to true', () => {
 			expect(
 				sanitizeSwiperConfig( { autoplay: {} } ).autoplay
-					.showPauseButton
+					.showPauseButton,
 			).toBe( true );
 		} );
 
@@ -243,7 +243,7 @@ describe( 'sanitizeSwiperConfig', () => {
 			expect(
 				sanitizeSwiperConfig( {
 					autoplay: { showPauseButton: false },
-				} ).autoplay.showPauseButton
+				} ).autoplay.showPauseButton,
 			).toBe( false );
 		} );
 
@@ -251,7 +251,7 @@ describe( 'sanitizeSwiperConfig', () => {
 			expect(
 				sanitizeSwiperConfig( {
 					autoplay: { showPauseButton: 'nope' },
-				} ).autoplay.showPauseButton
+				} ).autoplay.showPauseButton,
 			).toBe( true );
 		} );
 	} );
@@ -263,13 +263,13 @@ describe( 'sanitizeSwiperConfig', () => {
 
 		it( 'honours an explicit false', () => {
 			expect(
-				sanitizeSwiperConfig( { allowTouchMove: false } ).allowTouchMove
+				sanitizeSwiperConfig( { allowTouchMove: false } ).allowTouchMove,
 			).toBe( false );
 		} );
 
 		it( 'coerces a non-boolean back to the default', () => {
 			expect(
-				sanitizeSwiperConfig( { allowTouchMove: 'nope' } ).allowTouchMove
+				sanitizeSwiperConfig( { allowTouchMove: 'nope' } ).allowTouchMove,
 			).toBe( true );
 		} );
 	} );
@@ -277,7 +277,7 @@ describe( 'sanitizeSwiperConfig', () => {
 	describe( 'paginationType', () => {
 		it( 'defaults to bullets when absent', () => {
 			expect( sanitizeSwiperConfig( {} ).paginationType ).toBe(
-				'bullets'
+				'bullets',
 			);
 		} );
 
@@ -286,15 +286,15 @@ describe( 'sanitizeSwiperConfig', () => {
 			( type ) => {
 				expect(
 					sanitizeSwiperConfig( { paginationType: type } )
-						.paginationType
+						.paginationType,
 				).toBe( type );
-			}
+			},
 		);
 
 		it( 'falls back to bullets for an unknown type', () => {
 			expect(
 				sanitizeSwiperConfig( { paginationType: 'spiral' } )
-					.paginationType
+					.paginationType,
 			).toBe( 'bullets' );
 		} );
 	} );
@@ -313,7 +313,7 @@ describe( 'sanitizeSwiperConfig', () => {
 			expect(
 				sanitizeSwiperConfig( { breakpoints: 'nope' } ).breakpoints[
 					768
-				]
+				],
 			).toEqual( {
 				slidesPerView: 1,
 				slidesPerGroup: 1,
@@ -355,13 +355,13 @@ describe( 'sanitizeSwiperConfig', () => {
 		it( 'clamps a below-range or non-numeric group to 1', () => {
 			expect(
 				sanitizeSwiperConfig( { slidesPerView: 4, slidesPerGroup: 0 } )
-					.slidesPerGroup
+					.slidesPerGroup,
 			).toBe( 1 );
 			expect(
 				sanitizeSwiperConfig( {
 					slidesPerView: 4,
 					slidesPerGroup: 'two',
-				} ).slidesPerGroup
+				} ).slidesPerGroup,
 			).toBe( 1 );
 		} );
 
@@ -379,7 +379,7 @@ describe( 'sanitizeSwiperConfig', () => {
 
 				expect( config.slidesPerGroup ).toBe( 1 );
 				expect( config.breakpoints[ 1024 ].slidesPerGroup ).toBe( 1 );
-			}
+			},
 		);
 	} );
 } );

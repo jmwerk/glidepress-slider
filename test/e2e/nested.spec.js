@@ -32,7 +32,7 @@ test.describe( 'nested sliders', () => {
 
 		// The inner slider really is inside the outer one's slide.
 		const nested = await inner.evaluate( ( node ) =>
-			Boolean( node.parentElement?.closest( '.glidepress-slider' ) )
+			Boolean( node.parentElement?.closest( '.glidepress-slider' ) ),
 		);
 		expect( nested ).toBe( true );
 
@@ -61,8 +61,8 @@ test.describe( 'nested sliders', () => {
 			.locator( ':scope > .swiper' )
 			.evaluate( ( node ) =>
 				node.swiper?.navigation?.nextEl?.closest(
-					'.glidepress-slider'
-				)?.getAttribute( 'aria-label' )
+					'.glidepress-slider',
+				)?.getAttribute( 'aria-label' ),
 			);
 		expect( outerNext ).toBe( 'Outer slider' );
 
@@ -70,8 +70,8 @@ test.describe( 'nested sliders', () => {
 			.locator( '.swiper' )
 			.evaluate( ( node ) =>
 				node.swiper?.navigation?.nextEl?.closest(
-					'.glidepress-slider'
-				)?.getAttribute( 'aria-label' )
+					'.glidepress-slider',
+				)?.getAttribute( 'aria-label' ),
 			);
 		expect( innerNext ).toBe( 'Inner slider' );
 	} );
@@ -141,12 +141,12 @@ test.describe( 'nested sliders', () => {
 			page.evaluate( () => {
 				const root = ( label ) =>
 					document.querySelector(
-						`.glidepress-slider[aria-label="${ label }"]`
+						`.glidepress-slider[aria-label="${ label }"]`,
 					);
 
 				return {
 					outer: root( 'Outer slider' ).querySelector(
-						':scope > .swiper'
+						':scope > .swiper',
 					).swiper.keyboard.enabled,
 					inner: root( 'Inner slider' ).querySelector( '.swiper' )
 						.swiper.keyboard.enabled,
@@ -235,19 +235,19 @@ test.describe( 'nested sliders', () => {
 		await page.setViewportSize( { width: 375, height: 800 } );
 		await expect
 			.poll( () =>
-				slides( inner ).evaluateAll( ( nodes ) => nodes.length )
+				slides( inner ).evaluateAll( ( nodes ) => nodes.length ),
 			)
 			.toBe( 2 );
 
 		const states = await page.evaluate( () => {
 			const root = ( label ) =>
 				document.querySelector(
-					`.glidepress-slider[aria-label="${ label }"]`
+					`.glidepress-slider[aria-label="${ label }"]`,
 				);
 
 			return {
 				outer: root( 'Outer rebuilding' ).querySelector(
-					':scope > .swiper'
+					':scope > .swiper',
 				).swiper.keyboard.enabled,
 				inner: root( 'Inner rebuilding' ).querySelector( '.swiper' )
 					.swiper.keyboard.enabled,
@@ -287,7 +287,7 @@ test.describe( 'nested sliders', () => {
 		const inner = slider( page, 'Inner slider' );
 
 		const bullets = inner.locator(
-			'.glidepress-slider__pagination .swiper-pagination-bullet'
+			'.glidepress-slider__pagination .swiper-pagination-bullet',
 		);
 
 		await expect( bullets ).toHaveCount( await slides( inner ).count() );
@@ -303,7 +303,7 @@ test.describe( 'nested sliders', () => {
 		await expect( slides( outer ) ).toHaveCount( 2 );
 
 		const bullets = outer.locator(
-			':scope > .glidepress-slider__pagination .swiper-pagination-bullet'
+			':scope > .glidepress-slider__pagination .swiper-pagination-bullet',
 		);
 		await expect( bullets ).toHaveCount( 2 );
 	} );

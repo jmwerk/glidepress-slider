@@ -62,7 +62,7 @@ test.describe( 'overflow / peek', () => {
 		const inert = await el.evaluate( ( node ) => {
 			const all = [
 				...node.querySelectorAll(
-					':scope > .swiper > .swiper-wrapper > .swiper-slide'
+					':scope > .swiper > .swiper-wrapper > .swiper-slide',
 				),
 			];
 
@@ -72,7 +72,7 @@ test.describe( 'overflow / peek', () => {
 					.length,
 				activeIsInert: all
 					.find( ( slide ) =>
-						slide.classList.contains( 'swiper-slide-active' )
+						slide.classList.contains( 'swiper-slide-active' ),
 					)
 					?.hasAttribute( 'inert' ),
 			};
@@ -134,12 +134,12 @@ test.describe( 'overflow / peek', () => {
 			const viewport = node.querySelector( ':scope > .swiper' );
 			const rect = viewport.getBoundingClientRect();
 			const padEnd = parseFloat(
-				getComputedStyle( viewport ).paddingInlineEnd
+				getComputedStyle( viewport ).paddingInlineEnd,
 			);
 
 			return [
 				...node.querySelectorAll(
-					':scope > .swiper > .swiper-wrapper > .swiper-slide'
+					':scope > .swiper > .swiper-wrapper > .swiper-slide',
 				),
 			].some( ( slide ) => {
 				const own = slide.getBoundingClientRect();
@@ -174,19 +174,19 @@ test.describe( 'overflow / peek', () => {
 
 			const all = [
 				...node.querySelectorAll(
-					':scope > .swiper > .swiper-wrapper > .swiper-slide'
+					':scope > .swiper > .swiper-wrapper > .swiper-slide',
 				),
 			].map( ( slide ) => slide.getBoundingClientRect() );
 
 			return {
 				// Something rendered in the leading padding band…
 				leading: all.some(
-					( r ) => r.left < rect.left + padLeft && r.right > rect.left
+					( r ) => r.left < rect.left + padLeft && r.right > rect.left,
 				),
 				// …and in the trailing one.
 				trailing: all.some(
 					( r ) =>
-						r.right > rect.right - padRight && r.left < rect.right
+						r.right > rect.right - padRight && r.left < rect.right,
 				),
 			};
 		} );
@@ -241,15 +241,15 @@ test.describe( 'gutter arrow placement', () => {
 
 		const viewport = await box( el.locator( ':scope > .swiper' ) );
 		const pagination = await box(
-			el.locator( '.glidepress-slider__pagination' )
+			el.locator( '.glidepress-slider__pagination' ),
 		);
 
 		// Within a couple of pixels of the slide area on both edges.
 		expect( Math.abs( pagination.x - viewport.x ) ).toBeLessThanOrEqual( 3 );
 		expect(
 			Math.abs(
-				pagination.x + pagination.width - ( viewport.x + viewport.width )
-			)
+				pagination.x + pagination.width - ( viewport.x + viewport.width ),
+			),
 		).toBeLessThanOrEqual( 3 );
 	} );
 
@@ -265,7 +265,7 @@ test.describe( 'gutter arrow placement', () => {
 
 		expect( prev.x + prev.width ).toBeLessThanOrEqual( viewport.x + 1 );
 		expect( next.x ).toBeGreaterThanOrEqual(
-			viewport.x + viewport.width - 1
+			viewport.x + viewport.width - 1,
 		);
 	} );
 
@@ -280,7 +280,7 @@ test.describe( 'gutter arrow placement', () => {
 		await el.scrollIntoViewIfNeeded();
 
 		const toggle = await box(
-			el.locator( '.glidepress-slider__autoplay-toggle' )
+			el.locator( '.glidepress-slider__autoplay-toggle' ),
 		);
 		const next = await box( el.locator( '.glidepress-slider__next' ) );
 
@@ -297,7 +297,7 @@ test.describe( 'gutter arrow placement', () => {
 		// at the same inset it keeps in every other mode.
 		const viewport = await box( el.locator( ':scope > .swiper' ) );
 		expect( toggle.x + toggle.width ).toBeLessThanOrEqual(
-			viewport.x + viewport.width + 1
+			viewport.x + viewport.width + 1,
 		);
 	} );
 } );
@@ -310,7 +310,7 @@ test.describe( 'equal height', () => {
 		await el.scrollIntoViewIfNeeded();
 
 		const heights = await slides( el ).evaluateAll( ( nodes ) =>
-			nodes.map( ( node ) => Math.round( node.getBoundingClientRect().height ) )
+			nodes.map( ( node ) => Math.round( node.getBoundingClientRect().height ) ),
 		);
 
 		expect( heights.length ).toBeGreaterThan( 1 );
@@ -328,13 +328,13 @@ test.describe( 'equal height', () => {
 
 		const overflow = await el.evaluate( ( node ) => {
 			const active = node.querySelector(
-				':scope > .swiper > .swiper-wrapper > .swiper-slide.swiper-slide-active'
+				':scope > .swiper > .swiper-wrapper > .swiper-slide.swiper-slide-active',
 			);
 			const children = [ ...active.children ];
 			const slideHeight = active.getBoundingClientRect().height;
 			const contentHeight = children.reduce(
 				( total, child ) => total + child.getBoundingClientRect().height,
-				0
+				0,
 			);
 
 			return { slideHeight, contentHeight };
@@ -342,7 +342,7 @@ test.describe( 'equal height', () => {
 
 		// Content must fit inside the slide, not stack to several times its height.
 		expect( overflow.contentHeight ).toBeLessThanOrEqual(
-			overflow.slideHeight + 2
+			overflow.slideHeight + 2,
 		);
 	} );
 } );

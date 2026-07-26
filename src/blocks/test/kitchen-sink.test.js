@@ -54,7 +54,7 @@ describe( 'kitchen sink page', () => {
 	it( 'renders one slider per documented fixture', () => {
 		const documented = FIXTURES.filter( ( fixture ) => fixture.heading );
 		const topLevelSliders = parsed.filter(
-			( block ) => block.name === 'glidepress/slider'
+			( block ) => block.name === 'glidepress/slider',
 		);
 
 		expect( topLevelSliders ).toHaveLength( documented.length );

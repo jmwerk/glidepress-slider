@@ -39,7 +39,7 @@ describe( 'pre-2.6.0 arrow placement', () => {
 	 */
 	function legacyMarkup() {
 		const markup = serialize(
-			buildSlider( fixture( 'arrows-overlay' ), slideBackground )
+			buildSlider( fixture( 'arrows-overlay' ), slideBackground ),
 		);
 
 		return markup.replace( ',"arrowPlacement":"overlay"', '' );
@@ -49,13 +49,13 @@ describe( 'pre-2.6.0 arrow placement', () => {
 		// Guards the premise of the tests below: if this ever matches, the
 		// deprecation is no longer being exercised and these tests are hollow.
 		const current = serialize(
-			buildSlider( fixture( 'defaults' ), slideBackground )
+			buildSlider( fixture( 'defaults' ), slideBackground ),
 		);
 
 		expect( legacyMarkup() ).not.toBe( current );
 		expect( legacyMarkup() ).not.toContain( 'arrowPlacement' );
 		expect( legacyMarkup() ).not.toContain(
-			'glidepress-slider--arrows-inset'
+			'glidepress-slider--arrows-inset',
 		);
 	} );
 
@@ -86,7 +86,7 @@ describe( 'pre-2.6.0 arrow placement', () => {
 
 		expect( parsed.innerBlocks ).toHaveLength( 3 );
 		expect(
-			parsed.innerBlocks.every( ( slide ) => slide.isValid )
+			parsed.innerBlocks.every( ( slide ) => slide.isValid ),
 		).toBe( true );
 		expect( console ).toHaveInformed();
 	} );
@@ -139,7 +139,7 @@ describe( '1.x legacy blocks', () => {
 				createBlock( 'jw/slide', {}, [
 					createBlock( 'core/paragraph', { content: 'Two' } ),
 				] ),
-			]
+			],
 		);
 
 		// `serialize` renders the *current* save, which for jw/slider already
@@ -190,7 +190,7 @@ describe( '1.x legacy blocks', () => {
 				createBlock( 'jw/slide', {}, [
 					createBlock( 'core/paragraph', { content: 'One' } ),
 				] ),
-			]
+			],
 		);
 
 		const [ converted ] = switchToBlockType( slider, 'glidepress/slider' );
@@ -201,7 +201,7 @@ describe( '1.x legacy blocks', () => {
 		expect( converted.innerBlocks ).toHaveLength( 1 );
 		expect( converted.innerBlocks[ 0 ].name ).toBe( 'glidepress/slide' );
 		expect( converted.innerBlocks[ 0 ].innerBlocks[ 0 ].name ).toBe(
-			'core/paragraph'
+			'core/paragraph',
 		);
 	} );
 
@@ -234,15 +234,15 @@ describe( 'gallery transforms', () => {
 					id: index + 1,
 					url: `https://example.com/${ index + 1 }.jpg`,
 					alt: `Image ${ index + 1 }`,
-				} )
-			)
+				} ),
+			),
 		);
 	}
 
 	it( 'turns each gallery image into its own slide', () => {
 		const [ slider ] = switchToBlockType(
 			gallery( 3 ),
-			'glidepress/slider'
+			'glidepress/slider',
 		);
 
 		expect( slider.name ).toBe( 'glidepress/slider' );
@@ -254,7 +254,7 @@ describe( 'gallery transforms', () => {
 			const image = slide.innerBlocks[ 0 ];
 			expect( image.name ).toBe( 'core/image' );
 			expect( image.attributes.url ).toBe(
-				`https://example.com/${ index + 1 }.jpg`
+				`https://example.com/${ index + 1 }.jpg`,
 			);
 			expect( image.attributes.alt ).toBe( `Image ${ index + 1 }` );
 		} );
@@ -263,7 +263,7 @@ describe( 'gallery transforms', () => {
 	it( 'defaults a gallery of three or more to 1 / 2 / 3 per view', () => {
 		const [ slider ] = switchToBlockType(
 			gallery( 4 ),
-			'glidepress/slider'
+			'glidepress/slider',
 		);
 
 		expect( slider.attributes.slidesPerViewMobile ).toBe( 1 );
@@ -274,7 +274,7 @@ describe( 'gallery transforms', () => {
 	it( 'keeps a small gallery at one slide per view', () => {
 		const [ slider ] = switchToBlockType(
 			gallery( 2 ),
-			'glidepress/slider'
+			'glidepress/slider',
 		);
 
 		expect( slider.attributes.slidesPerViewTablet ).toBe( 1 );
@@ -300,7 +300,7 @@ describe( 'gallery transforms', () => {
 		expect( converted.name ).toBe( 'core/gallery' );
 		expect( converted.innerBlocks ).toHaveLength( 1 );
 		expect( converted.innerBlocks[ 0 ].attributes.url ).toBe(
-			'https://example.com/1.jpg'
+			'https://example.com/1.jpg',
 		);
 	} );
 

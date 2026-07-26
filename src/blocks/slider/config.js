@@ -149,11 +149,11 @@ export function sanitizeSwiperConfig( raw ) {
 			disableOnInteraction: false,
 			pauseOnMouseEnter: toBool(
 				raw.autoplay?.pauseOnMouseEnter,
-				true
+				true,
 			),
 			showPauseButton: toBool(
 				raw.autoplay?.showPauseButton,
-				true
+				true,
 			),
 		};
 	}

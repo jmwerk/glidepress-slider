@@ -41,12 +41,12 @@ export function buildKitchenSinkBlocks() {
 			createBlock( 'core/heading', {
 				content: fixture.heading,
 				level: 2,
-			} )
+			} ),
 		);
 
 		if ( fixture.notes ) {
 			blocks.push(
-				createBlock( 'core/paragraph', { content: fixture.notes } )
+				createBlock( 'core/paragraph', { content: fixture.notes } ),
 			);
 		}
 

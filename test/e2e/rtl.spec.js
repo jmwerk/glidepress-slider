@@ -27,7 +27,7 @@ function wp( args ) {
 	return execFileSync(
 		'npx',
 		[ 'wp-env', 'run', 'cli', '--', 'wp', ...args ],
-		{ encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'pipe' ] }
+		{ encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'pipe' ] },
 	);
 }
 
@@ -157,7 +157,7 @@ test.describe( 'RTL locale', () => {
 
 		// Mirrored: previous is clear of the right edge, next clear of the left.
 		expect( prev.x ).toBeGreaterThanOrEqual(
-			viewport.x + viewport.width - 1
+			viewport.x + viewport.width - 1,
 		);
 		expect( next.x + next.width ).toBeLessThanOrEqual( viewport.x + 1 );
 	} );

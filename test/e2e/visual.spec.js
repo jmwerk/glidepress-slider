@@ -50,7 +50,7 @@ test.describe( 'visual layout', () => {
 		test( name, async ( { page }, testInfo ) => {
 			const baseline = join(
 				SNAPSHOT_DIR,
-				`${ name }-${ testInfo.project.name }-${ process.platform }.png`
+				`${ name }-${ testInfo.project.name }-${ process.platform }.png`,
 			);
 
 			// `updateSnapshots` defaults to 'missing', not to a falsy value, so
@@ -58,12 +58,12 @@ test.describe( 'visual layout', () => {
 			// regenerate" — `! testInfo.config.updateSnapshots` is false by
 			// default and would never skip anything.
 			const regenerating = [ 'all', 'changed' ].includes(
-				testInfo.config.updateSnapshots
+				testInfo.config.updateSnapshots,
 			);
 
 			test.skip(
 				! existsSync( baseline ) && ! regenerating,
-				`No ${ process.platform } baseline for "${ name }". Generate one with: npm run test:e2e -- --update-snapshots`
+				`No ${ process.platform } baseline for "${ name }". Generate one with: npm run test:e2e -- --update-snapshots`,
 			);
 
 			const el = slider( page, label );

@@ -7,7 +7,7 @@
 jest.mock(
 	'@wordpress/block-editor',
 	() => ( { InnerBlocks: { Content: () => null } } ),
-	{ virtual: true }
+	{ virtual: true },
 );
 
 import { mapLegacyAttributes } from '../migrate';
@@ -157,7 +157,7 @@ describe( 'mapLegacyAttributes', () => {
 
 	it( 'falls back to slide for an unknown 1.x effect', () => {
 		expect(
-			mapLegacyAttributes( { transitionEffect: 'zoom' } ).effect
+			mapLegacyAttributes( { transitionEffect: 'zoom' } ).effect,
 		).toBe( 'slide' );
 	} );
 } );

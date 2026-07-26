@@ -12,27 +12,27 @@ module.exports = {
 	entry: {
 		'blocks/slider/index': path.resolve(
 			__dirname,
-			'src/blocks/slider/index.js'
+			'src/blocks/slider/index.js',
 		),
 		'blocks/slider/view': path.resolve(
 			__dirname,
-			'src/blocks/slider/view.js'
+			'src/blocks/slider/view.js',
 		),
 		'blocks/slider/style-index': path.resolve(
 			__dirname,
-			'src/blocks/slider/style-index.scss'
+			'src/blocks/slider/style-index.scss',
 		),
 		'blocks/slide/index': path.resolve(
 			__dirname,
-			'src/blocks/slide/index.js'
+			'src/blocks/slide/index.js',
 		),
 		'blocks/slide/style-index': path.resolve(
 			__dirname,
-			'src/blocks/slide/style-index.scss'
+			'src/blocks/slide/style-index.scss',
 		),
 		'blocks/legacy/index': path.resolve(
 			__dirname,
-			'src/blocks/legacy/index.js'
+			'src/blocks/legacy/index.js',
 		),
 	},
 };

@@ -30,8 +30,8 @@ test.describe( 'initialisation', () => {
 
 		// Swiper marks its own container on init. One per block root — a second
 		// pass over an already-initialised slider would nest another.
-		const containers = await page.locator( '.swiper-initialized' ).count();
-		expect( containers ).toBe( total );
+		const containers = page.locator( '.swiper-initialized' );
+		await expect( containers ).toHaveCount( total );
 	} );
 
 	test( 'a re-scan does not initialise anything twice', async ( { page } ) => {
@@ -40,13 +40,13 @@ test.describe( 'initialisation', () => {
 
 		await page.evaluate( () => {
 			document.dispatchEvent(
-				new CustomEvent( 'glidepress-slider:refresh' )
+				new CustomEvent( 'glidepress-slider:refresh' ),
 			);
 		} );
 		await page.waitForTimeout( 300 );
 
-		expect( await page.locator( '.swiper-initialized' ).count() ).toBe(
-			before
+		await expect( page.locator( '.swiper-initialized' ) ).toHaveCount(
+			before,
 		);
 	} );
 
@@ -82,10 +82,10 @@ test.describe( 'arrows', () => {
 		const el = slider( page, 'No arrows' );
 
 		await expect( el.locator( '.glidepress-slider__next' ) ).toHaveCount(
-			0
+			0,
 		);
 		await expect( el.locator( '.glidepress-slider__prev' ) ).toHaveCount(
-			0
+			0,
 		);
 	} );
 } );
@@ -96,7 +96,7 @@ test.describe( 'pagination', () => {
 	} ) => {
 		const el = slider( page, 'Defaults' );
 		const bullets = el.locator(
-			'.glidepress-slider__pagination .swiper-pagination-bullet'
+			'.glidepress-slider__pagination .swiper-pagination-bullet',
 		);
 
 		await expect( bullets ).toHaveCount( await slides( el ).count() );
@@ -136,7 +136,7 @@ test.describe( 'pagination', () => {
 		const scale = () =>
 			fill.evaluate( ( node ) => {
 				const matrix = new DOMMatrixReadOnly(
-					getComputedStyle( node ).transform
+					getComputedStyle( node ).transform,
 				);
 
 				return matrix.a;
@@ -152,8 +152,8 @@ test.describe( 'pagination', () => {
 	test( 'is not rendered when switched off', async ( { page } ) => {
 		await expect(
 			slider( page, 'No pagination' ).locator(
-				'.glidepress-slider__pagination'
-			)
+				'.glidepress-slider__pagination',
+			),
 		).toHaveCount( 0 );
 	} );
 } );
@@ -230,9 +230,9 @@ test.describe( 'keyboard', () => {
 				// slider containing them; nested.spec.js covers that pairing.
 				.filter(
 					( node ) =>
-						! node.parentElement.closest( '.glidepress-slider' )
+						! node.parentElement.closest( '.glidepress-slider' ),
 				)
-				.map( ( node ) => node.getAttribute( 'aria-label' ) )
+				.map( ( node ) => node.getAttribute( 'aria-label' ) ),
 		);
 
 		const stuck = [];
@@ -249,7 +249,7 @@ test.describe( 'keyboard', () => {
 						// Autoplay would advance the slider on its own and make
 						// a dead keypress look like a working one.
 						! swiper.params.autoplay &&
-						swiper.slides.length > 1
+						swiper.slides.length > 1,
 				);
 			} );
 
@@ -281,7 +281,7 @@ test.describe( 'keyboard', () => {
 			// last slide, where it cannot advance and looks broken. Rewinding
 			// makes each slider's result depend only on its own press.
 			await el.evaluate( ( node ) =>
-				node.querySelector( ':scope > .swiper' ).swiper.slideTo( 0, 0 )
+				node.querySelector( ':scope > .swiper' ).swiper.slideTo( 0, 0 ),
 			);
 			await page.waitForTimeout( 100 );
 

@@ -68,7 +68,7 @@ describe.each( FIXTURES.map( ( fixture ) => [ fixture.name, fixture ] ) )(
 			// from block.json defaults, which are not serialized and so cannot
 			// drift here.
 			for ( const [ key, value ] of Object.entries(
-				fixture.attributes ?? {}
+				fixture.attributes ?? {},
 			) ) {
 				expect( parsed[ 0 ].attributes[ key ] ).toEqual( value );
 			}
@@ -76,7 +76,7 @@ describe.each( FIXTURES.map( ( fixture ) => [ fixture.name, fixture ] ) )(
 
 		it( 'round-trips its slide attributes', () => {
 			const slides = parsed[ 0 ].innerBlocks.filter(
-				( candidate ) => candidate.name === 'glidepress/slide'
+				( candidate ) => candidate.name === 'glidepress/slide',
 			);
 
 			expect( slides ).toHaveLength( fixture.slides.length );
@@ -88,9 +88,9 @@ describe.each( FIXTURES.map( ( fixture ) => [ fixture.name, fixture ] ) )(
 			const expected = fixture.slides.map( ( slide ) =>
 				Object.fromEntries(
 					SLIDE_ATTRIBUTES.filter(
-						( key ) => slide[ key ] !== undefined
-					).map( ( key ) => [ key, slide[ key ] ] )
-				)
+						( key ) => slide[ key ] !== undefined,
+					).map( ( key ) => [ key, slide[ key ] ] ),
+				),
 			);
 
 			const actual = slides.map( ( slide, index ) =>
@@ -98,8 +98,8 @@ describe.each( FIXTURES.map( ( fixture ) => [ fixture.name, fixture ] ) )(
 					Object.keys( expected[ index ] ).map( ( key ) => [
 						key,
 						slide.attributes[ key ],
-					] )
-				)
+					] ),
+				),
 			);
 
 			expect( actual ).toEqual( expected );
@@ -115,7 +115,7 @@ describe.each( FIXTURES.map( ( fixture ) => [ fixture.name, fixture ] ) )(
 		it( 'matches its saved markup', () => {
 			expect( markup ).toMatchSnapshot();
 		} );
-	}
+	},
 );
 
 describe( 'swiper config attribute', () => {
@@ -128,7 +128,7 @@ describe( 'swiper config attribute', () => {
 		const [ , json ] = markup.match( /data-swiper-config="([^"]*)"/ );
 
 		return JSON.parse(
-			json.replace( /&quot;/g, '"' ).replace( /&amp;/g, '&' )
+			json.replace( /&quot;/g, '"' ).replace( /&amp;/g, '&' ),
 		);
 	}
 
@@ -173,25 +173,25 @@ describe( 'swiper config attribute', () => {
 
 	it( 'emits paginationType for a non-default type', () => {
 		expect( configOf( fixture( 'pagination-fraction' ) ).paginationType ).toBe(
-			'fraction'
+			'fraction',
 		);
 	} );
 
 	it( 'omits allowTouchMove while dragging is on', () => {
 		expect(
-			configOf( fixture( 'defaults' ) ).allowTouchMove
+			configOf( fixture( 'defaults' ) ).allowTouchMove,
 		).toBeUndefined();
 	} );
 
 	it( 'emits allowTouchMove false once dragging is off', () => {
 		expect( configOf( fixture( 'interaction-off' ) ).allowTouchMove ).toBe(
-			false
+			false,
 		);
 	} );
 
 	it( 'pins every tier to one slide per view for a non-slide effect', () => {
 		const config = configOf(
-			fixture( 'effect-fade-with-multi-view-attributes' )
+			fixture( 'effect-fade-with-multi-view-attributes' ),
 		);
 
 		expect( config.slidesPerView ).toBe( 1 );
@@ -207,10 +207,10 @@ describe( 'swiper config attribute', () => {
 
 	it( 'adds a loop buffer only for overflow and loop together', () => {
 		expect(
-			configOf( fixture( 'overflow-peek' ) ).loopAdditionalSlides
+			configOf( fixture( 'overflow-peek' ) ).loopAdditionalSlides,
 		).toBeUndefined();
 		expect(
-			configOf( fixture( 'overflow-peek-loop' ) ).loopAdditionalSlides
+			configOf( fixture( 'overflow-peek-loop' ) ).loopAdditionalSlides,
 		).toBe( 1 );
 	} );
 
@@ -221,7 +221,7 @@ describe( 'swiper config attribute', () => {
 				disableOnInteraction: false,
 				pauseOnMouseEnter: true,
 				showPauseButton: true,
-			}
+			},
 		);
 	} );
 
@@ -244,7 +244,7 @@ describe( 'slider classes', () => {
 
 	it( 'emits the inset class for the current default', () => {
 		expect( rootClassesOf( 'defaults' ) ).toContain(
-			'glidepress-slider--arrows-inset'
+			'glidepress-slider--arrows-inset',
 		);
 	} );
 
@@ -264,7 +264,7 @@ describe( 'slider classes', () => {
 
 	it( 'emits no pagination-below class for the default overlay placement', () => {
 		expect( rootClassesOf( 'defaults' ) ).not.toContain(
-			'glidepress-slider--pagination-below'
+			'glidepress-slider--pagination-below',
 		);
 	} );
 } );
