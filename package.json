@@ -17,6 +17,8 @@
     "seed:kitchen-sink": "bash bin/seed-kitchen-sink.sh",
     "start": "wp-scripts start",
     "test": "wp-scripts test-unit-js",
+    "test:e2e": "playwright test",
+    "size": "node bin/check-size.mjs",
     "lint:js": "wp-scripts lint-js",
     "lint:css": "wp-scripts lint-style",
     "makepot": "wp i18n make-pot . languages/glidepress-slider.pot --exclude=node_modules,vendor,build,dist",
@@ -27,11 +29,37 @@
   "dependencies": {
     "swiper": "^12.2.0"
   },
+  "_sizeBudget": "Gzipped byte ceilings for the compiled assets, checked by `npm run size`. Paths are relative to build/. Seeded ~10% above the sizes at the time of writing. Raising one is a deliberate, reviewable edit — make it in the same change that grows the asset.",
+  "sizeBudget": {
+    "blocks/slider/view.js": 37500,
+    "blocks/slider/index.js": 8000,
+    "blocks/slider/style-index.css": 2650,
+    "blocks/slider/index.css": 730,
+    "blocks/slide/index.js": 2675,
+    "blocks/slide/style-index.css": 645,
+    "blocks/legacy/index.js": 4550
+  },
   "devDependencies": {
+    "@babel/register": "^8.0.1",
+    "@playwright/test": "^1.62.0",
+    "@wordpress/block-editor": "^16.0.0",
+    "@wordpress/block-library": "^10.2.0",
+    "@wordpress/blocks": "^15.24.0",
+    "@wordpress/components": "^37.0.0",
+    "@wordpress/core-data": "^7.51.0",
+    "@wordpress/data": "^10.51.0",
     "@wordpress/env": "^11.11.0",
+    "@wordpress/i18n": "^6.24.0",
     "@wordpress/scripts": "^30.0.0",
     "eslint-import-resolver-typescript": "^3.10.1",
+    "jsdom": "^29.1.1",
     "stylelint": "^17.14.1",
     "stylelint-config-recommended-scss": "^17.0.1"
+  },
+  "_overrides": "@wordpress/element: the WordPress packages each nest their own copy, and separate instances break identity checks across package boundaries (RawHTML stops being recognised, so core blocks serialize with a stray wrapper div). shell-quote and websocket-driver: two critical advisories reaching us through webpack-dev-server inside @wordpress/scripts. Both are leaf utilities, both have patched releases, and the dev server never ships — but pinning them keeps `npm audit` honest instead of trained to ignore a permanent failure.",
+  "overrides": {
+    "@wordpress/element": "^8.3.0",
+    "shell-quote": "^1.10.0",
+    "websocket-driver": "^0.7.5"
   }
 }

@@ -1,0 +1,52 @@
+version: 2
+
+updates:
+  # Swiper is the plugin's only runtime dependency and ships straight to
+  # visitors' browsers. 2.0.0 existed largely to carry a fix for a critical
+  # prototype-pollution advisory in it (GHSA-hmx5-qpq5-p643), which was noticed
+  # by hand — this is the automation that should have caught it.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # One PR a week for routine tooling bumps rather than a dozen. Security
+      # updates ignore grouping and arrive on their own, immediately.
+      dev-dependencies:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+      production-minor-patch:
+        dependency-type: production
+        update-types:
+          - minor
+          - patch
+    labels:
+      - dependencies
+    commit-message:
+      prefix: chore
+      prefix-development: chore
+      include: scope
+
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    commit-message:
+      prefix: ci
+      include: scope

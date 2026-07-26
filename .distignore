@@ -16,8 +16,10 @@ node_modules
 src
 bin
 dist
+coverage
 tools
 webpack.config.js
+jest.config.js
 package.json
 package-lock.json
 
@@ -27,3 +29,8 @@ phpcs.xml
 vendor
 
 readme.md
+
+playwright.config.js
+test
+test-results
+playwright-report
