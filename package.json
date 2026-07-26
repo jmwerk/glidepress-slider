@@ -27,7 +27,7 @@
     "packages-update": "wp-scripts packages-update"
   },
   "dependencies": {
-    "swiper": "^12.2.0"
+    "swiper": "^14.0.6"
   },
   "_sizeBudget": "Gzipped byte ceilings for the compiled assets, checked by `npm run size`. Paths are relative to build/. Seeded ~10% above the sizes at the time of writing. Raising one is a deliberate, reviewable edit — make it in the same change that grows the asset.",
   "sizeBudget": {
