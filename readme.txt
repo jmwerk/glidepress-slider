@@ -4,7 +4,7 @@ Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.5
 Tested up to: 7.0.2
 Requires PHP: 7.4
-Stable tag: 2.7.0
+Stable tag: 2.8.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -89,6 +89,34 @@ preference.
 The slides render as ordinary stacked content. Navigation requires JavaScript.
 
 == Changelog ==
+
+= 2.8.0 =
+* Added: five starter block patterns, grouped under a "GlidePress" category in
+  the inserter — a full-screen hero, a testimonial rotator, a logo strip, an
+  image showcase with peek, and a card carousel. Each is a worked example of a
+  configuration the settings panels support but do not suggest.
+* Added: the pattern markup is generated from the blocks' own save components
+  rather than written by hand, so a pattern cannot drift from what the blocks
+  actually save and start showing "this block contains unexpected content".
+* Fixed: arrow keys now move the slider the visitor is actually in. With focus
+  inside a nested slider, an arrow key moved the outer slider and the inner one
+  did not move at all. Both keyboards were live at once and Swiper listens on
+  the document, so the outer slider — registered first — won the keypress, which
+  moved the slide holding the inner slider out of the active position and made
+  Swiper's own nested guard bail out of the inner handler. The keys now belong
+  to exactly one slider at a time: entering an inner slider takes them from the
+  outer, and leaving hands them back, but only if that outer slider has keyboard
+  navigation switched on in the first place.
+* Changed: Composer is now documented as the supported way to install the plugin
+  and the supported way to move between versions. This file previously told
+  people to install it from the WordPress.org plugin directory, where it has
+  never been listed.
+* Changed: the plugin now ships "Update URI: false". WordPress therefore finds
+  no update source of its own for it, and the header tells WordPress.org not to
+  serve updates for this slug. That second half is the point: "glidepress-slider"
+  is an unregistered slug there, so without the header anyone who published a
+  plugin under that name would have it offered as an update to every site
+  running this one — and sites with auto-updates on would take it.
 
 = 2.7.0 =
 * Added: a "Change content position" control on the Slide block's toolbar — the
