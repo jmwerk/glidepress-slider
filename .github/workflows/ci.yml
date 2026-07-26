@@ -143,13 +143,9 @@ jobs:
           cache: npm
       - run: npm ci
 
-      # Runtime dependencies ship to visitors' browsers, so anything high or
-      # above there fails the build. 2.0.0 existed largely to carry a fix for a
-      # critical prototype-pollution advisory in Swiper, found by hand.
-      - name: Audit runtime dependencies
-        run: npm audit --omit=dev --audit-level=high
-
-      # Dev dependencies cannot reach a visitor, so only a critical advisory is
-      # worth stopping a pull request for. Anything lower is Dependabot's job.
-      - name: Audit all dependencies
-        run: npm audit --audit-level=critical
+      # Thresholds and the registry-outage distinction both live in the
+      # script: `npm audit` exits non-zero for an unreachable endpoint exactly
+      # as it does for a real advisory, and failing a build on the former is
+      # how a security check stops being believed.
+      - name: Audit dependencies
+        run: npm run audit
