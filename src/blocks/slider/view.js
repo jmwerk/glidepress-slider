@@ -23,7 +23,7 @@ import { normalizeLegacyConfig, sanitizeSwiperConfig, toEffect } from './config'
 import { DEVICE_QUERIES, HIDE_CLASSES, currentDevice } from './device';
 import { SELECTOR, isNestedSlider, ownElement } from './dom';
 import { applyLoopBuffer } from './loop';
-import { hasSlideInView, measurePeek } from './peek';
+import { hasSlideInView, measureBreakout, measurePeek } from './peek';
 
 const INITIALISED = 'glidepressSliderReady';
 
@@ -408,8 +408,27 @@ function initSlider( sliderEl ) {
 		applyVisibility();
 	}
 
+	// The peek gutters reach past the block to the screen edges, so the room out
+	// there has to be measured before Swiper sizes its slides to the viewport it
+	// widens. Not for a nested slider: it would break out into a parent slide
+	// that clips it, trading the peek it has for nothing.
+	const hasBreakoutPeek = isOverflow && ! isNested;
+	if ( hasBreakoutPeek ) {
+		applyPeekBreakout( sliderEl );
+	}
+
 	let swiper = create();
 	sliderEl.dataset[ INITIALISED ] = 'true';
+
+	if ( hasBreakoutPeek ) {
+		trackPeekBreakout( sliderEl, () => {
+			// New gutters mean a new content box, and Swiper sizes its slides
+			// from that.
+			if ( ! swiper.destroyed ) {
+				swiper.update();
+			}
+		} );
+	}
 
 	// The one listener both reduced-motion responses share: retune the manual
 	// transition speed on the live instance (and on `config`, so the next
@@ -680,6 +699,65 @@ function fillLeadingPeek( swiper ) {
 	// Crossing a breakpoint can rebuild the loop (a new slides-per-view needs a
 	// different wrap-around buffer), which leaves the leading slot blank again.
 	swiper.on( 'breakpoint', fill );
+}
+
+/**
+ * Run the peek gutters out to the screen edges.
+ *
+ * Writes the room measured on each side of the block into the two custom
+ * properties the `--overflow` rules widen the viewport by. Without them the
+ * rules fall back to 0 and the peek stays inside the block, so this only ever
+ * adds the breakout — a slider that never gets here still peeks.
+ *
+ * @param {HTMLElement} sliderEl
+ * @return {boolean} Whether the room changed.
+ */
+function applyPeekBreakout( sliderEl ) {
+	const rect = sliderEl.getBoundingClientRect();
+	const { start, end } = measureBreakout( {
+		left: rect.left,
+		right: rect.right,
+		// The page's own width, which — unlike `window.innerWidth` — leaves out
+		// the scrollbar.
+		pageWidth: document.documentElement.clientWidth,
+		rtl: window.getComputedStyle( sliderEl ).direction === 'rtl',
+	} );
+
+	const style = sliderEl.style;
+	const changed =
+		style.getPropertyValue( '--gp-peek-start' ) !== `${ start }px` ||
+		style.getPropertyValue( '--gp-peek-end' ) !== `${ end }px`;
+
+	style.setProperty( '--gp-peek-start', `${ start }px` );
+	style.setProperty( '--gp-peek-end', `${ end }px` );
+
+	return changed;
+}
+
+/**
+ * Keep the peek breakout in step with the page it was measured against.
+ *
+ * Watches the page rather than the window: the room outside the block also
+ * changes without a resize, when a scrollbar appears as a late image or embed
+ * grows the page. Left stale, the gutters would then hang past the screen edge
+ * by the width of that scrollbar and scroll the document sideways.
+ *
+ * @param {HTMLElement} sliderEl
+ * @param {() => void}  onChange Called after the room actually changed.
+ */
+function trackPeekBreakout( sliderEl, onChange ) {
+	const sync = () => {
+		if ( applyPeekBreakout( sliderEl ) ) {
+			onChange();
+		}
+	};
+
+	if ( typeof window.ResizeObserver === 'undefined' ) {
+		window.addEventListener( 'resize', sync );
+		return;
+	}
+
+	new window.ResizeObserver( sync ).observe( document.documentElement );
 }
 
 /**

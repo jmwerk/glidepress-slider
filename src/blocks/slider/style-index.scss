@@ -351,16 +351,59 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 	// Revealing them with `overflow: visible` instead does not peek: with
 	// nothing clipping the track, every following slide renders across the page
 	// and the document itself grows wider than the window.
+
+	// Those gutters run to the screen edges, not just to the edge of the content
+	// column: the viewport widens by the room outside the column on each side and
+	// negative margins pull it out into that room, while padding of the same
+	// amount holds the slides on the column. So the neighbours fill the whole
+	// screen either side of the slides, and the clip still lands at the screen
+	// edge rather than past it.
+	// view.js measures that room per side into --gp-peek-start/--gp-peek-end (see
+	// measureBreakout for why it is measured rather than written as `100vw`).
+	// Both default to 0, and that fallback is the old in-block peek: it is what a
+	// slider whose script has not run shows, and what a nested slider keeps, since
+	// breaking out would only take it into a parent slide that clips it.
 	&--overflow {
 		#{$viewport} {
+			// The gap between slides is subtracted from the peek, so a gutter
+			// much narrower than one shows no neighbour at all: --peek-size is
+			// the floor the measured room has to clear, and it keeps a sliver
+			// on a screen barely wider than the column.
+			--gp-peek-room-start: max(
+				var(--peek-size, clamp(24px, 10%, 96px)),
+				var(--gp-peek-start, 0px)
+			);
+			--gp-peek-room-end: max(
+				var(--peek-size, clamp(24px, 10%, 96px)),
+				var(--gp-peek-end, 0px)
+			);
+
 			// The padding has to come out of the declared width, not add to it;
 			// a content-box theme would otherwise push the viewport wider than
-			// the block and reintroduce the horizontal overflow.
+			// the width set here and hang it past the screen edge.
 			box-sizing: border-box;
-			// The gap between slides is subtracted from this, so a gutter much
-			// narrower than one shows no neighbour at all; the floor keeps a
-			// sliver on the narrowest screens.
-			padding-inline: var(--peek-size, clamp(24px, 10%, 96px));
+			width: calc(
+				100% + var(--gp-peek-start, 0px) + var(--gp-peek-end, 0px)
+			);
+			margin-inline: calc(-1 * var(--gp-peek-start, 0px))
+				calc(-1 * var(--gp-peek-end, 0px));
+			padding-inline: var(--gp-peek-room-start) var(--gp-peek-room-end);
+		}
+	}
+
+	// Gutter arrows reserve their column by pulling the viewport in from the
+	// block's edges (see the arrow placement section), which a peek breakout
+	// pushes the other way — and the breakout, being the later rule, wins. Fold
+	// the clearance into the padding instead: the viewport still reaches the
+	// screen edges and the slides still start one clearance inside the block, so
+	// each arrow keeps its column. It has peeked slides behind it there rather
+	// than empty gutter, which is what the mode asks for.
+	&--overflow#{&}--arrows-gutter {
+		#{$viewport} {
+			padding-inline: calc(
+					var(--gp-peek-room-start) + var(--gp-arrow-clearance)
+				)
+				calc(var(--gp-peek-room-end) + var(--gp-arrow-clearance));
 		}
 	}
 

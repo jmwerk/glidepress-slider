@@ -2,7 +2,7 @@
  * Unit tests for the overflow/peek measurement.
  */
 
-import { hasSlideInView, measurePeek } from '../peek';
+import { hasSlideInView, measureBreakout, measurePeek } from '../peek';
 
 /**
  * A slider showing whole slides of `size` with none of the fractional widths
@@ -130,6 +130,65 @@ describe( 'measurePeek', () => {
 
 		expect( measured[ 1 ].isInView ).toBe( false );
 		expect( measured[ 1 ].isLeftOfView ).toBe( false );
+	} );
+} );
+
+describe( 'measureBreakout', () => {
+	it( 'is the room either side of a block in the content column', () => {
+		// A 600px column centred on a 1000px page: 200px of screen to fill on
+		// each side.
+		expect(
+			measureBreakout( { left: 200, right: 800, pageWidth: 1000 } ),
+		).toEqual( { start: 200, end: 200 } );
+	} );
+
+	it( 'measures each side separately for an off-centre block', () => {
+		// A slider in a sidebar is not centred on the page, and the CSS-only
+		// `calc(50vw - 50%)` would take it for centred and hang it off one edge.
+		expect(
+			measureBreakout( { left: 700, right: 960, pageWidth: 1000 } ),
+		).toEqual( { start: 700, end: 40 } );
+	} );
+
+	it( 'finds no room outside a full-width block', () => {
+		expect(
+			measureBreakout( { left: 0, right: 1000, pageWidth: 1000 } ),
+		).toEqual( { start: 0, end: 0 } );
+	} );
+
+	it( 'never reports room a block already hangs into', () => {
+		// A theme can push a full-width block a fraction past the page edge; a
+		// negative breakout would pull the viewport back inside it.
+		expect(
+			measureBreakout( { left: -3, right: 1003, pageWidth: 1000 } ),
+		).toEqual( { start: 0, end: 0 } );
+	} );
+
+	it( 'rounds down, so a fraction never hangs past the screen edge', () => {
+		expect(
+			measureBreakout( { left: 199.6, right: 800.4, pageWidth: 1000 } ),
+		).toEqual( { start: 199, end: 199 } );
+	} );
+
+	it( 'swaps the sides in RTL', () => {
+		// The measurements are physical and the properties they feed logical.
+		expect(
+			measureBreakout( {
+				left: 100,
+				right: 900,
+				pageWidth: 1000,
+				rtl: true,
+			} ),
+		).toEqual( { start: 100, end: 100 } );
+
+		expect(
+			measureBreakout( {
+				left: 700,
+				right: 960,
+				pageWidth: 1000,
+				rtl: true,
+			} ),
+		).toEqual( { start: 40, end: 700 } );
 	} );
 } );
 

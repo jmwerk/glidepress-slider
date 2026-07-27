@@ -94,13 +94,16 @@ test.describe( 'overflow / peek', () => {
 		const peek = await el.evaluate( ( node ) => {
 			const viewport = node.querySelector( ':scope > .swiper' );
 			const style = getComputedStyle( viewport );
+			const padStart = parseFloat( style.paddingInlineStart );
+			const padEnd = parseFloat( style.paddingInlineEnd );
 
 			return {
 				overflowX: style.overflowX,
 				boxSizing: style.boxSizing,
-				padStart: parseFloat( style.paddingInlineStart ),
-				padEnd: parseFloat( style.paddingInlineEnd ),
-				viewportWidth: viewport.getBoundingClientRect().width,
+				padStart,
+				padEnd,
+				contentWidth:
+					viewport.getBoundingClientRect().width - padStart - padEnd,
 				rootWidth: node.getBoundingClientRect().width,
 			};
 		} );
@@ -112,15 +115,58 @@ test.describe( 'overflow / peek', () => {
 		expect( peek.overflowX ).toBe( 'hidden' );
 
 		// The padding has to come out of the declared width. A content-box theme
-		// would otherwise push the viewport wider than the block and bring the
-		// horizontal overflow straight back.
+		// would otherwise push the viewport wider than the width the breakout
+		// sets and hang it past the screen edge.
 		expect( peek.boxSizing ).toBe( 'border-box' );
-		expect( peek.viewportWidth ).toBeLessThanOrEqual( peek.rootWidth + 1 );
+
+		// The viewport is deliberately wider than the block (see the screen-edge
+		// test below), but only by its gutters: what is left over for the slides
+		// still sits on the content column.
+		expect( peek.contentWidth ).toBeLessThanOrEqual( peek.rootWidth + 1 );
 
 		// And there must actually be room to peek into.
 		expect( peek.padStart ).toBeGreaterThan( 0 );
 		expect( peek.padEnd ).toBeGreaterThan( 0 );
 	} );
+
+	for ( const viewport of VIEWPORTS ) {
+		test( `the gutters run to both screen edges at ${ viewport.name }`, async ( {
+			page,
+		} ) => {
+			// The point of the breakout: the peeked neighbours fill the screen
+			// either side of the slides rather than stopping at the edge of the
+			// content column. Measured at every width because the room outside
+			// the column is what varies, and it is measured per side at runtime.
+			await page.setViewportSize( viewport );
+			await gotoKitchenSink( page );
+
+			const el = slider( page, 'Peek' );
+			await el.scrollIntoViewIfNeeded();
+
+			const edges = await el.evaluate( ( node ) => {
+				const rect = node
+					.querySelector( ':scope > .swiper' )
+					.getBoundingClientRect();
+
+				return {
+					left: rect.left,
+					right: rect.right,
+					pageWidth: document.documentElement.clientWidth,
+					blockLeft: node.getBoundingClientRect().left,
+				};
+			} );
+
+			// A block already at the screen edge has nothing to break out into,
+			// so this only asserts a reach where there was room to reach.
+			expect( edges.blockLeft ).toBeGreaterThan( 0 );
+
+			// Flush with both edges, and — the 2.5.1 line — not past them.
+			expect( edges.left ).toBeGreaterThanOrEqual( -1 );
+			expect( edges.left ).toBeLessThanOrEqual( 1 );
+			expect( edges.right ).toBeGreaterThanOrEqual( edges.pageWidth - 1 );
+			expect( edges.right ).toBeLessThanOrEqual( edges.pageWidth + 1 );
+		} );
+	}
 
 	test( 'a neighbour is visible in the gutter', async ( { page } ) => {
 		await gotoKitchenSink( page );
