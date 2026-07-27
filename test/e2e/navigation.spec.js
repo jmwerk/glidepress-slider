@@ -9,6 +9,7 @@ const {
 	activeIndex,
 	activeSlideText,
 	gotoKitchenSink,
+	realIndex,
 	slider,
 	slides,
 } = require( './support/helpers' );
@@ -76,6 +77,45 @@ test.describe( 'arrows', () => {
 
 		await el.locator( '.glidepress-slider__prev' ).click();
 		await expect.poll( () => activeIndex( el ) ).toBe( 0 );
+	} );
+
+	test( 'step one slide at a time on the tightest looping peek', async ( {
+		page,
+	} ) => {
+		// Three slides is the fewest a peeking loop can carry, and the peek
+		// buffer has to give way at that count: with it, Swiper's wrap shift
+		// runs off the end of the run and "next" from the first slide landed on
+		// the third. Read by slide text rather than position, because loop mode
+		// reorders the live elements under both.
+		const el = slider( page, 'Peek loop tight' );
+		await el.scrollIntoViewIfNeeded();
+
+		expect( await activeSlideText( el ) ).toBe( 'Slide 1' );
+
+		/**
+		 * Click an arrow and wait for the slide it lands on.
+		 *
+		 * The active class lands before the transition ends, and Swiper drops a
+		 * move requested while a looping slider is still animating — so each
+		 * step also waits out the transition before the next click.
+		 *
+		 * @param {string} direction 'next' or 'prev'.
+		 * @param {string} expected  Heading of the slide it should land on.
+		 */
+		const step = async ( direction, expected ) => {
+			await el.locator( `.glidepress-slider__${ direction }` ).click();
+			await expect.poll( () => activeSlideText( el ) ).toBe( expected );
+			await page.waitForTimeout( 400 );
+		};
+
+		for ( const expected of [ 'Slide 2', 'Slide 3', 'Slide 1' ] ) {
+			await step( 'next', expected );
+		}
+
+		// And the same the other way round.
+		for ( const expected of [ 'Slide 3', 'Slide 2', 'Slide 1' ] ) {
+			await step( 'prev', expected );
+		}
 	} );
 
 	test( 'are not rendered when switched off', async ( { page } ) => {
@@ -285,11 +325,14 @@ test.describe( 'keyboard', () => {
 			);
 			await page.waitForTimeout( 100 );
 
-			const before = await activeIndex( el );
+			// Which slide is showing, not where it sits: a peeking loop re-seats
+			// the active slide into the same DOM slot after every move, so a
+			// position would report a slider that moved perfectly well as deaf.
+			const before = await realIndex( el );
 			await next.focus();
 			await page.keyboard.press( 'ArrowRight' );
 			await page.waitForTimeout( 400 );
-			const after = await activeIndex( el );
+			const after = await realIndex( el );
 
 			if ( after === before ) {
 				stuck.push( label );

@@ -35,6 +35,109 @@ async function box( locator ) {
 	return found;
 }
 
+/**
+ * Whether a slide is rendered in each of the peek gutters.
+ *
+ * The gutters are the viewport's own padding bands, so this asks whether any
+ * slide overlaps each band — not which slide, which loop mode keeps changing.
+ *
+ * `moving` comes back with it so a caller polling this cannot pass on a frame
+ * caught mid-transition, where a slide on its way through a band occupies it
+ * whether or not it comes to rest there.
+ *
+ * @param {import('@playwright/test').Locator} sliderEl
+ * @return {Promise<{leading: boolean, trailing: boolean, moving: boolean}>} One
+ *   flag per side, plus whether the slider was still moving.
+ */
+function occupiedGutters( sliderEl ) {
+	return sliderEl.evaluate( ( node ) => {
+		const viewport = node.querySelector( ':scope > .swiper' );
+		const rect = viewport.getBoundingClientRect();
+		const style = getComputedStyle( viewport );
+		const padLeft = parseFloat( style.paddingLeft );
+		const padRight = parseFloat( style.paddingRight );
+
+		const all = [
+			...node.querySelectorAll(
+				':scope > .swiper > .swiper-wrapper > .swiper-slide',
+			),
+		].map( ( slide ) => slide.getBoundingClientRect() );
+
+		return {
+			// Something rendered in the leading padding band…
+			leading: all.some(
+				( r ) => r.left < rect.left + padLeft && r.right > rect.left,
+			),
+			// …and in the trailing one.
+			trailing: all.some(
+				( r ) => r.right > rect.right - padRight && r.left < rect.right,
+			),
+			moving: Boolean( viewport.swiper?.animating ),
+		};
+	} );
+}
+
+/**
+ * Count the frames where the gutter a move is heading into holds no slide.
+ *
+ * Sampling has to start before the click, because what is being watched is the
+ * move itself: a slide that only arrives once the slider has come to rest reads
+ * as filled to any check made afterwards.
+ *
+ * @param {import('@playwright/test').Locator} sliderEl
+ * @param {string}                             direction 'next' or 'prev'.
+ * @return {Promise<number>} Frames with that gutter empty, over ~700ms.
+ */
+function blankFramesAhead( sliderEl, direction ) {
+	return sliderEl.evaluate(
+		( node, heading ) =>
+			new Promise( ( resolve ) => {
+				const viewport = node.querySelector( ':scope > .swiper' );
+				const started = performance.now();
+				let blank = 0;
+
+				const tick = () => {
+					const rect = viewport.getBoundingClientRect();
+					const style = getComputedStyle( viewport );
+					const padLeft = parseFloat( style.paddingLeft );
+					const padRight = parseFloat( style.paddingRight );
+					const all = [
+						...node.querySelectorAll(
+							':scope > .swiper > .swiper-wrapper > .swiper-slide',
+						),
+					].map( ( slide ) => slide.getBoundingClientRect() );
+
+					const filled =
+						heading === 'next'
+							? all.some(
+								( r ) =>
+									r.right > rect.right - padRight &&
+										r.left < rect.right,
+							)
+							: all.some(
+								( r ) =>
+									r.left < rect.left + padLeft &&
+										r.right > rect.left,
+							);
+
+					if ( ! filled ) {
+						blank += 1;
+					}
+
+					if ( performance.now() - started > 700 ) {
+						resolve( blank );
+						return;
+					}
+
+					requestAnimationFrame( tick );
+				};
+
+				requestAnimationFrame( tick );
+			} ),
+		direction,
+	);
+}
+
 test.describe( 'overflow / peek', () => {
 	for ( const viewport of VIEWPORTS ) {
 		test( `does not scroll the document sideways at ${ viewport.name }`, async ( {
@@ -211,35 +314,90 @@ test.describe( 'overflow / peek', () => {
 		// Swiper only wraps slides round in the direction of travel, so on load
 		// nothing sat before the first slide and the slider opened with one
 		// blank gutter. Both sides must hold a slide.
-		const gutters = await el.evaluate( ( node ) => {
-			const viewport = node.querySelector( ':scope > .swiper' );
-			const rect = viewport.getBoundingClientRect();
-			const style = getComputedStyle( viewport );
-			const padLeft = parseFloat( style.paddingLeft );
-			const padRight = parseFloat( style.paddingRight );
-
-			const all = [
-				...node.querySelectorAll(
-					':scope > .swiper > .swiper-wrapper > .swiper-slide',
-				),
-			].map( ( slide ) => slide.getBoundingClientRect() );
-
-			return {
-				// Something rendered in the leading padding band…
-				leading: all.some(
-					( r ) => r.left < rect.left + padLeft && r.right > rect.left,
-				),
-				// …and in the trailing one.
-				trailing: all.some(
-					( r ) =>
-						r.right > rect.right - padRight && r.left < rect.right,
-				),
-			};
-		} );
+		const gutters = await occupiedGutters( el );
 
 		expect( gutters.leading ).toBe( true );
 		expect( gutters.trailing ).toBe( true );
 	} );
+
+	/** Both gutters filled, with the slider at rest. */
+	const FILLED = { leading: true, trailing: true, moving: false };
+
+	test( 'a two-slide peek keeps its one peeked slide on the same side', async ( {
+		page,
+	} ) => {
+		await gotoKitchenSink( page );
+
+		const el = slider( page, 'Peek loop pair' );
+		await el.scrollIntoViewIfNeeded();
+
+		// Two slides leave one over, so one gutter is always empty. Which one
+		// has to stay put: Swiper's own wrap left the spare wherever the last
+		// move happened to put it, and the peeked slide hopped from side to
+		// side as the visitor went.
+		const resting = [ await occupiedGutters( el ) ];
+
+		for ( const direction of [ 'next', 'next', 'prev', 'next' ] ) {
+			await el.locator( `.glidepress-slider__${ direction }` ).click();
+			await page.waitForTimeout( 600 );
+			resting.push( await occupiedGutters( el ) );
+		}
+
+		// The peek exists at all…
+		expect( resting[ 0 ].trailing ).toBe( true );
+		// …and every stop looks like the first.
+		for ( const state of resting ) {
+			expect( state ).toEqual( resting[ 0 ] );
+		}
+	} );
+
+	for ( const label of [ 'Peek loop', 'Peek loop tight' ] ) {
+		for ( const direction of [ 'next', 'prev' ] ) {
+			test( `"${ label }" has the ${ direction } gutter filled before it moves there`, async ( {
+				page,
+			} ) => {
+				await gotoKitchenSink( page );
+
+				const el = slider( page, label );
+				await el.scrollIntoViewIfNeeded();
+
+				// Swiper wraps the run for a move on its way into it and sizes
+				// that against the viewport, which stops at the gutters — so the
+				// slide belonging in the gutter ahead was only wrapped in once
+				// the move had finished, and appeared out of nowhere with the
+				// slider already at rest. It has to be in the run for the whole
+				// move, not fetched at the end of it.
+				const watching = blankFramesAhead( el, direction );
+				await el.locator( `.glidepress-slider__${ direction }` ).click();
+
+				expect( await watching ).toBe( 0 );
+			} );
+		}
+	}
+
+	for ( const label of [ 'Peek loop', 'Peek loop tight' ] ) {
+		test( `"${ label }" keeps both gutters filled as it advances`, async ( {
+			page,
+		} ) => {
+			await gotoKitchenSink( page );
+
+			const el = slider( page, label );
+			await el.scrollIntoViewIfNeeded();
+
+			// Swiper wraps the run on its way *into* a move and measures only
+			// the viewport, so the gutter on the far side of the slide it is
+			// moving onto came up blank — for a slide count with no buffer to
+			// spare, permanently. Round the whole loop and back to the start.
+			const count = await slides( el ).count();
+
+			for ( let step = 0; step < count; step++ ) {
+				await el.locator( '.glidepress-slider__next' ).click();
+				await expect
+					.poll( () => occupiedGutters( el ) )
+					.toEqual( FILLED );
+			}
+		} );
+	}
 } );
 
 test.describe( 'alignment', () => {

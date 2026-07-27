@@ -143,11 +143,29 @@ async function expectNoHorizontalOverflow( page ) {
 	);
 }
 
+/**
+ * Which slide of the author's run is showing, counted from the saved order.
+ *
+ * The movement signal for a looping slider. `activeIndex` cannot serve: it reads
+ * a position in the current DOM order, and a peeking loop re-seats the active
+ * slide into the same slot after every move — the slider advances while its
+ * position does not budge.
+ *
+ * @param {import('@playwright/test').Locator} sliderEl
+ * @return {Promise<number>} Zero-based index into the slides as authored.
+ */
+function realIndex( sliderEl ) {
+	return sliderEl.evaluate(
+		( el ) => el.querySelector( ':scope > .swiper' )?.swiper?.realIndex ?? -1,
+	);
+}
+
 module.exports = {
 	KITCHEN_SINK,
 	READY,
 	activeIndex,
 	activeSlideText,
+	realIndex,
 	expectNoHorizontalOverflow,
 	gotoKitchenSink,
 	slider,

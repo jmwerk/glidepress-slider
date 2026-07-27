@@ -332,6 +332,25 @@ export const FIXTURES = [
 		slides: slides( 5 ),
 	},
 	{
+		// The fewest slides that still loop. The peek buffer has to give way
+		// here: with it, Swiper's wrap shift runs off the end of the run and
+		// "next" from the first slide lands on the third.
+		name: 'overflow-peek-loop-tight',
+		heading: 'Overflow peek with loop: three slides',
+		notes: 'The tightest slide count a peeking loop can carry.',
+		attributes: { ariaLabel: 'Peek loop tight', overflow: true, loop: true },
+		slides: slides( 3 ),
+	},
+	{
+		// One slide over a viewport's worth, so only one gutter can hold
+		// anything — and it has to be the same one after every move.
+		name: 'overflow-peek-loop-pair',
+		heading: 'Overflow peek with loop: two slides',
+		notes: 'Two slides: the peek can only ever fill the gutter ahead.',
+		attributes: { ariaLabel: 'Peek loop pair', overflow: true, loop: true },
+		slides: slides( 2 ),
+	},
+	{
 		name: 'equal-height',
 		heading: 'Equal height',
 		notes: 'Every slide stretches to the tallest; autoHeight is off in the saved config.',
