@@ -4,6 +4,15 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Screenshot baselines are platform-specific, and the ones the E2E job
+  # compares against are Linux — so this workflow is the only place they can be
+  # captured. Dispatch it with this on to regenerate them (see the E2E job).
+  workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: Regenerate the Linux screenshot baselines
+        type: boolean
+        default: false
 
 jobs:
   lint-js:
@@ -148,7 +157,28 @@ jobs:
       - name: Start WordPress
         run: npx wp-env start
 
-      - run: npm run test:e2e
+      # `inputs` is null on push and pull_request, so this is the normal path
+      # everywhere except a dispatch that asked for new baselines.
+      - name: Run the specs
+        if: ${{ ! inputs.update_snapshots }}
+        run: npm run test:e2e
+
+      # Rewrites the `-chromium-linux.png` baselines from this run and uploads
+      # them to be reviewed and committed by hand — nothing is pushed from CI,
+      # so a baseline can never quietly re-record itself around a real
+      # regression. Failures are swallowed because the point of the run is the
+      # PNGs, not the verdict.
+      - name: Regenerate the screenshot baselines
+        if: ${{ inputs.update_snapshots }}
+        run: npm run test:e2e -- --update-snapshots || true
+
+      - name: Upload regenerated baselines
+        if: ${{ inputs.update_snapshots }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-baselines
+          path: test/e2e/visual.spec.js-snapshots/
+          retention-days: 7
 
       # The locale switch in the RTL spec is global site state; leaving it set
       # would confuse anyone reading the logs of a failed run.
