@@ -304,6 +304,35 @@ of passing parsed JSON to Swiper directly.
 
 ## Changelog
 
+### 2.8.2
+
+**Fixed**
+
+- A looping slider with overflow / peek and three slides no longer skips one.
+  **Next** from the first slide landed on the third and the second could not be
+  reached at all. The extra looped slide this mode keeps to fill the peek
+  gutters was only ever weighed against whether Swiper could loop at all; three
+  slides at one per view passes that by exactly one, but the wrap moves the run
+  by up to twice that slide and re-seats the reading position by the same
+  amount, which at that count runs off the end of the run. The gutter slide is
+  now given up whenever the slides cannot carry the wrap as well.
+- The peek gutter behind the slide being moved onto no longer comes up blank.
+  Swiper wraps the run on its way into a move and measures that against the
+  viewport, which in this mode stops short of the gutters — so the slide that
+  belongs in the far gutter was never wrapped into place. Sliders with enough
+  slides to keep a gutter slide in reserve were unaffected; it showed on the
+  tight counts, where the gutter stayed empty from the first move onwards.
+- The slide arriving in a peek gutter now moves in with the rest of the slider
+  instead of appearing once everything has stopped. The wrap that brings it in
+  happens before the transition rather than after it, so it travels in from the
+  edge like every other slide.
+- A two-slide peeking loop keeps its peeked slide on one side. Two slides leave
+  a single slide over and only one gutter can hold it, and which one was left to
+  wherever the previous move happened to put it — so it hopped from one side of
+  the slider to the other as the visitor moved. It now stays on the side the
+  slider is heading, previewing what comes next. Two slides can still only fill
+  one gutter, and one slide neither: that is the slide count, not a setting.
+
 ### 2.8.1
 
 **Changed**
