@@ -4,7 +4,7 @@ Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.5
 Tested up to: 7.0.2
 Requires PHP: 7.4
-Stable tag: 2.8.0
+Stable tag: 2.8.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -89,6 +89,24 @@ preference.
 The slides render as ordinary stacked content. Navigation requires JavaScript.
 
 == Changelog ==
+
+= 2.8.1 =
+* Changed: overflow / peek mode fills the screen. The peeked neighbours used to
+  stop at the edge of the content column — a strip of slide in the block's own
+  gutters, then page background out to the window — and they now run all the way
+  to both screen edges. The slides themselves stay on the column, so nothing
+  about the reading position moves; only the gutters grow. A full-width slider
+  has no room outside its column to grow into and is unchanged, as is a slider
+  nested inside a slide, where breaking out would only reach a parent that clips
+  it.
+* Changed: that room is measured per side at runtime rather than written in CSS.
+  "100vw" counts the scrollbar gutter and "calc(50vw - 50%)" takes the block for
+  centred on the page, and either one hangs the gutters past the screen edge —
+  which is the sideways-scrolling document 2.5.1 fixed. It is re-measured when
+  the page resizes and when a scrollbar appears, so a late image cannot leave it
+  stale.
+* Changed: with arrows in Gutter placement each arrow keeps its own column, but
+  the peek now runs behind it rather than stopping beside an empty gutter.
 
 = 2.8.0 =
 * Added: five starter block patterns, grouped under a "GlidePress" category in
