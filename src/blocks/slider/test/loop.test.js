@@ -2,7 +2,12 @@
  * Unit tests for the overflow/peek loop buffer.
  */
 
-import { applyLoopBuffer, clampLoopBuffer } from '../loop';
+import {
+	applyLoopBuffer,
+	canFillBothGutters,
+	clampLoopBuffer,
+	peekLookahead,
+} from '../loop';
 
 describe( 'clampLoopBuffer', () => {
 	it( 'grants the full buffer when there is room', () => {
@@ -30,6 +35,54 @@ describe( 'clampLoopBuffer', () => {
 		).toBe( 0 );
 	} );
 
+	it( 'leaves room for the wrap to shift the run both ways', () => {
+		// Three slides at one per view clears Swiper's own minimum by exactly
+		// one slide, but its wrap shift is twice the buffered group — with a
+		// buffer of 1 the re-seat runs off the end and "next" from the first
+		// slide lands on the third.
+		expect(
+			clampLoopBuffer( {
+				requested: 1,
+				slideCount: 3,
+				slidesPerView: 1,
+				slidesPerGroup: 1,
+			} ),
+		).toBe( 0 );
+
+		// One more slide and the shift fits.
+		expect(
+			clampLoopBuffer( {
+				requested: 1,
+				slideCount: 4,
+				slidesPerView: 1,
+				slidesPerGroup: 1,
+			} ),
+		).toBe( 1 );
+	} );
+
+	it( 'buffers by whole groups', () => {
+		// Swiper rounds its wrap-around block up to a whole number of groups
+		// before adding the buffer, so a part-group buffer knocks the run off
+		// the group boundaries and the slider opens mid-group.
+		expect(
+			clampLoopBuffer( {
+				requested: 1,
+				slideCount: 8,
+				slidesPerView: 2,
+				slidesPerGroup: 2,
+			} ),
+		).toBe( 0 );
+
+		expect(
+			clampLoopBuffer( {
+				requested: 2,
+				slideCount: 8,
+				slidesPerView: 2,
+				slidesPerGroup: 2,
+			} ),
+		).toBe( 2 );
+	} );
+
 	it( 'never returns a negative buffer', () => {
 		expect(
 			clampLoopBuffer( {
@@ -53,6 +106,126 @@ describe( 'clampLoopBuffer', () => {
 	} );
 } );
 
+describe( 'canFillBothGutters', () => {
+	it( 'needs a slide over the viewport for each gutter', () => {
+		expect(
+			canFillBothGutters( { slideCount: 3, slidesPerView: 1 } ),
+		).toBe( true );
+		expect(
+			canFillBothGutters( { slideCount: 5, slidesPerView: 3 } ),
+		).toBe( true );
+	} );
+
+	it( 'reports a run with only one slide to spare', () => {
+		// Two slides at one per view: whichever gutter that spare goes in, the
+		// other stays empty.
+		expect(
+			canFillBothGutters( { slideCount: 2, slidesPerView: 1 } ),
+		).toBe( false );
+		expect(
+			canFillBothGutters( { slideCount: 3, slidesPerView: 2 } ),
+		).toBe( false );
+	} );
+
+	it( 'leaves auto-sized slides to their own devices', () => {
+		expect(
+			canFillBothGutters( { slideCount: 2, slidesPerView: 'auto' } ),
+		).toBe( true );
+	} );
+} );
+
+describe( 'peekLookahead', () => {
+	/**
+	 * The tightest peeking loop: three slides, one per view, no buffer.
+	 *
+	 * @param {Object} over What this case changes about it.
+	 * @return {Object} Arguments for one call.
+	 */
+	const tight = ( over ) => ( {
+		activeIndex: 1,
+		slideCount: 3,
+		slidesPerView: 1,
+		slidesPerGroup: 1,
+		buffer: 0,
+		...over,
+	} );
+
+	it( 'widens the trailing lookahead by the gutter slot', () => {
+		// Swiper counts slides per view to decide whether to wrap forward, and
+		// the gutter is one more slot than that number admits to.
+		expect( peekLookahead( tight( { direction: 'next' } ) ) ).toEqual( {
+			slidesPerView: 2,
+		} );
+	} );
+
+	it( 'widens the leading lookahead by the gutter slot', () => {
+		// The leading trigger reads the wrap-around block instead, which is
+		// where the buffer lives.
+		expect( peekLookahead( tight( { direction: 'prev' } ) ) ).toEqual( {
+			loopAdditionalSlides: 1,
+		} );
+	} );
+
+	it( 'leaves a fix with no direction alone', () => {
+		// One of those wraps both ways already.
+		expect( peekLookahead( tight( { direction: undefined } ) ) ).toBeNull();
+	} );
+
+	it( 'holds off forward when the active slide cannot give ground', () => {
+		// Wrapping forward seats the active slide further back, and it has
+		// nowhere to go from the front of the run.
+		expect(
+			peekLookahead( tight( { direction: 'next', activeIndex: 0 } ) ),
+		).toBeNull();
+	} );
+
+	it( 'holds off backward once the trailing branch would answer', () => {
+		// Both triggers read the widened block, and past this point it is the
+		// trailing one that fires — where the widening would overreach.
+		expect(
+			peekLookahead( tight( { direction: 'prev', activeIndex: 2 } ) ),
+		).toBeNull();
+	} );
+
+	it( 'holds off backward when the run cannot take the shift', () => {
+		// Two slides: wrapping one to the front leaves the active slide at the
+		// end of a run it has just been pushed out of.
+		expect(
+			peekLookahead(
+				tight( {
+					direction: 'prev',
+					activeIndex: 0,
+					slideCount: 2,
+				} ),
+			),
+		).toBeNull();
+	} );
+
+	it( 'leaves auto-sized slides alone', () => {
+		// Swiper measures that trigger off the live layout, not this number.
+		expect(
+			peekLookahead(
+				tight( { direction: 'next', slidesPerView: 'auto' } ),
+			),
+		).toBeNull();
+	} );
+
+	it( 'widens a slider that already carries a buffer', () => {
+		// Harmless where the buffer already covers the gutter: it changes when
+		// Swiper wraps, not how much it holds wrapped.
+		expect(
+			peekLookahead(
+				tight( {
+					direction: 'next',
+					activeIndex: 2,
+					slideCount: 5,
+					buffer: 1,
+				} ),
+			),
+		).toEqual( { slidesPerView: 2 } );
+	} );
+} );
+
 describe( 'applyLoopBuffer', () => {
 	/**
 	 * @return {Object} A peeking, looping config across the two breakpoints.
@@ -62,8 +235,8 @@ describe( 'applyLoopBuffer', () => {
 		slidesPerView: 1,
 		slidesPerGroup: 1,
 		breakpoints: {
-			768: { slidesPerView: 2, slidesPerGroup: 2 },
-			1024: { slidesPerView: 3, slidesPerGroup: 3 },
+			768: { slidesPerView: 2, slidesPerGroup: 1 },
+			1024: { slidesPerView: 3, slidesPerGroup: 1 },
 		},
 	} );
 
@@ -71,7 +244,7 @@ describe( 'applyLoopBuffer', () => {
 		// Mobile at one per view still has room for the full buffer where
 		// desktop at three per view does not — which is why this is per tier
 		// rather than one number for the slider.
-		const result = applyLoopBuffer( config(), 1, 5 );
+		const result = applyLoopBuffer( config(), 1, 4 );
 
 		expect( result.loopAdditionalSlides ).toBe( 1 );
 		expect( result.breakpoints[ 768 ].loopAdditionalSlides ).toBe( 1 );
@@ -108,10 +281,10 @@ describe( 'applyLoopBuffer', () => {
 		// recalculated before every rebuild rather than once at init.
 		const shared = config();
 
-		applyLoopBuffer( shared, 1, 6 );
+		applyLoopBuffer( shared, 1, 4 );
 		expect( shared.breakpoints[ 1024 ].loopAdditionalSlides ).toBe( 0 );
 
-		applyLoopBuffer( shared, 1, 8 );
+		applyLoopBuffer( shared, 1, 6 );
 		expect( shared.breakpoints[ 1024 ].loopAdditionalSlides ).toBe( 1 );
 	} );
 } );

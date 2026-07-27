@@ -22,7 +22,7 @@ import { createAutoplayState } from './autoplay-state';
 import { normalizeLegacyConfig, sanitizeSwiperConfig, toEffect } from './config';
 import { DEVICE_QUERIES, HIDE_CLASSES, currentDevice } from './device';
 import { SELECTOR, isNestedSlider, ownElement } from './dom';
-import { applyLoopBuffer } from './loop';
+import { applyLoopBuffer, canFillBothGutters, peekLookahead } from './loop';
 import { hasSlideInView, measureBreakout, measurePeek } from './peek';
 
 const INITIALISED = 'glidepressSliderReady';
@@ -312,14 +312,12 @@ function initSlider( sliderEl ) {
 	// can re-sync autoplay against the current instance.
 	let autoplaySync;
 
-	// Swiper refuses to loop when the slides cannot fill the viewport plus
-	// its looped buffer (slides < slidesPerView + slidesPerGroup +
-	// loopAdditionalSlides), so the peek buffer must give way when the slide
-	// count is tight — e.g. 4 slides at 3 per view. A blank peek slot on the
-	// wrap boundary is cosmetic; a dead loop is not. Clamped per breakpoint
-	// because each has its own slidesPerView: mobile at 1 per view usually
-	// still has room for the full buffer. Runs before every (re)build rather
-	// than once, because responsive visibility can change the slide count.
+	// The peek buffer costs slides the loop needs to wrap with, so it has to
+	// give way when the slide count is tight — see loop.js for the bounds.
+	// Clamped per breakpoint because each has its own slidesPerView: mobile at
+	// 1 per view usually still has room for the full buffer. Runs before every
+	// (re)build rather than once, because responsive visibility can change the
+	// slide count.
 	const requestedLoopBuffer = userConfig.loopAdditionalSlides;
 	const clampLoopBuffer = () => {
 		// Direct children only — a nested slider's slides are not this
@@ -341,7 +339,8 @@ function initSlider( sliderEl ) {
 		}
 
 		if ( isOverflow ) {
-			fillLeadingPeek( swiper );
+			widenPeekLookahead( swiper );
+			fillPeekGutters( swiper );
 			observeOverflowHeight( swiper );
 		}
 
@@ -663,7 +662,56 @@ function setupAutoplayControl(
 }
 
 /**
- * Fill the peek slot ahead of the first slide in overflow + loop mode.
+ * Have Swiper wrap the run for a move before making it, not after.
+ *
+ * Swiper sizes its wrap-ahead against the viewport, which in this mode stops at
+ * the gutters — so the slide that belongs in the gutter the slider is heading
+ * towards is only wrapped into place once the move has finished, and appears
+ * from nowhere the moment everything comes to rest. Wrapping a slot earlier puts
+ * it in the run before the transition starts, and it glides in.
+ *
+ * `loopFix` is where this has to happen, because it is the one thing every mover
+ * calls first — arrows, keyboard, pagination, a drag crossing its threshold and
+ * autoplay all funnel through it — and the decision is made inside it, from the
+ * options, with no hook to answer. So the call is wrapped and the options stood
+ * in for its duration. {@link peekLookahead} holds the reasoning and the guards.
+ *
+ * @param {import('swiper').Swiper} swiper
+ */
+function widenPeekLookahead( swiper ) {
+	const loopFix = swiper.loopFix.bind( swiper );
+
+	swiper.loopFix = ( options = {} ) => {
+		const { params } = swiper;
+		const stand = peekLookahead( {
+			direction: options.direction,
+			activeIndex: swiper.activeIndex,
+			slideCount: swiper.slides.length,
+			slidesPerView: params.slidesPerView,
+			slidesPerGroup: params.slidesPerGroup,
+			buffer: params.loopAdditionalSlides ?? 0,
+		} );
+
+		if ( ! stand ) {
+			return loopFix( options );
+		}
+
+		const own = {};
+		for ( const [ key, value ] of Object.entries( stand ) ) {
+			own[ key ] = params[ key ];
+			params[ key ] = value;
+		}
+
+		try {
+			return loopFix( options );
+		} finally {
+			Object.assign( params, own );
+		}
+	};
+}
+
+/**
+ * Keep a slide in both peek gutters in overflow + loop mode.
  *
  * A looping Swiper only wraps slides round in the direction of travel, and it
  * builds its loop facing 'next', so on load nothing sits in the slot before the
@@ -671,11 +719,39 @@ function setupAutoplayControl(
  * `loopFix` wraps slides into both slots at once; it re-seats the active slide
  * without running callbacks, so the visitor sees only the filled gutter.
  *
+ * The same call has to run again after every move. Swiper re-balances the run
+ * on its way *into* a slide change, measured from where the slider still is, and
+ * its measure counts only the viewport — the peek gutters hang outside it. So it
+ * leaves the run unwrapped for a slide it is about to move onto, and the gutter
+ * on the far side of that slide comes up blank until the next move. Filling on
+ * arrival closes that gap; where the buffer already covers it, the fix finds
+ * nothing to do and costs nothing.
+ *
+ * Picking the moment is the fiddly part, and what it waits for is a frame, not a
+ * delay. `transitionEnd` is the only transition event that reliably fires here —
+ * Swiper suppresses `slideChangeTransitionEnd` when the active index was
+ * recomputed mid-move, which is routine in this mode. But where the slides
+ * differ in height, auto-height animates the container, and Swiper's resize
+ * observer answers every frame of that by re-seating the slider through
+ * `slideToLoop`, which resolves the slide it wants to a DOM index and then defers
+ * the move by one animation frame. Reordering the run inside that gap leaves the
+ * deferred move pointing at the wrong element, and the slider jumps a slide. So
+ * the fill sits out the frame each signal queues, and a further signal re-arms
+ * it.
+ *
  * @param {import('swiper').Swiper} swiper
  */
-function fillLeadingPeek( swiper ) {
+function fillPeekGutters( swiper ) {
+	let frame;
+
 	const fill = () => {
 		if ( swiper.destroyed || ! swiper.params.loop ) {
+			return;
+		}
+
+		// Still moving, or moving under a finger: reordering the run now would
+		// pull the slides out from under it. The end of either re-arms this.
+		if ( swiper.animating || swiper.touchEventsData?.isTouched ) {
 			return;
 		}
 
@@ -689,16 +765,53 @@ function fillLeadingPeek( swiper ) {
 			),
 		);
 
-		if ( ! hasBlanks ) {
-			swiper.loopFix();
+		if ( hasBlanks ) {
+			return;
 		}
+
+		// A direction-less fix wraps slides into both gutters. Where there is
+		// only one slide to spare it can only feed one of them, and left to
+		// choose it feeds whichever side the last move left it on — so the
+		// peeked slide hops from gutter to gutter as the visitor goes. Asking
+		// forward instead keeps it on the side the slider is heading, where it
+		// reads as a preview of what is coming rather than a slide that cannot
+		// settle.
+		swiper.loopFix(
+			canFillBothGutters( {
+				slideCount: swiper.slides.length,
+				slidesPerView: swiper.params.slidesPerView,
+			} )
+				? {}
+				: { direction: 'next' },
+		);
+	};
+
+	/**
+	 * Fill a frame after the last thing that moved the slider.
+	 *
+	 * Two deep, because the work to sit out is queued from a resize observer,
+	 * which the browser runs after that frame's callbacks: one frame to let the
+	 * signal that woke this queue its own, a second for that to land. Anything
+	 * arriving meanwhile — including the re-seat `loopFix` does itself, which
+	 * reports as another transition — starts the wait again.
+	 */
+	const schedule = () => {
+		window.cancelAnimationFrame( frame );
+		frame = window.requestAnimationFrame( () => {
+			frame = window.requestAnimationFrame( fill );
+		} );
 	};
 
 	fill();
 
+	swiper.on( 'transitionEnd', schedule );
+	swiper.on( 'resize', schedule );
+
 	// Crossing a breakpoint can rebuild the loop (a new slides-per-view needs a
 	// different wrap-around buffer), which leaves the leading slot blank again.
-	swiper.on( 'breakpoint', fill );
+	swiper.on( 'breakpoint', schedule );
+
+	swiper.on( 'destroy', () => window.cancelAnimationFrame( frame ) );
 }
 
 /**
@@ -861,6 +974,9 @@ function observeOverflowHeight( swiper ) {
 	swiper.on( 'slideChange', sync );
 	swiper.on( 'resize', sync );
 	swiper.on( 'update', sync );
+	// Wrapping the run moves slides between the gutters and the reading
+	// position without a slide change, so the dimming has to follow it.
+	swiper.on( 'loopFix', sync );
 
 	if ( typeof window.ResizeObserver === 'undefined' ) {
 		return;

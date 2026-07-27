@@ -6,11 +6,24 @@
  * it keeps no wrap-around slide in those slots and the boundary slides show a
  * blank gutter. One extra looped slide per side fills both peeks.
  *
- * Swiper refuses to loop at all when the slides cannot fill the viewport plus
- * that buffer (`slides < slidesPerView + slidesPerGroup + loopAdditionalSlides`),
- * so the buffer has to give way when the slide count is tight — four slides at
- * three per view, say. A blank peek slot on the wrap boundary is cosmetic; a
- * dead loop is not.
+ * A buffer the slide count cannot carry does not degrade gracefully — it breaks
+ * the loop, so the buffer has to give way when slides are tight. A blank peek
+ * slot on the wrap boundary is cosmetic; a loop that skips slides is not.
+ *
+ * Three separate limits bound it, all of them Swiper's:
+ *
+ * 1. It refuses to loop at all below `slidesPerView + slidesPerGroup +
+ *    loopAdditionalSlides` slides — four slides at three per view, say.
+ * 2. Wrapping moves whole slides from one end of the run to the other and
+ *    re-seats the active slide by the same shift. The shift is up to twice the
+ *    buffered group (`loopFix` measures the appended run against
+ *    `cols - loopedSlides * 2`), so a run shorter than that re-seats past its
+ *    own end: three slides at one per view with a buffer of one lands the
+ *    visitor on the third slide when they ask for the second.
+ * 3. Swiper rounds its wrap-around block up to a whole number of groups
+ *    *before* adding the buffer, so a buffer that is not itself a whole number
+ *    of groups shifts the run off the group boundaries — the slider then opens
+ *    mid-group rather than on the first slide.
  */
 
 /**
@@ -29,10 +42,113 @@ export function clampLoopBuffer( {
 	slidesPerView,
 	slidesPerGroup,
 } ) {
-	return Math.max(
-		0,
-		Math.min( requested, slideCount - slidesPerView - slidesPerGroup ),
+	const room = Math.min(
+		// (1) Enough slides left to fill the viewport and still wrap.
+		slideCount - slidesPerView - slidesPerGroup,
+		// (2) Enough for the wrap to shift the run both ways, which costs the
+		// buffered group twice over.
+		Math.floor( slideCount / 2 ) - slidesPerGroup,
 	);
+
+	const granted = Math.max( 0, Math.min( requested, room ) );
+
+	// Whole groups only, per (3) above. Rounded down rather than up: the buffer
+	// is a nicety and never worth spending slides the run cannot spare.
+	return granted - ( granted % slidesPerGroup );
+}
+
+/**
+ * Whether the run has a slide to spare for each gutter.
+ *
+ * Two slides leave exactly one over, so only one gutter can hold anything —
+ * and which one is not Swiper's to choose casually: left to its own wrap, the
+ * spare lands wherever the last move happened to leave it, and the visitor
+ * watches the peeked slide hop from one side to the other as they go. A run
+ * this short wants its spare pinned to one side instead.
+ *
+ * @param {Object} options
+ * @param {number} options.slideCount    Slides in the run.
+ * @param {number} options.slidesPerView How many the viewport itself holds.
+ * @return {boolean} True when both gutters can be fed at once.
+ */
+export function canFillBothGutters( { slideCount, slidesPerView } ) {
+	// 'auto' sizes slides from their content; assume the run is long enough
+	// rather than pin a slider that may have plenty to spare.
+	if ( ! Number.isFinite( slidesPerView ) ) {
+		return true;
+	}
+
+	return slideCount >= Math.ceil( slidesPerView ) + 2;
+}
+
+/**
+ * The options that make Swiper wrap the run one slot early, for one `loopFix`.
+ *
+ * Swiper decides whether to wrap on its way *into* a move, and measures against
+ * the viewport alone — the peek gutters hang outside it. So the slide that
+ * belongs in the gutter the slider is heading towards is not moved into place
+ * until after the move has finished, where it has nowhere to come from and
+ * simply appears. Widening the lookahead by that one gutter slot puts the wrap
+ * in front of the transition instead, and the slide glides in with the run.
+ *
+ * Where the buffer covers this already there is nothing to widen — but a run too
+ * short to carry a buffer (see the clamp above) still has room for this, because
+ * it changes when Swiper wraps rather than how much it holds wrapped.
+ *
+ * The two directions take different levers, because Swiper derives the two
+ * triggers from different options: the trailing one counts slides per view, the
+ * leading one the wrap-around block. Neither is safe to widen unconditionally —
+ * `loopFix` re-seats the active slide by however far it wrapped, and a run too
+ * short for that re-seats past its own end — so each carries the guard that
+ * keeps the re-seat inside the run.
+ *
+ * @param {Object} options
+ * @param {string} [options.direction]    'next' or 'prev'; a fix with no
+ *                                        direction wraps both ways already.
+ * @param {number} options.activeIndex    Where the active slide sits in the run.
+ * @param {number} options.slideCount     Slides in the run.
+ * @param {number} options.slidesPerView  The current slides per view.
+ * @param {number} options.slidesPerGroup The current step size.
+ * @param {number} options.buffer         The current `loopAdditionalSlides`.
+ * @return {Object|null} Swiper options to stand in for one call, or null to
+ *   leave the call alone.
+ */
+export function peekLookahead( {
+	direction,
+	activeIndex,
+	slideCount,
+	slidesPerView,
+	slidesPerGroup,
+	buffer,
+} ) {
+	// 'auto' sizes slides from their content, and Swiper measures the trigger
+	// off the live layout rather than this number; there is nothing to add to.
+	if ( ! Number.isFinite( slidesPerView ) ) {
+		return null;
+	}
+
+	if ( direction === 'next' ) {
+		// Wrapping forward moves slides off the front and seats the active
+		// slide that much further back; it cannot go back further than it is.
+		return activeIndex >= slidesPerGroup
+			? { slidesPerView: slidesPerView + 1 }
+			: null;
+	}
+
+	if ( direction === 'prev' ) {
+		const wrapBlock = slidesPerGroup + buffer + 1;
+		const prepended = Math.max( wrapBlock - activeIndex, slidesPerGroup );
+
+		// Only where the leading branch is the one that answers — the trailing
+		// branch reads the same widened block, and there it would overreach —
+		// and where the run is long enough to hold the active slide once the
+		// wrap has pushed it along.
+		return activeIndex < wrapBlock && activeIndex + prepended < slideCount
+			? { loopAdditionalSlides: buffer + 1 }
+			: null;
+	}
+
+	return null;
 }
 
 /**
