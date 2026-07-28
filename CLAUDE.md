@@ -54,12 +54,22 @@ read it; adding an option means adding it here first.
 
 ### Runtime helpers (`src/blocks/slider/`)
 
-`view.js` is the frontend runtime; the tricky parts are factored into pure, unit-tested modules —
-`loop.js` (loop-buffer clamping so peek gutters stay fed), `peek.js` (gutter/breakout
-measurement), `autoplay-state.js` (pause/resume state machine over reduced-motion, hover and
-explicit pause), `device.js` (mobile/tablet/desktop tiers and their media queries), `dom.js`
-(scoping, so a nested slider never grabs its parent's elements). Prefer extending these over
-growing `view.js`.
+`view.js` is the frontend runtime, and deliberately only that: it decides whether to initialise,
+repairs 1.x markup, builds the Swiper options and owns the teardown list. Everything tricky is
+factored out and unit-tested. Prefer extending these over growing `view.js`.
+
+The decisions, as pure functions over numbers — `loop.js` (loop-buffer clamping so peek gutters
+stay fed), `peek.js` (gutter/breakout measurement), `autoplay-state.js` (pause/resume state machine
+over reduced-motion, hover and explicit pause), `device.js` (mobile/tablet/desktop tiers and their
+media queries), `dom.js` (scoping, so a nested slider never grabs its parent's elements).
+
+The wiring that feeds those Swiper's numbers and writes the answers back — `overflow-runtime.js`
+(the whole overflow/peek presentation: the breakout properties and the observer keeping them in
+step with the page, the dimming of peeked slides, the early loop wrap) and `autoplay-control.js`
+(the pause button, and the hover/click/reduced-motion listeners feeding `autoplay-state.js`).
+Neither is pure, but both take a Swiper instance rather than reaching for one, so a plain object
+carrying the handful of layout numbers they read tests them in jsdom — which lays nothing out and
+could not otherwise produce a peek at all.
 
 Sliders are torn down as well as built: themes swap content in and out via the
 `glidepress-slider:refresh` / `:destroy` events. Anything registered outside the block —
