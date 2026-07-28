@@ -4,7 +4,7 @@ Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.5
 Tested up to: 7.0.2
 Requires PHP: 7.4
-Stable tag: 2.8.2
+Stable tag: 2.9.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,9 +86,53 @@ preference.
 
 = Does the slider work without JavaScript? =
 
-The slides render as ordinary stacked content. Navigation requires JavaScript.
+Every slide stays reachable. With scripting switched off the slider becomes an
+ordinary horizontal scroller that snaps to one slide at a time, using the
+browser's own scrolling, so the content is all still there and still navigable.
+The arrows and pagination are hidden, since both drive a slider that was never
+built; autoplay, effects and the other scripted behaviour do not apply.
 
 == Changelog ==
+
+= 2.9.0 =
+* Added: a glidepress-slider:destroy event takes sliders down, so a theme that
+  swaps content out can release what it is removing. Its target scopes the
+  sweep: one slider, everything inside a container, or all of them when it is
+  fired on the document. glidepress-slider:refresh — which already built sliders
+  that had arrived — now also releases any that have since left the page, so a
+  theme already firing it after AJAX pagination needs no second call.
+* Fixed: every slide stays reachable when the view script never runs. The saved
+  markup is a flex row of full-width slides inside a clipped viewport, so until
+  the script arrives the slides after the first sit past the clip with nothing
+  able to scroll to them. That is the right holding state while the script is on
+  its way and a silent loss of content if it never comes — scripting switched
+  off, a blocked request, a rejected CSP. With scripting off the viewport now
+  becomes a scroll-snap container instead, handing every slide back one swipe at
+  a time through the browser's own scrolling. Peeked sliders keep their gutters,
+  and the arrows and pagination are dropped rather than left driving a slider
+  that was never built. 1.x markup gets the same treatment, where the failure
+  was louder: nothing clipped the track at all, so the slides ran off the side
+  of the page.
+* Fixed: a slider taken off the page is now released with it. The reduced-motion
+  listener, the breakpoint rebuild listeners and the observer watching the page
+  for the peek breakout all outlived their slider, each holding the removed
+  markup and a dead Swiper instance. Harmless once, but a paginated archive that
+  re-scans after every page left one set behind each time. Teardown also gives
+  back what the slider borrowed: the inline styles Swiper strips from every
+  slide — where padding and background are saved — and any slide the current
+  breakpoint had taken out of the page, so the same markup builds again cleanly.
+* Fixed: pagination bullets are announced. A bullet is an empty button, so its
+  name has to come from an attribute and nothing was setting one: every bullet
+  reached a screen reader as an unnamed button, on every slider using bullets
+  rather than only those explicitly set to them. Existing posts pick the names
+  up without being re-saved.
+* Fixed: translated strings now load on the frontend and in the editor. The
+  plugin pointed WordPress at its bundled translations correctly, but the files
+  were generated under the paths of the source files rather than the built ones
+  WordPress actually asks for — so every translation was looked for under a name
+  nothing had written, and a translated string was indistinguishable from an
+  untranslated one. No user-visible change until a translation ships; this is
+  what makes one possible.
 
 = 2.8.2 =
 * Fixed: a looping slider with overflow / peek and three slides no longer skips
