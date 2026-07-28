@@ -311,24 +311,412 @@ function PaginationPreview( { type, size, color, colorInactive, count } ) {
 	);
 }
 
+// Effects other than 'slide' show exactly one slide at a time, so the settings
+// that only mean something across several slides are disabled under them.
+const slideEffectOnly = ( { effect } ) => effect !== 'slide';
+
+// The autoplay panel's three detail settings only apply once it is switched on.
+const whenAutoplay = ( { autoplay } ) => autoplay;
+
+/**
+ * Every inspector control that is no more than an attribute, a label and a hint.
+ *
+ * These are descriptors rather than JSX because the controls were, almost to the
+ * last one, the same ten lines with two strings changed: the wrapper each label
+ * needs made a one-attribute setting cost a dozen lines, and buried the few
+ * controls that genuinely differ among the ones that do not. `renderControl()`
+ * turns one entry into its control. The escape hatches — `showIf`, `disabled`,
+ * `onChange`, `props` — cover the settings that need a little more; anything
+ * beyond them stays written out by hand in `Edit`.
+ *
+ * @typedef {Object} ControlDescriptor
+ * @property {string}   attribute  Block attribute the control reads and writes.
+ * @property {string}   type       text, toggle, select, range, choice or color.
+ * @property {string}   label      Visible label.
+ * @property {string}   hint       Tooltip shown by the label's info icon.
+ * @property {Array}    [options]  Choices, for `select` and `choice`.
+ * @property {string}   [range]    Key in `RANGES`, where it is not `attribute`.
+ * @property {Function} [showIf]   Given the attributes, whether to render at all.
+ * @property {Function} [disabled] Given the attributes, whether to disable.
+ * @property {Function} [onChange] Replaces the default single-attribute write.
+ * @property {Object}   [props]    Extra props, applied last so they win.
+ */
+
+/** @type {Object<string, ControlDescriptor[]>} */
+const CONTROLS = {
+	general: [
+		{
+			attribute: 'ariaLabel',
+			type: 'text',
+			label: __( 'ARIA Label', 'glidepress-slider' ),
+			hint: __(
+				'The accessible name announced to screen readers for the whole slider.',
+				'glidepress-slider',
+			),
+		},
+		{
+			attribute: 'loop',
+			type: 'toggle',
+			label: __( 'Loop', 'glidepress-slider' ),
+			hint: __(
+				'Continue from the last slide back to the first instead of stopping at the end.',
+				'glidepress-slider',
+			),
+		},
+		{
+			attribute: 'equalHeight',
+			type: 'toggle',
+			label: __( 'Equal height slides', 'glidepress-slider' ),
+			hint: __(
+				'Stretch every slide to match the tallest one. Slide effect only.',
+				'glidepress-slider',
+			),
+			disabled: slideEffectOnly,
+		},
+		{
+			attribute: 'overflow',
+			type: 'toggle',
+			label: __( 'Overflow / peek effect', 'glidepress-slider' ),
+			hint: __(
+				'Reveal a sliver of the neighbouring slides on each side. Slide effect only.',
+				'glidepress-slider',
+			),
+			disabled: slideEffectOnly,
+		},
+	],
+
+	transition: [
+		{
+			attribute: 'effect',
+			type: 'select',
+			label: __( 'Effect', 'glidepress-slider' ),
+			hint: __(
+				'The animation used when moving from one slide to the next.',
+				'glidepress-slider',
+			),
+			options: EFFECT_OPTIONS,
+		},
+		{
+			attribute: 'speed',
+			type: 'range',
+			label: __( 'Duration (ms)', 'glidepress-slider' ),
+			hint: __(
+				'How long each slide transition takes, in milliseconds.',
+				'glidepress-slider',
+			),
+		},
+	],
+
+	autoplay: [
+		{
+			attribute: 'autoplay',
+			type: 'toggle',
+			label: __( 'Enable autoplay', 'glidepress-slider' ),
+			hint: __(
+				'Advance the slides automatically without visitor interaction.',
+				'glidepress-slider',
+			),
+		},
+		{
+			attribute: 'autoplayDelay',
+			type: 'range',
+			label: __( 'Delay (ms)', 'glidepress-slider' ),
+			hint: __(
+				'How long each slide stays on screen before the next advances.',
+				'glidepress-slider',
+			),
+			showIf: whenAutoplay,
+		},
+		{
+			attribute: 'autoplayPauseOnHover',
+			type: 'toggle',
+			label: __( 'Pause on hover', 'glidepress-slider' ),
+			hint: __(
+				'Pause autoplay while the pointer is over the slider.',
+				'glidepress-slider',
+			),
+			showIf: whenAutoplay,
+		},
+		{
+			attribute: 'autoplayShowPauseButton',
+			type: 'toggle',
+			label: __( 'Show pause button', 'glidepress-slider' ),
+			hint: __(
+				'Show a visible pause/play button so visitors can stop the slideshow (WCAG 2.2.2).',
+				'glidepress-slider',
+			),
+			showIf: whenAutoplay,
+		},
+	],
+
+	navigation: [
+		{
+			attribute: 'arrows',
+			type: 'toggle',
+			label: __( 'Show arrows', 'glidepress-slider' ),
+			hint: __(
+				'Display the previous and next arrow buttons.',
+				'glidepress-slider',
+			),
+		},
+		{
+			attribute: 'pagination',
+			type: 'toggle',
+			label: __( 'Show pagination', 'glidepress-slider' ),
+			hint: __(
+				'Display the slide-position indicator (bullets, fraction or progress bar).',
+				'glidepress-slider',
+			),
+		},
+		{
+			attribute: 'keyboard',
+			type: 'toggle',
+			label: __( 'Keyboard navigation', 'glidepress-slider' ),
+			hint: __(
+				'Let visitors move between slides with the left and right arrow keys.',
+				'glidepress-slider',
+			),
+		},
+		{
+			attribute: 'draggable',
+			type: 'toggle',
+			label: __( 'Drag and swipe', 'glidepress-slider' ),
+			hint: __(
+				'Let visitors change slides by dragging with the mouse or swiping on touch.',
+				'glidepress-slider',
+			),
+		},
+	],
+
+	arrows: [
+		{
+			attribute: 'arrowPlacement',
+			type: 'choice',
+			label: __( 'Placement', 'glidepress-slider' ),
+			hint: __(
+				'Overlay: arrows sit on top of the slides and can cover edge content. Inset: slides stay full width and their content is padded inward so the arrows clear it. Gutter: the slides are narrowed so the arrows sit in the gutters to either side. Inset and Gutter keep the arrows on screen at any width.',
+				'glidepress-slider',
+			),
+			options: ARROW_PLACEMENT_OPTIONS,
+		},
+		{
+			attribute: 'arrowSize',
+			type: 'range',
+			label: __( 'Size (px)', 'glidepress-slider' ),
+			hint: __(
+				'Width and height of the round arrow buttons.',
+				'glidepress-slider',
+			),
+		},
+		{
+			attribute: 'arrowBorderRadius',
+			type: 'range',
+			label: __( 'Border radius (%)', 'glidepress-slider' ),
+			hint: __(
+				'Corner rounding of the arrow buttons; 50% makes a full circle.',
+				'glidepress-slider',
+			),
+		},
+		{
+			attribute: 'arrowColor',
+			type: 'color',
+			label: __( 'Icon color', 'glidepress-slider' ),
+			hint: __( 'Colour of the arrow glyph.', 'glidepress-slider' ),
+		},
+		{
+			attribute: 'arrowBackground',
+			type: 'color',
+			label: __( 'Background color', 'glidepress-slider' ),
+			hint: __(
+				'Colour of the circle behind each arrow.',
+				'glidepress-slider',
+			),
+		},
+	],
+
+	pagination: [
+		{
+			attribute: 'paginationType',
+			type: 'choice',
+			label: __( 'Type', 'glidepress-slider' ),
+			hint: __(
+				'Show bullets, a “1 / N” fraction, or a progress bar.',
+				'glidepress-slider',
+			),
+			options: PAGINATION_TYPE_OPTIONS,
+		},
+		{
+			attribute: 'paginationPlacement',
+			type: 'choice',
+			label: __( 'Placement', 'glidepress-slider' ),
+			hint: __(
+				'Overlay the indicator on the slides or place it in flow below them.',
+				'glidepress-slider',
+			),
+			options: PAGINATION_PLACEMENT_OPTIONS,
+			// The progress bar always hugs the bottom edge of the slider, so it
+			// has no placement choice.
+			showIf: ( { paginationType } ) => paginationType !== 'progressbar',
+		},
+		{
+			attribute: 'paginationSize',
+			type: 'range',
+			label: __( 'Dot size (px)', 'glidepress-slider' ),
+			hint: __(
+				'Diameter of each pagination bullet.',
+				'glidepress-slider',
+			),
+			showIf: ( { paginationType } ) => paginationType === 'bullets',
+		},
+		{
+			attribute: 'paginationColor',
+			type: 'color',
+			label: __( 'Active dot color', 'glidepress-slider' ),
+			hint: __(
+				'Colour of the indicator for the current slide.',
+				'glidepress-slider',
+			),
+		},
+		{
+			attribute: 'paginationColorInactive',
+			type: 'color',
+			label: __( 'Inactive dot color', 'glidepress-slider' ),
+			hint: __(
+				'Colour of the indicator for the other slides.',
+				'glidepress-slider',
+			),
+		},
+	],
+};
+
+/**
+ * Renders one {@link ControlDescriptor} as its control.
+ *
+ * @param {ControlDescriptor} control       The descriptor to render.
+ * @param {Object}            attributes    The block's attributes.
+ * @param {Function}          setAttributes The block's attribute setter.
+ * @return {Element|null} The control, or null where `showIf` rules it out.
+ */
+function renderControl( control, attributes, setAttributes ) {
+	const { attribute, type, label, hint, options, range, showIf, props } =
+		control;
+
+	if ( showIf && ! showIf( attributes ) ) {
+		return null;
+	}
+
+	const value = attributes[ attribute ];
+	const onChange =
+		control.onChange ??
+		( ( val ) => setAttributes( { [ attribute ]: val } ) );
+
+	// `props` lands last so a descriptor can override anything above it — which
+	// is how 'slidesPerGroup' narrows the max its range key supplies. `key`
+	// stays out of here and off every spread: React reads it before props, and
+	// a spread `key` is a warning today and dropped outright in React 19.
+	const shared = {
+		label: <HintLabel text={ label } hint={ hint } />,
+		disabled: control.disabled?.( attributes ),
+		...props,
+	};
+
+	switch ( type ) {
+		case 'text':
+			return (
+				<TextControl
+					key={ attribute }
+					__nextHasNoMarginBottom
+					{ ...shared }
+					value={ value }
+					onChange={ onChange }
+				/>
+			);
+
+		case 'toggle':
+			return (
+				<ToggleControl
+					key={ attribute }
+					__nextHasNoMarginBottom
+					{ ...shared }
+					checked={ value }
+					onChange={ onChange }
+				/>
+			);
+
+		case 'select':
+			return (
+				<SelectControl
+					key={ attribute }
+					__nextHasNoMarginBottom
+					{ ...shared }
+					value={ value }
+					options={ options }
+					onChange={ onChange }
+				/>
+			);
+
+		case 'range':
+			return (
+				<RangeControl
+					key={ attribute }
+					__nextHasNoMarginBottom
+					{ ...rangeProps( range ?? attribute ) }
+					{ ...shared }
+					value={ value }
+					onChange={ onChange }
+				/>
+			);
+
+		case 'choice':
+			return (
+				<ToggleGroupControl
+					key={ attribute }
+					__nextHasNoMarginBottom
+					isBlock
+					{ ...shared }
+					value={ value }
+					onChange={ onChange }
+				>
+					{ options.map( ( option ) => (
+						<ToggleGroupControlOption
+							key={ option.value }
+							value={ option.value }
+							label={ option.label }
+						/>
+					) ) }
+				</ToggleGroupControl>
+			);
+
+		case 'color':
+			// A cleared swatch has to resolve to something: the colour is
+			// interpolated into an inline custom property either way.
+			return (
+				<LabeledColorPalette
+					key={ attribute }
+					{ ...shared }
+					value={ value }
+					onChange={ ( val ) =>
+						onChange( val || COLOR_FALLBACKS[ attribute ] )
+					}
+				/>
+			);
+
+		default:
+			return null;
+	}
+}
+
 export default function Edit( { attributes, setAttributes, clientId } ) {
+	// Only what this component reads for itself: the previews, the canvas and
+	// the panels it opens or closes. Everything a control needs, it reads from
+	// `attributes` through its descriptor.
 	const {
-		ariaLabel,
 		effect,
-		speed,
-		loop,
-		autoplay,
-		autoplayDelay,
-		autoplayPauseOnHover,
-		autoplayShowPauseButton,
 		arrows,
 		arrowPlacement,
 		pagination,
 		paginationType,
 		paginationPlacement,
-		keyboard,
-		draggable,
-		overflow,
 		equalHeight,
 		slidesPerViewMobile,
 		slidesPerViewTablet,
@@ -398,6 +786,51 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			} ),
 		} );
 
+	const render = ( control ) =>
+		renderControl( control, attributes, setAttributes );
+
+	// The three responsive settings write to whichever tier the switcher above
+	// them has selected, so their descriptors are built here rather than in
+	// CONTROLS — the attribute they target is not known until render.
+	const responsiveControls = [
+		{
+			attribute: PER_VIEW_ATTRIBUTE[ responsiveDevice ],
+			type: 'range',
+			range: 'slidesPerView',
+			label: __( 'Slides per view', 'glidepress-slider' ),
+			hint: __(
+				'How many slides are visible at once on the selected device. Slide effect only.',
+				'glidepress-slider',
+			),
+			onChange: onPerViewChange,
+			disabled: () => ! isSlideEffect,
+		},
+		{
+			attribute: PER_GROUP_ATTRIBUTE[ responsiveDevice ],
+			type: 'range',
+			range: 'slidesPerGroup',
+			label: __( 'Slides to advance', 'glidepress-slider' ),
+			hint: __(
+				'How many slides each arrow, swipe or keyboard step moves. Never more than are on screen, so it needs more than one slide per view.',
+				'glidepress-slider',
+			),
+			// Capped at this tier's slides per view, so a step can never jump
+			// over a slide nobody has seen.
+			props: { max: Math.max( selectedPerView, 1 ) },
+			disabled: () => ! isSlideEffect || selectedPerView < 2,
+		},
+		{
+			attribute: SPACE_BETWEEN_ATTRIBUTE[ responsiveDevice ],
+			type: 'range',
+			range: 'spaceBetween',
+			label: __( 'Space between (px)', 'glidepress-slider' ),
+			hint: __(
+				'Gap between slides on the selected device.',
+				'glidepress-slider',
+			),
+		},
+	];
+
 	// Non-slide effects always render one slide per view on the frontend.
 	const perView = isSlideEffect
 		? perViewByDevice[ deviceType ] ?? slidesPerViewDesktop
@@ -451,280 +884,28 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					title={ __( 'General', 'glidepress-slider' ) }
 					initialOpen
 				>
-					<TextControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __( 'ARIA Label', 'glidepress-slider' ) }
-								hint={ __(
-									'The accessible name announced to screen readers for the whole slider.',
-									'glidepress-slider',
-								) }
-							/>
-						}
-						value={ ariaLabel }
-						onChange={ ( val ) =>
-							setAttributes( { ariaLabel: val } )
-						}
-					/>
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __( 'Loop', 'glidepress-slider' ) }
-								hint={ __(
-									'Continue from the last slide back to the first instead of stopping at the end.',
-									'glidepress-slider',
-								) }
-							/>
-						}
-						checked={ loop }
-						onChange={ ( val ) => setAttributes( { loop: val } ) }
-					/>
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __(
-									'Equal height slides',
-									'glidepress-slider',
-								) }
-								hint={ __(
-									'Stretch every slide to match the tallest one. Slide effect only.',
-									'glidepress-slider',
-								) }
-							/>
-						}
-						checked={ equalHeight }
-						onChange={ ( val ) =>
-							setAttributes( { equalHeight: val } )
-						}
-						disabled={ ! isSlideEffect }
-					/>
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __(
-									'Overflow / peek effect',
-									'glidepress-slider',
-								) }
-								hint={ __(
-									'Reveal a sliver of the neighbouring slides on each side. Slide effect only.',
-									'glidepress-slider',
-								) }
-							/>
-						}
-						checked={ overflow }
-						onChange={ ( val ) =>
-							setAttributes( { overflow: val } )
-						}
-						disabled={ ! isSlideEffect }
-					/>
+					{ CONTROLS.general.map( render ) }
 				</PanelBody>
 
 				<PanelBody
 					title={ __( 'Transition', 'glidepress-slider' ) }
 					initialOpen={ false }
 				>
-					<SelectControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __( 'Effect', 'glidepress-slider' ) }
-								hint={ __(
-									'The animation used when moving from one slide to the next.',
-									'glidepress-slider',
-								) }
-							/>
-						}
-						value={ effect }
-						options={ EFFECT_OPTIONS }
-						onChange={ ( val ) => setAttributes( { effect: val } ) }
-					/>
-					<RangeControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __( 'Duration (ms)', 'glidepress-slider' ) }
-								hint={ __(
-									'How long each slide transition takes, in milliseconds.',
-									'glidepress-slider',
-								) }
-							/>
-						}
-						value={ speed }
-						onChange={ ( val ) => setAttributes( { speed: val } ) }
-						{ ...rangeProps( 'speed' ) }
-					/>
+					{ CONTROLS.transition.map( render ) }
 				</PanelBody>
 
 				<PanelBody
 					title={ __( 'Autoplay', 'glidepress-slider' ) }
 					initialOpen={ false }
 				>
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __(
-									'Enable autoplay',
-									'glidepress-slider',
-								) }
-								hint={ __(
-									'Advance the slides automatically without visitor interaction.',
-									'glidepress-slider',
-								) }
-							/>
-						}
-						checked={ autoplay }
-						onChange={ ( val ) =>
-							setAttributes( { autoplay: val } )
-						}
-					/>
-					{ autoplay && (
-						<>
-							<RangeControl
-								__nextHasNoMarginBottom
-								label={
-									<HintLabel
-										text={ __(
-											'Delay (ms)',
-											'glidepress-slider',
-										) }
-										hint={ __(
-											'How long each slide stays on screen before the next advances.',
-											'glidepress-slider',
-										) }
-									/>
-								}
-								value={ autoplayDelay }
-								onChange={ ( val ) =>
-									setAttributes( { autoplayDelay: val } )
-								}
-								{ ...rangeProps( 'autoplayDelay' ) }
-							/>
-							<ToggleControl
-								__nextHasNoMarginBottom
-								label={
-									<HintLabel
-										text={ __(
-											'Pause on hover',
-											'glidepress-slider',
-										) }
-										hint={ __(
-											'Pause autoplay while the pointer is over the slider.',
-											'glidepress-slider',
-										) }
-									/>
-								}
-								checked={ autoplayPauseOnHover }
-								onChange={ ( val ) =>
-									setAttributes( {
-										autoplayPauseOnHover: val,
-									} )
-								}
-							/>
-							<ToggleControl
-								__nextHasNoMarginBottom
-								label={
-									<HintLabel
-										text={ __(
-											'Show pause button',
-											'glidepress-slider',
-										) }
-										hint={ __(
-											'Show a visible pause/play button so visitors can stop the slideshow (WCAG 2.2.2).',
-											'glidepress-slider',
-										) }
-									/>
-								}
-								checked={ autoplayShowPauseButton }
-								onChange={ ( val ) =>
-									setAttributes( {
-										autoplayShowPauseButton: val,
-									} )
-								}
-							/>
-						</>
-					) }
+					{ CONTROLS.autoplay.map( render ) }
 				</PanelBody>
 
 				<PanelBody
 					title={ __( 'Navigation', 'glidepress-slider' ) }
 					initialOpen={ false }
 				>
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __( 'Show arrows', 'glidepress-slider' ) }
-								hint={ __(
-									'Display the previous and next arrow buttons.',
-									'glidepress-slider',
-								) }
-							/>
-						}
-						checked={ arrows }
-						onChange={ ( val ) => setAttributes( { arrows: val } ) }
-					/>
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __(
-									'Show pagination',
-									'glidepress-slider',
-								) }
-								hint={ __(
-									'Display the slide-position indicator (bullets, fraction or progress bar).',
-									'glidepress-slider',
-								) }
-							/>
-						}
-						checked={ pagination }
-						onChange={ ( val ) =>
-							setAttributes( { pagination: val } )
-						}
-					/>
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __(
-									'Keyboard navigation',
-									'glidepress-slider',
-								) }
-								hint={ __(
-									'Let visitors move between slides with the left and right arrow keys.',
-									'glidepress-slider',
-								) }
-							/>
-						}
-						checked={ keyboard }
-						onChange={ ( val ) =>
-							setAttributes( { keyboard: val } )
-						}
-					/>
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __(
-									'Drag and swipe',
-									'glidepress-slider',
-								) }
-								hint={ __(
-									'Let visitors change slides by dragging with the mouse or swiping on touch.',
-									'glidepress-slider',
-								) }
-							/>
-						}
-						checked={ draggable }
-						onChange={ ( val ) =>
-							setAttributes( { draggable: val } )
-						}
-					/>
+					{ CONTROLS.navigation.map( render ) }
 				</PanelBody>
 
 				{ arrows && (
@@ -739,113 +920,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							color={ arrowColor }
 							background={ arrowBackground }
 						/>
-						<ToggleGroupControl
-							__nextHasNoMarginBottom
-							isBlock
-							label={
-								<HintLabel
-									text={ __(
-										'Placement',
-										'glidepress-slider',
-									) }
-									hint={ __(
-										'Overlay: arrows sit on top of the slides and can cover edge content. Inset: slides stay full width and their content is padded inward so the arrows clear it. Gutter: the slides are narrowed so the arrows sit in the gutters to either side. Inset and Gutter keep the arrows on screen at any width.',
-										'glidepress-slider',
-									) }
-								/>
-							}
-							value={ arrowPlacement }
-							onChange={ ( val ) =>
-								setAttributes( { arrowPlacement: val } )
-							}
-						>
-							{ ARROW_PLACEMENT_OPTIONS.map( ( option ) => (
-								<ToggleGroupControlOption
-									key={ option.value }
-									value={ option.value }
-									label={ option.label }
-								/>
-							) ) }
-						</ToggleGroupControl>
-						<RangeControl
-							__nextHasNoMarginBottom
-							label={
-								<HintLabel
-									text={ __( 'Size (px)', 'glidepress-slider' ) }
-									hint={ __(
-										'Width and height of the round arrow buttons.',
-										'glidepress-slider',
-									) }
-								/>
-							}
-							value={ arrowSize }
-							onChange={ ( val ) =>
-								setAttributes( { arrowSize: val } )
-							}
-							{ ...rangeProps( 'arrowSize' ) }
-						/>
-						<RangeControl
-							__nextHasNoMarginBottom
-							label={
-								<HintLabel
-									text={ __(
-										'Border radius (%)',
-										'glidepress-slider',
-									) }
-									hint={ __(
-										'Corner rounding of the arrow buttons; 50% makes a full circle.',
-										'glidepress-slider',
-									) }
-								/>
-							}
-							value={ arrowBorderRadius }
-							onChange={ ( val ) =>
-								setAttributes( { arrowBorderRadius: val } )
-							}
-							{ ...rangeProps( 'arrowBorderRadius' ) }
-						/>
-						<LabeledColorPalette
-							label={
-								<HintLabel
-									text={ __(
-										'Icon color',
-										'glidepress-slider',
-									) }
-									hint={ __(
-										'Colour of the arrow glyph.',
-										'glidepress-slider',
-									) }
-								/>
-							}
-							value={ arrowColor }
-							onChange={ ( val ) =>
-								setAttributes( {
-									arrowColor:
-										val || COLOR_FALLBACKS.arrowColor,
-								} )
-							}
-						/>
-						<LabeledColorPalette
-							label={
-								<HintLabel
-									text={ __(
-										'Background color',
-										'glidepress-slider',
-									) }
-									hint={ __(
-										'Colour of the circle behind each arrow.',
-										'glidepress-slider',
-									) }
-								/>
-							}
-							value={ arrowBackground }
-							onChange={ ( val ) =>
-								setAttributes( {
-									arrowBackground:
-										val || COLOR_FALLBACKS.arrowBackground,
-								} )
-							}
-						/>
+						{ CONTROLS.arrows.map( render ) }
 					</PanelBody>
 				) }
 
@@ -861,132 +936,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							colorInactive={ paginationColorInactive }
 							count={ slideCount || 3 }
 						/>
-						<ToggleGroupControl
-							__nextHasNoMarginBottom
-							isBlock
-							label={
-								<HintLabel
-									text={ __( 'Type', 'glidepress-slider' ) }
-									hint={ __(
-										'Show bullets, a “1 / N” fraction, or a progress bar.',
-										'glidepress-slider',
-									) }
-								/>
-							}
-							value={ paginationType }
-							onChange={ ( val ) =>
-								setAttributes( { paginationType: val } )
-							}
-						>
-							{ PAGINATION_TYPE_OPTIONS.map( ( option ) => (
-								<ToggleGroupControlOption
-									key={ option.value }
-									value={ option.value }
-									label={ option.label }
-								/>
-							) ) }
-						</ToggleGroupControl>
-						{ /* The progress bar always hugs the bottom edge of the
-						     slider, so it has no placement choice. */ }
-						{ paginationType !== 'progressbar' && (
-							<ToggleGroupControl
-								__nextHasNoMarginBottom
-								isBlock
-								label={
-									<HintLabel
-										text={ __(
-											'Placement',
-											'glidepress-slider',
-										) }
-										hint={ __(
-											'Overlay the indicator on the slides or place it in flow below them.',
-											'glidepress-slider',
-										) }
-									/>
-								}
-								value={ paginationPlacement }
-								onChange={ ( val ) =>
-									setAttributes( {
-										paginationPlacement: val,
-									} )
-								}
-							>
-								{ PAGINATION_PLACEMENT_OPTIONS.map(
-									( option ) => (
-										<ToggleGroupControlOption
-											key={ option.value }
-											value={ option.value }
-											label={ option.label }
-										/>
-									),
-								) }
-							</ToggleGroupControl>
-						) }
-						{ paginationType === 'bullets' && (
-							<RangeControl
-								__nextHasNoMarginBottom
-								label={
-									<HintLabel
-										text={ __(
-											'Dot size (px)',
-											'glidepress-slider',
-										) }
-										hint={ __(
-											'Diameter of each pagination bullet.',
-											'glidepress-slider',
-										) }
-									/>
-								}
-								value={ paginationSize }
-								onChange={ ( val ) =>
-									setAttributes( { paginationSize: val } )
-								}
-								{ ...rangeProps( 'paginationSize' ) }
-							/>
-						) }
-						<LabeledColorPalette
-							label={
-								<HintLabel
-									text={ __(
-										'Active dot color',
-										'glidepress-slider',
-									) }
-									hint={ __(
-										'Colour of the indicator for the current slide.',
-										'glidepress-slider',
-									) }
-								/>
-							}
-							value={ paginationColor }
-							onChange={ ( val ) =>
-								setAttributes( {
-									paginationColor:
-										val || COLOR_FALLBACKS.paginationColor,
-								} )
-							}
-						/>
-						<LabeledColorPalette
-							label={
-								<HintLabel
-									text={ __(
-										'Inactive dot color',
-										'glidepress-slider',
-									) }
-									hint={ __(
-										'Colour of the indicator for the other slides.',
-										'glidepress-slider',
-									) }
-								/>
-							}
-							value={ paginationColorInactive }
-							onChange={ ( val ) =>
-								setAttributes( {
-									paginationColorInactive:
-										val ||
-										COLOR_FALLBACKS.paginationColorInactive,
-								} )
-							}
-						/>
+						{ CONTROLS.pagination.map( render ) }
 					</PanelBody>
 				) }
 
@@ -1022,76 +972,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					<p className="components-base-control__help">
 						{ DEVICE_RANGE_HELP[ responsiveDevice ] }
 					</p>
-					<RangeControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __(
-									'Slides per view',
-									'glidepress-slider',
-								) }
-								hint={ __(
-									'How many slides are visible at once on the selected device. Slide effect only.',
-									'glidepress-slider',
-								) }
-							/>
-						}
-						value={ selectedPerView }
-						onChange={ onPerViewChange }
-						{ ...rangeProps( 'slidesPerView' ) }
-						disabled={ ! isSlideEffect }
-					/>
-					<RangeControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __(
-									'Slides to advance',
-									'glidepress-slider',
-								) }
-								hint={ __(
-									'How many slides each arrow, swipe or keyboard step moves. Never more than are on screen, so it needs more than one slide per view.',
-									'glidepress-slider',
-								) }
-							/>
-						}
-						value={ perGroupByDevice[ responsiveDevice ] }
-						onChange={ ( val ) =>
-							setAttributes( {
-								[ PER_GROUP_ATTRIBUTE[ responsiveDevice ] ]:
-									val,
-							} )
-						}
-						min={ rangeProps( 'slidesPerGroup' ).min }
-						// Capped at this tier's slides per view, so a step can
-						// never jump over a slide nobody has seen.
-						max={ Math.max( selectedPerView, 1 ) }
-						disabled={ ! isSlideEffect || selectedPerView < 2 }
-					/>
-					<RangeControl
-						__nextHasNoMarginBottom
-						label={
-							<HintLabel
-								text={ __(
-									'Space between (px)',
-									'glidepress-slider',
-								) }
-								hint={ __(
-									'Gap between slides on the selected device.',
-									'glidepress-slider',
-								) }
-							/>
-						}
-						value={ gapByDevice[ responsiveDevice ] }
-						onChange={ ( val ) =>
-							setAttributes( {
-								[ SPACE_BETWEEN_ATTRIBUTE[
-									responsiveDevice
-								] ]: val,
-							} )
-						}
-						{ ...rangeProps( 'spaceBetween' ) }
-					/>
+					{ responsiveControls.map( render ) }
 				</PanelBody>
 			</InspectorControls>
 
