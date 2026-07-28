@@ -1,0 +1,7 @@
+{
+	"src/blocks/slider/edit.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/view.js": "build/blocks/slider/view.js",
+	"src/blocks/slider/autoplay-control.js": "build/blocks/slider/view.js",
+	"src/blocks/slide/edit.js": "build/blocks/slide/index.js",
+	"src/blocks/legacy/index.js": "build/blocks/legacy/index.js"
+}

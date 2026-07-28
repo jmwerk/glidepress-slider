@@ -30,10 +30,25 @@ jobs:
           node-version: 20
           cache: npm
 
+      # For make-json below.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: wp-cli
+
       - name: Build assets
         run: |
           npm ci
           npm run build
+
+      # WordPress finds a script's translations by hashing the registered
+      # script path, so the JSON files have to be generated against build/ —
+      # see bin/i18n-map.json. Nothing else in the build emits them, and a .po
+      # that ships without them is simply never loaded. No-op until languages/
+      # holds more than the .pot.
+      - name: Generate JS translation files
+        run: npm run makejson
 
       - name: Assemble plugin package
         run: |

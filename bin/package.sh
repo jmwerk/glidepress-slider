@@ -11,6 +11,12 @@ ZIP="$SLUG-$VERSION.zip"
 
 npm run build
 
+# WordPress loads JS translations from one JSON file per script, named after an
+# md5 of the *registered* script path. Nothing else in the build produces them,
+# so any .po dropped into languages/ stays invisible on the frontend until this
+# runs. A no-op while languages/ holds only the .pot.
+npm run makejson
+
 rm -rf dist
 mkdir -p "dist/$SLUG"
 rsync -a --exclude-from=.distignore --exclude=dist ./ "dist/$SLUG/"

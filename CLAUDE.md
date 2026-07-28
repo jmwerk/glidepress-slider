@@ -26,6 +26,9 @@ distributed privately via Composer and GitHub Releases, not WordPress.org.
 | `npm run patterns` | Regenerate `patterns/*.php` from the block save components |
 | `npm run size` | Gzip each compiled asset against its `sizeBudget` ceiling in `package.json` |
 | `npm run audit` | Dependency audit at the runtime/dev severity thresholds CI uses |
+| `npm run i18n` | Check the `.pot` still covers every translatable string (needs WP-CLI) |
+| `npm run makepot` | Regenerate `languages/glidepress-slider.pot` |
+| `npm run makejson` | Build the per-script translation JSON from any `.po` in `languages/` |
 | `npm run release -- patch\|minor\|major\|<x.y.z>` | Bump, changelog, commit, tag, push (tag triggers `release.yml`) |
 
 **Do not run `npm run format`.** It reflows dozens of files unrelated to the change at hand; use
@@ -116,6 +119,16 @@ an asset legitimately grows, raise its `sizeBudget` entry in `package.json` in t
 
 **`build/` ships.** `.distignore` excludes sources and tooling but deliberately keeps `build/`,
 since the release zip is installed without a build step.
+
+**Translations are keyed to `build/`, not `src/`.** WordPress finds a script's translations by
+hashing the path of the *registered* script (`build/blocks/slider/view.js`), while `make-pot`
+extracts the strings from `src/`. `bin/i18n-map.json` maps one to the other, and `npm run makejson`
+is useless without it — the JSON comes out named after a path WordPress never requests, and
+`wp_set_script_translations` finds nothing at all. Adding a file that calls `__()` means adding it
+to that map, pointing at the bundle it compiles into. `npm run i18n` (a CI job) enforces both that
+and the `.pot` being current. It compares translatable strings rather than diffing the file, because
+a `.pot` records the line each string sits on and those move constantly — the check stays quiet for
+a refactor that only shifts references, so a failure always means a real string changed.
 
 ## Testing notes
 
