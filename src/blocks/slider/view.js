@@ -27,6 +27,52 @@ import { hasSlideInView, measureBreakout, measurePeek } from './peek';
 
 const INITIALISED = 'glidepressSliderReady';
 
+/**
+ * Everything to undo for each initialised slider, keyed by its block root.
+ *
+ * A slider registers against objects that outlive it — its media queries, the
+ * document element, `window` — so taking the block out of the page releases
+ * none of them, and every one holds the detached block and its dead Swiper
+ * through a closure. Themes are invited to swap sliders in and out (see the
+ * refresh event at the foot of this file), so those registrations have to be
+ * revocable or a paginated archive leaks one set per page it renders.
+ *
+ * Strong keys, deliberately. Those same registrations already pin the element,
+ * so weak ones would keep nothing collectable alive — and a sweep has to be
+ * able to enumerate what it is sweeping.
+ *
+ * @type {Map<HTMLElement, Array<() => void>>}
+ */
+const teardowns = new Map();
+
+/**
+ * Undo one slider's initialisation.
+ *
+ * The Swiper instance is destroyed first, which is what takes off the
+ * listeners and observers registered per instance further down this file: they
+ * all hang off its `destroy` event, so they come away with it.
+ *
+ * @param {HTMLElement} sliderEl
+ */
+function destroySlider( sliderEl ) {
+	const cleanups = teardowns.get( sliderEl );
+
+	if ( ! cleanups ) {
+		return;
+	}
+
+	teardowns.delete( sliderEl );
+
+	// Left standing, this would make the teardown final: a slider torn down
+	// while still on the page could never be initialised again, which is
+	// exactly what a theme moving one across the document needs to do.
+	delete sliderEl.dataset[ INITIALISED ];
+
+	for ( const cleanup of cleanups ) {
+		cleanup();
+	}
+}
+
 const ARROW_PATHS = {
 	prev: 'M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z',
 	next: 'M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z',
@@ -379,7 +425,13 @@ function initSlider( sliderEl ) {
 		allSlides.map( ( slide ) => [ slide, slide.getAttribute( 'style' ) ] ),
 	);
 
-	const applyVisibility = () => {
+	/**
+	 * Put every slide back as it was saved, then take out the ones this device
+	 * hides.
+	 *
+	 * @param {boolean} [restoreAll] Skip the hiding — teardown wants the lot back.
+	 */
+	const applyVisibility = ( restoreAll = false ) => {
 		const hideClass = HIDE_CLASSES[ currentDevice() ];
 
 		for ( const slide of allSlides ) {
@@ -393,7 +445,7 @@ function initSlider( sliderEl ) {
 				slide.setAttribute( 'style', style );
 			}
 
-			if ( slide.classList.contains( hideClass ) ) {
+			if ( ! restoreAll && slide.classList.contains( hideClass ) ) {
 				slide.remove();
 			} else {
 				// Also restores the canonical order — loop mode moves the
@@ -416,30 +468,54 @@ function initSlider( sliderEl ) {
 		applyPeekBreakout( sliderEl );
 	}
 
+	/** @type {Array<() => void>} */
+	const cleanups = [];
+
 	let swiper = create();
 	sliderEl.dataset[ INITIALISED ] = 'true';
 
+	cleanups.push( () => {
+		swiper.destroy( true, true );
+
+		// That cleanup strips the style attribute off every slide, the author's
+		// own styles with it, and responsive visibility may have taken slides
+		// out of the document altogether. Hand both back, so a slider torn down
+		// in place is left the way the page was served.
+		applyVisibility( true );
+
+		// Injected at init rather than saved, so a later re-initialisation
+		// would otherwise append a second one.
+		pauseButton?.remove();
+	} );
+
 	if ( hasBreakoutPeek ) {
-		trackPeekBreakout( sliderEl, () => {
-			// New gutters mean a new content box, and Swiper sizes its slides
-			// from that.
-			if ( ! swiper.destroyed ) {
-				swiper.update();
-			}
-		} );
+		cleanups.push(
+			trackPeekBreakout( sliderEl, () => {
+				// New gutters mean a new content box, and Swiper sizes its
+				// slides from that.
+				if ( ! swiper.destroyed ) {
+					swiper.update();
+				}
+			} ),
+		);
 	}
 
 	// The one listener both reduced-motion responses share: retune the manual
 	// transition speed on the live instance (and on `config`, so the next
 	// rebuild inherits it), then re-sync autoplay. Registered once here rather
 	// than per-build, so rebuilds never stack duplicates.
-	reducedMotion.addEventListener( 'change', () => {
+	const onReducedMotionChange = () => {
 		config.speed = reducedMotion.matches ? 1 : userConfig.speed;
 		if ( ! swiper.destroyed ) {
 			swiper.params.speed = config.speed;
 		}
 		autoplaySync?.();
-	} );
+	};
+
+	reducedMotion.addEventListener( 'change', onReducedMotionChange );
+	cleanups.push( () =>
+		reducedMotion.removeEventListener( 'change', onReducedMotionChange ),
+	);
 
 	// Slides hide or reappear when the viewport crosses a breakpoint, and
 	// Swiper cannot add/remove slides through its own breakpoint system —
@@ -452,11 +528,16 @@ function initSlider( sliderEl ) {
 		};
 
 		for ( const query of Object.values( DEVICE_QUERIES ) ) {
-			window
-				.matchMedia( query )
-				.addEventListener( 'change', rebuild );
+			const media = window.matchMedia( query );
+
+			media.addEventListener( 'change', rebuild );
+			cleanups.push( () =>
+				media.removeEventListener( 'change', rebuild ),
+			);
 		}
 	}
+
+	teardowns.set( sliderEl, cleanups );
 }
 
 /**
@@ -857,6 +938,7 @@ function applyPeekBreakout( sliderEl ) {
  *
  * @param {HTMLElement} sliderEl
  * @param {() => void}  onChange Called after the room actually changed.
+ * @return {() => void} Stop watching, and give the room back.
  */
 function trackPeekBreakout( sliderEl, onChange ) {
 	const sync = () => {
@@ -865,12 +947,31 @@ function trackPeekBreakout( sliderEl, onChange ) {
 		}
 	};
 
+	// Handing the room back matters as much as dropping the watch: the
+	// `--overflow` rules read these two straight off the block, so a slider
+	// torn down in place would keep a breakout nothing is keeping in step with
+	// the page any more.
+	const release = () => {
+		sliderEl.style.removeProperty( '--gp-peek-start' );
+		sliderEl.style.removeProperty( '--gp-peek-end' );
+	};
+
 	if ( typeof window.ResizeObserver === 'undefined' ) {
 		window.addEventListener( 'resize', sync );
-		return;
+
+		return () => {
+			window.removeEventListener( 'resize', sync );
+			release();
+		};
 	}
 
-	new window.ResizeObserver( sync ).observe( document.documentElement );
+	const observer = new window.ResizeObserver( sync );
+	observer.observe( document.documentElement );
+
+	return () => {
+		observer.disconnect();
+		release();
+	};
 }
 
 /**
@@ -994,6 +1095,16 @@ function observeOverflowHeight( swiper ) {
  * themes that inject content later can re-run it.
  */
 export function initSliders() {
+	// Sliders that have left the document since the last scan. Nothing else
+	// lets go of them (see `teardowns`), and the scan a theme runs after
+	// swapping its content in is the moment the ones it swapped out become
+	// findable — so sweep first, then look for new arrivals.
+	for ( const sliderEl of [ ...teardowns.keys() ] ) {
+		if ( ! sliderEl.isConnected ) {
+			destroySlider( sliderEl );
+		}
+	}
+
 	document.querySelectorAll( SELECTOR ).forEach( initSlider );
 }
 
@@ -1006,3 +1117,18 @@ if ( document.readyState === 'loading' ) {
 // Let themes and plugins re-scan after injecting content (AJAX pagination,
 // infinite scroll, page builders that render blocks on demand).
 document.addEventListener( 'glidepress-slider:refresh', initSliders );
+
+// The counterpart, for content on its way out. The refresh sweep already
+// catches a slider once it is gone; this is for taking one down before that —
+// reusing the block elsewhere, or releasing them on the way out of a
+// client-side route, where nothing would come along to scan afterwards. The
+// event's target scopes it: fired on a slider it takes that one, on a
+// container everything inside it, on the document the lot. It has to bubble to
+// be heard from anywhere below the document.
+document.addEventListener( 'glidepress-slider:destroy', ( event ) => {
+	for ( const sliderEl of [ ...teardowns.keys() ] ) {
+		if ( event.target?.contains?.( sliderEl ) ) {
+			destroySlider( sliderEl );
+		}
+	}
+} );

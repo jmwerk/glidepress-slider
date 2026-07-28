@@ -30,13 +30,24 @@ jest.mock( 'swiper', () => {
 				instances.push( this );
 			}
 
+			// Swiper keeps every handler registered for an event, and several
+			// parts of the runtime hang their cleanup off `destroy`; storing
+			// one per name would silently drop all but the last.
 			on( name, handler ) {
-				this.handlers[ name ] = handler;
+				( this.handlers[ name ] ??= [] ).push( handler );
 			}
 
+			// The runtime only ever destroys with Swiper's style cleanup on,
+			// which strips the whole attribute off every slide — the author's
+			// own styles included, which is what it restores from its snapshot
+			// afterwards.
 			destroy() {
+				this.slides.forEach( ( slide ) =>
+					slide.removeAttribute( 'style' ),
+				);
+
 				this.destroyed = true;
-				this.handlers.destroy?.();
+				this.handlers.destroy?.forEach( ( handler ) => handler() );
 			}
 
 			loopFix() {}
@@ -327,6 +338,193 @@ describe( 'responsive visibility', () => {
 		const queries = window.matchMedia.mock.calls.map( ( [ q ] ) => q );
 		expect( queries ).toContain( '(min-width: 768px)' );
 		expect( queries ).toContain( '(min-width: 1024px)' );
+	} );
+} );
+
+describe( 'teardown', () => {
+	const SLIDES = `
+		<div class="swiper-slide" style="color:red">keep</div>
+		<div class="swiper-slide glidepress-slide--hide-mobile">drop on mobile</div>`;
+
+	/**
+	 * Add a second slider, the way a theme injecting content would.
+	 *
+	 * @return {HTMLElement} Its block root.
+	 */
+	function appendSlider() {
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			`<div class="glidepress-slider" data-swiper-config='${ CONFIG }'>
+				<div class="swiper"><div class="swiper-wrapper">
+					<div class="swiper-slide">B</div>
+				</div></div>
+			</div>`,
+		);
+
+		return document.body.lastElementChild;
+	}
+
+	/**
+	 * @param {Node} target Slider, container or document.
+	 */
+	function dispatchDestroy( target ) {
+		target.dispatchEvent(
+			new window.CustomEvent( 'glidepress-slider:destroy', {
+				bubbles: true,
+			} ),
+		);
+	}
+
+	/**
+	 * @return {{added: number, removed: number}} Listeners across every media
+	 * query list the runtime asked for.
+	 */
+	function mediaListeners() {
+		return window.matchMedia.mock.results.reduce(
+			( total, { value } ) => ( {
+				added: total.added + value.addEventListener.mock.calls.length,
+				removed:
+					total.removed +
+					value.removeEventListener.mock.calls.length,
+			} ),
+			{ added: 0, removed: 0 },
+		);
+	}
+
+	afterEach( () => {
+		delete window.ResizeObserver;
+	} );
+
+	it( 'releases a slider that has left the page on the next scan', () => {
+		renderSlider();
+		initSliders();
+
+		// A theme swapping the region out — AJAX pagination, a route change.
+		document.body.innerHTML = '';
+		initSliders();
+
+		expect( instances[ 0 ].destroyed ).toBe( true );
+	} );
+
+	it( 'takes the media query listeners off with it', () => {
+		// These are the ones nothing else releases: the query list lives in the
+		// browser, so it holds the detached block through the handler.
+		renderSlider( { slides: SLIDES } );
+		initSliders();
+
+		expect( mediaListeners().added ).toBeGreaterThan( 0 );
+
+		document.body.innerHTML = '';
+		initSliders();
+
+		const { added, removed } = mediaListeners();
+		expect( removed ).toBe( added );
+	} );
+
+	it( 'stops watching the page for a peek slider it took down', () => {
+		const observers = [];
+		window.ResizeObserver = class {
+			constructor() {
+				this.disconnected = false;
+				observers.push( this );
+			}
+			observe() {}
+			disconnect() {
+				this.disconnected = true;
+			}
+		};
+
+		const el = renderSlider();
+		el.classList.add( 'glidepress-slider--overflow' );
+
+		initSliders();
+
+		expect( observers.length ).toBeGreaterThan( 0 );
+		expect( el.style.getPropertyValue( '--gp-peek-start' ) ).not.toBe( '' );
+
+		dispatchDestroy( el );
+
+		expect( observers.every( ( { disconnected } ) => disconnected ) ).toBe(
+			true,
+		);
+		// The breakout is nothing but these two properties, and no one is
+		// keeping them in step with the page any more.
+		expect( el.style.getPropertyValue( '--gp-peek-start' ) ).toBe( '' );
+		expect( el.style.getPropertyValue( '--gp-peek-end' ) ).toBe( '' );
+	} );
+
+	it( 'leaves a slider that is still on the page alone', () => {
+		renderSlider();
+		initSliders();
+
+		initSliders();
+
+		expect( instances[ 0 ].destroyed ).toBe( false );
+	} );
+
+	it( 'takes down only the slider the event was fired on', () => {
+		const first = renderSlider();
+		const second = appendSlider();
+		initSliders();
+
+		dispatchDestroy( second );
+
+		expect( instances[ 0 ].destroyed ).toBe( false );
+		expect( instances[ 1 ].destroyed ).toBe( true );
+		expect( first.dataset.glidepressSliderReady ).toBe( 'true' );
+	} );
+
+	it( 'takes down every slider when the event reaches the document', () => {
+		renderSlider();
+		appendSlider();
+		initSliders();
+
+		dispatchDestroy( document );
+
+		expect( instances ).toHaveLength( 2 );
+		expect( instances.every( ( { destroyed } ) => destroyed ) ).toBe( true );
+	} );
+
+	it( 'gives back the slides responsive visibility took out', () => {
+		// A slider taken down in place has to be left as the page was served,
+		// or the slides this device hides are simply gone.
+		const el = renderSlider( { slides: SLIDES } );
+		initSliders();
+
+		expect( el.querySelectorAll( '.swiper-slide' ) ).toHaveLength( 1 );
+
+		dispatchDestroy( el );
+
+		const slides = [ ...el.querySelectorAll( '.swiper-slide' ) ];
+		expect( slides.map( ( slide ) => slide.textContent.trim() ) ).toEqual( [
+			'keep',
+			'drop on mobile',
+		] );
+		// Restored from the snapshot taken before Swiper's cleanup stripped it.
+		expect( slides[ 0 ].getAttribute( 'style' ) ).toBe( 'color:red' );
+	} );
+
+	it( 'can be initialised again afterwards', () => {
+		// What a theme moving a slider across the document does: take it down,
+		// re-attach it, re-scan.
+		const el = renderSlider( {
+			config: JSON.stringify( {
+				autoplay: { delay: 3000, showPauseButton: true },
+			} ),
+		} );
+		initSliders();
+
+		dispatchDestroy( el );
+
+		expect( el.dataset.glidepressSliderReady ).toBeUndefined();
+
+		initSliders();
+
+		expect( instances ).toHaveLength( 2 );
+		// The pause button is injected at init, so a second one would stack.
+		expect(
+			el.querySelectorAll( '.glidepress-slider__autoplay-toggle' ),
+		).toHaveLength( 1 );
 	} );
 } );
 

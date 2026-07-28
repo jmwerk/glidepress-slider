@@ -92,6 +92,34 @@ npm run build
 2. Add **GlidePress Slide** blocks inside it; each slide accepts arbitrary inner blocks.
 3. Configure behaviour and styling in the block sidebar.
 
+### Content rendered after load
+
+The view script scans the document once it is ready. Themes and plugins that render
+blocks later — AJAX pagination, infinite scroll, client-side routing — drive it with
+two events:
+
+| Event | Effect |
+| --- | --- |
+| `glidepress-slider:refresh` | Initialise any slider not already running, and release any that has left the page since the last scan |
+| `glidepress-slider:destroy` | Take down the sliders in the event's target: one slider, everything inside a container, or all of them when it is fired on the document |
+
+```js
+// After injecting content.
+document.dispatchEvent( new CustomEvent( 'glidepress-slider:refresh' ) );
+
+// Before replacing a region, when nothing will re-scan afterwards.
+region.dispatchEvent(
+	new CustomEvent( 'glidepress-slider:destroy', { bubbles: true } )
+);
+```
+
+Both are safe to fire repeatedly, and a slider only needs an explicit destroy when
+nothing is going to refresh after it goes — the refresh sweep releases anything that
+has already left the page. A slider taken down is left as the page was served:
+Swiper's classes and inline styles gone, the author's own styles back, and any slide
+the current breakpoint hides returned to the DOM — so a later refresh builds it again
+from the same markup.
+
 ## Upgrading from 1.x
 
 1.x registered its blocks as `jw/slider` and `jw/slide`. 2.0 renames them to

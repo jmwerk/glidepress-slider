@@ -61,6 +61,12 @@ explicit pause), `device.js` (mobile/tablet/desktop tiers and their media querie
 (scoping, so a nested slider never grabs its parent's elements). Prefer extending these over
 growing `view.js`.
 
+Sliders are torn down as well as built: themes swap content in and out via the
+`glidepress-slider:refresh` / `:destroy` events. Anything registered outside the block —
+a media query, `window`, the document element — must push its removal onto the slider's
+`cleanups` array, or it survives the block being taken off the page and holds the detached
+DOM with it. Per-instance listeners can hang off Swiper's own `destroy` event instead.
+
 ### PHP side (`includes/`)
 
 `Plugin.php` registers both blocks from `build/blocks/*/block.json`, points script translations at
