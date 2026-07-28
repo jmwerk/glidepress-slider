@@ -137,10 +137,13 @@ a refactor that only shifts references, so a failure always means a real string 
   `transformIgnorePatterns` back to an exception list.
 - **Playwright** runs on one worker on purpose: every spec drives the same WordPress install and
   `rtl.spec.js` switches the site language for its file's duration.
-- **Screenshots** (`visual.spec.js`) are per-platform (`…-chromium-darwin.png`,
-  `…-chromium-linux.png`); a missing baseline for the current platform skips rather than fails.
-  Regenerate the Linux set only via the CI workflow's `update_snapshots` dispatch — nothing is
-  pushed from CI, the PNGs are uploaded for review and committed by hand.
+- **Screenshots** (`visual.spec.js`) are baselined on Linux only (`…-chromium-linux.png`), because
+  CI is the only environment that re-records them — a second committed set rots the first time a
+  style changes and fails for that platform's developer alone. A missing baseline for the current
+  platform skips rather than fails, so they are inert off Linux, and `.gitignore` allows only
+  `*-chromium-linux.png` into the snapshot directory. Regenerate via the CI workflow's
+  `update_snapshots` dispatch — nothing is pushed from CI, the PNGs are uploaded for review and
+  committed by hand.
 - **PHPUnit is pinned to 9.x** and run from `vendor/`, not the container's copy: WordPress's test
   case still calls an API PHPUnit 10 removed. `composer.json` pins `config.platform.php` to 8.3
   (the container's version) so dev dependencies resolve identically on every host — the plugin

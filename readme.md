@@ -236,14 +236,20 @@ file.
 
 **Screenshots** (`visual.spec.js`) cover only the layout modes that have
 regressed before. Baselines are platform-specific — a macOS PNG will never match
-a Linux one — so each is committed per platform, `…-chromium-darwin.png` and
-`…-chromium-linux.png`. macOS and the Linux CI runner are both covered; a test
-whose baseline is missing for some other platform skips rather than fails.
+a Linux one — and only the Linux set (`…-chromium-linux.png`) is committed, taken
+from a CI run's uploaded artifact so it matches the environment that compares
+against it. CI is also the only place they are re-recorded, which is the reason
+to keep one set rather than several: a second platform's PNGs go stale the first
+time a style changes and then fail for that platform's developer alone.
 
-To add baselines for a new platform, run the suite there once with
-`npm run test:e2e -- --update-snapshots` and commit the PNGs. The Linux set was
-taken from a CI run's uploaded artifact, which is the surest way to match the
-environment that will compare against it.
+Off Linux the screenshot tests skip rather than fail, so the rest of the suite
+runs normally. Regenerating locally with
+`npm run test:e2e -- --update-snapshots` is still useful for eyeballing a diff;
+.gitignore keeps the result from being committed.
+
+To refresh the committed set, run the CI workflow's `update_snapshots` dispatch
+and commit the PNGs it uploads — nothing is pushed from CI, so a baseline can
+never quietly re-record itself around a real regression.
 
 ### Asset size
 
