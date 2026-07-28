@@ -1,7 +1,7 @@
 import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
 
 import { toColor, toEffect, toNumber, toPaginationType } from './config';
-import { COLOR_FALLBACKS, clampArgs } from './schema';
+import { COLOR_FALLBACKS, clampArgs, effectConfig } from './schema';
 
 export default function Save( { attributes } ) {
 	const {
@@ -101,14 +101,11 @@ export default function Save( { attributes } ) {
 				showPauseButton: autoplayShowPauseButton,
 			},
 		} ),
-		...( safeEffect === 'fade' && { fadeEffect: { crossFade: true } } ),
-		...( safeEffect === 'flip' && { flipEffect: { slideShadows: false } } ),
-		...( safeEffect === 'creative' && {
-			creativeEffect: {
-				prev: { shadow: false, translate: [ '-120%', 0, -500 ] },
-				next: { translate: [ '120%', 0, 0 ] },
-			},
-		} ),
+		// Inert in the payload: sanitizeSwiperConfig rebuilds these from
+		// `effect` and never reads what is stored here. They stay because
+		// dropping them would change the saved markup, which costs a
+		// deprecation — fold that into the next intentional markup change.
+		...effectConfig( safeEffect ),
 		...( overflow && { watchSlidesProgress: true } ),
 		// The peek slots sit outside the slides Swiper sizes itself against
 		// (they are the viewport's padding), so in loop mode it keeps no
