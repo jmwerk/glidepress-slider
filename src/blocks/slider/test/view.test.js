@@ -228,6 +228,28 @@ describe( 'initialisation', () => {
 			el.querySelector( '.glidepress-slider__pagination' ).hasAttribute( 'aria-hidden' ),
 		).toBe( false );
 	} );
+
+	it( 'names each pagination bullet', () => {
+		// Swiper's own A11y module leaves a bullet unnamed as soon as
+		// renderBullet is supplied, so the renderer has to name it: an empty
+		// button with no accessible name is a WCAG 4.1.2 failure.
+		renderSlider();
+
+		initSliders();
+
+		const bullet = document.createElement( 'div' );
+		bullet.innerHTML = instances[ 0 ].params.pagination.renderBullet(
+			2,
+			'swiper-pagination-bullet',
+		);
+
+		expect( bullet.firstElementChild.getAttribute( 'aria-label' ) ).toBe(
+			'Go to slide 3',
+		);
+		expect( bullet.firstElementChild.className ).toBe(
+			'swiper-pagination-bullet',
+		);
+	} );
 } );
 
 describe( 'autoplay control', () => {

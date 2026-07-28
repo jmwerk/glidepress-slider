@@ -315,6 +315,9 @@ function initSlider( sliderEl ) {
 			enabled: true,
 			prevSlideMessage: __( 'Previous slide', 'glidepress-slider' ),
 			nextSlideMessage: __( 'Next slide', 'glidepress-slider' ),
+			// Kept as the fallback for a bullet this file did not render:
+			// renderBullet below names its own, and Swiper stands down as
+			// soon as that option is set.
 			paginationBulletMessage: sprintf(
 				/* translators: %s: slide number. */
 				__( 'Go to slide %s', 'glidepress-slider' ),
@@ -333,8 +336,26 @@ function initSlider( sliderEl ) {
 				// Swiper only calls renderBullet for the bullets type; the
 				// fraction/progressbar markup is Swiper's own, styled via CSS.
 				...( userConfig.paginationType === 'bullets' && {
-					renderBullet( _index, className ) {
-						return `<button type="button" class="${ className }"></button>`;
+					// A bullet is an empty button, so its label has to be set
+					// here: Swiper's A11y module skips labelling bullets
+					// whenever renderBullet is supplied, taking the custom
+					// markup to have named them itself. Built as a node so a
+					// translation holding a quote is escaped rather than
+					// breaking out of the attribute.
+					renderBullet( index, className ) {
+						const bullet = document.createElement( 'button' );
+						bullet.type = 'button';
+						bullet.className = className;
+						bullet.setAttribute(
+							'aria-label',
+							sprintf(
+								/* translators: %s: slide number. */
+								__( 'Go to slide %s', 'glidepress-slider' ),
+								index + 1,
+							),
+						);
+
+						return bullet.outerHTML;
 					},
 				} ),
 			},
