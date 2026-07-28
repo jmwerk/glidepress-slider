@@ -145,6 +145,23 @@ test.describe( 'pagination', () => {
 		await expect.poll( () => activeIndex( el ) ).toBe( 2 );
 	} );
 
+	test( 'gives every bullet an accessible name', async ( { page } ) => {
+		// A bullet is an empty button: unnamed, it reaches a screen reader as
+		// nothing at all. Swiper's A11y module bows out of naming bullets once
+		// renderBullet is supplied, so this is the runtime's own doing.
+		const el = slider( page, 'Defaults' );
+		const bullets = el.locator(
+			'.glidepress-slider__pagination .swiper-pagination-bullet',
+		);
+
+		const total = await bullets.count();
+		for ( let index = 0; index < total; index++ ) {
+			await expect( bullets.nth( index ) ).toHaveAccessibleName(
+				`Go to slide ${ index + 1 }`,
+			);
+		}
+	} );
+
 	test( 'renders a fraction counter', async ( { page } ) => {
 		const el = slider( page, 'Fraction pagination' );
 		const fraction = el.locator( '.glidepress-slider__pagination' );

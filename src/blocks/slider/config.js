@@ -8,7 +8,7 @@
  * which keeps keys like `__proto__` from ever reaching Swiper's option merge.
  */
 
-import { clampArgs } from './schema';
+import { clampArgs, effectConfig } from './schema';
 
 export const EFFECTS = [ 'slide', 'fade', 'flip', 'creative' ];
 
@@ -156,20 +156,9 @@ export function sanitizeSwiperConfig( raw ) {
 		};
 	}
 
-	if ( effect === 'fade' ) {
-		config.fadeEffect = { crossFade: true };
-	}
-
-	if ( effect === 'flip' ) {
-		config.flipEffect = { slideShadows: false };
-	}
-
-	if ( effect === 'creative' ) {
-		config.creativeEffect = {
-			prev: { shadow: false, translate: [ '-120%', 0, -500 ] },
-			next: { translate: [ '120%', 0, 0 ] },
-		};
-	}
+	// Derived from the validated effect, not copied from `raw` — the stored
+	// per-effect options are ignored entirely.
+	Object.assign( config, effectConfig( effect ) );
 
 	if ( toBool( raw.watchSlidesProgress ) ) {
 		config.watchSlidesProgress = true;

@@ -8,13 +8,19 @@
  * (2.5.1), equal height (2.7.0) and pagination placement (2.6.1).
  *
  * Baselines are platform-specific — font rendering differs enough between macOS
- * and Linux that one platform's PNG will never match the other's. Playwright
- * names them accordingly (`…-chromium-darwin.png`), and a test whose baseline
- * does not exist for the current platform skips rather than fails, so a machine
- * that has never generated one does not get a red build over it.
+ * and Linux that one platform's PNG will never match the other's — and only the
+ * Linux set (`…-chromium-linux.png`) is committed. The CI runner is the single
+ * environment that re-records them, so it is the only one where they can be
+ * trusted to be current; a second committed set is a second set to remember to
+ * regenerate, and the one nobody runs on CI silently rots until it fails for
+ * whoever happens to work on that platform.
  *
- * To add baselines for a platform, run the suite there once with
- * `npm run test:e2e -- --update-snapshots` and commit the new PNGs.
+ * A test whose baseline does not exist for the current platform skips rather
+ * than fails, so these are simply inert off Linux — screenshots are covered on
+ * CI, and .gitignore keeps a locally regenerated PNG from being committed.
+ *
+ * To refresh the Linux set, run the CI workflow's `update_snapshots` dispatch
+ * and commit the PNGs it uploads.
  */
 
 const { existsSync } = require( 'node:fs' );
@@ -56,14 +62,16 @@ test.describe( 'visual layout', () => {
 			// `updateSnapshots` defaults to 'missing', not to a falsy value, so
 			// this has to name the modes that mean "the run was asked to
 			// regenerate" — `! testInfo.config.updateSnapshots` is false by
-			// default and would never skip anything.
+			// default and would never skip anything. The escape hatch is what
+			// the CI dispatch re-records through, and it still works locally
+			// for eyeballing a diff; .gitignore is what stops the PNG landing.
 			const regenerating = [ 'all', 'changed' ].includes(
 				testInfo.config.updateSnapshots,
 			);
 
 			test.skip(
 				! existsSync( baseline ) && ! regenerating,
-				`No ${ process.platform } baseline for "${ name }". Generate one with: npm run test:e2e -- --update-snapshots`,
+				`Screenshots are baselined on Linux CI only — no ${ process.platform } baseline for "${ name }".`,
 			);
 
 			const el = slider( page, label );

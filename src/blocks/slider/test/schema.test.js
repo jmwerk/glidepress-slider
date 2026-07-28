@@ -3,8 +3,13 @@
  *
  * The schema exists to stop three copies of a bound drifting apart. These tests
  * guard the fourth copy it cannot absorb: block.json, which WordPress reads to
- * register the attributes and so has to keep its own defaults.
+ * register the attributes and so has to keep its own defaults. They also guard
+ * against a fifth being written by hand — importing the schema is only a
+ * convention until something fails when it is ignored.
  */
+
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import metadata from '../block.json';
 import { COLOR_FALLBACKS, RANGES, clampArgs, rangeProps } from '../schema';
@@ -144,5 +149,20 @@ describe( 'COLOR_FALLBACKS', () => {
 			.sort();
 
 		expect( Object.keys( COLOR_FALLBACKS ).sort() ).toEqual( declared );
+	} );
+
+	it( 'is the only place edit.js gets a colour fallback from', () => {
+		// The colour pickers clear to these values, so `edit.js` used to spell
+		// all four out again. A literal here is the drift the schema exists to
+		// prevent, and no behavioural test would catch it: the copy and the
+		// original agree right up until someone changes one of them.
+		const source = readFileSync(
+			join( __dirname, '..', 'edit.js' ),
+			'utf8',
+		);
+
+		for ( const value of Object.values( COLOR_FALLBACKS ) ) {
+			expect( source ).not.toContain( `'${ value }'` );
+		}
 	} );
 } );

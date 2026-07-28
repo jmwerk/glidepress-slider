@@ -1,5 +1,6 @@
 /**
- * The permitted range of every numeric and colour slider option.
+ * The shared vocabulary of slider options: the permitted range of every numeric
+ * and colour option, and the fixed Swiper options each effect implies.
  *
  * These bounds were previously written out three times — as `RangeControl`
  * props in `edit.js`, as clamp arguments in `save.js`, and again in the
@@ -54,6 +55,30 @@ export const COLOR_FALLBACKS = {
 };
 
 /**
+ * The Swiper options each non-`slide` effect implies.
+ *
+ * `save.js` writes these into `data-swiper-config` and `sanitizeSwiperConfig()`
+ * rebuilds them from the stored `effect` alone — it never reads the copies in
+ * the payload — so the two agree only for as long as nobody edits one of them.
+ * Defining them once removes the chance.
+ *
+ * Each entry is a factory rather than a literal because Swiper takes ownership
+ * of the options object it is handed: two sliders on a page must not share one.
+ *
+ * @type {Object<string, () => Object>}
+ */
+const EFFECT_CONFIG = {
+	fade: () => ( { fadeEffect: { crossFade: true } } ),
+	flip: () => ( { flipEffect: { slideShadows: false } } ),
+	creative: () => ( {
+		creativeEffect: {
+			prev: { shadow: false, translate: [ '-120%', 0, -500 ] },
+			next: { translate: [ '120%', 0, 0 ] },
+		},
+	} ),
+};
+
+/**
  * The arguments `toNumber` needs for one option.
  *
  * @param {string} option Key in {@link RANGES}.
@@ -79,4 +104,14 @@ export function rangeProps( option ) {
 	const { min, max, step } = RANGES[ option ];
 
 	return step ? { min, max, step } : { min, max };
+}
+
+/**
+ * The fixed Swiper options one effect implies.
+ *
+ * @param {string} effect Validated effect name.
+ * @return {Object} Options to merge into a Swiper config; empty for 'slide'.
+ */
+export function effectConfig( effect ) {
+	return EFFECT_CONFIG[ effect ]?.() ?? {};
 }

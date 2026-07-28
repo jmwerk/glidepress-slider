@@ -32,3 +32,10 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 /.playwright/
+
+# Screenshot baselines are Linux-only: the CI runner is the one environment that
+# re-records them, so a macOS or Windows PNG would go stale the moment a style
+# changed and fail only for the developer who generated it. Regenerating locally
+# to eyeball a diff is still fine — this just stops the result being committed.
+/test/e2e/visual.spec.js-snapshots/*
+!/test/e2e/visual.spec.js-snapshots/*-chromium-linux.png

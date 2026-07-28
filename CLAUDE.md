@@ -26,6 +26,9 @@ distributed privately via Composer and GitHub Releases, not WordPress.org.
 | `npm run patterns` | Regenerate `patterns/*.php` from the block save components |
 | `npm run size` | Gzip each compiled asset against its `sizeBudget` ceiling in `package.json` |
 | `npm run audit` | Dependency audit at the runtime/dev severity thresholds CI uses |
+| `npm run i18n` | Check the `.pot` still covers every translatable string (needs WP-CLI) |
+| `npm run makepot` | Regenerate `languages/glidepress-slider.pot` |
+| `npm run makejson` | Build the per-script translation JSON from any `.po` in `languages/` |
 | `npm run release -- patch\|minor\|major\|<x.y.z>` | Bump, changelog, commit, tag, push (tag triggers `release.yml`) |
 
 **Do not run `npm run format`.** It reflows dozens of files unrelated to the change at hand; use
@@ -54,12 +57,28 @@ read it; adding an option means adding it here first.
 
 ### Runtime helpers (`src/blocks/slider/`)
 
-`view.js` is the frontend runtime; the tricky parts are factored into pure, unit-tested modules —
-`loop.js` (loop-buffer clamping so peek gutters stay fed), `peek.js` (gutter/breakout
-measurement), `autoplay-state.js` (pause/resume state machine over reduced-motion, hover and
-explicit pause), `device.js` (mobile/tablet/desktop tiers and their media queries), `dom.js`
-(scoping, so a nested slider never grabs its parent's elements). Prefer extending these over
-growing `view.js`.
+`view.js` is the frontend runtime, and deliberately only that: it decides whether to initialise,
+repairs 1.x markup, builds the Swiper options and owns the teardown list. Everything tricky is
+factored out and unit-tested. Prefer extending these over growing `view.js`.
+
+The decisions, as pure functions over numbers — `loop.js` (loop-buffer clamping so peek gutters
+stay fed), `peek.js` (gutter/breakout measurement), `autoplay-state.js` (pause/resume state machine
+over reduced-motion, hover and explicit pause), `device.js` (mobile/tablet/desktop tiers and their
+media queries), `dom.js` (scoping, so a nested slider never grabs its parent's elements).
+
+The wiring that feeds those Swiper's numbers and writes the answers back — `overflow-runtime.js`
+(the whole overflow/peek presentation: the breakout properties and the observer keeping them in
+step with the page, the dimming of peeked slides, the early loop wrap) and `autoplay-control.js`
+(the pause button, and the hover/click/reduced-motion listeners feeding `autoplay-state.js`).
+Neither is pure, but both take a Swiper instance rather than reaching for one, so a plain object
+carrying the handful of layout numbers they read tests them in jsdom — which lays nothing out and
+could not otherwise produce a peek at all.
+
+Sliders are torn down as well as built: themes swap content in and out via the
+`glidepress-slider:refresh` / `:destroy` events. Anything registered outside the block —
+a media query, `window`, the document element — must push its removal onto the slider's
+`cleanups` array, or it survives the block being taken off the page and holds the detached
+DOM with it. Per-instance listeners can hang off Swiper's own `destroy` event instead.
 
 ### PHP side (`includes/`)
 
@@ -101,6 +120,16 @@ an asset legitimately grows, raise its `sizeBudget` entry in `package.json` in t
 **`build/` ships.** `.distignore` excludes sources and tooling but deliberately keeps `build/`,
 since the release zip is installed without a build step.
 
+**Translations are keyed to `build/`, not `src/`.** WordPress finds a script's translations by
+hashing the path of the *registered* script (`build/blocks/slider/view.js`), while `make-pot`
+extracts the strings from `src/`. `bin/i18n-map.json` maps one to the other, and `npm run makejson`
+is useless without it — the JSON comes out named after a path WordPress never requests, and
+`wp_set_script_translations` finds nothing at all. Adding a file that calls `__()` means adding it
+to that map, pointing at the bundle it compiles into. `npm run i18n` (a CI job) enforces both that
+and the `.pot` being current. It compares translatable strings rather than diffing the file, because
+a `.pot` records the line each string sits on and those move constantly — the check stays quiet for
+a refactor that only shifts references, so a failure always means a real string changed.
+
 ## Testing notes
 
 - **Jest** (`jest.config.js`) transforms all of `node_modules` — `@wordpress/blocks` pulls in a
@@ -108,10 +137,13 @@ since the release zip is installed without a build step.
   `transformIgnorePatterns` back to an exception list.
 - **Playwright** runs on one worker on purpose: every spec drives the same WordPress install and
   `rtl.spec.js` switches the site language for its file's duration.
-- **Screenshots** (`visual.spec.js`) are per-platform (`…-chromium-darwin.png`,
-  `…-chromium-linux.png`); a missing baseline for the current platform skips rather than fails.
-  Regenerate the Linux set only via the CI workflow's `update_snapshots` dispatch — nothing is
-  pushed from CI, the PNGs are uploaded for review and committed by hand.
+- **Screenshots** (`visual.spec.js`) are baselined on Linux only (`…-chromium-linux.png`), because
+  CI is the only environment that re-records them — a second committed set rots the first time a
+  style changes and fails for that platform's developer alone. A missing baseline for the current
+  platform skips rather than fails, so they are inert off Linux, and `.gitignore` allows only
+  `*-chromium-linux.png` into the snapshot directory. Regenerate via the CI workflow's
+  `update_snapshots` dispatch — nothing is pushed from CI, the PNGs are uploaded for review and
+  committed by hand.
 - **PHPUnit is pinned to 9.x** and run from `vendor/`, not the container's copy: WordPress's test
   case still calls an API PHPUnit 10 removed. `composer.json` pins `config.platform.php` to 8.3
   (the container's version) so dev dependencies resolve identically on every host — the plugin

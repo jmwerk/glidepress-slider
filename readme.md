@@ -92,6 +92,34 @@ npm run build
 2. Add **GlidePress Slide** blocks inside it; each slide accepts arbitrary inner blocks.
 3. Configure behaviour and styling in the block sidebar.
 
+### Content rendered after load
+
+The view script scans the document once it is ready. Themes and plugins that render
+blocks later — AJAX pagination, infinite scroll, client-side routing — drive it with
+two events:
+
+| Event | Effect |
+| --- | --- |
+| `glidepress-slider:refresh` | Initialise any slider not already running, and release any that has left the page since the last scan |
+| `glidepress-slider:destroy` | Take down the sliders in the event's target: one slider, everything inside a container, or all of them when it is fired on the document |
+
+```js
+// After injecting content.
+document.dispatchEvent( new CustomEvent( 'glidepress-slider:refresh' ) );
+
+// Before replacing a region, when nothing will re-scan afterwards.
+region.dispatchEvent(
+	new CustomEvent( 'glidepress-slider:destroy', { bubbles: true } )
+);
+```
+
+Both are safe to fire repeatedly, and a slider only needs an explicit destroy when
+nothing is going to refresh after it goes — the refresh sweep releases anything that
+has already left the page. A slider taken down is left as the page was served:
+Swiper's classes and inline styles gone, the author's own styles back, and any slide
+the current breakpoint hides returned to the DOM — so a later refresh builds it again
+from the same markup.
+
 ## Upgrading from 1.x
 
 1.x registered its blocks as `jw/slider` and `jw/slide`. 2.0 renames them to
@@ -208,14 +236,20 @@ file.
 
 **Screenshots** (`visual.spec.js`) cover only the layout modes that have
 regressed before. Baselines are platform-specific — a macOS PNG will never match
-a Linux one — so each is committed per platform, `…-chromium-darwin.png` and
-`…-chromium-linux.png`. macOS and the Linux CI runner are both covered; a test
-whose baseline is missing for some other platform skips rather than fails.
+a Linux one — and only the Linux set (`…-chromium-linux.png`) is committed, taken
+from a CI run's uploaded artifact so it matches the environment that compares
+against it. CI is also the only place they are re-recorded, which is the reason
+to keep one set rather than several: a second platform's PNGs go stale the first
+time a style changes and then fail for that platform's developer alone.
 
-To add baselines for a new platform, run the suite there once with
-`npm run test:e2e -- --update-snapshots` and commit the PNGs. The Linux set was
-taken from a CI run's uploaded artifact, which is the surest way to match the
-environment that will compare against it.
+Off Linux the screenshot tests skip rather than fail, so the rest of the suite
+runs normally. Regenerating locally with
+`npm run test:e2e -- --update-snapshots` is still useful for eyeballing a diff;
+.gitignore keeps the result from being committed.
+
+To refresh the committed set, run the CI workflow's `update_snapshots` dispatch
+and commit the PNGs it uploads — nothing is pushed from CI, so a baseline can
+never quietly re-record itself around a real regression.
 
 ### Asset size
 
