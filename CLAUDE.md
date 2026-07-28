@@ -1,0 +1,131 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Overview
+
+GlidePress Slider is a WordPress plugin shipping two Gutenberg blocks — `glidepress/slider` and
+`glidepress/slide` — on top of Swiper.js v12. It has no admin screens, no stored options and makes
+no external requests: a slider's entire configuration travels inside post content. It is
+distributed privately via Composer and GitHub Releases, not WordPress.org.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Compile to `build/` — **blocks do not register until this exists** |
+| `npm run start` | Rebuild on change |
+| `npm test` | Jest unit + block-validity suite |
+| `npm test -- src/blocks/slider/test/loop.test.js` | One test file (`-t "name"` for one case) |
+| `npm run test:e2e` | Playwright, against the seeded kitchen-sink page |
+| `npm run test:e2e -- test/e2e/layout.spec.js -g "peek"` | One spec / one title |
+| `npm run test:php` | PHPUnit inside wp-env's tests container |
+| `npm run lint:js` / `npm run lint:css` / `composer lint` | ESLint / Stylelint / PHPCS |
+| `npm run env -- start` | Boot WordPress at localhost:8888 (`admin` / `password`) and seed the kitchen-sink page |
+| `npm run env -- run cli -- wp <cmd>` | WP-CLI against that install |
+| `npm run patterns` | Regenerate `patterns/*.php` from the block save components |
+| `npm run size` | Gzip each compiled asset against its `sizeBudget` ceiling in `package.json` |
+| `npm run audit` | Dependency audit at the runtime/dev severity thresholds CI uses |
+| `npm run release -- patch\|minor\|major\|<x.y.z>` | Bump, changelog, commit, tag, push (tag triggers `release.yml`) |
+
+**Do not run `npm run format`.** It reflows dozens of files unrelated to the change at hand; use
+the linters instead.
+
+Both the e2e and PHP suites need `npm run env -- start` *and* `npm run build` first. The PHP suite
+additionally needs `composer install`.
+
+## Architecture
+
+### The one data flow that matters
+
+`edit.js` writes block attributes → `save.js` serialises them into a `data-swiper-config` JSON
+attribute plus CSS custom properties → `view.js` (loaded via `viewScript`, only on pages with a
+slider) reads that attribute, passes it through `sanitizeSwiperConfig()`, then constructs `Swiper`.
+
+`data-swiper-config` lives in post content, so it is only as trustworthy as the least-privileged
+user who can edit the post. `src/blocks/slider/config.js` therefore **rebuilds** the options object
+key by key from an allowlist rather than handing parsed JSON to Swiper — that is what keeps
+`__proto__` and friends out of Swiper's option merge, and why new options must be added there
+rather than passed through.
+
+`src/blocks/slider/schema.js` is the single source of truth for every numeric range and colour
+fallback. `edit.js` (`RangeControl` props), `save.js` (clamping) and `config.js` (sanitising) all
+read it; adding an option means adding it here first.
+
+### Runtime helpers (`src/blocks/slider/`)
+
+`view.js` is the frontend runtime; the tricky parts are factored into pure, unit-tested modules —
+`loop.js` (loop-buffer clamping so peek gutters stay fed), `peek.js` (gutter/breakout
+measurement), `autoplay-state.js` (pause/resume state machine over reduced-motion, hover and
+explicit pause), `device.js` (mobile/tablet/desktop tiers and their media queries), `dom.js`
+(scoping, so a nested slider never grabs its parent's elements). Prefer extending these over
+growing `view.js`.
+
+### PHP side (`includes/`)
+
+`Plugin.php` registers both blocks from `build/blocks/*/block.json`, points script translations at
+the bundled `languages/`, shows an admin notice when `build/` is missing, and filters
+`wp_theme_json_data_theme`/`_user` so the Slide block inherits the theme's `core/group` padding.
+`Patterns.php` registers the `glidepress` category and five patterns. Both classes take their
+plugin directory as an optional constructor argument purely so tests can reach the
+"assets are missing" branches.
+
+### Legacy support (`src/blocks/legacy/`)
+
+1.x content was saved as `jw/slider` / `jw/slide`. Those names stay registered but hidden from the
+inserter so old posts still parse, with a "Convert to GlidePress Slider" action and
+`mapLegacyAttributes()` handling the migration. `normalizeLegacyConfig()` in `config.js` reshapes
+1.x `data-swiper-config` at runtime.
+
+## Invariants
+
+**Block validity is the hard one.** `save.js` output is the contract every published post was
+parsed against. `src/blocks/test/` registers the real blocks (real block.json, real deprecations,
+real transforms) and runs every fixture through the real `serialize()`/`parse()`: each must
+round-trip valid, re-serialize byte-identically, and match a committed snapshot. A snapshot
+failure means content already in the wild will stop validating — never `npm test -- -u` on
+autopilot. A markup change that is genuinely wanted needs a matching deprecation in
+`src/blocks/slider/index.js` and a case in `compatibility.test.js`.
+
+**`src/blocks/test/support/fixtures.js` is the shared corpus.** It feeds the serialization tests,
+`bin/kitchen-sink.cjs` (the page `wp-env` seeds and the e2e specs drive, addressed by ARIA label)
+and the pattern generator. Adding a configuration there extends all three at once.
+
+**`patterns/*.php` is generated, not written.** `bin/generate-patterns.cjs` serialises
+`src/blocks/test/support/patterns.js` through the real save components; `patterns.test.js` fails if
+the committed PHP has drifted. Run `npm run patterns` after any save-output change.
+
+**Asset budgets are deliberate.** `view.js` loads for every visitor on a page with a slider. When
+an asset legitimately grows, raise its `sizeBudget` entry in `package.json` in the same change.
+
+**`build/` ships.** `.distignore` excludes sources and tooling but deliberately keeps `build/`,
+since the release zip is installed without a build step.
+
+## Testing notes
+
+- **Jest** (`jest.config.js`) transforms all of `node_modules` — `@wordpress/blocks` pulls in a
+  varying chain of ESM-only leaves. First run is slow, then cached. Don't "optimise"
+  `transformIgnorePatterns` back to an exception list.
+- **Playwright** runs on one worker on purpose: every spec drives the same WordPress install and
+  `rtl.spec.js` switches the site language for its file's duration.
+- **Screenshots** (`visual.spec.js`) are per-platform (`…-chromium-darwin.png`,
+  `…-chromium-linux.png`); a missing baseline for the current platform skips rather than fails.
+  Regenerate the Linux set only via the CI workflow's `update_snapshots` dispatch — nothing is
+  pushed from CI, the PNGs are uploaded for review and committed by hand.
+- **PHPUnit is pinned to 9.x** and run from `vendor/`, not the container's copy: WordPress's test
+  case still calls an API PHPUnit 10 removed. `composer.json` pins `config.platform.php` to 8.3
+  (the container's version) so dev dependencies resolve identically on every host — the plugin
+  itself still targets PHP 7.4+.
+- **PHP tests are integration tests** against a real WordPress; nearly everything `Plugin.php` and
+  `Patterns.php` do is a conversation with WordPress, so mocks would only test the mocks.
+
+## Conventions
+
+- PHP follows WordPress Coding Standards via `phpcs.xml`, with PSR-4 file naming under `includes/`
+  and short array syntax allowed. Target: PHP 7.4+, WordPress 6.5+.
+- JS uses `@wordpress/eslint-plugin`'s `recommended-with-formatting` — ESLint owns formatting, not
+  Prettier. `bin/` and `tools/` are Node-only and deliberately unlinted.
+- SCSS entries must be declared explicitly in `webpack.config.js`; block.json auto-discovery only
+  finds JS entry points.
+- `.npmrc` sets `legacy-peer-deps=true` for a peer conflict inside the ESLint stack — keep it when
+  running installs.

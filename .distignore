@@ -33,6 +33,7 @@ phpunit.xml
 vendor
 
 readme.md
+CLAUDE.md
 
 playwright.config.js
 test
