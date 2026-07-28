@@ -598,3 +598,104 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		}
 	}
 }
+
+// ─── No-script fallback ───────────────────────────────────────────────────────
+
+// Everything above assumes view.js arrives. Until it does, the saved markup is a
+// flex row of full-width slides inside a clipped viewport: slide 1 fills it and
+// slides 2..n are laid out past the clip with nothing able to scroll to them. As
+// a holding state that is right — no flash of stacked slides before Swiper takes
+// over. As a final state it loses the content outright, and silently.
+
+// `scripting: none` is the part of that CSS can actually see: the visitor has
+// scripting off, so no amount of waiting will help and the fallback is the whole
+// experience. Making the viewport a scroll-snap container there gives every
+// slide back, one per swipe, using the browser's own scrolling and its
+// affordances. It deliberately does *not* cover a script that was allowed to
+// load and then never ran — a CSP rejection, a blocked request, a parse error
+// somewhere else in the page's bundle. Only `:not(.swiper-initialized)` reaches
+// those, and that matches the ordinary pre-init window on every single page load
+// as well, so it has a cost on the healthy path this does not.
+@media (scripting: none) {
+	.glidepress-slider {
+		// `overflow-x` only: the block axis stays clipped exactly as it is with
+		// the script running, so a slide taller than the slider cannot open a
+		// vertical scrollbar the scripted rendering would never have shown.
+		#{$viewport} {
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+		}
+
+		// Slides are all one viewport wide here (Swiper's own base CSS sizes
+		// them; the per-view and space-between values live in the config it
+		// never read), so snapping to each start edge lands one slide at a time.
+		#{$slides} {
+			scroll-snap-align: start;
+		}
+
+		// Peek still has its gutters — they are the viewport's inline padding,
+		// which sits inside the scrollport and so survives untouched. But a snap
+		// position is measured from the scrollport edge, and that is outside the
+		// padding: every slide after the first would snap flush against the
+		// gutter, collecting the whole peek on the trailing side. Inset the
+		// snapport by the same padding and the snapped slide lands on the
+		// content column with a neighbour showing either side, which is the
+		// arrangement Swiper drives. --gp-peek-start/end are measured by view.js
+		// and so are 0 here, leaving --peek-size (or its clamp default) as the
+		// room on both sides — the in-block peek the breakout rules above
+		// already describe as what a slider whose script never ran shows.
+		&--overflow #{$viewport} {
+			scroll-padding-inline: var(--gp-peek-room-start)
+				var(--gp-peek-room-end);
+		}
+
+		// Mirrors the padding the same combination sets above; the arrow
+		// clearance is folded into the padding there, so the snapport has to
+		// clear it too.
+		&--overflow#{&}--arrows-gutter #{$viewport} {
+			scroll-padding-inline: calc(
+					var(--gp-peek-room-start) + var(--gp-arrow-clearance)
+				)
+				calc(var(--gp-peek-room-end) + var(--gp-arrow-clearance));
+		}
+
+		// Both controls belong to an instance that was never constructed: the
+		// arrows call into it and the pagination is an empty box until it fills
+		// one in — invisible for bullets and fraction, but a bare unfilled track
+		// for the progress bar. A dead control is worse than none, and scrolling
+		// is the affordance now, so drop them. Direct children, like every other
+		// control rule here, so a nested slider's own set is left to its own
+		// match rather than being caught by its parent's — and written out in
+		// full for the same reason the gutter rules above are: `&__prev` under a
+		// combinator resolves to a selector with nothing for the `>` to join to.
+		> .glidepress-slider__prev,
+		> .glidepress-slider__next,
+		> .glidepress-slider__pagination {
+			display: none;
+		}
+	}
+
+	// 1.x saved no separate viewport element — the block root *is* the Swiper
+	// container, and view.js is what gives it the 2.0 structure. So nothing
+	// clips the track and the failure is the louder one: the row of slides runs
+	// off the side of the document and takes the page's horizontal scrollbar
+	// with it. Same treatment, one level up. (The kitchen sink seeds no 1.x
+	// content, so unlike the rules above this is not covered by the e2e spec.)
+	.jw-slider {
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+
+		> .swiper-wrapper > .swiper-slide {
+			scroll-snap-align: start;
+		}
+
+		// 1.x named its controls after Swiper's own classes, and the navigation
+		// stylesheet that would have drawn them is not among the imports, so
+		// these are unstyled empty buttons sitting in the scroller's flow.
+		> .swiper-button-prev,
+		> .swiper-button-next,
+		> .swiper-pagination {
+			display: none;
+		}
+	}
+}
