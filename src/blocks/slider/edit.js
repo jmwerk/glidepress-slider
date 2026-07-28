@@ -21,7 +21,7 @@ import {
 import { useMemo, useState } from '@wordpress/element';
 import { useSelect } from '@wordpress/data';
 
-import { rangeProps } from './schema';
+import { COLOR_FALLBACKS, rangeProps } from './schema';
 
 const ALLOWED_BLOCKS = [ 'glidepress/slide' ];
 
@@ -820,7 +820,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							value={ arrowColor }
 							onChange={ ( val ) =>
 								setAttributes( {
-									arrowColor: val || '#ffffff',
+									arrowColor:
+										val || COLOR_FALLBACKS.arrowColor,
 								} )
 							}
 						/>
@@ -840,7 +841,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							value={ arrowBackground }
 							onChange={ ( val ) =>
 								setAttributes( {
-									arrowBackground: val || 'rgba(0,0,0,0.5)',
+									arrowBackground:
+										val || COLOR_FALLBACKS.arrowBackground,
 								} )
 							}
 						/>
@@ -958,7 +960,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							value={ paginationColor }
 							onChange={ ( val ) =>
 								setAttributes( {
-									paginationColor: val || '#007aff',
+									paginationColor:
+										val || COLOR_FALLBACKS.paginationColor,
 								} )
 							}
 						/>
@@ -979,7 +982,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							onChange={ ( val ) =>
 								setAttributes( {
 									paginationColorInactive:
-										val || 'rgba(0,0,0,0.3)',
+										val ||
+										COLOR_FALLBACKS.paginationColorInactive,
 								} )
 							}
 						/>
