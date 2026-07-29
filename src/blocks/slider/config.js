@@ -128,6 +128,14 @@ export function sanitizeSwiperConfig( raw ) {
 		effect,
 		speed: toNumber( raw.speed, clampArgs( 'speed' ) ),
 		loop: toBool( raw.loop ),
+		// Looping with a slides-per-group that does not divide the slide count
+		// otherwise has Swiper pad the run with real empty slides, which the
+		// visitor can then land on and which collect a pagination bullet and an
+		// a11y label apiece. Worse, it only clears them again on a breakpoint
+		// whose own group size is above one, so a tier at one per group inherits
+		// them as ordinary slides. Swiper warns to the console instead and
+		// leaves the last group short, which is the better failure.
+		loopAddBlankSlides: false,
 		autoHeight: toBool( raw.autoHeight, true ),
 		allowTouchMove: toBool( raw.allowTouchMove, true ),
 		slidesPerView: basePerView,
