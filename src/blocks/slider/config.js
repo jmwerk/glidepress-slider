@@ -136,6 +136,12 @@ export function sanitizeSwiperConfig( raw ) {
 		keyboard: {
 			enabled: toBool( raw.keyboard?.enabled, true ),
 			onlyInViewport: true,
+			// Swiper listens on the document and preventDefaults whatever it
+			// acts on, so with this left at its default a slider anywhere in
+			// the viewport swallows the visitor's PageUp/PageDown and moves
+			// itself instead of scrolling the page. The arrow keys are a
+			// carousel's to take; the paging keys are the page's.
+			pageUpDown: false,
 		},
 		paginationType: toPaginationType( raw.paginationType ),
 		breakpoints,
