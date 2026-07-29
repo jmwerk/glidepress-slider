@@ -4,7 +4,7 @@ Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.5
 Tested up to: 7.0.2
 Requires PHP: 7.4
-Stable tag: 2.9.0
+Stable tag: 2.9.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,27 @@ The arrows and pagination are hidden, since both drive a slider that was never
 built; autoplay, effects and the other scripted behaviour do not apply.
 
 == Changelog ==
+
+= 2.9.1 =
+* Fixed: PageUp and PageDown scroll the page again. Swiper listens for keys on
+  the document and cancels whatever it acts on, and its paging-key binding is on
+  by default — so any slider with a corner in the viewport was taking those two
+  keys and moving itself instead of letting the page scroll. Nothing had to be
+  focused in the slider for it to happen, and the visitors least able to do
+  without those keys are the ones navigating by keyboard or screen reader. The
+  arrow keys still drive the slider.
+* Fixed: a looping slider no longer pads itself with empty slides. When the
+  slides per group does not divide the number of slides, Swiper evens up the
+  groups by appending blank ones — real slides, which the visitor could land on
+  and which each took a pagination bullet and a screen-reader label. The loop now
+  leaves its last group short instead. The padding also outlived the tier that
+  asked for it: it was only cleared again on a breakpoint whose own group size
+  was above one, so a desktop tier at two per group left blanks behind for a
+  mobile tier at one per group to inherit as ordinary slides.
+* Fixed: the "this is the first slide" and "this is the last slide"
+  announcements are translatable. Both are read out when a keyboard visitor
+  presses an arrow at either end of a slider that does not loop, and both were
+  announced in English however the site reads.
 
 = 2.9.0 =
 * Added: a glidepress-slider:destroy event takes sliders down, so a theme that
