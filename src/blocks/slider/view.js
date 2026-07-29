@@ -301,6 +301,17 @@ function initSlider( sliderEl ) {
 			enabled: true,
 			prevSlideMessage: __( 'Previous slide', 'glidepress-slider' ),
 			nextSlideMessage: __( 'Next slide', 'glidepress-slider' ),
+			// Announced into Swiper's live region when a keyboard visitor
+			// activates an arrow at either end of a slider that does not loop.
+			// Left unset they are announced in English however the site reads.
+			firstSlideMessage: __(
+				'This is the first slide',
+				'glidepress-slider',
+			),
+			lastSlideMessage: __(
+				'This is the last slide',
+				'glidepress-slider',
+			),
 			// Kept as the fallback for a bullet this file did not render:
 			// renderBullet below names its own, and Swiper stands down as
 			// soon as that option is set.
