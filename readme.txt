@@ -4,7 +4,7 @@ Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.5
 Tested up to: 7.0.2
 Requires PHP: 7.4
-Stable tag: 2.9.1
+Stable tag: 2.10.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -96,6 +96,10 @@ The arrows and pagination are hidden, since both drive a slider that was never
 built; autoplay, effects and the other scripted behaviour do not apply.
 
 == Changelog ==
+
+= 2.10.0 =
+* fix: replace the unreachable placeholder image in the match-background fixture
+* feat: defer Swiper init for off-screen sliders
 
 = 2.9.1 =
 * Fixed: PageUp and PageDown scroll the page again. Swiper listens for keys on
