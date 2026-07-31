@@ -98,8 +98,13 @@ built; autoplay, effects and the other scripted behaviour do not apply.
 == Changelog ==
 
 = 2.10.0 =
-* fix: replace the unreachable placeholder image in the match-background fixture
-* feat: defer Swiper init for off-screen sliders
+* Changed: off-screen sliders defer initialising Swiper until they scroll to
+  within 200px of the viewport, instead of every slider on the page building at
+  once. A slider already in the opening viewport still builds essentially
+  immediately, so nothing above the fold shows a flash of un-built markup, and
+  it keeps Core Web Vitals metrics like LCP and Total Blocking Time off a
+  slider a visitor has not reached yet. A browser without IntersectionObserver
+  builds every slider immediately, as before.
 
 = 2.9.1 =
 * Fixed: PageUp and PageDown scroll the page again. Swiper listens for keys on

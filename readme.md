@@ -341,6 +341,19 @@ of passing parsed JSON to Swiper directly.
 
 ## Changelog
 
+### 2.10.0
+
+**Changed**
+
+- Off-screen sliders defer initialising Swiper until they scroll to within
+  200px of the viewport, instead of every slider on the page building at once.
+  A slider already in the opening viewport still builds essentially
+  immediately — the observer's first callback lands before a visitor could
+  have interacted with anything — so nothing above the fold shows a flash of
+  un-built markup. Keeps Core Web Vitals metrics like LCP and Total Blocking
+  Time off a slider a visitor has not scrolled to yet. A browser without
+  `IntersectionObserver` builds every slider immediately, as before.
+
 ### 2.9.1
 
 **Fixed**
