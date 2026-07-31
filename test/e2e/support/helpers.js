@@ -88,9 +88,50 @@ async function gotoKitchenSink( page ) {
 }
 
 /**
+ * Bring every top-level slider near the viewport at least once.
+ *
+ * view.js holds off building Swiper until a slider is within 200px of the
+ * viewport, so on a page this tall most of them never would be without this —
+ * the kitchen sink stacks 20+ configurations, one after another, deliberately
+ * so every one of them can be looked at, not because any spec cares which are
+ * "above the fold". Nested sliders are left alone: one sits on whichever slide
+ * of its parent is already active, so it comes into view (or not) along with
+ * the parent's own bounding box rather than needing a jump of its own — and
+ * jumping to one directly would target a bounding box a Swiper transform can
+ * have pushed off to the side, scrolling to a position nothing is actually at.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function primeLazySliders( page ) {
+	await page.evaluate( async () => {
+		const nextFrame = () =>
+			new Promise( ( resolve ) => requestAnimationFrame( resolve ) );
+
+		const topLevel = [
+			...document.querySelectorAll( '.glidepress-slider' ),
+		].filter(
+			( el ) => ! el.parentElement?.closest( '.glidepress-slider' ),
+		);
+
+		for ( const el of topLevel ) {
+			el.scrollIntoView( { block: 'center' } );
+			// Two frames: the observer's callback is queued a frame after the
+			// scroll it answers, same as any other layout-driven callback.
+			await nextFrame();
+			await nextFrame();
+		}
+
+		window.scrollTo( 0, 0 );
+		await nextFrame();
+	} );
+}
+
+/**
  * @param {import('@playwright/test').Page} page
  */
 async function waitForSlidersReady( page ) {
+	await primeLazySliders( page );
+
 	// Every block root on the page must pick up the ready flag. Comparing the
 	// two counts (rather than waiting on one element) also catches a slider that
 	// silently fails to initialise.

@@ -61,6 +61,18 @@ read it; adding an option means adding it here first.
 repairs 1.x markup, builds the Swiper options and owns the teardown list. Everything tricky is
 factored out and unit-tested. Prefer extending these over growing `view.js`.
 
+Constructing Swiper — laying out every slide and, for autoplay, starting a timer — is deferred
+behind an `IntersectionObserver` (`deferUntilNearViewport`, 200px rootMargin) rather than run at
+scan time: a slider stacked far down the page has no reason to pay that cost before a visitor has
+scrolled anywhere near it. One already in the opening viewport still builds essentially
+immediately — the observer's first callback lands before the visitor could have interacted with
+anything — so this introduces no flash of un-built markup above the fold. A slider without
+`IntersectionObserver` at all (very old browsers) builds straight away instead of being silently
+skipped. Because the observer, not the Swiper instance, is the first thing registered, a slider
+can leave the page while still pending: its entry in the teardown map exists from the moment it
+starts observing, so the destroy sweep can disconnect that observer even though Swiper was never
+built.
+
 The decisions, as pure functions over numbers — `loop.js` (loop-buffer clamping so peek gutters
 stay fed), `peek.js` (gutter/breakout measurement), `autoplay-state.js` (pause/resume state machine
 over reduced-motion, hover and explicit pause), `device.js` (mobile/tablet/desktop tiers and their
@@ -137,6 +149,14 @@ a refactor that only shifts references, so a failure always means a real string 
   `transformIgnorePatterns` back to an exception list.
 - **Playwright** runs on one worker on purpose: every spec drives the same WordPress install and
   `rtl.spec.js` switches the site language for its file's duration.
+- **`waitForSlidersReady` (`test/e2e/support/helpers.js`) primes every top-level slider into view
+  before polling for the ready flag**, because `view.js` now defers building Swiper until a slider
+  is near the viewport and the kitchen sink is far taller than one screenful — without the primer
+  most sliders would never be built and the poll would time out. Nested sliders are left alone:
+  one comes into view along with whichever slide of its parent is already active, and jumping to
+  one directly would target a bounding box a Swiper transform can have pushed off to the side.
+  `test/e2e/lazy-init.spec.js` is the one spec that asserts the deferral itself, so it deliberately
+  navigates without this helper.
 - **Screenshots** (`visual.spec.js`) are baselined on Linux only (`…-chromium-linux.png`), because
   CI is the only environment that re-records them — a second committed set rots the first time a
   style changes and fails for that platform's developer alone. A missing baseline for the current

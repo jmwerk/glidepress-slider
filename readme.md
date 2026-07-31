@@ -28,6 +28,9 @@ admin screens.
 - Nested sliders that initialise and navigate independently of their parent
 - Five starter block patterns: hero, testimonials, logo strip, showcase, cards
 - Assets load only on pages that actually contain a slider
+- A slider far enough down the page defers building Swiper until it scrolls to
+  within 200px of the viewport, so Core Web Vitals metrics like LCP and TBT are
+  never charged to a slider a visitor has not scrolled to yet
 
 ## Installation
 

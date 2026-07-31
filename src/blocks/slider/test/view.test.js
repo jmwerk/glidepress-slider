@@ -252,6 +252,125 @@ describe( 'initialisation', () => {
 	} );
 } );
 
+describe( 'deferred initialisation', () => {
+	/**
+	 * Stub a global that remembers every observer it creates, so a test can
+	 * fire one the way scrolling a slider into view would.
+	 *
+	 * @return {Array<Object>} One entry per observer constructed, in order.
+	 */
+	function stubIntersectionObserver() {
+		const observers = [];
+
+		window.IntersectionObserver = class {
+			constructor( callback, options ) {
+				this.callback = callback;
+				this.options = options;
+				this.disconnected = false;
+				this.observed = [];
+				observers.push( this );
+			}
+			observe( el ) {
+				this.observed.push( el );
+			}
+			disconnect() {
+				this.disconnected = true;
+			}
+		};
+
+		return observers;
+	}
+
+	afterEach( () => {
+		delete window.IntersectionObserver;
+	} );
+
+	it( 'does not build Swiper before the observer reports the slider near the viewport', () => {
+		const observers = stubIntersectionObserver();
+		renderSlider();
+
+		initSliders();
+
+		expect( instances ).toHaveLength( 0 );
+		expect( observers ).toHaveLength( 1 );
+
+		observers[ 0 ].callback( [ { isIntersecting: true } ] );
+
+		expect( instances ).toHaveLength( 1 );
+	} );
+
+	it( 'ignores a callback that does not report intersection yet', () => {
+		const observers = stubIntersectionObserver();
+		renderSlider();
+
+		initSliders();
+		observers[ 0 ].callback( [ { isIntersecting: false } ] );
+
+		expect( instances ).toHaveLength( 0 );
+	} );
+
+	it( 'watches with the documented rootMargin', () => {
+		const observers = stubIntersectionObserver();
+		renderSlider();
+
+		initSliders();
+
+		expect( observers[ 0 ].options ).toEqual( { rootMargin: '200px 0px' } );
+	} );
+
+	it( 'disconnects its observer once Swiper builds', () => {
+		const observers = stubIntersectionObserver();
+		renderSlider();
+
+		initSliders();
+		observers[ 0 ].callback( [ { isIntersecting: true } ] );
+
+		expect( observers[ 0 ].disconnected ).toBe( true );
+	} );
+
+	it( 'does not start a second observer on a re-scan while still pending', () => {
+		const observers = stubIntersectionObserver();
+		renderSlider();
+
+		initSliders();
+		initSliders();
+
+		expect( observers ).toHaveLength( 1 );
+		expect( instances ).toHaveLength( 0 );
+	} );
+
+	it( 'disconnects a pending observer for a slider torn down before it ever fires', () => {
+		const observers = stubIntersectionObserver();
+		const el = renderSlider();
+
+		initSliders();
+		el.dispatchEvent(
+			new window.CustomEvent( 'glidepress-slider:destroy', {
+				bubbles: true,
+			} ),
+		);
+
+		expect( observers[ 0 ].disconnected ).toBe( true );
+		expect( instances ).toHaveLength( 0 );
+
+		// And it is initialisable again afterwards, not stuck permanently pending.
+		initSliders();
+		expect( observers ).toHaveLength( 2 );
+	} );
+
+	it( 'falls back to building immediately without IntersectionObserver', () => {
+		// jsdom itself has no IntersectionObserver, which every other test in
+		// this file already relies on — asserted directly here so that premise
+		// is not left implicit.
+		expect( window.IntersectionObserver ).toBeUndefined();
+
+		renderSlider();
+		initSliders();
+
+		expect( instances ).toHaveLength( 1 );
+	} );
+} );
+
 describe( 'autoplay control', () => {
 	it( 'injects a pause button when autoplay asks for one', () => {
 		// Rendered at runtime rather than saved, so sliders published before

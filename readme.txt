@@ -32,6 +32,9 @@ Features:
 * Per-slide height, content position and vertical spacing controls
 * Nested sliders that initialise and navigate independently of their parent
 * Five starter block patterns: hero, testimonials, logo strip, showcase and cards
+* Sliders far down the page defer building Swiper until they scroll near the
+  viewport, keeping Core Web Vitals metrics off a slider a visitor has not
+  reached yet
 
 == Installation ==
 

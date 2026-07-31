@@ -168,8 +168,58 @@ function upgradeLegacyMarkup( sliderEl ) {
 	}
 }
 
+/**
+ * How far below/above the viewport a slider still counts as near — enough
+ * that a visitor scrolling towards one finds it already built.
+ */
+const NEAR_VIEWPORT_MARGIN = '200px 0px';
+
+/**
+ * Hold off building Swiper until the slider is on screen or close to it.
+ *
+ * Constructing Swiper is the expensive part of initialising a slider — laying
+ * out every slide and, for autoplay, starting a timer — for a visitor who may
+ * scroll nowhere near it. A slider already in the opening viewport still
+ * builds essentially immediately: the observer's first callback lands before
+ * the visitor could have interacted with anything, so this introduces no
+ * flash of un-built markup above the fold.
+ *
+ * @param {HTMLElement}       sliderEl
+ * @param {Array<() => void>} cleanups Undo list to append the observer's
+ *                                     disconnect to.
+ * @param {() => void}        start    Builds the Swiper instance.
+ */
+function deferUntilNearViewport( sliderEl, cleanups, start ) {
+	if ( typeof window.IntersectionObserver === 'undefined' ) {
+		start();
+		return;
+	}
+
+	const observer = new window.IntersectionObserver(
+		( entries ) => {
+			if ( ! entries.some( ( entry ) => entry.isIntersecting ) ) {
+				return;
+			}
+
+			observer.disconnect();
+			start();
+		},
+		{ rootMargin: NEAR_VIEWPORT_MARGIN },
+	);
+
+	observer.observe( sliderEl );
+
+	// The only registration a slider makes before Swiper exists — one left
+	// running past the slider leaving the page while still pending would have
+	// nothing else to release.
+	cleanups.push( () => observer.disconnect() );
+}
+
 function initSlider( sliderEl ) {
-	if ( sliderEl.dataset[ INITIALISED ] ) {
+	// A slider already waiting on its own observer is in `teardowns` before
+	// Swiper ever exists (see the end of this function) — this catches a
+	// re-scan finding it still pending, not only one already built.
+	if ( sliderEl.dataset[ INITIALISED ] || teardowns.has( sliderEl ) ) {
 		return;
 	}
 
@@ -489,73 +539,83 @@ function initSlider( sliderEl ) {
 	/** @type {Array<() => void>} */
 	const cleanups = [];
 
-	let swiper = create();
-	sliderEl.dataset[ INITIALISED ] = 'true';
+	// Registered before Swiper exists, so a slider removed from the page while
+	// still waiting to come into view is still reachable by the destroy sweep
+	// in `initSliders()` — disconnecting the observer below is the only undo
+	// that state needs.
+	teardowns.set( sliderEl, cleanups );
 
-	cleanups.push( () => {
-		swiper.destroy( true, true );
+	// Everything from here on is what `deferUntilNearViewport` holds off:
+	// building the Swiper instance and everything wired to it.
+	const start = () => {
+		let swiper = create();
+		sliderEl.dataset[ INITIALISED ] = 'true';
 
-		// That cleanup strips the style attribute off every slide, the author's
-		// own styles with it, and responsive visibility may have taken slides
-		// out of the document altogether. Hand both back, so a slider torn down
-		// in place is left the way the page was served.
-		applyVisibility( true );
-
-		// Injected at init rather than saved, so a later re-initialisation
-		// would otherwise append a second one.
-		pauseButton?.remove();
-	} );
-
-	if ( hasBreakoutPeek ) {
-		cleanups.push(
-			trackPeekBreakout( sliderEl, () => {
-				// New gutters mean a new content box, and Swiper sizes its
-				// slides from that.
-				if ( ! swiper.destroyed ) {
-					swiper.update();
-				}
-			} ),
-		);
-	}
-
-	// The one listener both reduced-motion responses share: retune the manual
-	// transition speed on the live instance (and on `config`, so the next
-	// rebuild inherits it), then re-sync autoplay. Registered once here rather
-	// than per-build, so rebuilds never stack duplicates.
-	const onReducedMotionChange = () => {
-		config.speed = reducedMotion.matches ? 1 : userConfig.speed;
-		if ( ! swiper.destroyed ) {
-			swiper.params.speed = config.speed;
-		}
-		autoplaySync?.();
-	};
-
-	reducedMotion.addEventListener( 'change', onReducedMotionChange );
-	cleanups.push( () =>
-		reducedMotion.removeEventListener( 'change', onReducedMotionChange ),
-	);
-
-	// Slides hide or reappear when the viewport crosses a breakpoint, and
-	// Swiper cannot add/remove slides through its own breakpoint system —
-	// tear the instance down and rebuild it from the refiltered DOM.
-	if ( hasResponsiveHidden ) {
-		const rebuild = () => {
+		cleanups.push( () => {
 			swiper.destroy( true, true );
-			applyVisibility();
-			swiper = create();
-		};
 
-		for ( const query of Object.values( DEVICE_QUERIES ) ) {
-			const media = window.matchMedia( query );
+			// That cleanup strips the style attribute off every slide, the author's
+			// own styles with it, and responsive visibility may have taken slides
+			// out of the document altogether. Hand both back, so a slider torn down
+			// in place is left the way the page was served.
+			applyVisibility( true );
 
-			media.addEventListener( 'change', rebuild );
-			cleanups.push( () =>
-				media.removeEventListener( 'change', rebuild ),
+			// Injected at init rather than saved, so a later re-initialisation
+			// would otherwise append a second one.
+			pauseButton?.remove();
+		} );
+
+		if ( hasBreakoutPeek ) {
+			cleanups.push(
+				trackPeekBreakout( sliderEl, () => {
+					// New gutters mean a new content box, and Swiper sizes its
+					// slides from that.
+					if ( ! swiper.destroyed ) {
+						swiper.update();
+					}
+				} ),
 			);
 		}
-	}
 
-	teardowns.set( sliderEl, cleanups );
+		// The one listener both reduced-motion responses share: retune the manual
+		// transition speed on the live instance (and on `config`, so the next
+		// rebuild inherits it), then re-sync autoplay. Registered once here rather
+		// than per-build, so rebuilds never stack duplicates.
+		const onReducedMotionChange = () => {
+			config.speed = reducedMotion.matches ? 1 : userConfig.speed;
+			if ( ! swiper.destroyed ) {
+				swiper.params.speed = config.speed;
+			}
+			autoplaySync?.();
+		};
+
+		reducedMotion.addEventListener( 'change', onReducedMotionChange );
+		cleanups.push( () =>
+			reducedMotion.removeEventListener( 'change', onReducedMotionChange ),
+		);
+
+		// Slides hide or reappear when the viewport crosses a breakpoint, and
+		// Swiper cannot add/remove slides through its own breakpoint system —
+		// tear the instance down and rebuild it from the refiltered DOM.
+		if ( hasResponsiveHidden ) {
+			const rebuild = () => {
+				swiper.destroy( true, true );
+				applyVisibility();
+				swiper = create();
+			};
+
+			for ( const query of Object.values( DEVICE_QUERIES ) ) {
+				const media = window.matchMedia( query );
+
+				media.addEventListener( 'change', rebuild );
+				cleanups.push( () =>
+					media.removeEventListener( 'change', rebuild ),
+				);
+			}
+		}
+	};
+
+	deferUntilNearViewport( sliderEl, cleanups, start );
 }
 
 /**
