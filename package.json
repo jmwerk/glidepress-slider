@@ -56,7 +56,7 @@
     "@wordpress/i18n": "^6.24.0",
     "@wordpress/scripts": "^33.0.0",
     "eslint-import-resolver-typescript": "^4.4.5",
-    "jsdom": "^29.1.1",
+    "jsdom": "^30.0.1",
     "stylelint": "^17.14.1",
     "stylelint-config-recommended-scss": "^17.0.1"
   },
