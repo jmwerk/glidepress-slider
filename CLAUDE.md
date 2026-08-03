@@ -19,10 +19,11 @@ distributed privately via Composer and GitHub Releases, not WordPress.org.
 | `npm test -- src/blocks/slider/test/loop.test.js` | One test file (`-t "name"` for one case) |
 | `npm run test:e2e` | Playwright, against the seeded kitchen-sink page |
 | `npm run test:e2e -- test/e2e/layout.spec.js -g "peek"` | One spec / one title |
-| `npm run test:php` | PHPUnit inside wp-env's tests container |
+| `npm run test:php` | PHPUnit inside the `.wp-env.test.json` environment |
 | `npm run lint:js` / `npm run lint:css` / `composer lint` | ESLint / Stylelint / PHPCS |
 | `npm run env -- start` | Boot WordPress at localhost:8888 (`admin` / `password`) and seed the kitchen-sink page |
 | `npm run env -- run cli -- wp <cmd>` | WP-CLI against that install |
+| `npm run env:test -- start` | Boot the PHPUnit-only WordPress at localhost:8889 |
 | `npm run patterns` | Regenerate `patterns/*.php` from the block save components |
 | `npm run size` | Gzip each compiled asset against its `sizeBudget` ceiling in `package.json` |
 | `npm run audit` | Dependency audit at the runtime/dev severity thresholds CI uses |
@@ -34,8 +35,15 @@ distributed privately via Composer and GitHub Releases, not WordPress.org.
 **Do not run `npm run format`.** It reflows dozens of files unrelated to the change at hand; use
 the linters instead.
 
-Both the e2e and PHP suites need `npm run env -- start` *and* `npm run build` first. The PHP suite
-additionally needs `composer install`.
+Both the e2e and PHP suites need `npm run build` first, plus a running environment — `npm run env
+-- start` for e2e, `npm run env:test -- start` for PHP. The PHP suite additionally needs `composer
+install`.
+
+The two environments are deliberately separate files rather than wp-env's built-in `tests`
+environment, which is deprecated in `@wordpress/env` 11.12 along with `env` and `testsPort`. Only
+the development one runs the kitchen-sink seeding, because only the e2e suite needs that page;
+PHPUnit installs its own fixtures and would just pay for the seed. Each config gets its own
+containers and database, so a PHPUnit run cannot wipe the site the e2e suite is driving.
 
 ## Architecture
 
