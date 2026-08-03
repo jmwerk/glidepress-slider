@@ -1,11 +1,12 @@
 /**
  * Autoplay, its pause control, and the reduced-motion preference.
  *
- * WCAG 2.2.2 requires a visible mechanism to stop moving content, and the three
- * signals that can suspend autoplay — reduced motion, an explicit pause, and
- * pause-on-hover — feed one sync so they cannot fight each other. The cases
- * worth testing are the interactions: leaving a hover must not restart autoplay
- * for someone who explicitly paused it, or who prefers reduced motion.
+ * WCAG 2.2.2 requires a visible mechanism to stop moving content, and the four
+ * signals that can suspend autoplay — reduced motion, an explicit pause,
+ * pause-on-hover and the slider being scrolled off screen — feed one sync so
+ * they cannot fight each other. The cases worth testing are the interactions:
+ * leaving a hover, or scrolling back to a slider, must not restart autoplay for
+ * someone who explicitly paused it, or who prefers reduced motion.
  */
 
 const { test, expect } = require( '@playwright/test' );
@@ -27,6 +28,18 @@ function isRunning( sliderEl ) {
 	return sliderEl
 		.locator( '.swiper' )
 		.evaluate( ( node ) => node.swiper?.autoplay?.running === true );
+}
+
+/**
+ * @param {import('@playwright/test').Locator} sliderEl
+ * @return {Promise<boolean>} Whether it sits entirely outside the viewport.
+ */
+function isOffScreen( sliderEl ) {
+	return sliderEl.evaluate( ( node ) => {
+		const rect = node.getBoundingClientRect();
+
+		return rect.bottom <= 0 || rect.top >= window.innerHeight;
+	} );
 }
 
 test.describe( 'autoplay', () => {
@@ -106,6 +119,51 @@ test.describe( 'autoplay', () => {
 
 		await el.locator( '.glidepress-slider__next' ).hover();
 		await expect.poll( () => isRunning( el ) ).toBe( false );
+	} );
+
+	test( 'pauses while scrolled off screen and resumes on the way back', async ( {
+		page,
+	} ) => {
+		// A slideshow that advances where nobody is looking leaves a visitor who
+		// scrolls back to it somewhere other than where they left it, having
+		// silently skipped whatever went by in between.
+		const el = slider( page, 'Autoplay' );
+		await el.scrollIntoViewIfNeeded();
+		await expect.poll( () => isRunning( el ) ).toBe( true );
+
+		await page.evaluate( () => window.scrollTo( 0, 0 ) );
+
+		// Guards the fixture's position on the page: everything below says
+		// nothing if that scroll left the slider still in view.
+		expect( await isOffScreen( el ) ).toBe( true );
+		await expect.poll( () => isRunning( el ) ).toBe( false );
+
+		// And stopped means stopped — still the same slide a full delay later.
+		const parked = await activeSlideText( el );
+		await page.waitForTimeout( DELAY + 800 );
+		expect( await activeSlideText( el ) ).toBe( parked );
+
+		await el.scrollIntoViewIfNeeded();
+		await expect.poll( () => isRunning( el ) ).toBe( true );
+	} );
+
+	test( 'scrolling back does not restart an explicitly paused slider', async ( {
+		page,
+	} ) => {
+		const el = slider( page, 'Autoplay' );
+		await el.scrollIntoViewIfNeeded();
+
+		await el.locator( '.glidepress-slider__autoplay-toggle' ).click();
+		await expect.poll( () => isRunning( el ) ).toBe( false );
+
+		await page.evaluate( () => window.scrollTo( 0, 0 ) );
+		expect( await isOffScreen( el ) ).toBe( true );
+
+		await el.scrollIntoViewIfNeeded();
+		await page.mouse.move( 0, 0 );
+		await page.waitForTimeout( 400 );
+
+		expect( await isRunning( el ) ).toBe( false );
 	} );
 
 	test( 'leaving a hover does not restart an explicitly paused slider', async ( {

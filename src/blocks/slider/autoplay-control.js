@@ -1,9 +1,9 @@
 /**
  * The pause/play control and the wiring that starts and stops autoplay.
  *
- * The decision itself — which of the three signals wins — lives in
+ * The decision itself — which of the four signals wins — lives in
  * {@link ./autoplay-state.js}; this is the DOM half: the button, its glyph and
- * label, the hover listeners, and the calls into Swiper.
+ * label, the hover and viewport listeners, and the calls into Swiper.
  */
 
 import { __ } from '@wordpress/i18n';
@@ -44,13 +44,50 @@ export function createPauseButton( sliderEl ) {
 }
 
 /**
+ * Watch whether the slider is on screen at all.
+ *
+ * Separate from the observer in `view.js` that defers the build, and
+ * deliberately not folded into it: that one is one-shot and fires 200px early,
+ * while this has to keep reporting for the life of the instance and only count
+ * the slider as visible when it actually is.
+ *
+ * A browser without `IntersectionObserver` gets no viewport pausing rather than
+ * a slideshow that never runs — the state machine assumes on-screen until told.
+ *
+ * @param {HTMLElement}                sliderEl
+ * @param {(visible: boolean) => void} onChange
+ * @return {IntersectionObserver|null} The observer, for the caller to disconnect.
+ */
+function observeOnScreen( sliderEl, onChange ) {
+	if ( typeof window.IntersectionObserver === 'undefined' ) {
+		return null;
+	}
+
+	const observer = new window.IntersectionObserver( ( entries ) => {
+		onChange( entries.some( ( entry ) => entry.isIntersecting ) );
+	} );
+
+	observer.observe( sliderEl );
+
+	return observer;
+}
+
+/**
  * Central start/stop control for autoplay.
  *
- * Three signals can suspend autoplay: the visitor prefers reduced motion, the
- * visitor explicitly paused via the pause/play button, or pause-on-hover is on
- * and the pointer is over the block. All feed one `sync()` so they cannot fight
- * each other — leaving the slider must not restart autoplay for a reduced-
- * motion visitor, nor for one who explicitly paused.
+ * Four signals can suspend autoplay: the visitor prefers reduced motion, the
+ * visitor explicitly paused via the pause/play button, pause-on-hover is on
+ * and the pointer is over the block, or the slider has been scrolled off the
+ * screen. All feed one `sync()` so they cannot fight each other — leaving the
+ * slider must not restart autoplay for a reduced-motion visitor, nor for one
+ * who explicitly paused, and neither must scrolling it back into view.
+ *
+ * Pausing off screen is not only cheaper: a slideshow that advances where
+ * nobody is looking is one a visitor scrolling back finds somewhere other than
+ * where they left it, having silently skipped past whatever slides went by.
+ * Swiper stops its own autoplay for a backgrounded tab and this is the same
+ * argument for the far more common case of the slider simply being scrolled
+ * past.
  *
  * Swiper's own `pauseOnMouseEnter` is deliberately not used: it only watches
  * the inner `.swiper` viewport, while the arrows and pagination render
@@ -113,6 +150,11 @@ export function setupAutoplayControl(
 		updateButton();
 	};
 
+	const visibility = observeOnScreen( sliderEl, ( visible ) => {
+		state.setOnScreen( visible );
+		sync();
+	} );
+
 	let onEnter;
 	let onLeave;
 
@@ -145,8 +187,11 @@ export function setupAutoplayControl(
 
 	// Responsive visibility rebuilds destroy and recreate the Swiper
 	// instance; without this, each rebuild would stack another set of
-	// listeners onto the block root and the pause button.
+	// listeners onto the block root and the pause button, and leave an
+	// observer holding the old one's `sync`.
 	swiper.on( 'destroy', () => {
+		visibility?.disconnect();
+
 		if ( onEnter ) {
 			sliderEl.removeEventListener( 'pointerenter', onEnter );
 			sliderEl.removeEventListener( 'pointerleave', onLeave );

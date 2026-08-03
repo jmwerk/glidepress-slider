@@ -20,9 +20,41 @@ describe( 'createAutoplayState', () => {
 		[ 'reduced motion', ( s ) => s.setReducedMotion( true ) ],
 		[ 'hover', ( s ) => s.setHovered( true ) ],
 		[ 'an explicit pause', ( s ) => s.togglePaused() ],
+		[ 'being scrolled off screen', ( s ) => s.setOnScreen( false ) ],
 	] )( 'stops for %s', ( _label, suspend ) => {
 		const state = createAutoplayState();
 		suspend( state );
+
+		expect( state.shouldRun() ).toBe( false );
+	} );
+
+	it( 'resumes when the slider is scrolled back into view', () => {
+		const state = createAutoplayState();
+
+		state.setOnScreen( false );
+		state.setOnScreen( true );
+
+		expect( state.shouldRun() ).toBe( true );
+	} );
+
+	it( 'does not resume on scrolling back into view while explicitly paused', () => {
+		const state = createAutoplayState();
+
+		state.togglePaused();
+		state.setOnScreen( false );
+		state.setOnScreen( true );
+
+		expect( state.shouldRun() ).toBe( false );
+	} );
+
+	it( 'stays stopped when unpaused off screen', () => {
+		// The button is reachable off screen only via assistive technology, but
+		// pressing it must not start a slideshow nobody can see.
+		const state = createAutoplayState();
+
+		state.setOnScreen( false );
+		state.togglePaused();
+		state.togglePaused();
 
 		expect( state.shouldRun() ).toBe( false );
 	} );
@@ -93,6 +125,16 @@ describe( 'createAutoplayState', () => {
 			// Otherwise the glyph flips on every pointer pass.
 			const state = createAutoplayState();
 			state.setHovered( true );
+
+			expect( state.shouldRun() ).toBe( false );
+			expect( state.buttonState() ).toBe( 'pause' );
+		} );
+
+		it( 'ignores the slider being off screen', () => {
+			// Same argument as hover: it is not the visitor's intent, and the
+			// glyph would flip on every scroll past.
+			const state = createAutoplayState();
+			state.setOnScreen( false );
 
 			expect( state.shouldRun() ).toBe( false );
 			expect( state.buttonState() ).toBe( 'pause' );

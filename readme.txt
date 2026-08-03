@@ -25,7 +25,8 @@ Features:
 * Slide, fade, flip and creative transition effects
 * Per-breakpoint slides-per-view and spacing (mobile, tablet, desktop)
 * Configurable arrows and pagination with colour, size and placement controls
-* Autoplay and loop, pausing on hover and when the visitor prefers reduced motion
+* Autoplay and loop, pausing on hover, while scrolled off screen, and when the
+  visitor prefers reduced motion
 * Keyboard navigation and screen-reader announcements
 * Right-to-left locale support, with mirrored arrows and controls
 * Equal-height slides and an overflow/peek mode

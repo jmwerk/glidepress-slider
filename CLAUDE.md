@@ -75,13 +75,16 @@ built.
 
 The decisions, as pure functions over numbers — `loop.js` (loop-buffer clamping so peek gutters
 stay fed), `peek.js` (gutter/breakout measurement), `autoplay-state.js` (pause/resume state machine
-over reduced-motion, hover and explicit pause), `device.js` (mobile/tablet/desktop tiers and their
+over reduced-motion, hover, explicit pause and being scrolled off screen), `device.js` (mobile/tablet/desktop tiers and their
 media queries), `dom.js` (scoping, so a nested slider never grabs its parent's elements).
 
 The wiring that feeds those Swiper's numbers and writes the answers back — `overflow-runtime.js`
 (the whole overflow/peek presentation: the breakout properties and the observer keeping them in
 step with the page, the dimming of peeked slides, the early loop wrap) and `autoplay-control.js`
-(the pause button, and the hover/click/reduced-motion listeners feeding `autoplay-state.js`).
+(the pause button, and the hover/click/reduced-motion listeners feeding `autoplay-state.js`,
+plus its own `IntersectionObserver` for the off-screen pause — deliberately not the one that
+defers the build, which is one-shot and fires 200px early, while this one reports for the life
+of the instance and only while the slider is genuinely visible).
 Neither is pure, but both take a Swiper instance rather than reaching for one, so a plain object
 carrying the handful of layout numbers they read tests them in jsdom — which lays nothing out and
 could not otherwise produce a peek at all.

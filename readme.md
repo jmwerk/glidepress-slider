@@ -19,8 +19,9 @@ admin screens.
 - Multiple transition effects: slide, fade, flip and creative
 - Per-breakpoint slides-per-view and spacing (mobile / tablet / desktop)
 - Configurable arrows and pagination, with colour, size and placement controls
-- Autoplay with loop support and pause-on-hover; `prefers-reduced-motion` both
-  stops autoplay and collapses manual slide transitions to a near-instant jump
+- Autoplay with loop support and pause-on-hover; it also pauses while the slider
+  is scrolled off screen, and `prefers-reduced-motion` both stops autoplay and
+  collapses manual slide transitions to a near-instant jump
 - Keyboard navigation and screen-reader announcements via Swiper's A11y module
 - Right-to-left locale support, with mirrored arrows and controls
 - Equal-height slides and an overflow/peek mode

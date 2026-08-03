@@ -54,6 +54,41 @@ function pointer( el, type, pointerType = 'mouse' ) {
 }
 
 /**
+ * jsdom implements no IntersectionObserver, and lays nothing out to report
+ * through one — so the viewport signal is driven by hand.
+ *
+ * @return {Array<Object>} Every observer constructed, newest last.
+ */
+function stubIntersectionObserver() {
+	const observers = [];
+
+	window.IntersectionObserver = class {
+		constructor( callback ) {
+			this.callback = callback;
+			this.disconnected = false;
+			this.observed = [];
+			observers.push( this );
+		}
+		observe( el ) {
+			this.observed.push( el );
+		}
+		disconnect() {
+			this.disconnected = true;
+		}
+	};
+
+	return observers;
+}
+
+/**
+ * @param {Object}  observer       One from {@link stubIntersectionObserver}.
+ * @param {boolean} isIntersecting Whether the slider is on screen.
+ */
+function report( observer, isIntersecting ) {
+	observer.callback( [ { isIntersecting } ] );
+}
+
+/**
  * @param {HTMLElement} button
  * @return {string} The `d` of the glyph it is showing.
  */
@@ -93,6 +128,10 @@ function setup( {
 
 beforeEach( () => {
 	document.body.innerHTML = '';
+} );
+
+afterEach( () => {
+	delete window.IntersectionObserver;
 } );
 
 describe( 'createPauseButton', () => {
@@ -273,7 +312,90 @@ describe( 'pause on hover', () => {
 	} );
 } );
 
+describe( 'pause off screen', () => {
+	it( 'watches the block root', () => {
+		const observers = stubIntersectionObserver();
+		const { sliderEl } = setup();
+
+		expect( observers ).toHaveLength( 1 );
+		expect( observers[ 0 ].observed ).toEqual( [ sliderEl ] );
+	} );
+
+	it( 'starts without waiting to hear back from the observer', () => {
+		// The first callback is asynchronous; a slider built in view must not
+		// sit still until it arrives.
+		stubIntersectionObserver();
+		const { swiper } = setup();
+
+		expect( swiper.autoplay.start ).toHaveBeenCalled();
+		expect( swiper.autoplay.stop ).not.toHaveBeenCalled();
+	} );
+
+	it( 'stops once the slider leaves the screen and starts when it returns', () => {
+		const observers = stubIntersectionObserver();
+		const { swiper } = setup();
+		swiper.autoplay.start.mockClear();
+
+		report( observers[ 0 ], false );
+		expect( swiper.autoplay.stop ).toHaveBeenCalledTimes( 1 );
+
+		report( observers[ 0 ], true );
+		expect( swiper.autoplay.start ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'does not hand autoplay back to a visitor who paused it', () => {
+		const observers = stubIntersectionObserver();
+		const { swiper, button } = setup();
+		button.click();
+		swiper.autoplay.start.mockClear();
+
+		report( observers[ 0 ], false );
+		report( observers[ 0 ], true );
+
+		expect( swiper.autoplay.start ).not.toHaveBeenCalled();
+	} );
+
+	it( 'does not hand it back to a reduced-motion visitor either', () => {
+		const observers = stubIntersectionObserver();
+		const { swiper } = setup( { reducedMotion: true } );
+
+		report( observers[ 0 ], false );
+		report( observers[ 0 ], true );
+
+		expect( swiper.autoplay.start ).not.toHaveBeenCalled();
+	} );
+
+	it( 'leaves the control showing the visitor’s own intent', () => {
+		// Off screen is no more the visitor's intent than a hover is.
+		const observers = stubIntersectionObserver();
+		const { button } = setup();
+
+		report( observers[ 0 ], false );
+
+		expect( button.getAttribute( 'aria-label' ) ).toBe( 'Pause slideshow' );
+	} );
+
+	it( 'runs autoplay normally in a browser without IntersectionObserver', () => {
+		// No viewport pausing beats a slideshow that never runs.
+		const { swiper } = setup();
+
+		expect( swiper.autoplay.start ).toHaveBeenCalled();
+		expect( swiper.autoplay.stop ).not.toHaveBeenCalled();
+	} );
+} );
+
 describe( 'teardown', () => {
+	it( 'disconnects the viewport observer', () => {
+		// It holds this instance's `sync`; a responsive rebuild would otherwise
+		// leave every previous one still reporting.
+		const observers = stubIntersectionObserver();
+		const { swiper } = setup();
+
+		swiper.emit( 'destroy' );
+
+		expect( observers[ 0 ].disconnected ).toBe( true );
+	} );
+
 	it( 'takes its listeners off the block and the button', () => {
 		// A responsive-visibility rebuild destroys and recreates the instance;
 		// left on, each rebuild would stack another set.
