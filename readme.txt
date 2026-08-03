@@ -4,7 +4,7 @@ Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.5
 Tested up to: 7.0.2
 Requires PHP: 7.4
-Stable tag: 2.10.0
+Stable tag: 2.10.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,9 @@ The arrows and pagination are hidden, since both drive a slider that was never
 built; autoplay, effects and the other scripted behaviour do not apply.
 
 == Changelog ==
+
+= 2.10.1 =
+* fix: pause autoplay while a slider is scrolled off screen
 
 = 2.10.0 =
 * Changed: off-screen sliders defer initialising Swiper until they scroll to
