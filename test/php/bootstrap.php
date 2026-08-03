@@ -2,8 +2,9 @@
 /**
  * PHPUnit bootstrap for the WordPress integration tests.
  *
- * These tests run against a real WordPress install inside wp-env's tests
- * container rather than against mocked WordPress functions, because the code
+ * These tests run against a real WordPress install inside the wp-env
+ * environment declared by .wp-env.test.json, rather than against mocked
+ * WordPress functions, because the code
  * under test is almost entirely a conversation with WordPress: theme.json
  * merging through WP_Theme_JSON_Data, pattern registration through
  * WP_Block_Patterns_Registry, block registration from block.json. Substituting
@@ -31,7 +32,8 @@ if ( ! is_readable( $glidepress_tests_dir . '/includes/functions.php' ) ) {
 	echo 'Error: the WordPress test suite was not found.' . PHP_EOL;
 	echo 'WP_TESTS_DIR is ' . ( '' === $glidepress_tests_dir ? 'unset' : '"' . $glidepress_tests_dir . '"' ) . '.' . PHP_EOL;
 	echo 'These are integration tests: run them with `npm run test:php`, which' . PHP_EOL;
-	echo 'executes PHPUnit inside wp-env\'s tests container where the suite lives.' . PHP_EOL;
+	echo 'executes PHPUnit inside the .wp-env.test.json environment where the' . PHP_EOL;
+	echo 'suite lives. Start it first with `npm run env:test -- start`.' . PHP_EOL;
 	exit( 1 );
 }
 
