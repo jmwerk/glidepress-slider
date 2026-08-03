@@ -27,7 +27,8 @@
     "start": "wp-scripts start",
     "test": "wp-scripts test-unit-js",
     "test:e2e": "playwright test",
-    "test:php": "wp-env run tests-wordpress --env-cwd=wp-content/plugins/glidepress-slider vendor/bin/phpunit"
+    "env:test": "wp-env --config=.wp-env.test.json",
+    "test:php": "wp-env run wordpress --config=.wp-env.test.json --env-cwd=wp-content/plugins/glidepress-slider vendor/bin/phpunit"
   },
   "dependencies": {
     "swiper": "^12.2.0"

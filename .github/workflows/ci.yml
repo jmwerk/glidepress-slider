@@ -118,12 +118,16 @@ jobs:
       # they assert is the state a registered block leaves it in — so the
       # blocks have to exist, which means build/ has to exist.
       - run: npm run build
+      # Only the PHPUnit environment, declared by .wp-env.test.json. The
+      # development environment on 8888 is what the E2E job drives; this job
+      # never touches it, and starting it here would just be a slower boot.
       - name: Start WordPress
-        run: npx wp-env start
+        run: npx wp-env start --config=.wp-env.test.json
 
-      # Runs PHPUnit inside the tests container, where the WordPress test
-      # suite lives. The copy in vendor/ is deliberate: WordPress 7.0's test
-      # case needs PHPUnit 9, and the container ships 10.
+      # Runs PHPUnit inside that environment's container, where the WordPress
+      # test suite lives — wp-env ships it in every container and points
+      # WP_TESTS_DIR at it. The copy in vendor/ is deliberate: WordPress 7.0's
+      # test case needs PHPUnit 9, and the container ships 10.
       - run: npm run test:php
 
   build:
