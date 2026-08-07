@@ -31,7 +31,7 @@
     "test:php": "wp-env run wordpress --config=.wp-env.test.json --env-cwd=wp-content/plugins/glidepress-slider vendor/bin/phpunit"
   },
   "dependencies": {
-    "swiper": "^12.2.0"
+    "swiper": "^14.1.0"
   },
   "_sizeBudget": "Gzipped byte ceilings for the compiled assets, checked by `npm run size`. Paths are relative to build/. Seeded ~10% above the sizes at the time of writing. Raising one is a deliberate, reviewable edit — make it in the same change that grows the asset.",
   "sizeBudget": {
@@ -52,7 +52,7 @@
     "@wordpress/components": "^38.0.0",
     "@wordpress/core-data": "^7.52.0",
     "@wordpress/data": "^10.52.0",
-    "@wordpress/element": "^8.3.0",
+    "@wordpress/element": "^8.4.0",
     "@wordpress/env": "^11.12.0",
     "@wordpress/i18n": "^6.25.0",
     "@wordpress/scripts": "^34.0.0",
@@ -63,7 +63,7 @@
   },
   "_overrides": "@wordpress/element: the WordPress packages each nest their own copy, and separate instances break identity checks across package boundaries (RawHTML stops being recognised, so core blocks serialize with a stray wrapper div). shell-quote and websocket-driver: two critical advisories reaching us through webpack-dev-server inside @wordpress/scripts. Both are leaf utilities, both have patched releases, and the dev server never ships — but pinning them keeps `npm audit` honest instead of trained to ignore a permanent failure.",
   "overrides": {
-    "@wordpress/element": "^8.3.0",
+    "@wordpress/element": "^8.4.0",
     "shell-quote": "^1.10.0",
     "websocket-driver": "^0.7.5"
   }

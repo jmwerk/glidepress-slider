@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Overview
 
 GlidePress Slider is a WordPress plugin shipping two Gutenberg blocks — `glidepress/slider` and
-`glidepress/slide` — on top of Swiper.js v12. It has no admin screens, no stored options and makes
+`glidepress/slide` — on top of Swiper.js v14. It has no admin screens, no stored options and makes
 no external requests: a slider's entire configuration travels inside post content. It is
 distributed privately via Composer and GitHub Releases, not WordPress.org.
 
