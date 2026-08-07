@@ -1,11 +1,14 @@
 /**
  * Playwright configuration for the end-to-end suite.
  *
- * These specs drive the *frontend* against the "Slider Kitchen Sink" page that
- * `wp-env start` seeds, so they need no editor session and no authentication —
- * hence plain @playwright/test rather than @wordpress/e2e-test-utils-playwright,
- * whose value is its admin and editor fixtures. Editor-side behaviour is already
- * covered by the block validity tests in src/blocks/test/.
+ * These specs drive the "Slider Kitchen Sink" page that `wp-env start` seeds.
+ * Almost all of them drive its *frontend* and need no session at all; the one
+ * exception is editor-preview.spec.js, which logs in because the live preview
+ * only exists inside the editor. Still plain @playwright/test rather than
+ * WordPress's own e2e-test-utils-playwright package: one spec doing its own
+ * three-line login is a smaller dependency than the whole editor fixture suite,
+ * and the rest of the specs would carry it for nothing. Editor-side behaviour
+ * otherwise stays covered by the block validity tests in src/blocks/test/.
  *
  * The suite exists because the things that actually broke in 2.5.1, 2.6.0 and
  * 2.6.1 were layout and runtime failures — peek gutters escaping the container,

@@ -67,6 +67,7 @@ class Plugin {
 		add_action( 'init', [ $this, 'register_blocks' ] );
 		add_action( 'init', [ $this, 'load_textdomain' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_legacy_support' ] );
+		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_preview_data' ] );
 		add_action( 'admin_notices', [ $this, 'render_missing_build_notice' ] );
 		add_filter( 'wp_theme_json_data_theme', [ $this, 'inherit_group_padding' ] );
 		add_filter( 'wp_theme_json_data_user', [ $this, 'inherit_group_padding' ] );
@@ -174,6 +175,79 @@ class Plugin {
 			self::LEGACY_HANDLE,
 			'glidepress-slider',
 			$this->path . 'languages'
+		);
+	}
+
+	/**
+	 * Tell the editor where the frontend assets live.
+	 *
+	 * The Slider block's live preview renders the block's saved markup in an
+	 * iframe and lets the real frontend stylesheets and the real `view.js`
+	 * loose on it, so that what an author is shown is produced the same way the
+	 * published page produces it. None of those URLs are derivable in the
+	 * browser — they depend on where the plugin is installed and on which theme
+	 * is active — so they are handed over from here.
+	 *
+	 * The list is ordered to match the cascade a visitor gets: the theme's own
+	 * stylesheet, then the global styles theme.json resolves to, then the block
+	 * styles, which load last on the frontend and win accordingly.
+	 */
+	public function enqueue_preview_data(): void {
+		// Asked for rather than remembered from registration. The block may
+		// have been registered on an earlier request or by an earlier call,
+		// and a handle cached at that moment would tie this method to having
+		// run after a successful one. The mapping is WordPress's to make, so
+		// WordPress is the one asked to make it.
+		$handle = generate_block_asset_handle( 'glidepress/slider', 'editorScript' );
+
+		$styles = [];
+
+		$theme_stylesheet = get_stylesheet_uri();
+
+		if ( $theme_stylesheet ) {
+			$styles[] = [ 'href' => $theme_stylesheet ];
+		}
+
+		$global_styles = wp_get_global_stylesheet();
+
+		if ( $global_styles ) {
+			$styles[] = [ 'css' => $global_styles ];
+		}
+
+		// The RTL builds are what a right-to-left site actually loads, so the
+		// preview has to make the same choice rather than always taking the
+		// left-to-right sheet and rendering a layout the site never shows.
+		$suffix = is_rtl() ? '-rtl' : '';
+
+		foreach ( self::BLOCKS as $block ) {
+			$relative = 'build/blocks/' . $block . '/style-index' . $suffix . '.css';
+
+			if ( is_readable( $this->path . $relative ) ) {
+				$styles[] = [ 'href' => plugins_url( $relative, $this->file ) ];
+			}
+		}
+
+		$view = 'build/blocks/slider/view.js';
+
+		$data = [
+			'styles'  => $styles,
+			// Empty when the plugin is running from a source checkout with no
+			// build; the editor shows the same "run npm run build" story the
+			// admin notice does rather than an empty frame.
+			'view'    => is_readable( $this->path . $view )
+				? plugins_url( $view, $this->file )
+				: '',
+			// Slides can hold media referenced relatively; without a base the
+			// frame would resolve those against the admin screen it is on.
+			'baseUrl' => home_url( '/' ),
+			'isRtl'   => is_rtl(),
+			'lang'    => get_bloginfo( 'language' ),
+		];
+
+		wp_add_inline_script(
+			$handle,
+			'window.glidepressSliderPreview = ' . wp_json_encode( $data ) . ';',
+			'before'
 		);
 	}
 

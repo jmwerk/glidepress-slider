@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import {
+	BlockControls,
 	InspectorControls,
 	InnerBlocks,
 	useBlockProps,
@@ -13,6 +14,8 @@ import {
 	RangeControl,
 	SelectControl,
 	TextControl,
+	ToolbarButton,
+	ToolbarGroup,
 	/* eslint-disable @wordpress/no-unsafe-wp-apis -- no stable equivalents exist; core's own tools use these controls. */
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
@@ -21,6 +24,7 @@ import {
 import { useMemo, useState } from '@wordpress/element';
 import { useSelect } from '@wordpress/data';
 
+import SliderPreview from './preview';
 import { COLOR_FALLBACKS, rangeProps } from './schema';
 
 const ALLOWED_BLOCKS = [ 'glidepress/slide' ];
@@ -758,6 +762,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// preview alone (and it does not follow later preview changes either).
 	const [ responsiveDevice, setResponsiveDevice ] = useState( deviceType );
 
+	// Editor-only state, deliberately not a block attribute. Attributes are
+	// serialised into post content, so a preview flag kept there would change
+	// the saved markup of every post and need a deprecation to go with it — for
+	// something that describes how one author is looking at the block right
+	// now. Local state also scopes it: previewing one slider leaves the others
+	// editable.
+	const [ isPreviewing, setIsPreviewing ] = useState( false );
+
 	const perViewByDevice = {
 		Mobile: slidesPerViewMobile,
 		Tablet: slidesPerViewTablet,
@@ -868,6 +880,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		// always agree.
 		className: [
 			'glidepress-slider-editor',
+			isPreviewing && 'glidepress-slider-editor--previewing',
 			equalHeight && 'glidepress-slider-editor--equal-height',
 			paginationPlacement === 'below' &&
 				'glidepress-slider-editor--pagination-below',
@@ -879,6 +892,26 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	return (
 		<>
+			<BlockControls>
+				<ToolbarGroup>
+					{ /* The text is the accessible name: `label` would
+					     override it, and a whole sentence read out as a
+					     button's name is worse than the short one it
+					     replaced. The explanation goes in the tooltip's
+					     description slot instead. */ }
+					<ToolbarButton
+						isPressed={ isPreviewing }
+						onClick={ () => setIsPreviewing( ! isPreviewing ) }
+						description={ __(
+							'Show this slider as it will appear and behave on the published page. Editing is paused while it runs.',
+							'glidepress-slider',
+						) }
+					>
+						{ __( 'Live preview', 'glidepress-slider' ) }
+					</ToolbarButton>
+				</ToolbarGroup>
+			</BlockControls>
+
 			<InspectorControls>
 				<PanelBody
 					title={ __( 'General', 'glidepress-slider' ) }
@@ -977,14 +1010,40 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			</InspectorControls>
 
 			<div { ...blockProps }>
-				<span className="glidepress-slider-editor__label">
-					{ __( 'GlidePress Slider', 'glidepress-slider' ) }
-				</span>
-				<InnerBlocks
-					allowedBlocks={ ALLOWED_BLOCKS }
-					template={ TEMPLATE }
-					orientation="horizontal"
-				/>
+				{ isPreviewing ? (
+					<>
+						{ /* The block's own exit, not just the toolbar's.
+						     Clicking inside the frame lands in another
+						     document, so it never selects this block — and a
+						     click anywhere else deselects it and takes the
+						     toolbar away. Without this the preview could be
+						     entered and then not left. */ }
+						<div className="glidepress-slider-editor__preview-bar">
+							<span className="glidepress-slider-editor__label glidepress-slider-editor__label--live">
+								{ __( 'Live preview', 'glidepress-slider' ) }
+							</span>
+							<Button
+								variant="secondary"
+								size="small"
+								onClick={ () => setIsPreviewing( false ) }
+							>
+								{ __( 'Resume editing', 'glidepress-slider' ) }
+							</Button>
+						</div>
+						<SliderPreview clientId={ clientId } />
+					</>
+				) : (
+					<>
+						<span className="glidepress-slider-editor__label">
+							{ __( 'GlidePress Slider', 'glidepress-slider' ) }
+						</span>
+						<InnerBlocks
+							allowedBlocks={ ALLOWED_BLOCKS }
+							template={ TEMPLATE }
+							orientation="horizontal"
+						/>
+					</>
+				) }
 			</div>
 		</>
 	);

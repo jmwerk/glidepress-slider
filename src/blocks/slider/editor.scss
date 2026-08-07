@@ -88,6 +88,28 @@
 		opacity: 0.4;
 	}
 
+	// While previewing, the frame is showing frontend markup at frontend
+	// widths, so the canvas frame's own padding would inset it and misreport
+	// every width-dependent setting in the block — peek gutters, slides per
+	// view, the breakpoint the responsive tiers resolve to. The border stays:
+	// it is the only thing distinguishing a live slider from published output.
+	&--previewing {
+		padding: 0;
+		border-style: solid;
+		border-color: #007aff;
+		min-height: 0;
+	}
+
+	&__preview-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 6px 8px 6px 12px;
+		background: #f0f6fc;
+		border-bottom: 1px solid #bde8e7;
+	}
+
 	&__label {
 		position: absolute;
 		top: 0;
@@ -104,6 +126,34 @@
 		border: 1px solid #bde8e7;
 		pointer-events: none;
 		white-space: nowrap;
+
+		// In the preview bar the badge is a flow item, not a tab straddling
+		// the frame's edge.
+		&--live {
+			position: static;
+			transform: none;
+			background: transparent;
+			border: 0;
+			padding: 0;
+		}
+	}
+}
+
+.glidepress-slider-preview {
+	&__frame {
+		display: block;
+		width: 100%;
+		// A starting height only. `trackFrameHeight()` in preview.js measures
+		// the real one from inside the frame once the runtime has laid the
+		// slider out, and keeps measuring it.
+		height: 240px;
+		border: 0;
+	}
+
+	&__error {
+		margin: 0;
+		padding: 16px;
+		color: #757575;
 	}
 }
 
