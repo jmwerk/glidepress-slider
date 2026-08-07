@@ -37,6 +37,10 @@ Features:
   viewport, keeping Core Web Vitals metrics off a slider a visitor has not
   reached yet
 
+Browser support: the underlying Swiper library targets Chrome and Edge 110+,
+Safari 16.4+ (iOS 16.4+) and Firefox 110+ as of version 2.11.0. Plugin
+versions up to 2.10.1 supported a wider range of older browsers.
+
 == Installation ==
 
 GlidePress Slider is distributed through a private Composer repository at
