@@ -4,6 +4,8 @@ A responsive, accessible Swiper-powered slider block for the WordPress Block Edi
 
 - **Requires WordPress:** 6.5+
 - **Requires PHP:** 7.4+
+- **Requires browsers:** Chrome/Edge 110+, Safari 16.4+ (iOS 16.4+), Firefox 110+
+  — the Swiper 14 baseline, as of 2.11.0
 - **License:** GPL-2.0-or-later
 
 ## Overview
@@ -341,6 +343,42 @@ that post — so the view script rebuilds the options object from an allowlist i
 of passing parsed JSON to Swiper directly.
 
 ## Changelog
+
+### 2.11.0
+
+**Changed**
+
+- The bundled Swiper library moves from 12 to 14. The blocks, their settings and
+  their saved markup are all unchanged, and existing sliders keep rendering
+  exactly as they did — but Swiper 14 supports a narrower range of browsers than
+  12 did: Chrome and Edge 110+, Safari 16.4+ (iOS 16.4+) and Firefox 110+. A
+  visitor on something older may not get a built slider, and where the script
+  does not run at all the existing no-script fallback still applies, so every
+  slide stays reachable as an ordinary horizontal scroller. A site that needs to
+  serve browsers below that baseline should stay on 2.10.1.
+- The upgrade waited for Swiper 14.1.0 rather than following 14.0. Earlier 14
+  releases had changed `elementOffset()` to return document-absolute
+  coordinates while the Keyboard module still compared them against
+  `window.innerHeight`, so `onlyInViewport` read false for any slider more than
+  one viewport down the page and arrow keys did nothing there. Reported as
+  [swiper#8209](https://github.com/nolimits4web/swiper/issues/8209) and fixed by
+  [swiper#8210](https://github.com/nolimits4web/swiper/pull/8210), which shipped
+  in 14.1.0.
+
+### 2.10.1
+
+**Fixed**
+
+- An autoplaying slider no longer keeps advancing once a visitor has scrolled
+  past it, so scrolling back finds it where they left it rather than somewhere
+  further on, having silently skipped whatever went by in between. Swiper
+  already stops autoplay for a backgrounded tab; this is the same argument for
+  the far more common case of the slider simply being out of view. Coming back
+  into view does not restart autoplay for someone who explicitly paused it or
+  who prefers reduced motion, and the pause button ignores the viewport for the
+  same reason it ignores hover — that is not the visitor's intent. A browser
+  without `IntersectionObserver` gets no viewport pausing rather than a
+  slideshow that never runs.
 
 ### 2.10.0
 
