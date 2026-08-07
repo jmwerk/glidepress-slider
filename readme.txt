@@ -4,7 +4,7 @@ Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.5
 Tested up to: 7.0.2
 Requires PHP: 7.4
-Stable tag: 2.10.1
+Stable tag: 2.11.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,6 +101,12 @@ The arrows and pagination are hidden, since both drive a slider that was never
 built; autoplay, effects and the other scripted behaviour do not apply.
 
 == Changelog ==
+
+= 2.11.0 =
+* docs: state the browser baseline Swiper v14 introduces
+* chore(deps): bump swiper to 14.1.0 and @wordpress/element to 8.4.0
+* build(test): split the PHPUnit environment into its own wp-env config (#31)
+* chore(deps): land Dependabot #21, #23, #24, #25, #27, #28 (#29)
 
 = 2.10.1 =
 * fix: pause autoplay while a slider is scrolled off screen
