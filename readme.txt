@@ -103,10 +103,20 @@ built; autoplay, effects and the other scripted behaviour do not apply.
 == Changelog ==
 
 = 2.11.0 =
-* docs: state the browser baseline Swiper v14 introduces
-* chore(deps): bump swiper to 14.1.0 and @wordpress/element to 8.4.0
-* build(test): split the PHPUnit environment into its own wp-env config (#31)
-* chore(deps): land Dependabot #21, #23, #24, #25, #27, #28 (#29)
+* Changed: the bundled Swiper library moves from 12 to 14. The blocks, their
+  settings and their saved markup are all unchanged, and existing sliders keep
+  rendering exactly as they did — but Swiper 14 supports a narrower range of
+  browsers than 12 did: Chrome and Edge 110+, Safari 16.4+ (iOS 16.4+) and
+  Firefox 110+. A visitor on something older may not get a built slider, and
+  where the script does not run at all the existing no-script fallback still
+  applies, so every slide stays reachable as an ordinary horizontal scroller.
+  A site that needs to serve browsers below that baseline should stay on
+  2.10.1.
+* Changed: the upgrade waited for Swiper 14.1.0 rather than following 14.0.
+  Earlier 14 releases had made an internal measurement return page coordinates
+  while still comparing them against the visible window, which left arrow keys
+  dead on any slider more than one screen down the page — reported upstream as
+  swiper#8209 and fixed in 14.1.0.
 
 = 2.10.1 =
 * fix: pause autoplay while a slider is scrolled off screen
