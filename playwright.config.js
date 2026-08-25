@@ -27,11 +27,15 @@ module.exports = defineConfig( {
 	timeout: 45_000,
 	expect: { timeout: 10_000 },
 
-	// One worker, deliberately. Every spec drives the same WordPress install,
-	// and the RTL spec switches the site language for the duration of its file —
-	// global state a second worker would see mid-flight. The whole suite runs in
-	// about a minute, so serialising costs little and removes a whole class of
-	// flakiness.
+	// One worker by default. Every spec but rtl.spec.js only reads the
+	// frontend or mutates the editor's in-memory state without saving, so
+	// those are safe to fan out — CI does, passing --workers and
+	// --fully-parallel on the command line for everything except that one
+	// file. rtl.spec.js switches the site language for the duration of its
+	// file, global state a concurrent worker would see mid-flight, so it
+	// always runs alone regardless of what invoked it. This default keeps
+	// local runs (a single file, `-g` for one case) simple and flake-free
+	// without needing to know any of that.
 	fullyParallel: false,
 	workers: 1,
 
