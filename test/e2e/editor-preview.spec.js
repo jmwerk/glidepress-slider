@@ -69,6 +69,20 @@ test.describe( 'editor live preview', () => {
 		await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
 		await block().waitFor( { timeout: 30_000 } );
 
+		// A first-time admin gets the welcome guide, and CI's database is
+		// rebuilt every run so it always qualifies as first-time — a local
+		// install only shows it once because the dismissal persists. Left
+		// open, it sits over the toolbar and blocks every click below.
+		const welcomeGuide = page.getByRole( 'dialog', {
+			name: 'Welcome to the editor',
+		} );
+
+		if ( await welcomeGuide.isVisible().catch( () => false ) ) {
+			await welcomeGuide
+				.getByRole( 'button', { name: 'Close' } )
+				.click();
+		}
+
 		// Selected through the store, not by clicking: a click in the canvas
 		// lands on whichever slide is under the pointer, and it is the slider
 		// block's toolbar this needs.
