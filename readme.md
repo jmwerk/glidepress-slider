@@ -344,6 +344,24 @@ of passing parsed JSON to Swiper directly.
 
 ## Changelog
 
+### 2.12.0
+
+**Added**
+
+- A "Live preview" toggle in the Slider block's toolbar shows the block
+  exactly as it renders on the published page. It serialises the block
+  through the same `save.js` a real save uses, drops that markup into a
+  same-origin iframe alongside the real frontend stylesheets, and boots it
+  with the real `view.js` — so what appears is Swiper actually running:
+  slides animate, autoplay starts, arrows and pagination work, all inside the
+  editor. A "Resume editing" control on the block returns to the normal
+  canvas.
+- The frame exists because the canvas can't show this itself: its blocks
+  have to stay selectable, while Swiper's job is to hide all but the active
+  slide — and Swiper rewrites the DOM it is given (loop clones, inline
+  transforms), which would tear apart nodes React owns if it ran directly
+  over the canvas.
+
 ### 2.11.0
 
 **Changed**

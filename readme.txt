@@ -103,9 +103,14 @@ built; autoplay, effects and the other scripted behaviour do not apply.
 == Changelog ==
 
 = 2.12.0 =
-* feat: preview a slider in the editor as it renders on the frontend (#34)
-* chore(deps-dev): bump the dev-dependencies group with 8 updates (#32)
-* chore(deps-dev): bump @wordpress/components from 38.0.0 to 39.0.0 (#33)
+* Added: a "Live preview" toggle in the Slider block's toolbar shows the
+  block exactly as it renders on the published page. It serialises the block
+  through the real save output, drops that markup into a same-origin iframe
+  alongside the real frontend stylesheets, and boots it with the real
+  frontend script — so what appears is Swiper actually running: slides
+  animate, autoplay starts, arrows and pagination work, all inside the
+  editor. A "Resume editing" control on the block returns to the normal
+  canvas.
 
 = 2.11.0 =
 * Changed: the bundled Swiper library moves from 12 to 14. The blocks, their
