@@ -52,7 +52,7 @@
     "@wordpress/components": "^39.0.0",
     "@wordpress/core-data": "^7.52.0",
     "@wordpress/data": "^10.52.0",
-    "@wordpress/element": "^8.4.0",
+    "@wordpress/element": "8.4.0",
     "@wordpress/env": "^11.13.0",
     "@wordpress/i18n": "^6.25.0",
     "@wordpress/scripts": "^34.1.0",
@@ -61,9 +61,9 @@
     "stylelint": "^17.14.1",
     "stylelint-config-recommended-scss": "^17.0.1"
   },
-  "_overrides": "@wordpress/element: the WordPress packages each nest their own copy, and separate instances break identity checks across package boundaries (RawHTML stops being recognised, so core blocks serialize with a stray wrapper div). shell-quote and websocket-driver: two critical advisories reaching us through webpack-dev-server inside @wordpress/scripts. Both are leaf utilities, both have patched releases, and the dev server never ships — but pinning them keeps `npm audit` honest instead of trained to ignore a permanent failure.",
+  "_overrides": "@wordpress/element: the WordPress packages each nest their own copy, and separate instances break identity checks across package boundaries (RawHTML stops being recognised, so core blocks serialize with a stray wrapper div). Pinned to an exact version, not a range: 8.5.0 quietly dropped react, react-dom and their @types as direct dependencies, which is what actually keeps them installed here since nothing else in this project depends on them directly — a caret range would let npm float onto that release and take react-dom out of node_modules with it. shell-quote and websocket-driver: two critical advisories reaching us through webpack-dev-server inside @wordpress/scripts. Both are leaf utilities, both have patched releases, and the dev server never ships — but pinning them keeps `npm audit` honest instead of trained to ignore a permanent failure.",
   "overrides": {
-    "@wordpress/element": "^8.4.0",
+    "@wordpress/element": "8.4.0",
     "shell-quote": "^1.10.0",
     "websocket-driver": "^0.7.5"
   }
