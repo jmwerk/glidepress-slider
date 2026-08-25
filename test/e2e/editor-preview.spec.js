@@ -46,7 +46,13 @@ test.describe( 'editor live preview', () => {
 	/** The first slider block in the canvas, previewing or not. */
 	const block = () => canvas().locator( '.glidepress-slider-editor' ).first();
 
-	test.beforeAll( async ( { browser } ) => {
+	test.beforeAll( async ( { browser }, testInfo ) => {
+		// Login plus a real editor bootstrap is heavier than any other spec's
+		// setup, and the block wait alone is already allowed 30s of the
+		// default 45s hook budget — under CI's parallel workers, contention
+		// for CPU can push the whole sequence past it.
+		testInfo.setTimeout( 90_000 );
+
 		page = await browser.newPage();
 
 		await page.goto( '/wp-login.php' );
