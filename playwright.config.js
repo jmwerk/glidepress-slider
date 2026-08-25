@@ -1,11 +1,14 @@
 /**
  * Playwright configuration for the end-to-end suite.
  *
- * These specs drive the *frontend* against the "Slider Kitchen Sink" page that
- * `wp-env start` seeds, so they need no editor session and no authentication —
- * hence plain @playwright/test rather than @wordpress/e2e-test-utils-playwright,
- * whose value is its admin and editor fixtures. Editor-side behaviour is already
- * covered by the block validity tests in src/blocks/test/.
+ * These specs drive the "Slider Kitchen Sink" page that `wp-env start` seeds.
+ * Almost all of them drive its *frontend* and need no session at all; the one
+ * exception is editor-preview.spec.js, which logs in because the live preview
+ * only exists inside the editor. Still plain @playwright/test rather than
+ * WordPress's own e2e-test-utils-playwright package: one spec doing its own
+ * three-line login is a smaller dependency than the whole editor fixture suite,
+ * and the rest of the specs would carry it for nothing. Editor-side behaviour
+ * otherwise stays covered by the block validity tests in src/blocks/test/.
  *
  * The suite exists because the things that actually broke in 2.5.1, 2.6.0 and
  * 2.6.1 were layout and runtime failures — peek gutters escaping the container,
@@ -24,11 +27,15 @@ module.exports = defineConfig( {
 	timeout: 45_000,
 	expect: { timeout: 10_000 },
 
-	// One worker, deliberately. Every spec drives the same WordPress install,
-	// and the RTL spec switches the site language for the duration of its file —
-	// global state a second worker would see mid-flight. The whole suite runs in
-	// about a minute, so serialising costs little and removes a whole class of
-	// flakiness.
+	// One worker by default. Every spec but rtl.spec.js only reads the
+	// frontend or mutates the editor's in-memory state without saving, so
+	// those are safe to fan out — CI does, passing --workers and
+	// --fully-parallel on the command line for everything except that one
+	// file. rtl.spec.js switches the site language for the duration of its
+	// file, global state a concurrent worker would see mid-flight, so it
+	// always runs alone regardless of what invoked it. This default keeps
+	// local runs (a single file, `-g` for one case) simple and flake-free
+	// without needing to know any of that.
 	fullyParallel: false,
 	workers: 1,
 

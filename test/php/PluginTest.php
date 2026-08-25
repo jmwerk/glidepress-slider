@@ -430,6 +430,158 @@ class PluginTest extends WP_UnitTestCase {
 
 	/*
 	 * ---------------------------------------------------------------------
+	 * enqueue_preview_data()
+	 * ---------------------------------------------------------------------
+	 */
+
+	/**
+	 * Whatever the editor would read out of `window.glidepressSliderPreview`.
+	 *
+	 * Decoded rather than matched as a string: `wp_json_encode()` escapes the
+	 * slashes in every URL, so asserting on the raw script would mean writing
+	 * every expected path in a form no other part of the codebase uses.
+	 *
+	 * @param  Plugin $plugin Plugin to run.
+	 * @return array Decoded preview descriptor, or [] if none was published.
+	 */
+	private function preview_data( Plugin $plugin ): array {
+		$handle = generate_block_asset_handle( 'glidepress/slider', 'editorScript' );
+
+		// wp_scripts() is global and survives between tests, and inline script
+		// data accumulates rather than replacing. Clearing it first is what
+		// makes the assertions below about this call rather than every call
+		// the file has made so far.
+		wp_scripts()->add_data( $handle, 'before', [] );
+
+		$plugin->enqueue_preview_data();
+
+		$before = wp_scripts()->get_data( $handle, 'before' );
+		$script = implode( "\n", is_array( $before ) ? $before : [] );
+
+		// Sliced brace to brace rather than split on the trailing semicolon:
+		// the payload carries the global stylesheet inline, and that CSS is
+		// full of semicolons long before the statement's own.
+		$start = strpos( $script, '{' );
+		$end   = strrpos( $script, '}' );
+
+		if ( false === $start || false === $end ) {
+			return [];
+		}
+
+		return json_decode( substr( $script, $start, $end - $start + 1 ), true ) ?? [];
+	}
+
+	/**
+	 * The `href` entries of a preview descriptor, in order.
+	 *
+	 * @param  array $data From {@see preview_data()}.
+	 * @return string[] Stylesheet URLs.
+	 */
+	private function preview_style_hrefs( array $data ): array {
+		return array_values(
+			array_filter(
+				array_map(
+					static function ( $style ) {
+						return $style['href'] ?? null;
+					},
+					$data['styles'] ?? []
+				)
+			)
+		);
+	}
+
+	/**
+	 * Index of the first stylesheet URL containing a fragment.
+	 *
+	 * @param  array  $data     From {@see preview_data()}.
+	 * @param  string $fragment Substring to find.
+	 * @return int Position, or -1 when absent.
+	 */
+	private function preview_style_position( array $data, string $fragment ): int {
+		foreach ( $this->preview_style_hrefs( $data ) as $index => $href ) {
+			if ( false !== strpos( $href, $fragment ) ) {
+				return $index;
+			}
+		}
+
+		return -1;
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_preview_data_publishes_the_frontend_runtime_and_styles(): void {
+		$data = $this->preview_data( $this->installed_plugin() );
+
+		// The preview renders the block through the real frontend runtime, so
+		// what it needs is the built view script -- not the editor bundle.
+		$this->assertStringContainsString(
+			'build/blocks/slider/view.js',
+			$data['view'] ?? ''
+		);
+
+		$this->assertGreaterThan(
+			-1,
+			$this->preview_style_position( $data, 'build/blocks/slider/style-index.css' )
+		);
+
+		// The slide stylesheet too: slides carry the theme's Group padding and
+		// their own box sizing, and a preview without it reports slide widths
+		// the published page never uses.
+		$this->assertGreaterThan(
+			-1,
+			$this->preview_style_position( $data, 'build/blocks/slide/style-index.css' )
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_preview_styles_are_ordered_as_the_frontend_loads_them(): void {
+		$data = $this->preview_data( $this->installed_plugin() );
+
+		$theme = $this->preview_style_position( $data, basename( get_stylesheet_uri() ) );
+		$block = $this->preview_style_position( $data, 'build/blocks/slider/style-index.css' );
+
+		// Block styles win on the frontend because they load last. Emitting
+		// them before the theme's stylesheet would let a theme rule override
+		// the slider in the preview and nowhere else -- a difference that
+		// would show up as "the preview lies" rather than as a CSS ordering
+		// bug.
+		$this->assertGreaterThan( -1, $theme );
+		$this->assertLessThan(
+			$block,
+			$theme,
+			'The theme stylesheet should be listed before the block styles.'
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_preview_data_reports_no_runtime_without_a_build(): void {
+		// A source checkout with no build/: the editor has to be able to tell
+		// this apart from a working install, or the preview is a blank frame
+		// with no explanation. The key is still published, with an empty
+		// value, which is what edit.js keys its "run npm run build" message
+		// off — an absent key would be indistinguishable from an old plugin
+		// version that never published one.
+		$data = $this->preview_data( new Plugin( $this->make_plugin_dir() ) );
+
+		$this->assertArrayHasKey( 'view', $data );
+		$this->assertSame( '', $data['view'] );
+
+		// And no block stylesheets are claimed either, since none exist to
+		// load; a preview pointed at 404s would render unstyled and look like
+		// a CSS bug rather than a missing build.
+		$this->assertSame(
+			-1,
+			$this->preview_style_position( $data, 'style-index.css' )
+		);
+	}
+
+	/*
+	 * ---------------------------------------------------------------------
 	 * render_missing_build_notice()
 	 * ---------------------------------------------------------------------
 	 */

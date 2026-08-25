@@ -186,9 +186,25 @@ jobs:
 
       # `inputs` is null on push and pull_request, so this is the normal path
       # everywhere except a dispatch that asked for new baselines.
+      #
+      # rtl.spec.js is the only spec that mutates shared server state — it
+      # switches the site language for the duration of its file — so it is the
+      # only one that has to run alone. Everything else only reads the
+      # frontend or mutates the editor's in-memory state without saving, so
+      # it is safe to fan out across workers; this pass is what most of the
+      # job's wall-clock time buys back.
+      # --workers=4 was tried first and is flaky: it destabilises
+      # editor-preview.spec.js's beforeAll (a real login plus editor
+      # bootstrap, heavier than any other spec's setup) and can push the full
+      # keyboard sweep in navigation.spec.js past its timeout. 2 workers holds
+      # up over repeated runs.
       - name: Run the specs
         if: ${{ ! inputs.update_snapshots }}
-        run: npm run test:e2e
+        run: npx playwright test --workers=2 --fully-parallel --grep-invert "RTL locale"
+
+      - name: Run the RTL spec
+        if: ${{ ! inputs.update_snapshots }}
+        run: npx playwright test test/e2e/rtl.spec.js --workers=1
 
       # Rewrites the `-chromium-linux.png` baselines from this run and uploads
       # them to be reviewed and committed by hand — nothing is pushed from CI,

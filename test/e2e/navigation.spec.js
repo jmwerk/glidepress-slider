@@ -272,6 +272,11 @@ test.describe( 'keyboard', () => {
 	test( 'every keyboard-navigable slider answers an arrow key', async ( {
 		page,
 	} ) => {
+		// A full sweep of every top-level slider, each with its own settle-time
+		// waits — the slowest test in the suite by design, and CPU contention
+		// from CI's parallel workers can push it past the default timeout.
+		test.slow();
+
 		// The sweep exists because a positional bug reads as a handful of
 		// unrelated failures otherwise: when Swiper 14 broke the viewport
 		// comparison, only the three nested specs failed, which badly

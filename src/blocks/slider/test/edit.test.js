@@ -15,6 +15,7 @@ import { createRoot } from '@wordpress/element';
 import Edit from '../edit';
 
 jest.mock( '@wordpress/block-editor', () => ( {
+	BlockControls: ( { children } ) => <div>{ children }</div>,
 	InspectorControls: ( { children } ) => <div>{ children }</div>,
 	InnerBlocks: () => <div />,
 	useBlockProps: ( props ) => props,

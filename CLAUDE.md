@@ -158,8 +158,10 @@ a refactor that only shifts references, so a failure always means a real string 
 - **Jest** (`jest.config.js`) transforms all of `node_modules` — `@wordpress/blocks` pulls in a
   varying chain of ESM-only leaves. First run is slow, then cached. Don't "optimise"
   `transformIgnorePatterns` back to an exception list.
-- **Playwright** runs on one worker on purpose: every spec drives the same WordPress install and
-  `rtl.spec.js` switches the site language for its file's duration.
+- **Playwright** defaults to one worker locally, for simplicity while iterating on one spec.
+  `rtl.spec.js` is the only spec that mutates shared server state — it switches the site language
+  for its file's duration — so it is the only one that has to run alone; CI fans the rest out with
+  `--workers` and `--fully-parallel` on the command line and runs `rtl.spec.js` by itself afterward.
 - **`waitForSlidersReady` (`test/e2e/support/helpers.js`) primes every top-level slider into view
   before polling for the ready flag**, because `view.js` now defers building Swiper until a slider
   is near the viewport and the kitchen sink is far taller than one screenful — without the primer
