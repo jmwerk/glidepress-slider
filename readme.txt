@@ -4,7 +4,7 @@ Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.5
 Tested up to: 7.0.2
 Requires PHP: 7.4
-Stable tag: 2.11.0
+Stable tag: 2.12.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,6 +101,11 @@ The arrows and pagination are hidden, since both drive a slider that was never
 built; autoplay, effects and the other scripted behaviour do not apply.
 
 == Changelog ==
+
+= 2.12.0 =
+* feat: preview a slider in the editor as it renders on the frontend (#34)
+* chore(deps-dev): bump the dev-dependencies group with 8 updates (#32)
+* chore(deps-dev): bump @wordpress/components from 38.0.0 to 39.0.0 (#33)
 
 = 2.11.0 =
 * Changed: the bundled Swiper library moves from 12 to 14. The blocks, their
