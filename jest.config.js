@@ -15,7 +15,7 @@
 const path = require( 'path' );
 
 const defaultConfig = require( '@wordpress/scripts/config/jest-unit.config.js' );
-const presetConfig = require( '@wordpress/jest-preset-default/jest-preset.js' );
+const presetConfig = require( '@wordpress/jest-preset-default/jest-preset' );
 
 module.exports = {
 	...defaultConfig,
