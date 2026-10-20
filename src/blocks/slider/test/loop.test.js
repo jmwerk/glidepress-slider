@@ -6,6 +6,7 @@ import {
 	applyLoopBuffer,
 	canFillBothGutters,
 	clampLoopBuffer,
+	hasEmptyGutter,
 	peekLookahead,
 } from '../loop';
 
@@ -286,5 +287,44 @@ describe( 'applyLoopBuffer', () => {
 
 		applyLoopBuffer( shared, 1, 6 );
 		expect( shared.breakpoints[ 1024 ].loopAdditionalSlides ).toBe( 1 );
+	} );
+} );
+
+describe( 'hasEmptyGutter', () => {
+	it( 'reports the leading gutter empty at the start of the run', () => {
+		expect(
+			hasEmptyGutter( { activeIndex: 0, slideCount: 4, slidesPerView: 1 } ),
+		).toBe( true );
+	} );
+
+	it( 'reports the trailing gutter empty at the end of the run', () => {
+		expect(
+			hasEmptyGutter( { activeIndex: 3, slideCount: 4, slidesPerView: 1 } ),
+		).toBe( true );
+		expect(
+			hasEmptyGutter( { activeIndex: 2, slideCount: 5, slidesPerView: 3 } ),
+		).toBe( true );
+	} );
+
+	it( 'finds nothing to fill once both neighbours are in the run', () => {
+		// Four slides at one per view, buffer one: a direction-less loopFix
+		// moves the active slide from 0 to 2 and, called again, back to 0.
+		// Index 2 already has a slide either side, so the second call is skipped.
+		expect(
+			hasEmptyGutter( { activeIndex: 2, slideCount: 4, slidesPerView: 1 } ),
+		).toBe( false );
+		expect(
+			hasEmptyGutter( { activeIndex: 1, slideCount: 5, slidesPerView: 3 } ),
+		).toBe( false );
+	} );
+
+	it( 'keeps filling when slides size themselves', () => {
+		expect(
+			hasEmptyGutter( {
+				activeIndex: 2,
+				slideCount: 6,
+				slidesPerView: 'auto',
+			} ),
+		).toBe( true );
 	} );
 } );

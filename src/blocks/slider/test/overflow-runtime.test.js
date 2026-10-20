@@ -244,6 +244,41 @@ describe( 'fillPeekGutters', () => {
 		expect( swiper.loopFix ).toHaveBeenCalledWith( {} );
 	} );
 
+	it( 'leaves the run alone once both gutters hold a slide', () => {
+		// Re-seating it anyway reports as a transition, which schedules another
+		// fill that wraps the run straight back: the slider flips between two
+		// slides every couple of frames.
+		const swiper = createSwiper( { slideCount: 4, state: { activeIndex: 2 } } );
+
+		fillPeekGutters( swiper );
+
+		expect( swiper.loopFix ).not.toHaveBeenCalled();
+	} );
+
+	it( 'settles after one fill on a run with no stable position', () => {
+		// Four slides at one per view with a buffer of one: Swiper's own
+		// direction-less loopFix moves the active slide 0 → 2 → 0 → ...
+		const swiper = createSwiper( {
+			slideCount: 4,
+			params: { loopAdditionalSlides: 1 },
+		} );
+		swiper.loopFix = jest.fn( () => {
+			swiper.activeIndex = swiper.activeIndex < 2 ? 2 : 0;
+			swiper.emit( 'transitionEnd' );
+		} );
+
+		fillPeekGutters( swiper );
+		// The first fill runs before the listeners are attached; a move's
+		// transitionEnd is what starts the cycle on a live page.
+		swiper.emit( 'transitionEnd' );
+		for ( let i = 0; i < 10; i++ ) {
+			runFrame();
+		}
+
+		expect( swiper.loopFix ).toHaveBeenCalledTimes( 1 );
+		expect( swiper.activeIndex ).toBe( 2 );
+	} );
+
 	it( 'pins the one spare slide forward on a short run', () => {
 		// Left to choose, Swiper feeds whichever gutter the last move left it
 		// on, and the peeked slide hops from side to side as the visitor goes.

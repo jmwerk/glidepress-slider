@@ -16,7 +16,7 @@
  * to the DOM.
  */
 
-import { canFillBothGutters, peekLookahead } from './loop';
+import { canFillBothGutters, hasEmptyGutter, peekLookahead } from './loop';
 import { hasSlideInView, measureBreakout, measurePeek } from './peek';
 
 /**
@@ -134,14 +134,26 @@ export function fillPeekGutters( swiper ) {
 		// forward instead keeps it on the side the slider is heading, where it
 		// reads as a preview of what is coming rather than a slide that cannot
 		// settle.
-		swiper.loopFix(
-			canFillBothGutters( {
+		const bothGutters = canFillBothGutters( {
+			slideCount: swiper.slides.length,
+			slidesPerView: swiper.params.slidesPerView,
+		} );
+
+		// Its own re-seat reports as a transition and schedules another fill, so
+		// on a short run an unconditional fix would wrap the run back and forth
+		// for as long as the page is open. See hasEmptyGutter.
+		if (
+			bothGutters &&
+			! hasEmptyGutter( {
+				activeIndex: swiper.activeIndex,
 				slideCount: swiper.slides.length,
 				slidesPerView: swiper.params.slidesPerView,
 			} )
-				? {}
-				: { direction: 'next' },
-		);
+		) {
+			return;
+		}
+
+		swiper.loopFix( bothGutters ? {} : { direction: 'next' } );
 	};
 
 	/**

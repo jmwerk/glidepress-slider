@@ -82,6 +82,36 @@ export function canFillBothGutters( { slideCount, slidesPerView } ) {
 }
 
 /**
+ * Whether either gutter beside the reading position is empty.
+ *
+ * A direction-less `loopFix` is not idempotent. It prepends while the active
+ * slide sits within the wrap-around block of the start, and appends while it
+ * sits within that block plus a viewport of the end. A run shorter than
+ * `2 × loopedSlides + slidesPerView` has no position outside both — four slides
+ * at one per view with a buffer of one, say — so every call re-seats the run
+ * and the next one moves it back. Fired on each arrival, that flips the slider
+ * between two slides every couple of frames. Once both neighbours are in the
+ * run there is nothing to fill, so asking only while one is missing settles it.
+ *
+ * @param {Object} options
+ * @param {number} options.activeIndex   The active slide's place in the run.
+ * @param {number} options.slideCount    Slides in the run.
+ * @param {number} options.slidesPerView How many the viewport itself holds.
+ * @return {boolean} True when a gutter has no slide to show.
+ */
+export function hasEmptyGutter( { activeIndex, slideCount, slidesPerView } ) {
+	// 'auto' has no fixed count to measure the trailing gutter by; keep filling.
+	if ( ! Number.isFinite( slidesPerView ) ) {
+		return true;
+	}
+
+	return (
+		activeIndex < 1 ||
+		activeIndex + Math.ceil( slidesPerView ) >= slideCount
+	);
+}
+
+/**
  * The options that make Swiper wrap the run one slot early, for one `loopFix`.
  *
  * Swiper decides whether to wrap on its way *into* a move, and measures against
