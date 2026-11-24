@@ -347,6 +347,23 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		}
 	}
 
+	// ─── Arrows above the toggle ──────────────────────────────────────────────
+
+	// Overlay and Inset leave the next arrow and the toggle in the same column, the arrow centred
+	// and the toggle at the bottom, so a short slider stacks one on the other. Cap the arrows'
+	// centre to keep 8px above the toggle; with room to spare it stays at 50%. Both arrows move,
+	// so the pair stays level. Gutter needs none of this: its toggle sits inside the viewport.
+	&:has(> .glidepress-slider__autoplay-toggle):not(&--arrows-gutter) {
+		> .glidepress-slider__prev,
+		> .glidepress-slider__next {
+			top: clamp(
+				calc(var(--arrow-size, 44px) / 2 + 12px),
+				50%,
+				calc(100% - 1.5 * var(--arrow-size, 44px) - 20px)
+			);
+		}
+	}
+
 	// ─── Overflow / peek ──────────────────────────────────────────────────────
 
 	// The peek room is the viewport's own inline padding, and the viewport stays
