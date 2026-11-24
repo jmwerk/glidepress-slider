@@ -144,6 +144,28 @@ add_filter( 'glidepress_slider_preload_image', function ( $url, $slider ) {
 }, 10, 2 );
 ```
 
+### Reaching the Swiper instance
+
+A slider builds Swiper only once it comes within 200px of the viewport, so there is
+no fixed moment at which its instance exists. Each slider dispatches
+`glidepress-slider:ready` from its block root when it does, with the instance in
+`detail.swiper`. The event bubbles, so one listener on the document hears every
+slider; nested sliders fire their own, so tell them apart by `event.target`.
+
+```js
+document.addEventListener( 'glidepress-slider:ready', ( event ) => {
+	const { swiper, rebuilt } = event.detail;
+	swiper.on( 'slideChange', () => {
+		// e.g. analytics
+	} );
+} );
+```
+
+A slider with slides hidden on some devices rebuilds its instance when the viewport
+crosses a breakpoint, and then fires again with the replacement and `rebuilt: true`,
+so anything attached to the old instance needs attaching again. A script that loads
+after a slider has already built can find the instance as `.swiper.swiper` inside any
+block root carrying `data-glidepress-slider-ready`.
 ## Upgrading from 1.x
 
 1.x registered its blocks as `jw/slider` and `jw/slide`. 2.0 renames them to

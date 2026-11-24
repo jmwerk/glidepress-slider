@@ -97,6 +97,10 @@ Neither is pure, but both take a Swiper instance rather than reaching for one, s
 carrying the handful of layout numbers they read tests them in jsdom — which lays nothing out and
 could not otherwise produce a peek at all.
 
+Each build, and each responsive rebuild, dispatches a bubbling `glidepress-slider:ready` from the
+block root with `{ swiper, rebuilt }` in `detail`. It is the public hook for third-party code,
+since deferral leaves no fixed moment at which the instance exists.
+
 Sliders are torn down as well as built: themes swap content in and out via the
 `glidepress-slider:refresh` / `:destroy` events. Anything registered outside the block —
 a media query, `window`, the document element — must push its removal onto the slider's
