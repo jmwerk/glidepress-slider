@@ -260,6 +260,22 @@ describe( 'sanitizeSwiperConfig', () => {
 	} );
 
 	describe( 'autoplay', () => {
+		it( 'keeps the reduced-motion opt-in only when it is true', () => {
+			expect(
+				sanitizeSwiperConfig( { autoplay: { reducedMotion: true } } ).autoplay
+					.reducedMotion,
+			).toBe( true );
+			expect(
+				sanitizeSwiperConfig( { autoplay: { reducedMotion: 'yes' } } ).autoplay,
+			).not.toHaveProperty( 'reducedMotion' );
+			expect(
+				sanitizeSwiperConfig( {
+					marquee: { speed: 4000 },
+					autoplay: { reducedMotion: true },
+				} ).autoplay,
+			).not.toHaveProperty( 'reducedMotion' );
+		} );
+
 		it( 'is absent when raw.autoplay is falsy', () => {
 			expect( sanitizeSwiperConfig( {} ).autoplay ).toBeUndefined();
 		} );

@@ -520,6 +520,16 @@ const CONTROLS = {
 			// A marquee always shows it, so there is nothing to choose.
 			showIf: ( attrs ) => whenAutoplay( attrs ) && ! isMarquee( attrs ),
 		},
+		{
+			attribute: 'autoplayReducedMotion',
+			type: 'toggle',
+			label: __( 'Autoplay for reduced motion', 'glidepress-slider' ),
+			hint: __(
+				'Keep autoplay running for visitors whose system asks for less motion; the slides fade instead of moving. Off by default.',
+				'glidepress-slider',
+			),
+			showIf: ( attrs ) => whenAutoplay( attrs ) && ! isMarquee( attrs ),
+		},
 	],
 
 	navigation: [

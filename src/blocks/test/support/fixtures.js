@@ -274,6 +274,19 @@ export const FIXTURES = [
 		slides: slides( 3 ),
 	},
 
+	{
+		name: 'autoplay-reduced-motion',
+		heading: 'Autoplay kept for reduced motion',
+		notes: 'Keeps advancing for a visitor who prefers reduced motion, by fading instead of sliding.',
+		attributes: {
+			ariaLabel: 'Autoplay reduced motion',
+			autoplay: true,
+			autoplayDelay: 2500,
+			autoplayReducedMotion: true,
+		},
+		slides: slides( 3 ),
+	},
+
 	// ─── Thumbnails ───────────────────────────────────────────────────────────
 	// A file WordPress ships, so thumbnails can be told apart from the 16:9 backdrop.
 	{

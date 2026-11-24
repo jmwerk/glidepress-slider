@@ -39,6 +39,10 @@
 			"type": "boolean",
 			"default": true
 		},
+		"autoplayReducedMotion": {
+			"type": "boolean",
+			"default": false
+		},
 		"autoplayShowPauseButton": {
 			"type": "boolean",
 			"default": true

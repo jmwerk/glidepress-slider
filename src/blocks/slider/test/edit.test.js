@@ -95,6 +95,7 @@ const LABELS = [
 	'Delay (ms)',
 	'Pause on hover',
 	'Show pause button',
+	'Autoplay for reduced motion',
 	'Show arrows',
 	'Show pagination',
 	'Keyboard navigation',
@@ -190,6 +191,7 @@ describe( 'Edit inspector', () => {
 		expect( labels ).not.toContain( 'Delay (ms)' );
 		expect( labels ).not.toContain( 'Pause on hover' );
 		expect( labels ).not.toContain( 'Show pause button' );
+		expect( labels ).not.toContain( 'Autoplay for reduced motion' );
 	} );
 
 	it( 'drops pagination placement for the progress bar and dot size off bullets', () => {
@@ -322,6 +324,7 @@ describe( 'Edit inspector in marquee mode', () => {
 		expect( labels ).toContain( 'Pause on hover' );
 		expect( labels ).not.toContain( 'Delay (ms)' );
 		expect( labels ).not.toContain( 'Show pause button' );
+		expect( labels ).not.toContain( 'Autoplay for reduced motion' );
 		// The arrow and pagination style panels go with the controls they style.
 		expect( labels ).not.toContain( 'Icon color' );
 		expect( labels ).not.toContain( 'Active dot color' );

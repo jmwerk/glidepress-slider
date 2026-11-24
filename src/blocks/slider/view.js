@@ -30,6 +30,7 @@ import { text } from './strings';
 import { featuresFor, loadFeatures } from './features';
 import { playEmbed, setupMediaPausing, watchMediaPlayback } from './media';
 import { loadNearbyImages } from './nearby';
+import { fadeThrough } from './reduced-motion';
 
 const INITIALISED = 'glidepressSliderReady';
 
@@ -467,13 +468,19 @@ function initSlider( sliderEl ) {
 		setupMediaPausing( swiper, sliderEl );
 		loadNearbyImages( swiper );
 
+		// A marquee's motion is its content: reduced motion holds it instead.
+		if ( ! userConfig.marquee ) {
+			fadeThrough( swiper, reducedMotion );
+		}
+
 		if ( userConfig.autoplay ) {
 			autoplaySync = setupAutoplayControl(
 				swiper,
 				sliderEl,
 				pauseOnHover,
 				pauseButton,
-				reducedMotion,
+				// The author's opt-in: the preference turns its changes into fades instead.
+				userConfig.autoplay.reducedMotion ? { matches: false } : reducedMotion,
 				{
 					runner: features.createMarqueeRunner?.(
 						swiper,

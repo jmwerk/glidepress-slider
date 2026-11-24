@@ -168,6 +168,11 @@ export function sanitizeSwiperConfig( raw ) {
 				true,
 			),
 		};
+
+		// Keeps running for a visitor who prefers reduced motion, changing by fade.
+		if ( toBool( raw.autoplay?.reducedMotion ) ) {
+			config.autoplay.reducedMotion = true;
+		}
 	}
 
 	// Derived from the validated effect, not copied from `raw` — the stored

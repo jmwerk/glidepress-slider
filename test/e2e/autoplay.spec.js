@@ -297,6 +297,29 @@ test.describe( 'reduced motion', () => {
 		expect( speed ).toBe( 1 );
 	} );
 
+	test( 'an opted-in slider keeps advancing, fading between slides', async ( {
+		page,
+	} ) => {
+		await gotoKitchenSink( page );
+
+		const el = slider( page, 'Autoplay reduced motion' );
+		await el.scrollIntoViewIfNeeded();
+		// Pause-on-hover would hold it wherever the scroll left the pointer.
+		await page.mouse.move( 0, 0 );
+		const first = await activeSlideText( el );
+
+		// The viewport dims to nothing mid-change rather than anything moving.
+		// Checked every frame: the dimmed moment is shorter than a poll interval.
+		await page.waitForFunction(
+			( node ) => node.style.opacity === '0',
+			await el.locator( ':scope > .swiper' ).elementHandle(),
+			{ polling: 'raf', timeout: ( DELAY * 2 ) + 2000 },
+		);
+		await expect
+			.poll( () => activeSlideText( el ), { timeout: 2000 } )
+			.not.toBe( first );
+	} );
+
 	test( 'a normal-motion visitor keeps the configured speed', async ( {
 		page,
 	} ) => {
