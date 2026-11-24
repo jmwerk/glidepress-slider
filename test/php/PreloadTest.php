@@ -8,6 +8,7 @@
 declare( strict_types=1 );
 
 use GlidePressSlider\Preload;
+use GlidePressSlider\Render;
 
 /**
  * @covers \GlidePressSlider\Preload
@@ -266,6 +267,30 @@ class PreloadTest extends WP_UnitTestCase {
 		}
 
 		$this->assertTrue( $hooked );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_runs_after_render_so_the_config_filter_still_applies(): void {
+		( new Render() )->init();
+		add_filter(
+			'glidepress_slider_config',
+			static function ( array $config ): array {
+				$config['speed'] = 900;
+				return $config;
+			}
+		);
+
+		$markup = str_replace(
+			'glidepress-slider"',
+			'glidepress-slider" data-swiper-config="{&quot;speed&quot;:300}"',
+			$this->slider( $this->slide( $this->with_background( 'https://example.org/hero.jpg' ) ) )
+		);
+		$html   = do_blocks( $markup );
+
+		$this->assertCount( 1, $this->preloads( $html ) );
+		$this->assertStringContainsString( '&quot;speed&quot;:900', $html );
 	}
 
 	/**

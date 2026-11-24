@@ -61,7 +61,8 @@ class Preload {
 	 */
 	public function init(): void {
 		add_filter( 'render_block_data', [ $this, 'claim_first_slider' ] );
-		add_filter( 'render_block_glidepress/slider', [ $this, 'prepend_link' ], 10, 2 );
+		// Late, so filters that parse the slider's markup still find its root as the first tag.
+		add_filter( 'render_block_glidepress/slider', [ $this, 'prepend_link' ], 20, 2 );
 	}
 
 	/**
