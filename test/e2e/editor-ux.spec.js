@@ -7,6 +7,8 @@
 
 const { test, expect } = require( '@playwright/test' );
 
+const { ADMIN_STATE } = require( './support/global-setup' );
+
 test.describe.configure( { mode: 'serial' } );
 
 test.describe( 'editor UX', () => {
@@ -29,13 +31,10 @@ test.describe( 'editor UX', () => {
 
 	test.beforeAll( async ( { browser }, testInfo ) => {
 		testInfo.setTimeout( 90_000 );
-		page = await browser.newPage( { viewport: { width: 1400, height: 1000 } } );
-
-		await page.goto( '/wp-login.php' );
-		await page.locator( '#user_login' ).fill( 'admin' );
-		await page.locator( '#user_pass' ).fill( 'password' );
-		await page.locator( '#wp-submit' ).click();
-		await page.locator( '#wpadminbar' ).waitFor();
+		page = await browser.newPage( {
+			storageState: ADMIN_STATE,
+			viewport: { width: 1400, height: 1000 },
+		} );
 
 		await page.goto( '/wp-admin/post-new.php?post_type=page' );
 		await page.waitForFunction( () =>

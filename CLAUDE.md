@@ -203,6 +203,10 @@ adds `wp-i18n` back as a dependency.
   `rtl.spec.js` is the only spec that mutates shared server state — it switches the site language
   for its file's duration — so it is the only one that has to run alone; CI fans the rest out with
   `--workers` and `--fully-parallel` on the command line and runs `rtl.spec.js` by itself afterward.
+- **Editor specs never log in themselves.** `test/e2e/support/global-setup.js` logs in once and
+  saves the session to `.playwright/admin.json`; open admin pages with
+  `browser.newPage( { storageState: ADMIN_STATE } )`. Concurrent logins race on WordPress's
+  `session_tokens` user meta and can drop one session, bouncing a spec to the login screen.
 - **`waitForSlidersReady` (`test/e2e/support/helpers.js`) primes every top-level slider into view
   before polling for the ready flag**, because `view.js` now defers building Swiper until a slider
   is near the viewport and the kitchen sink is far taller than one screenful — without the primer

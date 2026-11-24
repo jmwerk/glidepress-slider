@@ -16,6 +16,8 @@
 
 const { test, expect } = require( '@playwright/test' );
 
+const { ADMIN_STATE } = require( './support/global-setup' );
+
 /** The seeded page, which already carries the whole fixture corpus. */
 const KITCHEN_SINK = '/slider-kitchen-sink/';
 
@@ -53,16 +55,7 @@ test.describe( 'editor live preview', () => {
 		// for CPU can push the whole sequence past it.
 		testInfo.setTimeout( 90_000 );
 
-		page = await browser.newPage();
-
-		await page.goto( '/wp-login.php' );
-		await page.locator( '#user_login' ).fill( 'admin' );
-		await page.locator( '#user_pass' ).fill( 'password' );
-		await page.locator( '#wp-submit' ).click();
-
-		// The admin bar is the signal that the login round trip finished and
-		// the cookie is set, which the navigation below depends on.
-		await page.locator( '#wpadminbar' ).waitFor();
+		page = await browser.newPage( { storageState: ADMIN_STATE } );
 
 		// The page's ID is read off its own frontend body class rather than
 		// hardcoded, so this keeps working whatever order the seed created

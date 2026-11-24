@@ -16,6 +16,8 @@ const { execFileSync } = require( 'node:child_process' );
 
 const { test, expect } = require( '@playwright/test' );
 
+const { ADMIN_STATE } = require( './support/global-setup' );
+
 const { slider, slides } = require( './support/helpers' );
 
 /** view.js writes this once a slider is live. */
@@ -94,13 +96,7 @@ test.describe( 'query slides', () => {
 			);
 		} );
 
-		page = await browser.newPage();
-
-		await page.goto( '/wp-login.php' );
-		await page.locator( '#user_login' ).fill( 'admin' );
-		await page.locator( '#user_pass' ).fill( 'password' );
-		await page.locator( '#wp-submit' ).click();
-		await page.locator( '#wpadminbar' ).waitFor();
+		page = await browser.newPage( { storageState: ADMIN_STATE } );
 
 		await page.goto( '/wp-admin/post-new.php?post_type=page' );
 		await page.waitForFunction(
