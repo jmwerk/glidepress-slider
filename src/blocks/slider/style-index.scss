@@ -196,8 +196,14 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		flex-wrap: wrap;
 		gap: 6px;
 		padding: 0 8px;
+		// The row spans the full width, and on a short slider it reaches up over
+		// the vertically centred arrows: its empty stretches must not swallow
+		// their clicks. Only the bullets take pointer input; the fraction and
+		// progress bar are display-only.
+		pointer-events: none;
 
 		.swiper-pagination-bullet {
+			pointer-events: auto;
 			display: block;
 			width: var(--pagination-size, 8px);
 			height: var(--pagination-size, 8px);
