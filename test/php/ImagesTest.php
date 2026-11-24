@@ -124,28 +124,7 @@ class ImagesTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_describes_a_multi_up_slot_capped_at_the_file_width(): void {
-		$id = self::factory()->attachment->create_object(
-			[
-				'file'           => '2026/11/photo.jpg',
-				'post_mime_type' => 'image/jpeg',
-			]
-		);
-		wp_update_attachment_metadata(
-			$id,
-			[
-				'width'  => 2048,
-				'height' => 1365,
-				'file'   => '2026/11/photo.jpg',
-				'sizes'  => [
-					'large' => [
-						'file'      => 'photo-1024x683.jpg',
-						'width'     => 1024,
-						'height'    => 683,
-						'mime-type' => 'image/jpeg',
-					],
-				],
-			]
-		);
+		$id    = $this->library_image();
 		$src   = wp_get_upload_dir()['baseurl'] . '/2026/11/photo-1024x683.jpg';
 		$attrs = [
 			'slidesPerViewTablet'  => 2,
@@ -184,6 +163,129 @@ class ImagesTest extends WP_UnitTestCase {
 		// The nested slider is the second seen, so its opening image is left
 		// to WordPress, and the outer slide holding it (shown on desktop) adds nothing.
 		$this->assertSame( [ null, 'lazy', 'lazy' ], $this->images( $html, 'loading' ) );
+	}
+
+	/**
+	 * A library image, 2048 × 1365 with a 1024px "large" size.
+	 *
+	 * @return int Attachment ID.
+	 */
+	private function library_image(): int {
+		$id = self::factory()->attachment->create_object(
+			[
+				'file'           => '2026/11/photo.jpg',
+				'post_mime_type' => 'image/jpeg',
+			]
+		);
+		wp_update_attachment_metadata(
+			$id,
+			[
+				'width'  => 2048,
+				'height' => 1365,
+				'file'   => '2026/11/photo.jpg',
+				'sizes'  => [
+					'large' => [
+						'file'      => 'photo-1024x683.jpg',
+						'width'     => 1024,
+						'height'    => 683,
+						'mime-type' => 'image/jpeg',
+					],
+				],
+			]
+		);
+
+		return $id;
+	}
+
+	/**
+	 * Serialized slide markup with a background image.
+	 *
+	 * @param int   $id    Attachment ID.
+	 * @param array $extra Further slide attributes, merged into the background's.
+	 * @return string Block markup.
+	 */
+	private function background_slide( int $id, array $extra = [] ): string {
+		$attrs = array_replace_recursive(
+			[
+				'style' => [
+					'background' => [
+						'backgroundImage' => [
+							'id'  => $id,
+							'url' => wp_get_attachment_url( $id ),
+						],
+					],
+				],
+			],
+			$extra
+		);
+
+		return sprintf( '<!-- wp:glidepress/slide %s -->', wp_json_encode( $attrs ) )
+			. '<div class="wp-block-glidepress-slide swiper-slide"><p>Text</p></div><!-- /wp:glidepress/slide -->';
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_draws_a_covering_background_as_a_responsive_image(): void {
+		$html = do_blocks( $this->slider( [], $this->background_slide( $this->library_image() ) ) );
+
+		$slide = new WP_HTML_Tag_Processor( $html );
+		$slide->next_tag( [ 'class_name' => 'wp-block-glidepress-slide' ] );
+		$this->assertTrue( $slide->has_class( 'glidepress-slide--bg-image' ) );
+		$this->assertStringNotContainsString( 'background-image', (string) $slide->get_attribute( 'style' ) );
+
+		$this->assertStringContainsString( 'photo-1024x683.jpg 1024w', (string) $this->images( $html, 'srcset' )[0] );
+		$this->assertSame( [ '(min-width: 1024px) 100vw, (min-width: 768px) 100vw, 100vw' ], $this->images( $html, 'sizes' ) );
+		$this->assertSame( [ 'eager' ], $this->images( $html, 'loading' ) );
+		$this->assertSame( [ 'high' ], $this->images( $html, 'fetchpriority' ) );
+		$this->assertSame( [ '' ], $this->images( $html, 'alt' ) );
+		// After the content, so the flow layout's gaps still start at the first block.
+		$this->assertLessThan( strpos( $html, 'glidepress-slide__bg' ), strpos( $html, '<p>Text' ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_sizes_a_cover_image_for_a_tall_slide(): void {
+		$slides = $this->background_slide(
+			$this->library_image(),
+			[
+				'slideHeight' => '60vh',
+				'style'       => [ 'background' => [ 'backgroundPosition' => '30% 70%' ] ],
+			]
+		);
+		$html   = do_blocks( $this->slider( [], $this->image_slides( 1 ) . $slides ) );
+
+		$this->assertSame(
+			'(min-width: 1024px) max(100vw, calc(60vh * 1.5004)), (min-width: 768px) max(100vw, calc(60vh * 1.5004)), max(100vw, calc(60vh * 1.5004))',
+			$this->images( $html, 'sizes' )[1]
+		);
+		$this->assertSame( 'object-position:30% 70%', $this->images( $html, 'style' )[1] );
+		$this->assertSame( 'lazy', $this->images( $html, 'loading' )[1] );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_leaves_a_contained_or_external_background_to_css(): void {
+		$contained = $this->background_slide( $this->library_image(), [ 'style' => [ 'background' => [ 'backgroundSize' => 'contain' ] ] ] );
+		$external  = '<!-- wp:glidepress/slide {"style":{"background":{"backgroundImage":{"url":"https://example.org/x.jpg"}}}} -->'
+			. '<div class="wp-block-glidepress-slide swiper-slide"></div><!-- /wp:glidepress/slide -->';
+		$html      = do_blocks( $this->slider( [], $contained . $external ) );
+
+		$this->assertSame( [], $this->images( $html, 'src' ) );
+		$this->assertSame( 2, substr_count( $html, 'background-image' ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_keep_cover_sizes_drops_the_auto_the_content_filter_adds(): void {
+		$this->assertSame(
+			'<img class="glidepress-slide__bg" sizes="max(100vw, calc(60vh * 1.5))">',
+			Images::keep_cover_sizes( '<img class="glidepress-slide__bg" sizes="auto, max(100vw, calc(60vh * 1.5))">' )
+		);
+		$this->assertSame( '<img sizes="auto, max(1px, 2px)">', Images::keep_cover_sizes( '<img sizes="auto, max(1px, 2px)">' ) );
 	}
 
 	/**

@@ -25,7 +25,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - slides no tier shows at first are lazy, wherever they fall in the page;
  * - the opening slides of the request's first slider are eager, and its first
  *   image is fetched at high priority, the way Preload treats its background;
- * - a multi-up slider's images get a `sizes` matching the slot they fill.
+ * - a multi-up slider's images get a `sizes` matching the slot they fill;
+ * - a slide's library background image is drawn by an `<img>` with `srcset`
+ *   rather than a CSS background, which offers the browser one file only.
  *
  * WordPress's content filter runs after blocks render and keeps any of these
  * attributes it finds, adding `srcset` and `width`/`height` as usual. Nothing
@@ -77,6 +79,7 @@ class Images {
 		add_filter( 'render_block_glidepress/slide', [ $this, 'hint' ], 10, 2 );
 		// Early: a slider's inner blocks have all rendered by now, whatever later filters do.
 		add_filter( 'render_block_glidepress/slider', [ $this, 'leave' ], 5 );
+		add_filter( 'wp_content_img_tag', [ self::class, 'keep_cover_sizes' ] );
 	}
 
 	/**
@@ -129,38 +132,55 @@ class Images {
 	}
 
 	/**
-	 * Add the hints to one slide's images.
+	 * Add the hints to one slide's images, and draw its background as one.
 	 *
 	 * @param string $block_content Rendered slide.
 	 * @param array  $parsed_block  The slide, as marked by track().
 	 * @return string The markup.
 	 */
 	public function hint( string $block_content, array $parsed_block ): string {
-		$place = $parsed_block[ self::MARK ] ?? null;
+		$place      = $parsed_block[ self::MARK ] ?? null;
+		$attrs      = $parsed_block['attrs'] ?? [];
+		$background = self::background( $attrs );
 
-		if ( ! is_array( $place ) || false === stripos( $block_content, '<img' ) ) {
+		if ( ! is_array( $place ) || ( null === $background && false === stripos( $block_content, '<img' ) ) ) {
 			return $block_content;
 		}
 
-		$index     = (int) $place['index'];
-		$per_view  = $place['perView'];
-		$widest    = max( $per_view );
-		$loading   = null;
-		$processor = new \WP_HTML_Tag_Processor( $block_content );
-		$first_img = true;
+		$index      = (int) $place['index'];
+		$per_view   = $place['perView'];
+		$widest     = max( $per_view );
+		$loading    = null;
+		$prioritise = $place['first'] && 0 === $index && empty( $attrs['hideOnMobile'] );
+		$processor  = new \WP_HTML_Tag_Processor( $block_content );
 
 		if ( $index >= $widest ) {
 			$loading = 'lazy';
-		} elseif ( $place['first'] && $index < $per_view['slidesPerViewMobile'] ) {
+		} elseif ( $place['first'] && $index < $per_view['slidesPerViewMobile'] && empty( $attrs['hideOnMobile'] ) ) {
 			$loading = 'eager';
 		}
+
+		if ( null !== $background && $processor->next_tag() ) {
+			$style = self::without_background_image( (string) $processor->get_attribute( 'style' ) );
+
+			if ( '' === $style ) {
+				$processor->remove_attribute( 'style' );
+			} else {
+				$processor->set_attribute( 'style', $style );
+			}
+
+			$processor->add_class( 'glidepress-slide--bg-image' );
+		}
+
+		// The background is the slide's largest image, so it takes the priority when there is one.
+		$first_img = null === $background;
 
 		while ( $processor->next_tag( 'IMG' ) ) {
 			if ( null !== $loading && null === $processor->get_attribute( 'loading' ) ) {
 				$processor->set_attribute( 'loading', $loading );
 			}
 
-			if ( $first_img && $place['first'] && 0 === $index && null === $processor->get_attribute( 'fetchpriority' ) ) {
+			if ( $first_img && $prioritise && null === $processor->get_attribute( 'fetchpriority' ) ) {
 				$processor->set_attribute( 'fetchpriority', 'high' );
 			}
 
@@ -171,7 +191,173 @@ class Images {
 			$first_img = false;
 		}
 
-		return $processor->get_updated_html();
+		$html = $processor->get_updated_html();
+
+		if ( null === $background ) {
+			return $html;
+		}
+
+		$image = self::background_image( $background, $per_view, self::slide_height( $attrs ), $loading, $prioritise );
+		$close = strrpos( $html, '</' );
+
+		return '' === $image || false === $close ? $html : substr_replace( $html, $image, $close, 0 );
+	}
+
+	/**
+	 * Take WordPress's `auto` back off a background image's height-aware `sizes`.
+	 *
+	 * The content filter prefixes every lazy image's `sizes` with `auto`, the
+	 * width of its box; a cover image taller than its box is drawn wider than that.
+	 *
+	 * @param string $image An image tag from the content.
+	 * @return string The tag.
+	 */
+	public static function keep_cover_sizes( string $image ): string {
+		if ( false === strpos( $image, 'glidepress-slide__bg' ) ) {
+			return $image;
+		}
+
+		$processor = new \WP_HTML_Tag_Processor( $image );
+
+		if ( $processor->next_tag( [ 'class_name' => 'glidepress-slide__bg' ] ) ) {
+			$sizes = (string) $processor->get_attribute( 'sizes' );
+
+			if ( preg_match( '/^auto\s*,\s*(.*\bmax\(.*)$/i', $sizes, $match ) ) {
+				$processor->set_attribute( 'sizes', $match[1] );
+				return $processor->get_updated_html();
+			}
+		}
+
+		return $image;
+	}
+
+	/**
+	 * The slide's background, when it can be drawn as a responsive image.
+	 *
+	 * Block supports paint it as a CSS `background-image`, a single URL the
+	 * browser has to fetch whole whatever the screen. A library image covering
+	 * the slide is drawn the same way by an `<img>` with `object-fit: cover`,
+	 * which brings `srcset`. A tiled, contained or fixed one stays CSS.
+	 *
+	 * @param array $attrs Slide attributes.
+	 * @return array{id: int, position: string}|null Null to leave it as CSS.
+	 */
+	public static function background( array $attrs ): ?array {
+		$background = $attrs['style']['background'] ?? null;
+
+		if ( ! is_array( $background ) || ! is_array( $background['backgroundImage'] ?? null ) ) {
+			return null;
+		}
+
+		$id = (int) ( $background['backgroundImage']['id'] ?? 0 );
+
+		if (
+			$id <= 0 ||
+			'cover' !== ( $background['backgroundSize'] ?? 'cover' ) ||
+			'fixed' === ( $background['backgroundAttachment'] ?? '' ) ||
+			! wp_attachment_is_image( $id )
+		) {
+			return null;
+		}
+
+		$position = (string) ( $background['backgroundPosition'] ?? '' );
+
+		return [
+			'id'       => $id,
+			'position' => preg_match( '/^[\w.%\s-]+$/', $position ) ? trim( $position ) : '',
+		];
+	}
+
+	/**
+	 * The `<img>` standing in for a slide's CSS background.
+	 *
+	 * @param array{id: int, position: string} $background From background().
+	 * @param array<string, int>               $per_view   From per_view().
+	 * @param string                           $height     The slide's CSS height; '' if unknown.
+	 * @param string|null                      $loading    Loading to force, or null for WordPress's call.
+	 * @param bool                             $prioritise Whether to fetch it at high priority.
+	 * @return string Markup; '' when the image cannot be built.
+	 */
+	private static function background_image( array $background, array $per_view, string $height, ?string $loading, bool $prioritise ): string {
+		$meta  = wp_get_attachment_metadata( $background['id'] );
+		$ratio = is_array( $meta ) && ! empty( $meta['width'] ) && ! empty( $meta['height'] )
+			? $meta['width'] / $meta['height']
+			: 0;
+		$attr  = [
+			'class'    => 'glidepress-slide__bg',
+			// As decorative as the CSS background it replaces.
+			'alt'      => '',
+			'decoding' => 'async',
+			'sizes'    => self::cover_sizes( $per_view, $height, $ratio ),
+		];
+
+		if ( '' !== $background['position'] ) {
+			$attr['style'] = 'object-position:' . $background['position'];
+		}
+
+		if ( null !== $loading ) {
+			$attr['loading'] = $loading;
+		}
+
+		if ( $prioritise ) {
+			$attr['fetchpriority'] = 'high';
+		}
+
+		// wp_get_attachment_image() prefixes `auto` to a lazy image's sizes, as the content filter does.
+		return self::keep_cover_sizes( wp_get_attachment_image( $background['id'], 'full', false, $attr ) );
+	}
+
+	/**
+	 * A `sizes` value for an image covering one slot of the slider.
+	 *
+	 * A cover image is drawn at the wider of the slot and the slide's height
+	 * times the image's ratio — on a phone, a landscape photo in a tall slide
+	 * is far wider than the screen.
+	 *
+	 * @param array<string, int> $per_view From per_view().
+	 * @param string             $height   The slide's CSS height; '' if unknown.
+	 * @param float              $ratio    Width over height; 0 if unknown.
+	 * @return string The attribute value.
+	 */
+	public static function cover_sizes( array $per_view, string $height, float $ratio ): string {
+		$parts = [];
+
+		foreach ( self::TIERS as $attribute => $condition ) {
+			$share   = round( 100 / $per_view[ $attribute ], 2 ) . 'vw';
+			$parts[] = $condition . ( '' !== $height && $ratio > 0
+				? sprintf( 'max(%s, calc(%s * %s))', $share, $height, round( $ratio, 4 ) )
+				: $share );
+		}
+
+		return implode( ', ', $parts );
+	}
+
+	/**
+	 * The slide's height as a plain CSS length, from its height or min-height.
+	 *
+	 * @param array $attrs Slide attributes.
+	 * @return string The length; '' when there is none or it is not plain.
+	 */
+	private static function slide_height( array $attrs ): string {
+		foreach ( [ $attrs['slideHeight'] ?? '', $attrs['style']['dimensions']['minHeight'] ?? '' ] as $height ) {
+			if ( is_string( $height ) && preg_match( '/^\d+(\.\d+)?(px|vh|svh|lvh|dvh|vw|rem|em)$/', trim( $height ) ) ) {
+				return trim( $height );
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * An inline style without its `background-image` declaration.
+	 *
+	 * @param string $style Inline style.
+	 * @return string The rest of it.
+	 */
+	private static function without_background_image( string $style ): string {
+		$rest = preg_replace( '/background-image\s*:\s*(?:url\((?:\'[^\']*\'|"[^"]*"|[^)]*)\)|[^;]*)\s*;?/i', '', $style );
+
+		return trim( (string) $rest, " \t\n;" );
 	}
 
 	/**

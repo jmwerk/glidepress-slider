@@ -129,7 +129,14 @@ class Preload {
 		}
 
 		$attrs = $slide['attrs'] ?? [];
-		$url   = $attrs['style']['background']['backgroundImage']['url'] ?? '';
+
+		// Drawn by an <img> with srcset (see Images), which the preload scanner
+		// finds on its own; a preload of the full file would fetch a second one.
+		if ( null !== Images::background( $attrs ) ) {
+			return '';
+		}
+
+		$url = $attrs['style']['background']['backgroundImage']['url'] ?? '';
 
 		/**
 		 * Filter the image preloaded for the first slider on the page.

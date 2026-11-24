@@ -168,3 +168,24 @@ $alignments: left start, center center, right end;
 .wp-block-glidepress-slide:has(> .wp-block-group:only-child) {
 	padding: 0;
 }
+
+// A library background image covering the slide is drawn by an <img> rather
+// than CSS (includes/Images.php), so it can carry srcset. It sits behind the
+// slide's content but over its background colour: the slide is its stacking
+// context, which paints its own background below a negative z-index child.
+// Last in the slide, and margin-free, so flow layout's sibling gaps skip it.
+.glidepress-slide--bg-image {
+	isolation: isolate;
+
+	> .glidepress-slide__bg {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		width: 100%;
+		max-width: none;
+		height: 100%;
+		margin: 0;
+		object-fit: cover;
+		pointer-events: none;
+	}
+}
