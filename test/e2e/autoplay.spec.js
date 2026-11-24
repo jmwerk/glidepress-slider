@@ -121,6 +121,48 @@ test.describe( 'autoplay', () => {
 		await expect.poll( () => isRunning( el ) ).toBe( false );
 	} );
 
+	test( 'stops while keyboard focus is inside and offers play', async ( {
+		page,
+	} ) => {
+		// APG carousel pattern. Entered by a real Tab so the focus is keyboard
+		// focus — a mouse click on a control deliberately does not stop it.
+		const el = slider( page, 'Autoplay' );
+		await el.scrollIntoViewIfNeeded();
+		await page.mouse.move( 0, 0 );
+		await expect.poll( () => isRunning( el ) ).toBe( true );
+
+		await el.evaluate( ( node ) => {
+			const before = document.createElement( 'button' );
+			before.id = 'before-autoplay';
+			node.before( before );
+		} );
+		await page.locator( '#before-autoplay' ).focus();
+		await page.keyboard.press( 'Tab' );
+
+		await expect.poll( () => isRunning( el ) ).toBe( false );
+		const toggle = el.locator( '.glidepress-slider__autoplay-toggle' );
+		await expect( toggle ).toHaveAttribute( 'aria-label', 'Play slideshow' );
+
+		await page.keyboard.press( 'Shift+Tab' );
+		await expect.poll( () => isRunning( el ) ).toBe( true );
+		await expect( toggle ).toHaveAttribute( 'aria-label', 'Pause slideshow' );
+	} );
+
+	test( 'play from the keyboard runs with focus still inside', async ( {
+		page,
+	} ) => {
+		const el = slider( page, 'Autoplay' );
+		await el.scrollIntoViewIfNeeded();
+		await page.mouse.move( 0, 0 );
+
+		const toggle = el.locator( '.glidepress-slider__autoplay-toggle' );
+		await toggle.focus();
+		await expect.poll( () => isRunning( el ) ).toBe( false );
+
+		await page.keyboard.press( 'Enter' );
+		await expect.poll( () => isRunning( el ) ).toBe( true );
+	} );
+
 	test( 'pauses while scrolled off screen and resumes on the way back', async ( {
 		page,
 	} ) => {
