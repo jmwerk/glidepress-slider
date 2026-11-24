@@ -7,12 +7,12 @@
 
 declare( strict_types=1 );
 
-use GlidePressSlider\Images;
+use GlidePressSlider\Slides;
 
 /**
- * @covers \GlidePressSlider\Images
+ * @covers \GlidePressSlider\Slides
  */
-class ImagesTest extends WP_UnitTestCase {
+class SlidesTest extends WP_UnitTestCase {
 
 	/**
 	 * Swap the installed instance for a fresh one, which has seen no slider yet.
@@ -26,7 +26,7 @@ class ImagesTest extends WP_UnitTestCase {
 		remove_all_filters( 'render_block_glidepress/slider' );
 		remove_all_filters( 'render_block_glidepress/slide' );
 
-		( new Images() )->init();
+		( new Slides() )->init();
 	}
 
 	/**
@@ -283,9 +283,9 @@ class ImagesTest extends WP_UnitTestCase {
 	public function test_keep_cover_sizes_drops_the_auto_the_content_filter_adds(): void {
 		$this->assertSame(
 			'<img class="glidepress-slide__bg" sizes="max(100vw, calc(60vh * 1.5))">',
-			Images::keep_cover_sizes( '<img class="glidepress-slide__bg" sizes="auto, max(100vw, calc(60vh * 1.5))">' )
+			Slides::keep_cover_sizes( '<img class="glidepress-slide__bg" sizes="auto, max(100vw, calc(60vh * 1.5))">' )
 		);
-		$this->assertSame( '<img sizes="auto, max(1px, 2px)">', Images::keep_cover_sizes( '<img sizes="auto, max(1px, 2px)">' ) );
+		$this->assertSame( '<img sizes="auto, max(1px, 2px)">', Slides::keep_cover_sizes( '<img sizes="auto, max(1px, 2px)">' ) );
 	}
 
 	/**
@@ -297,7 +297,7 @@ class ImagesTest extends WP_UnitTestCase {
 
 		foreach ( $backup instanceof WP_Hook ? $backup->callbacks : [] as $callbacks ) {
 			foreach ( $callbacks as $callback ) {
-				$hooked = $hooked || ( is_array( $callback['function'] ) && $callback['function'][0] instanceof Images );
+				$hooked = $hooked || ( is_array( $callback['function'] ) && $callback['function'][0] instanceof Slides );
 			}
 		}
 

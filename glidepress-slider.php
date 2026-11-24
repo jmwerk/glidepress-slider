@@ -30,7 +30,7 @@ define( 'GLIDEPRESS_SLIDER_PATH', plugin_dir_path( __FILE__ ) );
 require_once GLIDEPRESS_SLIDER_PATH . 'includes/Plugin.php';
 require_once GLIDEPRESS_SLIDER_PATH . 'includes/Patterns.php';
 require_once GLIDEPRESS_SLIDER_PATH . 'includes/Preload.php';
-require_once GLIDEPRESS_SLIDER_PATH . 'includes/Images.php';
+require_once GLIDEPRESS_SLIDER_PATH . 'includes/Slides.php';
 require_once GLIDEPRESS_SLIDER_PATH . 'includes/Render.php';
 require_once GLIDEPRESS_SLIDER_PATH . 'includes/QuerySlides.php';
 
@@ -40,7 +40,7 @@ add_action(
 		( new GlidePressSlider\Plugin() )->init();
 		( new GlidePressSlider\Patterns() )->init();
 		( new GlidePressSlider\Preload() )->init();
-		( new GlidePressSlider\Images() )->init();
+		( new GlidePressSlider\Slides() )->init();
 		( new GlidePressSlider\Render() )->init();
 		( new GlidePressSlider\QuerySlides() )->init();
 	}

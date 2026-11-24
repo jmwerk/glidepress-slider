@@ -1,6 +1,6 @@
 <?php
 /**
- * Loading hints for the images inside slides.
+ * The server-side pass over each slide, which knows its place in its slider.
  *
  * @package GlidePressSlider
  */
@@ -14,7 +14,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Tells the browser which slide images matter now and how wide they are shown.
+ * Renders each slide knowing its index and its slider's settings.
+ *
+ * `render_block_data` tells every slide which slider it is in and where. The
+ * first use of that is images: they are told which matter now and how wide
+ * they are shown.
  *
  * WordPress decides `loading`, `fetchpriority` and `sizes` from an image's
  * place in the content and its own width, knowing nothing of the slider around
@@ -34,7 +38,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * already set on an image is overridden, which also leaves a nested slider's
  * images as its own pass described them.
  */
-class Images {
+class Slides {
 
 	/**
 	 * Key carrying a slide's place from `render_block_data` to its render.
@@ -76,7 +80,7 @@ class Images {
 	 */
 	public function init(): void {
 		add_filter( 'render_block_data', [ $this, 'track' ] );
-		add_filter( 'render_block_glidepress/slide', [ $this, 'hint' ], 10, 2 );
+		add_filter( 'render_block_glidepress/slide', [ $this, 'render' ], 10, 2 );
 		// Early: a slider's inner blocks have all rendered by now, whatever later filters do.
 		add_filter( 'render_block_glidepress/slider', [ $this, 'leave' ], 5 );
 		add_filter( 'wp_content_img_tag', [ self::class, 'keep_cover_sizes' ] );
@@ -132,13 +136,13 @@ class Images {
 	}
 
 	/**
-	 * Add the hints to one slide's images, and draw its background as one.
+	 * Hint one slide's images, and draw its background as one.
 	 *
 	 * @param string $block_content Rendered slide.
 	 * @param array  $parsed_block  The slide, as marked by track().
 	 * @return string The markup.
 	 */
-	public function hint( string $block_content, array $parsed_block ): string {
+	public function render( string $block_content, array $parsed_block ): string {
 		$place      = $parsed_block[ self::MARK ] ?? null;
 		$attrs      = $parsed_block['attrs'] ?? [];
 		$background = self::background( $attrs );

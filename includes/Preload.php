@@ -130,9 +130,9 @@ class Preload {
 
 		$attrs = $slide['attrs'] ?? [];
 
-		// Drawn by an <img> with srcset (see Images), which the preload scanner
+		// Drawn by an <img> with srcset (see Slides), which the preload scanner
 		// finds on its own; a preload of the full file would fetch a second one.
-		if ( null !== Images::background( $attrs ) ) {
+		if ( null !== Slides::background( $attrs ) ) {
 			return '';
 		}
 

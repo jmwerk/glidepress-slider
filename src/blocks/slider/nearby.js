@@ -1,7 +1,7 @@
 /**
  * Start fetching the images a visitor is about to see.
  *
- * Images in slides past the opening view are lazy (see includes/Images.php),
+ * Images in slides past the opening view are lazy (see includes/Slides.php),
  * and a lazy image only starts loading once the browser finds it near the
  * viewport — for a slide that is the moment it starts sliding in, so it
  * arrives blank. Making the slides either side of the visible ones eager on
