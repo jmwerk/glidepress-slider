@@ -2,12 +2,7 @@
 // Navigation/pagination are styled entirely with custom CSS below.
 @import 'swiper/css';
 
-// Each effect module ships its own required CSS (perspective, opacity
-// transitions, stacking). Without these the fade/flip/creative effects
-// fall back to an abrupt cut.
-@import 'swiper/css/effect-fade';
-@import 'swiper/css/effect-flip';
-@import 'swiper/css/effect-creative';
+// The fade/flip/creative effects' CSS is effects.scss, loaded only where a slider uses one.
 
 // Sliders saved by 1.x keep their old markup until the post is re-saved.
 // The frontend script adds the 2.0 classes on init; this just holds the
@@ -469,27 +464,6 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 			> :only-child {
 				height: 100%;
 			}
-		}
-	}
-
-	// ─── Effect: fade ─────────────────────────────────────────────────────────
-
-	&--fade {
-		#{$slides} {
-			pointer-events: none;
-
-			&-active {
-				pointer-events: auto;
-			}
-		}
-	}
-
-	// ─── Effects requiring 3D ─────────────────────────────────────────────────
-
-	&--flip,
-	&--creative {
-		#{$slides} {
-			backface-visibility: hidden;
 		}
 	}
 

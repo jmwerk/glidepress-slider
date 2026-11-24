@@ -79,8 +79,8 @@ class PluginTest extends WP_UnitTestCase {
 			'An unbuilt checkout would fail silently.'
 		);
 		$this->assertNotFalse(
-			has_filter( 'render_block_glidepress/slider', [ $plugin, 'enqueue_thumbnails_style' ] ),
-			'The thumbnail strip would render unstyled.'
+			has_filter( 'render_block_glidepress/slider', [ $plugin, 'enqueue_optional_styles' ] ),
+			'Thumbnails and the fade/flip/creative effects would render unstyled.'
 		);
 	}
 
@@ -209,7 +209,7 @@ class PluginTest extends WP_UnitTestCase {
 		$before = wp_scripts()->get_data( $handle, 'before' );
 		$script = implode( "\n", is_array( $before ) ? $before : [] );
 
-		if ( ! preg_match( '/^window\.glidepressSliderStrings = (\{.*\});$/s', $script, $match ) ) {
+		if ( ! preg_match( '/^window\.glidepressSliderStrings = (\{.*\});$/m', $script, $match ) ) {
 			return [];
 		}
 
@@ -224,6 +224,33 @@ class PluginTest extends WP_UnitTestCase {
 			[ 'previous', 'next', 'slider', 'first', 'last', 'goTo', 'play', 'pause', 'thumbnails' ],
 			array_keys( $this->view_strings_printed( $this->installed_plugin() ) )
 		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_feature_urls_are_printed_ahead_of_the_view_script(): void {
+		$handle = generate_block_asset_handle( 'glidepress/slider', 'viewScript' );
+		wp_scripts()->add_data( $handle, 'before', [] );
+
+		$this->installed_plugin()->localize_view_script();
+
+		$script = implode( "\n", (array) wp_scripts()->get_data( $handle, 'before' ) );
+		$this->assertMatchesRegularExpression( '/^window\.glidepressSliderFeatureUrls = (\{.*\});$/m', $script );
+		preg_match( '/^window\.glidepressSliderFeatureUrls = (\{.*\});$/m', $script, $match );
+		$urls = json_decode( $match[1], true );
+
+		$this->assertSame( [ 'effects', 'thumbnails', 'marquee' ], array_keys( $urls ) );
+		$this->assertStringContainsString( 'build/blocks/slider/features/effects.js?ver=', $urls['effects'] );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_preview_data_carries_the_feature_urls(): void {
+		$data = $this->preview_data( $this->installed_plugin() );
+
+		$this->assertSame( [ 'effects', 'thumbnails', 'marquee' ], array_keys( $data['features'] ?? [] ) );
 	}
 
 	/**
@@ -677,7 +704,7 @@ class PluginTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_the_thumbnails_style_is_registered_with_its_rtl_build(): void {
-		$this->installed_plugin()->register_thumbnails_style();
+		$this->installed_plugin()->register_optional_styles();
 
 		$this->assertTrue( wp_style_is( Plugin::THUMBNAILS_STYLE, 'registered' ) );
 		$this->assertSame( 'replace', wp_styles()->get_data( Plugin::THUMBNAILS_STYLE, 'rtl' ) );
@@ -692,8 +719,8 @@ class PluginTest extends WP_UnitTestCase {
 	 */
 	public function test_the_thumbnails_style_loads_only_for_a_slider_that_uses_it(): void {
 		$plugin = $this->installed_plugin();
-		$plugin->register_thumbnails_style();
-		add_filter( 'render_block_glidepress/slider', [ $plugin, 'enqueue_thumbnails_style' ], 10, 2 );
+		$plugin->register_optional_styles();
+		add_filter( 'render_block_glidepress/slider', [ $plugin, 'enqueue_optional_styles' ], 10, 2 );
 
 		$this->render_slider( [] );
 		$this->assertFalse( wp_style_is( Plugin::THUMBNAILS_STYLE, 'enqueued' ) );
@@ -707,12 +734,41 @@ class PluginTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
-	public function test_preview_data_carries_the_thumbnails_style(): void {
+	public function test_the_effects_style_loads_only_for_a_non_slide_effect(): void {
+		$plugin = $this->installed_plugin();
+		$plugin->register_optional_styles();
+		add_filter( 'render_block_glidepress/slider', [ $plugin, 'enqueue_optional_styles' ], 10, 2 );
+		add_filter( 'render_block_jw/slider', [ $plugin, 'enqueue_optional_styles' ], 10, 2 );
+
+		$this->assertTrue( wp_style_is( Plugin::EFFECTS_STYLE, 'registered' ) );
+
+		$this->render_slider( [] );
+		$this->render_slider( [ 'effect' => 'slide' ] );
+		$this->assertFalse( wp_style_is( Plugin::EFFECTS_STYLE, 'enqueued' ) );
+
+		$this->render_slider( [ 'effect' => 'fade' ] );
+		$this->assertTrue( wp_style_is( Plugin::EFFECTS_STYLE, 'enqueued' ) );
+		wp_dequeue_style( Plugin::EFFECTS_STYLE );
+
+		// A 1.x slider still saved as jw/slider names its effect differently.
+		do_blocks( '<!-- wp:jw/slider {"transitionEffect":"flip"} --><div></div><!-- /wp:jw/slider -->' );
+		$this->assertTrue( wp_style_is( Plugin::EFFECTS_STYLE, 'enqueued' ) );
+		wp_dequeue_style( Plugin::EFFECTS_STYLE );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_preview_data_carries_the_optional_styles(): void {
 		$data = $this->preview_data( $this->installed_plugin() );
 
 		$this->assertGreaterThan(
 			$this->preview_style_position( $data, 'build/blocks/slider/style-index.css' ),
 			$this->preview_style_position( $data, 'build/blocks/slider/thumbnails.css' )
+		);
+		$this->assertGreaterThan(
+			$this->preview_style_position( $data, 'build/blocks/slider/style-index.css' ),
+			$this->preview_style_position( $data, 'build/blocks/slider/effects.css' )
 		);
 	}
 

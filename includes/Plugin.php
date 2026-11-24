@@ -31,9 +31,22 @@ class Plugin {
 	public const THUMBNAILS_STYLE = 'glidepress-slider-thumbnails';
 
 	/**
-	 * The strip's stylesheet, relative to the plugin directory.
+	 * Style handle for the fade, flip and creative effects, likewise loaded only where used.
 	 */
-	private const THUMBNAILS_CSS = 'build/blocks/slider/thumbnails.css';
+	public const EFFECTS_STYLE = 'glidepress-slider-effects';
+
+	/**
+	 * The frontend's opt-in feature scripts, which view.js loads only for a slider using one.
+	 */
+	private const FEATURES = [ 'effects', 'thumbnails', 'marquee' ];
+
+	/**
+	 * Each optional stylesheet by handle, relative to the plugin directory.
+	 */
+	private const OPTIONAL_STYLES = [
+		self::THUMBNAILS_STYLE => 'build/blocks/slider/thumbnails.css',
+		self::EFFECTS_STYLE    => 'build/blocks/slider/effects.css',
+	];
 
 	/**
 	 * Handle for the script that registers the 1.x block names.
@@ -75,8 +88,9 @@ class Plugin {
 	 */
 	public function init(): void {
 		add_action( 'init', [ $this, 'register_blocks' ] );
-		add_action( 'init', [ $this, 'register_thumbnails_style' ] );
-		add_filter( 'render_block_glidepress/slider', [ $this, 'enqueue_thumbnails_style' ], 10, 2 );
+		add_action( 'init', [ $this, 'register_optional_styles' ] );
+		add_filter( 'render_block_glidepress/slider', [ $this, 'enqueue_optional_styles' ], 10, 2 );
+		add_filter( 'render_block_jw/slider', [ $this, 'enqueue_optional_styles' ], 10, 2 );
 		add_action( 'init', [ $this, 'load_textdomain' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_legacy_support' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_preview_data' ] );
@@ -122,39 +136,48 @@ class Plugin {
 	}
 
 	/**
-	 * Register the thumbnail strip's stylesheet, with its RTL build.
+	 * Register the optional stylesheets, each with its RTL build.
 	 *
-	 * Kept out of the block's main stylesheet so a page without thumbnails never
-	 * downloads it, and so that sheet stays small enough for WordPress to inline.
+	 * Kept out of the block's main stylesheet so a page whose sliders don't use them never
+	 * downloads them, and so that sheet stays small enough for WordPress to inline.
 	 */
-	public function register_thumbnails_style(): void {
-		if ( ! is_readable( $this->path . self::THUMBNAILS_CSS ) ) {
-			return;
-		}
+	public function register_optional_styles(): void {
+		foreach ( self::OPTIONAL_STYLES as $handle => $css ) {
+			if ( ! is_readable( $this->path . $css ) ) {
+				continue;
+			}
 
-		wp_register_style(
-			self::THUMBNAILS_STYLE,
-			plugins_url( self::THUMBNAILS_CSS, $this->file ),
-			[],
-			(string) filemtime( $this->path . self::THUMBNAILS_CSS )
-		);
-		wp_style_add_data( self::THUMBNAILS_STYLE, 'rtl', 'replace' );
-		wp_style_add_data( self::THUMBNAILS_STYLE, 'path', $this->path . self::THUMBNAILS_CSS );
+			wp_register_style(
+				$handle,
+				plugins_url( $css, $this->file ),
+				[],
+				(string) filemtime( $this->path . $css )
+			);
+			wp_style_add_data( $handle, 'rtl', 'replace' );
+			wp_style_add_data( $handle, 'path', $this->path . $css );
+		}
 	}
 
 	/**
-	 * Enqueue the strip's stylesheet once a slider that shows thumbnails renders.
+	 * Enqueue the optional stylesheets a slider uses, as it renders.
 	 *
-	 * The strip is only built after view.js's deferred run, and a deferred script
-	 * waits for the stylesheets ahead of it, so a sheet printed late still lands first.
+	 * What they style is only built or applied after view.js's deferred run, and a deferred
+	 * script waits for the stylesheets ahead of it, so a sheet printed late still lands first.
 	 *
 	 * @param string $block_content Rendered slider markup, returned untouched.
-	 * @param array  $block         Parsed block.
+	 * @param array  $block         Parsed block: `glidepress/slider`, or 1.x `jw/slider`.
 	 * @return string The markup.
 	 */
-	public function enqueue_thumbnails_style( string $block_content, array $block ): string {
-		if ( ! empty( $block['attrs']['thumbnails'] ) ) {
+	public function enqueue_optional_styles( string $block_content, array $block ): string {
+		$attrs  = $block['attrs'] ?? [];
+		$effect = $attrs['effect'] ?? $attrs['transitionEffect'] ?? 'slide';
+
+		if ( ! empty( $attrs['thumbnails'] ) ) {
 			wp_enqueue_style( self::THUMBNAILS_STYLE );
+		}
+
+		if ( in_array( $effect, [ 'fade', 'flip', 'creative' ], true ) ) {
+			wp_enqueue_style( self::EFFECTS_STYLE );
 		}
 
 		return $block_content;
@@ -196,11 +219,44 @@ class Plugin {
 	 * domain has loaded by the time the strings are translated.
 	 */
 	public function localize_view_script(): void {
+		$handle = generate_block_asset_handle( 'glidepress/slider', 'viewScript' );
+
 		wp_add_inline_script(
-			generate_block_asset_handle( 'glidepress/slider', 'viewScript' ),
+			$handle,
 			'window.glidepressSliderStrings = ' . wp_json_encode( $this->view_strings() ) . ';',
 			'before'
 		);
+		wp_add_inline_script(
+			$handle,
+			'window.glidepressSliderFeatureUrls = ' . wp_json_encode( $this->feature_urls() ) . ';',
+			'before'
+		);
+	}
+
+	/**
+	 * The URL of each opt-in feature script view.js may load, versioned by its content.
+	 *
+	 * Printed rather than derived in JS, so each one's cache key follows its own content and
+	 * any `plugins_url` filtering (a CDN, say) applies to it as to every other asset.
+	 *
+	 * @return array<string, string> URL by feature name; a feature not built is left out.
+	 */
+	public function feature_urls(): array {
+		$urls = [];
+
+		foreach ( self::FEATURES as $name ) {
+			$script = 'build/blocks/slider/features/' . $name . '.js';
+			$asset  = $this->path . 'build/blocks/slider/features/' . $name . '.asset.php';
+
+			if ( ! is_readable( $this->path . $script ) || ! is_readable( $asset ) ) {
+				continue;
+			}
+
+			$version       = ( require $asset )['version'] ?? GLIDEPRESS_SLIDER_VERSION;
+			$urls[ $name ] = add_query_arg( 'ver', $version, plugins_url( $script, $this->file ) );
+		}
+
+		return $urls;
 	}
 
 	/**
@@ -322,31 +378,32 @@ class Plugin {
 			}
 		}
 
-		$thumbnails = is_rtl()
-			? str_replace( '.css', '-rtl.css', self::THUMBNAILS_CSS )
-			: self::THUMBNAILS_CSS;
+		foreach ( self::OPTIONAL_STYLES as $css ) {
+			$relative = is_rtl() ? str_replace( '.css', '-rtl.css', $css ) : $css;
 
-		if ( is_readable( $this->path . $thumbnails ) ) {
-			$styles[] = [ 'href' => plugins_url( $thumbnails, $this->file ) ];
+			if ( is_readable( $this->path . $relative ) ) {
+				$styles[] = [ 'href' => plugins_url( $relative, $this->file ) ];
+			}
 		}
 
 		$view = 'build/blocks/slider/view.js';
 
 		$data = [
-			'styles'  => $styles,
+			'styles'   => $styles,
 			// Empty when the plugin is running from a source checkout with no
 			// build; the editor shows the same "run npm run build" story the
 			// admin notice does rather than an empty frame.
-			'view'    => is_readable( $this->path . $view )
+			'view'     => is_readable( $this->path . $view )
 				? plugins_url( $view, $this->file )
 				: '',
 			// Slides can hold media referenced relatively; without a base the
 			// frame would resolve those against the admin screen it is on.
-			'baseUrl' => home_url( '/' ),
-			'isRtl'   => is_rtl(),
-			'lang'    => get_bloginfo( 'language' ),
+			'baseUrl'  => home_url( '/' ),
+			'isRtl'    => is_rtl(),
+			'lang'     => get_bloginfo( 'language' ),
 			// The frame runs view.js without the frontend's inline strings.
-			'strings' => $this->view_strings(),
+			'strings'  => $this->view_strings(),
+			'features' => $this->feature_urls(),
 		];
 
 		wp_add_inline_script(

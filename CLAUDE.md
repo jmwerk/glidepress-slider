@@ -100,6 +100,20 @@ handle (`Plugin::THUMBNAILS_STYLE`, from `thumbnails.scss`) enqueued only when s
 `style-index.css` sits close to WordPress's 20,000-byte inline-style budget (`styles_inline_size_limit`),
 and past it every page with a slider pays a render-blocking request.
 
+**Opt-in features load on demand.** The fade/flip/creative effects (`effects.js`), the
+thumbnail strip and marquee mode are not in `view.js`: each is its own webpack entry under
+`build/blocks/slider/features/`, built as a plain script that leaves its exports on
+`window.glidepressSliderFeatures[name]`. `features.js` decides from the sanitised config which
+ones a slider needs and adds their `<script>`s just before it builds; a slider needing none builds
+synchronously. URLs come from `Plugin::feature_urls()` (printed inline as
+`window.glidepressSliderFeatureUrls`, and passed to the editor preview), each versioned by its own
+`.asset.php`. Not webpack's `import()`: its chunk runtime costs `view.js` about what the split
+saves. Media handling stays in `view.js`, because media can arrive after the build. Their CSS
+follows the same rule: `effects.scss` and `thumbnails.scss` are separate handles
+(`Plugin::OPTIONAL_STYLES`) enqueued per slider, and they load *after* the main sheet, so a Swiper
+rule that ties ours on specificity now wins. Restate the clip in the optional sheet, as
+`effects.scss` does for flip.
+
 The wiring that feeds those Swiper's numbers and writes the answers back — `overflow-runtime.js`
 (the whole overflow/peek presentation: the breakout properties and the observer keeping them in
 step with the page, the dimming of peeked slides, the early loop wrap) and `autoplay-control.js`

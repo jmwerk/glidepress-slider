@@ -109,17 +109,19 @@ export function buildPreviewDocument( markup, assets ) {
  * window first — otherwise the pause button and ARIA labels would come out in
  * English whatever locale the editor is in.
  *
- * @param {Window} frameWindow    The preview frame's window.
- * @param {Object} assets         Frontend asset descriptor.
- * @param {string} assets.view    URL of the built view script.
- * @param {Object} assets.strings The runtime's translated strings.
+ * @param {Window} frameWindow     The preview frame's window.
+ * @param {Object} assets          Frontend asset descriptor.
+ * @param {string} assets.view     URL of the built view script.
+ * @param {Object} assets.strings  The runtime's translated strings.
+ * @param {Object} assets.features URL of each opt-in feature script view.js may load.
  */
-function startRuntime( frameWindow, { view: src, strings } ) {
+function startRuntime( frameWindow, { view: src, strings, features } ) {
 	if ( ! src ) {
 		return;
 	}
 
 	frameWindow.glidepressSliderStrings = strings;
+	frameWindow.glidepressSliderFeatureUrls = features;
 
 	const script = frameWindow.document.createElement( 'script' );
 	script.src = src;

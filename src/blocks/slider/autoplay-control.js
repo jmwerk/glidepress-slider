@@ -7,7 +7,6 @@
  */
 
 import { createAutoplayState } from './autoplay-state';
-import { watchMediaPlayback } from './media';
 import { text } from './strings';
 
 const CONTROL_PATHS = {
@@ -125,8 +124,11 @@ function isKeyboardFocus( el ) {
  * @param {boolean}                           pauseOnHover
  * @param {HTMLButtonElement|null}            pauseButton
  * @param {MediaQueryList}                    reducedMotion
- * @param {{start: Function, stop: Function}} [runner]      Moves the slides in place of
- *                                                          `swiper.autoplay` (marquee).
+ * @param {Object}                            [options]
+ * @param {{start: Function, stop: Function}} [options.runner]     Moves the slides in place
+ *                                                                 of `swiper.autoplay` (marquee).
+ * @param {Function}                          [options.watchMedia] media.js's watchMediaPlayback,
+ *                                                                 when the slider holds media.
  * @return {() => void} The sync function, to re-run when reduced motion changes.
  */
 export function setupAutoplayControl(
@@ -135,7 +137,7 @@ export function setupAutoplayControl(
 	pauseOnHover,
 	pauseButton,
 	reducedMotion,
-	runner,
+	{ runner, watchMedia } = {},
 ) {
 	const state = createAutoplayState();
 	// What actually moves the slides: Swiper's autoplay, or a marquee's runner.
@@ -227,7 +229,7 @@ export function setupAutoplayControl(
 		state.setFocused( true );
 	}
 
-	watchMediaPlayback( swiper, sliderEl, ( playing ) => {
+	watchMedia?.( swiper, sliderEl, ( playing ) => {
 		state.setMediaPlaying( playing );
 		sync();
 	} );

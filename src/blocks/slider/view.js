@@ -9,9 +9,6 @@ import Swiper from 'swiper';
 import {
 	A11y,
 	Autoplay,
-	EffectCreative,
-	EffectFade,
-	EffectFlip,
 	Keyboard,
 	Navigation,
 	Pagination,
@@ -30,9 +27,8 @@ import {
 	widenPeekLookahead,
 } from './overflow-runtime';
 import { text } from './strings';
-import { setupThumbnails } from './thumbnails';
-import { setupMediaPausing } from './media';
-import { createMarqueeRunner } from './marquee';
+import { featuresFor, loadFeatures } from './features';
+import { setupMediaPausing, watchMediaPlayback } from './media';
 
 const INITIALISED = 'glidepressSliderReady';
 
@@ -349,16 +345,9 @@ function initSlider( sliderEl ) {
 		modules.push( Autoplay );
 	}
 
-	const effectModules = {
-		fade: EffectFade,
-		flip: EffectFlip,
-		creative: EffectCreative,
-	};
-	if ( effectModules[ userConfig.effect ] ) {
-		modules.push( effectModules[ userConfig.effect ] );
-	}
+	// What features.js loaded for this slider; filled in before the first build.
+	let features = {};
 
-	/** @type {import('swiper').SwiperOptions} */
 	// Ours, not Swiper's: a marquee's autoplay is marquee.js, so Swiper gets neither.
 	const {
 		thumbnails: _thumbnails,
@@ -368,6 +357,8 @@ function initSlider( sliderEl ) {
 	if ( userConfig.marquee ) {
 		delete swiperParams.autoplay;
 	}
+
+	/** @type {import('swiper').SwiperOptions} */
 	const config = {
 		...swiperParams,
 		modules,
@@ -471,10 +462,7 @@ function initSlider( sliderEl ) {
 			observeOverflowHeight( swiper );
 		}
 
-		if ( userConfig.thumbnails ) {
-			setupThumbnails( swiper, sliderEl );
-		}
-
+		features.setupThumbnails?.( swiper, sliderEl );
 		setupMediaPausing( swiper, sliderEl );
 
 		if ( userConfig.autoplay ) {
@@ -484,8 +472,13 @@ function initSlider( sliderEl ) {
 				pauseOnHover,
 				pauseButton,
 				reducedMotion,
-				userConfig.marquee &&
-					createMarqueeRunner( swiper, userConfig.marquee.speed ),
+				{
+					runner: features.createMarqueeRunner?.(
+						swiper,
+						userConfig.marquee.speed,
+					),
+					watchMedia: watchMediaPlayback,
+				},
 			);
 		}
 
@@ -568,7 +561,7 @@ function initSlider( sliderEl ) {
 
 	// Everything from here on is what `deferUntilNearViewport` holds off:
 	// building the Swiper instance and everything wired to it.
-	const start = () => {
+	const build = () => {
 		let swiper = create();
 		sliderEl.dataset[ INITIALISED ] = 'true';
 
@@ -638,6 +631,36 @@ function initSlider( sliderEl ) {
 
 		// Last, so a listener sees the slider fully wired.
 		announceReady( sliderEl, swiper, false );
+	};
+
+	// Waits only for the features this slider uses; one that needs none builds at once.
+	const start = () => {
+		const needed = featuresFor( userConfig );
+
+		if ( needed.length === 0 ) {
+			build();
+			return;
+		}
+
+		let removed = false;
+		cleanups.push( () => {
+			removed = true;
+		} );
+
+		const finish = ( loaded ) => {
+			if ( removed ) {
+				return;
+			}
+			features = loaded;
+			const effect = loaded.EFFECT_MODULES?.[ userConfig.effect ];
+			if ( effect ) {
+				modules.push( effect );
+			}
+			build();
+		};
+
+		// A chunk that fails to load leaves the slider working without that feature.
+		loadFeatures( needed ).then( finish, () => finish( {} ) );
 	};
 
 	deferUntilNearViewport( sliderEl, cleanups, start );
