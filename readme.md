@@ -22,6 +22,8 @@ database options and no admin screens.
 - Multiple transition effects: slide, fade, flip and creative
 - Per-breakpoint slides-per-view and spacing (mobile / tablet / desktop)
 - Configurable arrows and pagination, with colour, size and placement controls
+- Optional thumbnail strip under the slider, built from each slide's image or
+  background, keyboard-accessible and marking the current slide
 - Autoplay with loop support and pause-on-hover; it also pauses while the slider
   is scrolled off screen, and `prefers-reduced-motion` both stops autoplay and
   collapses manual slide transitions to a near-instant jump

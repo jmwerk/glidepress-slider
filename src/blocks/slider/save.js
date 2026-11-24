@@ -38,6 +38,8 @@ export default function Save( { attributes } ) {
 		paginationColorInactive,
 		paginationSize,
 		keyboard,
+		thumbnails,
+		thumbnailSize,
 	} = attributes;
 
 	const safeEffect = toEffect( effect );
@@ -113,6 +115,8 @@ export default function Save( { attributes } ) {
 		// to its left, the last nothing to its right. Keep one extra looped
 		// slide on each side so both peeks fill.
 		...( overflow && loop && { loopAdditionalSlides: 1 } ),
+		// Only when on, like every option added since 2.4: existing saves stay byte-identical.
+		...( thumbnails && { thumbnails: true } ),
 	};
 
 	// Colours and lengths land in an inline `style` attribute, so validate
@@ -140,6 +144,12 @@ export default function Save( { attributes } ) {
 			paginationSize,
 			clampArgs( 'paginationSize' ),
 		) }px`,
+		...( thumbnails && {
+			'--thumb-size': `${ toNumber(
+				thumbnailSize,
+				clampArgs( 'thumbnailSize' ),
+			) }px`,
+		} ),
 	};
 
 	const classes = [
@@ -163,6 +173,8 @@ export default function Save( { attributes } ) {
 		arrows &&
 			arrowPlacement === 'gutter' &&
 			'glidepress-slider--arrows-gutter',
+		// Lets the stylesheet hold the strip's room open until view.js builds it.
+		thumbnails && 'glidepress-slider--thumbnails',
 	]
 		.filter( Boolean )
 		.join( ' ' );

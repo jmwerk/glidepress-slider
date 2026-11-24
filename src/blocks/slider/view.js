@@ -30,6 +30,7 @@ import {
 	widenPeekLookahead,
 } from './overflow-runtime';
 import { text } from './strings';
+import { setupThumbnails } from './thumbnails';
 
 const INITIALISED = 'glidepressSliderReady';
 
@@ -356,8 +357,9 @@ function initSlider( sliderEl ) {
 	}
 
 	/** @type {import('swiper').SwiperOptions} */
+	const { thumbnails: _thumbnails, ...swiperParams } = userConfig;
 	const config = {
-		...userConfig,
+		...swiperParams,
 		modules,
 		...( isNested && { nested: true } ),
 		a11y: {
@@ -455,6 +457,10 @@ function initSlider( sliderEl ) {
 			widenPeekLookahead( swiper );
 			fillPeekGutters( swiper );
 			observeOverflowHeight( swiper );
+		}
+
+		if ( userConfig.thumbnails ) {
+			setupThumbnails( swiper, sliderEl );
 		}
 
 		if ( userConfig.autoplay ) {

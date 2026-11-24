@@ -21,6 +21,7 @@ const FALLBACKS = {
 	goTo: 'Go to slide %s',
 	play: 'Play slideshow',
 	pause: 'Pause slideshow',
+	thumbnails: 'Slide thumbnails',
 };
 
 /**

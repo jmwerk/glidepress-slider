@@ -26,6 +26,16 @@ class Plugin {
 	private const BLOCKS = [ 'slider', 'slide', 'query' ];
 
 	/**
+	 * Style handle for the thumbnail strip, which loads only where a slider uses it.
+	 */
+	public const THUMBNAILS_STYLE = 'glidepress-slider-thumbnails';
+
+	/**
+	 * The strip's stylesheet, relative to the plugin directory.
+	 */
+	private const THUMBNAILS_CSS = 'build/blocks/slider/thumbnails.css';
+
+	/**
 	 * Handle for the script that registers the 1.x block names.
 	 *
 	 * @var string
@@ -65,6 +75,8 @@ class Plugin {
 	 */
 	public function init(): void {
 		add_action( 'init', [ $this, 'register_blocks' ] );
+		add_action( 'init', [ $this, 'register_thumbnails_style' ] );
+		add_filter( 'render_block_glidepress/slider', [ $this, 'enqueue_thumbnails_style' ], 10, 2 );
 		add_action( 'init', [ $this, 'load_textdomain' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_legacy_support' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_preview_data' ] );
@@ -110,6 +122,45 @@ class Plugin {
 	}
 
 	/**
+	 * Register the thumbnail strip's stylesheet, with its RTL build.
+	 *
+	 * Kept out of the block's main stylesheet so a page without thumbnails never
+	 * downloads it, and so that sheet stays small enough for WordPress to inline.
+	 */
+	public function register_thumbnails_style(): void {
+		if ( ! is_readable( $this->path . self::THUMBNAILS_CSS ) ) {
+			return;
+		}
+
+		wp_register_style(
+			self::THUMBNAILS_STYLE,
+			plugins_url( self::THUMBNAILS_CSS, $this->file ),
+			[],
+			(string) filemtime( $this->path . self::THUMBNAILS_CSS )
+		);
+		wp_style_add_data( self::THUMBNAILS_STYLE, 'rtl', 'replace' );
+		wp_style_add_data( self::THUMBNAILS_STYLE, 'path', $this->path . self::THUMBNAILS_CSS );
+	}
+
+	/**
+	 * Enqueue the strip's stylesheet once a slider that shows thumbnails renders.
+	 *
+	 * The strip is only built after view.js's deferred run, and a deferred script
+	 * waits for the stylesheets ahead of it, so a sheet printed late still lands first.
+	 *
+	 * @param string $block_content Rendered slider markup, returned untouched.
+	 * @param array  $block         Parsed block.
+	 * @return string The markup.
+	 */
+	public function enqueue_thumbnails_style( string $block_content, array $block ): string {
+		if ( ! empty( $block['attrs']['thumbnails'] ) ) {
+			wp_enqueue_style( self::THUMBNAILS_STYLE );
+		}
+
+		return $block_content;
+	}
+
+	/**
 	 * The frontend runtime's strings, translated.
 	 *
 	 * `view.js` loads for every visitor on a page with a slider. Translating
@@ -123,15 +174,16 @@ class Plugin {
 	 */
 	public function view_strings(): array {
 		return [
-			'previous' => __( 'Previous slide', 'glidepress-slider' ),
-			'next'     => __( 'Next slide', 'glidepress-slider' ),
-			'slider'   => __( 'Slider', 'glidepress-slider' ),
-			'first'    => __( 'This is the first slide', 'glidepress-slider' ),
-			'last'     => __( 'This is the last slide', 'glidepress-slider' ),
+			'previous'   => __( 'Previous slide', 'glidepress-slider' ),
+			'next'       => __( 'Next slide', 'glidepress-slider' ),
+			'slider'     => __( 'Slider', 'glidepress-slider' ),
+			'first'      => __( 'This is the first slide', 'glidepress-slider' ),
+			'last'       => __( 'This is the last slide', 'glidepress-slider' ),
 			/* translators: %s: slide number. */
-			'goTo'     => __( 'Go to slide %s', 'glidepress-slider' ),
-			'play'     => __( 'Play slideshow', 'glidepress-slider' ),
-			'pause'    => __( 'Pause slideshow', 'glidepress-slider' ),
+			'goTo'       => __( 'Go to slide %s', 'glidepress-slider' ),
+			'play'       => __( 'Play slideshow', 'glidepress-slider' ),
+			'pause'      => __( 'Pause slideshow', 'glidepress-slider' ),
+			'thumbnails' => __( 'Slide thumbnails', 'glidepress-slider' ),
 		];
 	}
 
@@ -268,6 +320,14 @@ class Plugin {
 			if ( is_readable( $this->path . $relative ) ) {
 				$styles[] = [ 'href' => plugins_url( $relative, $this->file ) ];
 			}
+		}
+
+		$thumbnails = is_rtl()
+			? str_replace( '.css', '-rtl.css', self::THUMBNAILS_CSS )
+			: self::THUMBNAILS_CSS;
+
+		if ( is_readable( $this->path . $thumbnails ) ) {
+			$styles[] = [ 'href' => plugins_url( $thumbnails, $this->file ) ];
 		}
 
 		$view = 'build/blocks/slider/view.js';

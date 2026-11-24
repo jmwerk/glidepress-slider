@@ -24,6 +24,8 @@ const SLIDE_COLORS = [ '#1e3a8a', '#9d174d', '#065f46', '#7c2d12', '#3730a3' ];
 const BACKDROP_IMAGE_URL =
 	'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjkwMCI+PHJlY3Qgd2lkdGg9IjE2MDAiIGhlaWdodD0iOTAwIiBmaWxsPSIjMzM0MTU1Ii8+PC9zdmc+';
 
+const THUMB_IMAGE_URL = '/wp-includes/images/w-logo-blue.png';
+
 /**
  * The nine values the toolbar's alignment matrix can produce, in reading order.
  */
@@ -270,6 +272,33 @@ export const FIXTURES = [
 			autoplayShowPauseButton: false,
 		},
 		slides: slides( 3 ),
+	},
+
+	// ─── Thumbnails ───────────────────────────────────────────────────────────
+	// A file WordPress ships, not BACKDROP_IMAGE_URL: kses strips a data: URI out of an inline
+	// background, and the strip needs a background the frontend actually renders.
+	{
+		name: 'thumbnails',
+		heading: 'Thumbnail navigation',
+		notes: 'A looping slider with its thumbnail strip: background slides show their image, plain ones their number.',
+		attributes: {
+			ariaLabel: 'Thumbnails',
+			loop: true,
+			thumbnails: true,
+			thumbnailSize: 56,
+		},
+		slides: [
+			{
+				title: 'Thumb 1',
+				backgroundImage: { url: THUMB_IMAGE_URL, id: 42, source: 'file' },
+			},
+			{ title: 'Thumb 2' },
+			{
+				title: 'Thumb 3',
+				backgroundImage: { url: THUMB_IMAGE_URL, id: 42, source: 'file' },
+			},
+			{ title: 'Thumb 4' },
+		],
 	},
 
 	// ─── Responsive ───────────────────────────────────────────────────────────

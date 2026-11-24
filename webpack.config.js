@@ -22,6 +22,10 @@ module.exports = {
 			__dirname,
 			'src/blocks/slider/style-index.scss',
 		),
+		'blocks/slider/thumbnails': path.resolve(
+			__dirname,
+			'src/blocks/slider/thumbnails.scss',
+		),
 		'blocks/slide/index': path.resolve(
 			__dirname,
 			'src/blocks/slide/index.js',

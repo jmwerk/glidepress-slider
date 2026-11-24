@@ -78,6 +78,10 @@ class PluginTest extends WP_UnitTestCase {
 			has_action( 'admin_notices', [ $plugin, 'render_missing_build_notice' ] ),
 			'An unbuilt checkout would fail silently.'
 		);
+		$this->assertNotFalse(
+			has_filter( 'render_block_glidepress/slider', [ $plugin, 'enqueue_thumbnails_style' ] ),
+			'The thumbnail strip would render unstyled.'
+		);
 	}
 
 	/**
@@ -217,7 +221,7 @@ class PluginTest extends WP_UnitTestCase {
 	 */
 	public function test_view_strings_are_printed_ahead_of_the_view_script(): void {
 		$this->assertSame(
-			[ 'previous', 'next', 'slider', 'first', 'last', 'goTo', 'play', 'pause' ],
+			[ 'previous', 'next', 'slider', 'first', 'last', 'goTo', 'play', 'pause', 'thumbnails' ],
 			array_keys( $this->view_strings_printed( $this->installed_plugin() ) )
 		);
 	}
@@ -645,6 +649,70 @@ class PluginTest extends WP_UnitTestCase {
 		$this->assertGreaterThan(
 			-1,
 			$this->preview_style_position( $data, 'build/blocks/slide/style-index.css' )
+		);
+	}
+
+	/*
+	 * ---------------------------------------------------------------------
+	 * Thumbnail strip stylesheet
+	 * ---------------------------------------------------------------------
+	 */
+
+	/**
+	 * Serialized slider markup, rendered through the plugin's own filters.
+	 *
+	 * @param array $attrs Slider attributes.
+	 * @return void
+	 */
+	private function render_slider( array $attrs ): void {
+		do_blocks(
+			sprintf(
+				'<!-- wp:glidepress/slider %s --><div class="wp-block-glidepress-slider glidepress-slider"></div><!-- /wp:glidepress/slider -->',
+				wp_json_encode( (object) $attrs )
+			)
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_the_thumbnails_style_is_registered_with_its_rtl_build(): void {
+		$this->installed_plugin()->register_thumbnails_style();
+
+		$this->assertTrue( wp_style_is( Plugin::THUMBNAILS_STYLE, 'registered' ) );
+		$this->assertSame( 'replace', wp_styles()->get_data( Plugin::THUMBNAILS_STYLE, 'rtl' ) );
+		$this->assertStringContainsString(
+			'build/blocks/slider/thumbnails.css',
+			wp_styles()->registered[ Plugin::THUMBNAILS_STYLE ]->src
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_the_thumbnails_style_loads_only_for_a_slider_that_uses_it(): void {
+		$plugin = $this->installed_plugin();
+		$plugin->register_thumbnails_style();
+		add_filter( 'render_block_glidepress/slider', [ $plugin, 'enqueue_thumbnails_style' ], 10, 2 );
+
+		$this->render_slider( [] );
+		$this->assertFalse( wp_style_is( Plugin::THUMBNAILS_STYLE, 'enqueued' ) );
+
+		$this->render_slider( [ 'thumbnails' => true ] );
+		$this->assertTrue( wp_style_is( Plugin::THUMBNAILS_STYLE, 'enqueued' ) );
+
+		wp_dequeue_style( Plugin::THUMBNAILS_STYLE );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_preview_data_carries_the_thumbnails_style(): void {
+		$data = $this->preview_data( $this->installed_plugin() );
+
+		$this->assertGreaterThan(
+			$this->preview_style_position( $data, 'build/blocks/slider/style-index.css' ),
+			$this->preview_style_position( $data, 'build/blocks/slider/thumbnails.css' )
 		);
 	}
 

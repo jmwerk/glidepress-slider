@@ -41,6 +41,7 @@ const ATTRIBUTES = {
 	arrowSize: [ 'arrowSize' ],
 	arrowBorderRadius: [ 'arrowBorderRadius' ],
 	paginationSize: [ 'paginationSize' ],
+	thumbnailSize: [ 'thumbnailSize' ],
 	// Not an attribute: derived by the sanitiser for peek + loop sliders.
 	loopAdditionalSlides: [],
 };

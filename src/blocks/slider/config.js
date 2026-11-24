@@ -188,6 +188,10 @@ export function sanitizeSwiperConfig( raw ) {
 	// (clamped) for wider peeks, and 0 is honoured as an opt-out. `view.js`
 	// clamps it again against the real slide count at init — Swiper refuses
 	// to loop at all when slides < slidesPerView + slidesPerGroup + this.
+	if ( toBool( raw.thumbnails ) ) {
+		config.thumbnails = true;
+	}
+
 	if ( config.loop && config.watchSlidesProgress ) {
 		config.loopAdditionalSlides = toNumber(
 			raw.loopAdditionalSlides,

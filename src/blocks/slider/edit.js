@@ -533,6 +533,25 @@ const CONTROLS = {
 				'glidepress-slider',
 			),
 		},
+		{
+			attribute: 'thumbnails',
+			type: 'toggle',
+			label: __( 'Show thumbnails', 'glidepress-slider' ),
+			hint: __(
+				'Show a row of slide thumbnails under the slider, built from each slide’s first image or its background.',
+				'glidepress-slider',
+			),
+		},
+		{
+			attribute: 'thumbnailSize',
+			type: 'range',
+			label: __( 'Thumbnail size (px)', 'glidepress-slider' ),
+			hint: __(
+				'Width and height of each thumbnail.',
+				'glidepress-slider',
+			),
+			showIf: ( { thumbnails } ) => thumbnails,
+		},
 	],
 
 	arrows: [

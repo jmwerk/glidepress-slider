@@ -98,6 +98,7 @@ const LABELS = [
 	'Show pagination',
 	'Keyboard navigation',
 	'Drag and swipe',
+	'Show thumbnails',
 	'Size (px)',
 	'Border radius (%)',
 	'Icon color',

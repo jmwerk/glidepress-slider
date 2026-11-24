@@ -164,6 +164,18 @@ describe( 'sanitizeSwiperConfig', () => {
 		} );
 	} );
 
+	describe( 'thumbnails', () => {
+		it( 'passes through only as a real true', () => {
+			expect( sanitizeSwiperConfig( { thumbnails: true } ).thumbnails ).toBe(
+				true,
+			);
+			expect( 'thumbnails' in sanitizeSwiperConfig( {} ) ).toBe( false );
+			expect(
+				'thumbnails' in sanitizeSwiperConfig( { thumbnails: { a: 1 } } ),
+			).toBe( false );
+		} );
+	} );
+
 	describe( 'loopAdditionalSlides', () => {
 		it( 'is absent without loop', () => {
 			const config = sanitizeSwiperConfig( {
