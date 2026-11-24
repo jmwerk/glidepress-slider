@@ -85,6 +85,10 @@ The decisions, as pure functions over numbers — `loop.js` (loop-buffer clampin
 stay fed), `peek.js` (gutter/breakout measurement), `autoplay-state.js` (pause/resume state machine
 over reduced-motion, hover, explicit pause and being scrolled off screen), `device.js` (mobile/tablet/desktop tiers and their
 media queries), `dom.js` (scoping, so a nested slider never grabs its parent's elements).
+`media.js` pauses video, audio and YouTube/Vimeo embeds in slides that leave the screen and
+reports playback to `autoplay-state.js` as one more hold, like keyboard focus. A cross-origin
+embed reports nothing, so clicking into one counts as playing it until its slide leaves; YouTube
+only obeys the pause command with `enablejsapi=1`, which `Render.php` adds to its iframes.
 `thumbnails.js` builds the optional thumbnail strip from the rendered slides at build time, so it
 covers Query Slides and responsive rebuilds; the root reserves its room as bottom padding
 (`--gp-thumbs-room`), which every overlay control offsets by. The strip's own styles are a separate

@@ -7,6 +7,7 @@
  */
 
 import { createAutoplayState } from './autoplay-state';
+import { watchMediaPlayback } from './media';
 import { text } from './strings';
 
 const CONTROL_PATHS = {
@@ -220,6 +221,11 @@ export function setupAutoplayControl(
 	if ( active && sliderEl.contains( active ) && isKeyboardFocus( active ) ) {
 		state.setFocused( true );
 	}
+
+	watchMediaPlayback( swiper, sliderEl, ( playing ) => {
+		state.setMediaPlaying( playing );
+		sync();
+	} );
 
 	let onClick;
 

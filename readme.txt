@@ -25,6 +25,7 @@ Features:
 * Slide, fade, flip and creative transition effects
 * Per-breakpoint slides-per-view and spacing (mobile, tablet, desktop)
 * Configurable arrows and pagination with colour, size and placement controls
+* Video-aware slides: media pauses when its slide leaves, and autoplay holds while it plays
 * Optional thumbnail navigation built from each slide's image or background
 * Autoplay and loop, pausing on hover, while scrolled off screen, and when the
   visitor prefers reduced motion

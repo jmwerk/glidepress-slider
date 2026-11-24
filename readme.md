@@ -22,6 +22,9 @@ database options and no admin screens.
 - Multiple transition effects: slide, fade, flip and creative
 - Per-breakpoint slides-per-view and spacing (mobile / tablet / desktop)
 - Configurable arrows and pagination, with colour, size and placement controls
+- Video-aware slides: video, audio and YouTube/Vimeo embeds pause when their slide
+  leaves, autoplay holds while one plays, and scrubbing a video never swipes the
+  slide; muted background video pauses off screen and resumes on return
 - Optional thumbnail strip under the slider, built from each slide's image or
   background, keyboard-accessible and marking the current slide
 - Autoplay with loop support and pause-on-hover; it also pauses while the slider

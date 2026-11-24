@@ -68,6 +68,11 @@ class Render {
 		// A nested slider is already done (inner blocks render first), so
 		// meeting its controls again here only finds them translated.
 		while ( $processor->next_tag() ) {
+			if ( 'IFRAME' === $processor->get_tag() ) {
+				$this->enable_youtube_api( $processor );
+				continue;
+			}
+
 			$this->replace_if_english( $processor, 'aria-roledescription', 'slide', $slide );
 
 			foreach ( $labels as $class => [ $english, $translated ] ) {
@@ -78,6 +83,28 @@ class Render {
 		}
 
 		return $processor->get_updated_html();
+	}
+
+	/**
+	 * Let view.js pause a YouTube embed when its slide leaves.
+	 *
+	 * The player ignores postMessage commands unless its URL asks for the API.
+	 *
+	 * @param \WP_HTML_Tag_Processor $processor Positioned on an iframe.
+	 */
+	private function enable_youtube_api( \WP_HTML_Tag_Processor $processor ): void {
+		$src  = $processor->get_attribute( 'src' );
+		$host = is_string( $src ) ? wp_parse_url( $src, PHP_URL_HOST ) : null;
+
+		if (
+			! is_string( $host ) ||
+			! preg_match( '/(^|\.)youtube(-nocookie)?\.com$/i', $host ) ||
+			false !== strpos( $src, 'enablejsapi=' )
+		) {
+			return;
+		}
+
+		$processor->set_attribute( 'src', add_query_arg( 'enablejsapi', '1', $src ) );
 	}
 
 	/**

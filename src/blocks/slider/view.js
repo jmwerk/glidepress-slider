@@ -31,6 +31,7 @@ import {
 } from './overflow-runtime';
 import { text } from './strings';
 import { setupThumbnails } from './thumbnails';
+import { setupMediaPausing } from './media';
 
 const INITIALISED = 'glidepressSliderReady';
 
@@ -362,6 +363,8 @@ function initSlider( sliderEl ) {
 		...swiperParams,
 		modules,
 		...( isNested && { nested: true } ),
+		// Dragging a video's scrubber or volume would otherwise swipe the slide away.
+		noSwipingSelector: 'video[controls], audio[controls]',
 		a11y: {
 			enabled: true,
 			prevSlideMessage: text( 'previous' ),
@@ -462,6 +465,8 @@ function initSlider( sliderEl ) {
 		if ( userConfig.thumbnails ) {
 			setupThumbnails( swiper, sliderEl );
 		}
+
+		setupMediaPausing( swiper, sliderEl );
 
 		if ( userConfig.autoplay ) {
 			autoplaySync = setupAutoplayControl(

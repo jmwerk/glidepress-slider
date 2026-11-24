@@ -30,13 +30,15 @@ export function createAutoplayState() {
 	let reducedMotion = false;
 	let hovered = false;
 	let focused = false;
+	let mediaPlaying = false;
 	let userPaused = false;
 	// Assumed until something says otherwise: the observer that reports this
 	// answers asynchronously, and a browser too old for it never answers at
 	// all. Both should leave a slideshow running rather than stopped.
 	let onScreen = true;
 
-	const offersPlay = () => reducedMotion || userPaused || focused;
+	const offersPlay = () =>
+		reducedMotion || userPaused || focused || mediaPlaying;
 
 	return {
 		setReducedMotion( value ) {
@@ -49,6 +51,11 @@ export function createAutoplayState() {
 
 		setFocused( value ) {
 			focused = Boolean( value );
+		},
+
+		// A slide's video or embed is playing: moving on would cut it off.
+		setMediaPlaying( value ) {
+			mediaPlaying = Boolean( value );
 		},
 
 		setOnScreen( value ) {
@@ -66,6 +73,7 @@ export function createAutoplayState() {
 			if ( offersPlay() ) {
 				userPaused = false;
 				focused = false;
+				mediaPlaying = false;
 			} else {
 				userPaused = true;
 			}
@@ -76,6 +84,7 @@ export function createAutoplayState() {
 				! reducedMotion &&
 				! hovered &&
 				! focused &&
+				! mediaPlaying &&
 				! userPaused &&
 				onScreen
 			);

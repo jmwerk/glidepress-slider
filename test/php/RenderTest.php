@@ -286,6 +286,55 @@ class RenderTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The src of every iframe in some markup, in document order.
+	 *
+	 * @param string $html Rendered markup.
+	 * @return array<int, string|null> Values.
+	 */
+	private function iframe_srcs( string $html ): array {
+		$values    = [];
+		$processor = new WP_HTML_Tag_Processor( $html );
+
+		while ( $processor->next_tag( 'iframe' ) ) {
+			$values[] = $processor->get_attribute( 'src' );
+		}
+
+		return $values;
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_opens_youtube_embeds_to_the_pause_command(): void {
+		( new Render() )->init();
+
+		$iframe = static function ( string $src ): string {
+			return '<iframe src="' . esc_url( $src ) . '"></iframe>';
+		};
+		$html   = do_blocks(
+			$this->slider(
+				[],
+				'Image Slider',
+				$this->slide( $iframe( 'https://www.youtube.com/embed/abc?feature=oembed' ) )
+				. $this->slide( $iframe( 'https://www.youtube-nocookie.com/embed/def' ) )
+				. $this->slide( $iframe( 'https://www.youtube.com/embed/ghi?enablejsapi=0' ) )
+				. $this->slide( $iframe( 'https://player.vimeo.com/video/1' ) )
+			)
+		);
+
+		$this->assertSame(
+			[
+				'https://www.youtube.com/embed/abc?feature=oembed&enablejsapi=1',
+				'https://www.youtube-nocookie.com/embed/def?enablejsapi=1',
+				// The author's own choice stands.
+				'https://www.youtube.com/embed/ghi?enablejsapi=0',
+				'https://player.vimeo.com/video/1',
+			],
+			$this->iframe_srcs( $html )
+		);
+	}
+
+	/**
 	 * @return void
 	 */
 	public function test_ignores_markup_that_is_not_a_slider(): void {

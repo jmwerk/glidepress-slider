@@ -20,6 +20,7 @@ describe( 'createAutoplayState', () => {
 		[ 'reduced motion', ( s ) => s.setReducedMotion( true ) ],
 		[ 'hover', ( s ) => s.setHovered( true ) ],
 		[ 'keyboard focus', ( s ) => s.setFocused( true ) ],
+		[ 'media playing', ( s ) => s.setMediaPlaying( true ) ],
 		[ 'an explicit pause', ( s ) => s.togglePaused() ],
 		[ 'being scrolled off screen', ( s ) => s.setOnScreen( false ) ],
 	] )( 'stops for %s', ( _label, suspend ) => {
@@ -203,6 +204,34 @@ describe( 'createAutoplayState', () => {
 			state.togglePaused();
 
 			expect( state.buttonState() ).toBe( 'pause' );
+		} );
+	} );
+
+	describe( 'media playing', () => {
+		it( 'offers play while a video holds it, and resumes when it stops', () => {
+			const state = createAutoplayState();
+			state.setMediaPlaying( true );
+			expect( state.buttonState() ).toBe( 'play' );
+
+			state.setMediaPlaying( false );
+			expect( state.shouldRun() ).toBe( true );
+		} );
+
+		it( 'lets the visitor press play over a playing video', () => {
+			const state = createAutoplayState();
+			state.setMediaPlaying( true );
+			state.togglePaused();
+
+			expect( state.shouldRun() ).toBe( true );
+		} );
+
+		it( 'stays paused after a video ends if the visitor had paused', () => {
+			const state = createAutoplayState();
+			state.togglePaused();
+			state.setMediaPlaying( true );
+			state.setMediaPlaying( false );
+
+			expect( state.shouldRun() ).toBe( false );
 		} );
 	} );
 } );
