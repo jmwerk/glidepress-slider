@@ -20,6 +20,8 @@ jest.mock( '@wordpress/block-editor', () => ( {
 		<div data-inspector-group={ group }>{ children }</div>
 	),
 	InnerBlocks: () => <div />,
+	MediaUpload: () => null,
+	MediaUploadCheck: ( { children } ) => <>{ children }</>,
 	useBlockProps: ( props ) => props,
 	ColorPalette: ( { 'aria-label': label } ) => (
 		<div data-color-palette={ label } />

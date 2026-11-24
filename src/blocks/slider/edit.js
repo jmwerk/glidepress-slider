@@ -3,6 +3,8 @@ import {
 	BlockControls,
 	InspectorControls,
 	InnerBlocks,
+	MediaUpload,
+	MediaUploadCheck,
 	useBlockProps,
 	ColorPalette,
 } from '@wordpress/block-editor';
@@ -29,6 +31,7 @@ import { cloneBlock, parse } from '@wordpress/blocks';
 import { useDispatch, useSelect } from '@wordpress/data';
 
 import metadata from './block.json';
+import { slidesFromMedia } from './media-slides';
 import SliderPreview from './preview';
 import { COLOR_FALLBACKS, rangeProps } from './schema';
 
@@ -919,7 +922,23 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		},
 		[ clientId ],
 	);
-	const { replaceBlocks } = useDispatch( 'core/block-editor' );
+	const { insertBlocks, replaceBlocks, replaceInnerBlocks } =
+		useDispatch( 'core/block-editor' );
+
+	// Picked images replace an untouched slider's template slides, else join the end.
+	const addSlidesFromMedia = ( media ) => {
+		const slides = slidesFromMedia( media );
+
+		if ( slides.length === 0 ) {
+			return;
+		}
+
+		if ( untouched ) {
+			replaceInnerBlocks( clientId, slides );
+		} else {
+			insertBlocks( slides, undefined, clientId );
+		}
+	};
 
 	// The editor's device-preview toggle; the canvas mirrors the responsive
 	// slides-per-view value for whichever device is being previewed. The
@@ -1098,6 +1117,24 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					>
 						{ __( 'Live preview', 'glidepress-slider' ) }
 					</ToolbarButton>
+					<MediaUploadCheck>
+						<MediaUpload
+							multiple
+							gallery={ false }
+							allowedTypes={ [ 'image' ] }
+							onSelect={ addSlidesFromMedia }
+							render={ ( { open } ) => (
+								<ToolbarButton
+									icon="images-alt2"
+									label={ __(
+										'Add slides from images',
+										'glidepress-slider',
+									) }
+									onClick={ open }
+								/>
+							) }
+						/>
+					</MediaUploadCheck>
 				</ToolbarGroup>
 				{ untouched && patterns.length > 0 && (
 					<ToolbarGroup>
