@@ -126,6 +126,24 @@ Swiper's classes and inline styles gone, the author's own styles back, and any s
 the current breakpoint hides returned to the DOM — so a later refresh builds it again
 from the same markup.
 
+### Preloading the opening image
+
+The first slider on a page usually sits at the top of it, and its first slide's
+background image is then the page's largest paint. Block supports render that
+image as an inline `background-image`, which the browser only discovers once
+styles are computed, so the plugin puts a `<link rel="preload" fetchpriority="high">`
+for it directly before the slider's markup. Only the first slider rendered in the
+request is considered, and a slide hidden on some devices gets a `media` query so
+those devices skip the download.
+
+To swap in a smaller image, or to opt out:
+
+```php
+add_filter( 'glidepress_slider_preload_image', function ( $url, $slider ) {
+	return is_front_page() ? $url : ''; // '' preloads nothing.
+}, 10, 2 );
+```
+
 ## Upgrading from 1.x
 
 1.x registered its blocks as `jw/slider` and `jw/slide`. 2.0 renames them to
@@ -308,6 +326,7 @@ src/blocks/slider/         Slider block: edit, save, view script, styles
 src/blocks/slide/          Slide block
 src/blocks/legacy/         1.x compatibility: block aliases, deprecations, transforms
 includes/Patterns.php      Block pattern registration (titles, descriptions)
+includes/Preload.php       Preload link for the first slider's opening background
 patterns/                  Generated pattern markup — see `npm run patterns`
 src/blocks/test/           Block validity tests
   support/fixtures.js      Every slider configuration, as data

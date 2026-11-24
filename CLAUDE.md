@@ -111,6 +111,10 @@ the bundled `languages/`, shows an admin notice when `build/` is missing, and fi
 `Patterns.php` registers the `glidepress` category and five patterns. Both classes take their
 plugin directory as an optional constructor argument purely so tests can reach the
 "assets are missing" branches.
+`Preload.php` prepends a high-priority `<link rel="preload">` for the first slide's background
+image of the first slider in the request (filterable via `glidepress_slider_preload_image`). It
+claims that slider in `render_block_data`, which runs outer-first in document order, because the
+render filter reaches a nested slider before its parent.
 
 ### Legacy support (`src/blocks/legacy/`)
 
