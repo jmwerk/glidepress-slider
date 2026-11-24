@@ -33,7 +33,9 @@ Features:
 * Per-slide height, content position and vertical spacing controls
 * Nested sliders that initialise and navigate independently of their parent
 * Slides built from posts: one designed slide repeated for each post a query finds
-* Five starter block patterns: hero, testimonials, logo strip, showcase and cards
+* Five starter block patterns: hero, testimonials, logo strip, showcase and cards,
+  also offered from a freshly inserted slider's toolbar
+* Arrow and pagination styling in the Styles tab, each setting resettable
 * Sliders far down the page defer building Swiper until they scroll near the
   viewport, keeping Core Web Vitals metrics off a slider a visitor has not
   reached yet
