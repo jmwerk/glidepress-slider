@@ -421,6 +421,29 @@ class RenderTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_shuffles_a_random_order_slider_as_the_page_parses(): void {
+		$config = '{"effect":"slide","slidesPerView":2,"shuffle":true}';
+		$html   = do_blocks( $this->slider( [ 'randomOrder' => true ], 'Image Slider', '', $config ) );
+
+		$this->assertSame( [ '2' ], $this->attributes( $html, 'glidepress-slider', 'data-gp-shuffle' ) );
+		$this->assertMatchesRegularExpression( '#</div><script[^>]*>\s*\(function\(d\)\{.*</script>\\s*$#s', $html );
+		// The content filters would turn an ampersand into an entity, breaking the script.
+		$this->assertStringNotContainsString( '&', (string) strstr( $html, '<script' ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_prints_no_shuffle_for_a_slider_in_saved_order(): void {
+		$html = do_blocks( $this->slider() );
+
+		$this->assertStringNotContainsString( '<script', $html );
+		$this->assertSame( [ null ], $this->attributes( $html, 'glidepress-slider', 'data-gp-shuffle' ) );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_ignores_markup_that_is_not_a_slider(): void {
 		$this->speak_french();
 

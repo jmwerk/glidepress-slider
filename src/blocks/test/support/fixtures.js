@@ -300,6 +300,17 @@ export const FIXTURES = [
 		slides: slides( 3 ),
 	},
 
+	{
+		name: 'random-order',
+		heading: 'Random order',
+		notes: 'A new order on every load, shuffled before the first paint.',
+		attributes: {
+			ariaLabel: 'Random order',
+			randomOrder: true,
+		},
+		slides: slides( 5 ),
+	},
+
 	// ─── Thumbnails ───────────────────────────────────────────────────────────
 	// A file WordPress ships, so thumbnails can be told apart from the 16:9 backdrop.
 	{

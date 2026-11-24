@@ -114,6 +114,17 @@ class SlidesTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_a_shuffled_slider_leaves_its_opening_to_the_browser(): void {
+		$html = do_blocks( $this->slider( [ 'randomOrder' => true ], $this->image_slides( 3 ) ) . $this->slider( [], $this->image_slides( 1 ) ) );
+
+		// Its inline script makes whichever slides come first eager; the next slider is not "first".
+		$this->assertSame( [ 'lazy', 'lazy', 'lazy', null ], $this->images( $html, 'loading' ) );
+		$this->assertSame( [ null, null, null, null ], $this->images( $html, 'fetchpriority' ) );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_only_a_slides_first_image_is_prioritised(): void {
 		$html = do_blocks( $this->slider( [], $this->slide( '<img src="a.jpg" alt="" /><img src="b.jpg" alt="" />' ) ) );
 

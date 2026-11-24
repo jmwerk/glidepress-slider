@@ -260,6 +260,11 @@ describe( 'sanitizeSwiperConfig', () => {
 	} );
 
 	describe( 'autoplay', () => {
+		it( 'keeps random order only when it is switched on', () => {
+			expect( sanitizeSwiperConfig( { shuffle: true } ).shuffle ).toBe( true );
+			expect( sanitizeSwiperConfig( { shuffle: 'true' } ) ).not.toHaveProperty( 'shuffle' );
+		} );
+
 		it( 'keeps slide links only when they are switched on', () => {
 			expect( sanitizeSwiperConfig( { hashNavigation: true } ).hashNavigation ).toBe( true );
 			expect( sanitizeSwiperConfig( { hashNavigation: 1 } ) ).not.toHaveProperty(

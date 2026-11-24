@@ -31,6 +31,7 @@ import { featuresFor, loadFeatures } from './features';
 import { playEmbed, setupMediaPausing, watchMediaPlayback } from './media';
 import { loadNearbyImages } from './nearby';
 import { fadeThrough } from './reduced-motion';
+import { shuffleSlides } from './shuffle';
 
 const INITIALISED = 'glidepressSliderReady';
 
@@ -355,6 +356,7 @@ function initSlider( sliderEl ) {
 		thumbnails: _thumbnails,
 		marquee: _marquee,
 		hashNavigation: _hashNavigation,
+		shuffle: _shuffle,
 		...swiperParams
 	} = userConfig;
 	if ( userConfig.marquee ) {
@@ -501,6 +503,12 @@ function initSlider( sliderEl ) {
 	// be display:none — Swiper still counts a hidden slide, so it would get a
 	// pagination bullet, occupy a per-view slot and skew the loop math.
 	const wrapperEl = swiperEl.querySelector( '.swiper-wrapper' );
+
+	// Before anything reads the order: the shuffled one is this visit's saved order.
+	if ( userConfig.shuffle && wrapperEl ) {
+		shuffleSlides( sliderEl, wrapperEl );
+	}
+
 	const allSlides = wrapperEl
 		? [ ...wrapperEl.querySelectorAll( ':scope > .swiper-slide' ) ]
 		: [];

@@ -217,6 +217,10 @@ export function sanitizeSwiperConfig( raw ) {
 		config.hashNavigation = true;
 	}
 
+	if ( toBool( raw.shuffle ) ) {
+		config.shuffle = true;
+	}
+
 	if ( config.loop && config.watchSlidesProgress ) {
 		config.loopAdditionalSlides = toNumber(
 			raw.loopAdditionalSlides,

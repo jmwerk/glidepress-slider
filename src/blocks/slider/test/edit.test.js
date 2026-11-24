@@ -86,6 +86,7 @@ const ATTRIBUTES = {
 const LABELS = [
 	'ARIA Label',
 	'Loop',
+	'Random order',
 	'Equal height slides',
 	'Overflow / peek effect',
 	'Effect',

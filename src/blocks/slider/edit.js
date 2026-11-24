@@ -415,6 +415,15 @@ const CONTROLS = {
 			),
 		},
 		{
+			attribute: 'randomOrder',
+			type: 'toggle',
+			label: __( 'Random order', 'glidepress-slider' ),
+			hint: __(
+				'Show the slides in a new order on every visit, cached pages included.',
+				'glidepress-slider',
+			),
+		},
+		{
 			attribute: 'equalHeight',
 			type: 'toggle',
 			label: __( 'Equal height slides', 'glidepress-slider' ),

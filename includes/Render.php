@@ -59,6 +59,11 @@ class Render {
 		$this->replace_if_english( $processor, 'aria-roledescription', 'carousel', _x( 'carousel', 'aria-roledescription', 'glidepress-slider' ) );
 		$config = $this->filter_config( $processor, $block );
 		$this->add_layout_vars( $processor, $config );
+		$shuffle = ! empty( $config['shuffle'] );
+
+		if ( $shuffle ) {
+			$processor->set_attribute( 'data-gp-shuffle', (string) self::layout( $config )['m']['perView'] );
+		}
 
 		$labels = [
 			'glidepress-slider__prev' => [ 'Previous slide', __( 'Previous slide', 'glidepress-slider' ) ],
@@ -83,7 +88,37 @@ class Render {
 			}
 		}
 
-		return $this->poster_embeds( $processor->get_updated_html() );
+		return $this->poster_embeds( $processor->get_updated_html() ) . ( $shuffle ? self::shuffle_script() : '' );
+	}
+
+	/**
+	 * The script that puts a "Random order" slider's slides in a new order.
+	 *
+	 * Printed straight after the slider, so it runs while the page is parsed:
+	 * before the first paint and before view.js, and on every visit, cached
+	 * pages too — a shuffle done here in PHP would be frozen into the cache.
+	 * The slides that open the slider now are made eager (Slides.php left every
+	 * slide of it lazy, not knowing which would come first); `data-gp-shuffle`
+	 * says how many show on a phone. An optimiser that defers inline scripts
+	 * moves it away from its slider, so it then takes every slider still
+	 * waiting. view.js shuffles a slider this never reached. No ampersand
+	 * anywhere: the content filters would turn one into an entity.
+	 *
+	 * @return string The script tag.
+	 */
+	private static function shuffle_script(): string {
+		$js = '(function(d){var c=d.currentScript,p=c?c.previousElementSibling:null,'
+			. 'l=p?(p.hasAttribute("data-gp-shuffle")?[p]:[]):[];'
+			. 'if(!l.length)l=d.querySelectorAll("[data-gp-shuffle]:not([data-gp-shuffled])");'
+			. '[].forEach.call(l,function(s){if(s.hasAttribute("data-gp-shuffled"))return;'
+			. 'var w=s.querySelector(":scope>.swiper>.swiper-wrapper"),a=w?[].slice.call(w.children):[],'
+			. 'n=+s.getAttribute("data-gp-shuffle")||1,i,j,t;'
+			. 'for(i=a.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t}'
+			. 'a.forEach(function(e,k){if(k<n)[].forEach.call(e.querySelectorAll("img[loading=lazy]"),function(m){'
+			. 'm.sizes=m.sizes.replace(/^auto,\\s*/,"");m.loading="eager"});w.appendChild(e)});'
+			. 's.setAttribute("data-gp-shuffled","")})})(document);';
+
+		return wp_get_inline_script_tag( $js );
 	}
 
 	/**

@@ -103,7 +103,9 @@ class Slides {
 			$attrs            = $parsed_block['attrs'] ?? [];
 			$this->sliders[]  = [
 				'perView' => self::per_view( $attrs ),
-				'first'   => ! $this->seen_first,
+				// A shuffled slider's opening slides are only known in the browser.
+				'first'   => ! $this->seen_first && empty( $attrs['randomOrder'] ),
+				'random'  => ! empty( $attrs['randomOrder'] ),
 				'count'   => 0,
 				'link'    => self::link_prefix( $attrs, (string) ( $parsed_block['innerHTML'] ?? '' ) ),
 			];
@@ -166,7 +168,7 @@ class Slides {
 		$prioritise = $place['first'] && 0 === $index && empty( $attrs['hideOnMobile'] );
 		$processor  = new \WP_HTML_Tag_Processor( $block_content );
 
-		if ( $index >= $widest ) {
+		if ( $index >= $widest || $place['random'] ) {
 			$loading = 'lazy';
 		} elseif ( $place['first'] && $index < $per_view['slidesPerViewMobile'] && empty( $attrs['hideOnMobile'] ) ) {
 			$loading = 'eager';

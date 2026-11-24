@@ -44,6 +44,7 @@ export default function Save( { attributes } ) {
 		marquee,
 		marqueeSpeed,
 		hashNavigation,
+		randomOrder,
 	} = attributes;
 
 	const safeEffect = toEffect( effect );
@@ -131,6 +132,7 @@ export default function Save( { attributes } ) {
 		// Only when on, like every option added since 2.4: existing saves stay byte-identical.
 		...( thumbnails && { thumbnails: true } ),
 		...( hashNavigation && { hashNavigation: true } ),
+		...( randomOrder && { shuffle: true } ),
 		...( isMarquee && {
 			marquee: {
 				speed: toNumber( marqueeSpeed, clampArgs( 'marqueeSpeed' ) ),
