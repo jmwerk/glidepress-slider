@@ -215,6 +215,28 @@ function deferUntilNearViewport( sliderEl, cleanups, start ) {
 	cleanups.push( () => observer.disconnect() );
 }
 
+/**
+ * Hand a newly built Swiper instance to whatever else on the page wants it.
+ *
+ * Building is deferred until a slider nears the viewport, so third-party code
+ * has no fixed moment at which `.swiper.swiper` exists — this is that moment.
+ * Fired again with the replacement whenever a responsive rebuild swaps the
+ * instance, and bubbling, so one listener on the document hears every slider
+ * (nested ones included: check `event.target`).
+ *
+ * @param {HTMLElement}             sliderEl
+ * @param {import('swiper').Swiper} swiper
+ * @param {boolean}                 rebuilt  Whether it replaces an earlier one.
+ */
+function announceReady( sliderEl, swiper, rebuilt ) {
+	sliderEl.dispatchEvent(
+		new window.CustomEvent( 'glidepress-slider:ready', {
+			bubbles: true,
+			detail: { swiper, rebuilt },
+		} ),
+	);
+}
+
 function initSlider( sliderEl ) {
 	// A slider already waiting on its own observer is in `teardowns` before
 	// Swiper ever exists (see the end of this function) — this catches a
@@ -602,6 +624,7 @@ function initSlider( sliderEl ) {
 				swiper.destroy( true, true );
 				applyVisibility();
 				swiper = create();
+				announceReady( sliderEl, swiper, true );
 			};
 
 			for ( const query of Object.values( DEVICE_QUERIES ) ) {
@@ -613,6 +636,9 @@ function initSlider( sliderEl ) {
 				);
 			}
 		}
+
+		// Last, so a listener sees the slider fully wired.
+		announceReady( sliderEl, swiper, false );
 	};
 
 	deferUntilNearViewport( sliderEl, cleanups, start );

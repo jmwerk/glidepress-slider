@@ -371,6 +371,109 @@ describe( 'deferred initialisation', () => {
 	} );
 } );
 
+describe( 'ready event', () => {
+	let events;
+	const record = ( event ) => events.push( event );
+
+	beforeEach( () => {
+		events = [];
+		document.addEventListener( 'glidepress-slider:ready', record );
+	} );
+
+	afterEach( () => {
+		document.removeEventListener( 'glidepress-slider:ready', record );
+	} );
+
+	it( 'bubbles from the block root with the live instance', () => {
+		const el = renderSlider();
+
+		initSliders();
+
+		expect( events ).toHaveLength( 1 );
+		expect( events[ 0 ].target ).toBe( el );
+		expect( events[ 0 ].detail.swiper ).toBe( instances[ 0 ] );
+		expect( events[ 0 ].detail.rebuilt ).toBe( false );
+	} );
+
+	it( 'fires once the slider is marked ready, not before', () => {
+		let flag;
+		const el = renderSlider();
+		el.addEventListener( 'glidepress-slider:ready', () => {
+			flag = el.dataset.glidepressSliderReady;
+		} );
+
+		initSliders();
+
+		expect( flag ).toBe( 'true' );
+	} );
+
+	it( 'waits for a deferred build', () => {
+		const observers = [];
+		window.IntersectionObserver = class {
+			constructor( callback ) {
+				this.callback = callback;
+				observers.push( this );
+			}
+			observe() {}
+			disconnect() {}
+		};
+		renderSlider();
+
+		try {
+			initSliders();
+			expect( events ).toHaveLength( 0 );
+
+			observers[ 0 ].callback( [ { isIntersecting: true } ] );
+			expect( events ).toHaveLength( 1 );
+		} finally {
+			delete window.IntersectionObserver;
+		}
+	} );
+
+	it( 'fires again with the replacement after a responsive rebuild', () => {
+		renderSlider( {
+			slides: `
+				<div class="swiper-slide">keep</div>
+				<div class="swiper-slide glidepress-slide--hide-mobile">drop</div>`,
+		} );
+
+		initSliders();
+
+		// The tablet breakpoint's change listener is the rebuild.
+		const { calls, results } = window.matchMedia.mock;
+		const tablet = results.find(
+			( { value }, index ) =>
+				calls[ index ][ 0 ] === '(min-width: 768px)' &&
+				value.addEventListener.mock.calls.length,
+		).value;
+		const [ , rebuild ] = tablet.addEventListener.mock.calls[ 0 ];
+
+		rebuild();
+
+		expect( events ).toHaveLength( 2 );
+		expect( events[ 1 ].detail.rebuilt ).toBe( true );
+		expect( events[ 1 ].detail.swiper ).toBe( instances[ 1 ] );
+	} );
+
+	it( 'tells a nested slider apart by its target', () => {
+		renderSlider( {
+			slides: `<div class="swiper-slide">
+				<div class="glidepress-slider glidepress-slider--slide"
+					data-swiper-config='${ CONFIG }'>
+					<div class="swiper"><div class="swiper-wrapper">
+						<div class="swiper-slide">inner</div>
+					</div></div>
+				</div>
+			</div>`,
+		} );
+
+		initSliders();
+
+		const roots = [ ...document.querySelectorAll( '.glidepress-slider' ) ];
+		expect( events.map( ( event ) => event.target ) ).toEqual( roots );
+	} );
+} );
+
 describe( 'autoplay control', () => {
 	it( 'injects a pause button when autoplay asks for one', () => {
 		// Rendered at runtime rather than saved, so sliders published before
