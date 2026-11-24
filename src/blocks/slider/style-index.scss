@@ -467,6 +467,36 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		}
 	}
 
+	// ─── Before Swiper builds ─────────────────────────────────────────────────
+
+	// Render.php prints each tier's slides per view and spacing for a slider
+	// showing more than one, so the first paint already has Swiper's layout:
+	// no reflow when it builds, and the first images are fetched at the size
+	// they are shown. The fallbacks are one full-width slide, the saved state.
+	// The tiers are device.js's.
+	#{$viewport}:not(.swiper-initialized) {
+		--gp-per-view: var(--gp-per-view-m, 1);
+		--gp-space: var(--gp-space-m, 0px);
+
+		@media (min-width: 768px) {
+			--gp-per-view: var(--gp-per-view-t, 1);
+			--gp-space: var(--gp-space-t, 0px);
+		}
+
+		@media (min-width: 1024px) {
+			--gp-per-view: var(--gp-per-view-d, 1);
+			--gp-space: var(--gp-space-d, 0px);
+		}
+
+		> .swiper-wrapper {
+			gap: var(--gp-space);
+		}
+
+		> .swiper-wrapper > .swiper-slide {
+			width: calc((100% - (var(--gp-per-view) - 1) * var(--gp-space)) / var(--gp-per-view));
+		}
+	}
+
 	// ─── Reduced motion ───────────────────────────────────────────────────────
 
 	@media (prefers-reduced-motion: reduce) {
@@ -618,8 +648,8 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 // ─── No-script fallback ───────────────────────────────────────────────────────
 
 // Everything above assumes view.js arrives. Until it does, the saved markup is a
-// flex row of full-width slides inside a clipped viewport: slide 1 fills it and
-// slides 2..n are laid out past the clip with nothing able to scroll to them. As
+// flex row of slides (full width, or per view as Render.php printed) inside a
+// clipped viewport: the first ones fill it and the rest are laid out past the clip with nothing able to scroll to them. As
 // a holding state that is right — no flash of stacked slides before Swiper takes
 // over. As a final state it loses the content outright, and silently.
 
@@ -642,9 +672,9 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 			scroll-snap-type: x mandatory;
 		}
 
-		// Slides are all one viewport wide here (Swiper's own base CSS sizes
-		// them; the per-view and space-between values live in the config it
-		// never read), so snapping to each start edge lands one slide at a time.
+		// Slides are sized by the pre-build rules above (one viewport wide
+		// unless Render.php printed slides per view), so snapping to each start
+		// edge steps one slide at a time.
 		#{$slides} {
 			scroll-snap-align: start;
 		}

@@ -37,7 +37,7 @@
   "sizeBudget": {
     "blocks/slider/view.js": 37000,
     "blocks/slider/index.js": 10250,
-    "blocks/slider/style-index.css": 2650,
+    "blocks/slider/style-index.css": 2700,
     "blocks/slider/thumbnails.css": 450,
     "blocks/slider/effects.css": 360,
     "blocks/slider/features/effects.js": 2900,

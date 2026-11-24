@@ -57,7 +57,8 @@ class Render {
 
 		$this->translate_root_label( $processor, $block['attrs'] ?? [] );
 		$this->replace_if_english( $processor, 'aria-roledescription', 'carousel', _x( 'carousel', 'aria-roledescription', 'glidepress-slider' ) );
-		$this->filter_config( $processor, $block );
+		$config = $this->filter_config( $processor, $block );
+		$this->add_layout_vars( $processor, $config );
 
 		$labels = [
 			'glidepress-slider__prev' => [ 'Previous slide', __( 'Previous slide', 'glidepress-slider' ) ],
@@ -129,18 +130,19 @@ class Render {
 	 *
 	 * @param \WP_HTML_Tag_Processor $processor Positioned on the root.
 	 * @param array                  $block     Parsed block.
+	 * @return array The config the slider renders with; empty when unreadable.
 	 */
-	private function filter_config( \WP_HTML_Tag_Processor $processor, array $block ): void {
+	private function filter_config( \WP_HTML_Tag_Processor $processor, array $block ): array {
 		$raw = $processor->get_attribute( 'data-swiper-config' );
 
 		if ( ! is_string( $raw ) ) {
-			return;
+			return [];
 		}
 
 		$config = json_decode( $raw, true );
 
 		if ( ! is_array( $config ) ) {
-			return;
+			return [];
 		}
 
 		/**
@@ -157,14 +159,84 @@ class Render {
 
 		// Re-encoding an unchanged config could still reshape it ({} → []).
 		if ( ! is_array( $filtered ) || $filtered === $config ) {
-			return;
+			return $config;
 		}
 
 		$json = wp_json_encode( $filtered, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 
-		if ( is_string( $json ) ) {
-			$processor->set_attribute( 'data-swiper-config', $json );
+		if ( ! is_string( $json ) ) {
+			return $config;
 		}
+
+		$processor->set_attribute( 'data-swiper-config', $json );
+
+		return $filtered;
+	}
+
+	/**
+	 * Print each tier's slides per view and spacing as custom properties.
+	 *
+	 * Until view.js builds Swiper the stylesheet can only lay the track out
+	 * from what CSS can read, and the config is JSON. Without these a
+	 * three-up carousel paints one full-width slide first, then reflows —
+	 * a layout shift, and a first image fetched three times too wide.
+	 *
+	 * Only for a slider showing more than one slide on some tier: the
+	 * stylesheet's fallbacks already describe one per view, and leaving those
+	 * sliders alone keeps their markup exactly as saved.
+	 *
+	 * @param \WP_HTML_Tag_Processor $processor Positioned on the root.
+	 * @param array                  $config    The config the slider renders with.
+	 */
+	private function add_layout_vars( \WP_HTML_Tag_Processor $processor, array $config ): void {
+		$tiers = self::layout( $config );
+
+		if ( max( array_column( $tiers, 'perView' ) ) <= 1 ) {
+			return;
+		}
+
+		$vars = '';
+
+		foreach ( $tiers as $tier => [ 'perView' => $per_view, 'space' => $space ] ) {
+			$vars .= sprintf( '--gp-per-view-%1$s:%2$d;--gp-space-%1$s:%3$dpx;', $tier, $per_view, $space );
+		}
+
+		$style = trim( (string) $processor->get_attribute( 'style' ) );
+		$processor->set_attribute( 'style', ( '' === $style ? '' : rtrim( $style, ';' ) . ';' ) . rtrim( $vars, ';' ) );
+	}
+
+	/**
+	 * Slides per view and spacing per tier, bounded as config.js bounds them.
+	 *
+	 * The tier keys match the stylesheet's (`m`, `t`, `d`); the bounds match
+	 * `RANGES` in schema.js, and a non-slide effect always shows one slide.
+	 *
+	 * @param array $config Decoded Swiper config.
+	 * @return array<string, array{perView: int, space: int}> By tier.
+	 */
+	public static function layout( array $config ): array {
+		$sliding = 'slide' === ( $config['effect'] ?? 'slide' );
+		$read    = static function ( $source ) use ( $sliding ): array {
+			$source   = is_array( $source ) ? $source : [];
+			$per_view = is_numeric( $source['slidesPerView'] ?? null ) ? (int) $source['slidesPerView'] : 1;
+			$space    = is_numeric( $source['spaceBetween'] ?? null ) ? (int) $source['spaceBetween'] : 0;
+
+			return [
+				'perView' => $sliding ? max( 1, min( 6, $per_view ) ) : 1,
+				'space'   => max( 0, min( 100, $space ) ),
+			];
+		};
+
+		$breakpoints = is_array( $config['breakpoints'] ?? null ) ? $config['breakpoints'] : [];
+		$mobile      = $read( $config );
+		// A tier without a breakpoint of its own inherits the narrower one, as in Swiper.
+		$tablet = isset( $breakpoints['768'] ) ? $read( $breakpoints['768'] ) : $mobile;
+
+		return [
+			'm' => $mobile,
+			't' => $tablet,
+			'd' => isset( $breakpoints['1024'] ) ? $read( $breakpoints['1024'] ) : $tablet,
+		];
 	}
 
 	/**
