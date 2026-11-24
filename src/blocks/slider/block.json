@@ -43,6 +43,10 @@
 			"type": "boolean",
 			"default": false
 		},
+		"hashNavigation": {
+			"type": "boolean",
+			"default": false
+		},
 		"autoplayShowPauseButton": {
 			"type": "boolean",
 			"default": true
@@ -168,6 +172,7 @@
 		}
 	},
 	"supports": {
+		"anchor": true,
 		"html": false,
 		"align": [ "wide", "full" ],
 		"color": {

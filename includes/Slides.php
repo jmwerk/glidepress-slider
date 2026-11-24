@@ -100,10 +100,12 @@ class Slides {
 		$name = $parsed_block['blockName'] ?? null;
 
 		if ( 'glidepress/slider' === $name ) {
+			$attrs            = $parsed_block['attrs'] ?? [];
 			$this->sliders[]  = [
-				'perView' => self::per_view( $parsed_block['attrs'] ?? [] ),
+				'perView' => self::per_view( $attrs ),
 				'first'   => ! $this->seen_first,
 				'count'   => 0,
+				'link'    => self::link_prefix( $attrs, (string) ( $parsed_block['innerHTML'] ?? '' ) ),
 			];
 			$this->seen_first = true;
 
@@ -147,7 +149,13 @@ class Slides {
 		$attrs      = $parsed_block['attrs'] ?? [];
 		$background = self::background( $attrs );
 
-		if ( ! is_array( $place ) || ( null === $background && false === stripos( $block_content, '<img' ) ) ) {
+		if ( ! is_array( $place ) ) {
+			return $block_content;
+		}
+
+		$block_content = self::link_target( $block_content, $place );
+
+		if ( null === $background && false === stripos( $block_content, '<img' ) ) {
 			return $block_content;
 		}
 
@@ -205,6 +213,62 @@ class Slides {
 		$close = strrpos( $html, '</' );
 
 		return '' === $image || false === $close ? $html : substr_replace( $html, $image, $close, 0 );
+	}
+
+	/**
+	 * Give a slide of a linkable slider an id a link can open it by.
+	 *
+	 * Numbered from 1 in saved order, after the slider's anchor, or its name
+	 * when it has none — so `#hero-2` opens the second slide of the slider
+	 * anchored `hero`. A slide's own anchor stands. Done here rather than by
+	 * view.js so the browser's own jump to a fragment finds the slide at once,
+	 * which is also what brings a slider still waiting to be built into view.
+	 *
+	 * @param string $block_content Rendered slide.
+	 * @param array  $place         The slide's place, from track().
+	 * @return string The markup.
+	 */
+	private static function link_target( string $block_content, array $place ): string {
+		if ( '' === $place['link'] ) {
+			return $block_content;
+		}
+
+		$processor = new \WP_HTML_Tag_Processor( $block_content );
+
+		if ( ! $processor->next_tag() || null !== $processor->get_attribute( 'id' ) ) {
+			return $block_content;
+		}
+
+		$processor->set_attribute( 'id', $place['link'] . '-' . ( (int) $place['index'] + 1 ) );
+
+		return $processor->get_updated_html();
+	}
+
+	/**
+	 * What a linkable slider's slide ids start with.
+	 *
+	 * The anchor is read from the saved markup: like every static block's, it
+	 * lives in the root's `id` rather than the block comment.
+	 *
+	 * @param array  $attrs Slider attributes.
+	 * @param string $html  The slider's saved markup.
+	 * @return string The prefix; '' for a slider without slide links.
+	 */
+	public static function link_prefix( array $attrs, string $html ): string {
+		if ( empty( $attrs['hashNavigation'] ) ) {
+			return '';
+		}
+
+		$processor = new \WP_HTML_Tag_Processor( $html );
+		$anchor    = $processor->next_tag() ? sanitize_title( (string) $processor->get_attribute( 'id' ) ) : '';
+
+		if ( '' !== $anchor ) {
+			return $anchor;
+		}
+
+		$name = sanitize_title( (string) ( $attrs['ariaLabel'] ?? 'Image Slider' ) );
+
+		return '' === $name ? 'slider' : $name;
 	}
 
 	/**

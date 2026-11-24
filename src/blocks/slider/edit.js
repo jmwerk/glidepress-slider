@@ -554,6 +554,15 @@ const CONTROLS = {
 			disabled: isMarquee,
 		},
 		{
+			attribute: 'hashNavigation',
+			type: 'toggle',
+			label: __( 'Link to each slide', 'glidepress-slider' ),
+			hint: __(
+				'Give every slide an address a link can open, such as #hero-2. The slider’s HTML anchor (Advanced) starts it; without one, its ARIA label does.',
+				'glidepress-slider',
+			),
+		},
+		{
 			attribute: 'keyboard',
 			type: 'toggle',
 			label: __( 'Keyboard navigation', 'glidepress-slider' ),

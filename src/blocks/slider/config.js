@@ -213,6 +213,10 @@ export function sanitizeSwiperConfig( raw ) {
 		config.thumbnails = true;
 	}
 
+	if ( toBool( raw.hashNavigation ) ) {
+		config.hashNavigation = true;
+	}
+
 	if ( config.loop && config.watchSlidesProgress ) {
 		config.loopAdditionalSlides = toNumber(
 			raw.loopAdditionalSlides,

@@ -287,6 +287,19 @@ export const FIXTURES = [
 		slides: slides( 3 ),
 	},
 
+	{
+		name: 'slide-links',
+		heading: 'Slide links',
+		notes: 'Every slide has an address: #slide-links-3 opens the third.',
+		attributes: {
+			ariaLabel: 'Slide links',
+			anchor: 'slide-links',
+			hashNavigation: true,
+			loop: true,
+		},
+		slides: slides( 3 ),
+	},
+
 	// ─── Thumbnails ───────────────────────────────────────────────────────────
 	// A file WordPress ships, so thumbnails can be told apart from the 16:9 backdrop.
 	{

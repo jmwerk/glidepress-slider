@@ -3,7 +3,7 @@
  *
  * view.js loads for every visitor on a page with a slider, so code most sliders
  * never run stays out of it: the fade/flip/creative effects, the thumbnail
- * strip and marquee mode are each their own script (see webpack.config.js),
+ * strip, marquee mode and slide links are each their own script (see webpack.config.js),
  * added to the page when a slider that needs one is about to build. A slider
  * needing none builds synchronously, exactly as before.
  *
@@ -29,6 +29,7 @@ export function featuresFor( config ) {
 		config.effect && config.effect !== 'slide' && 'effects',
 		config.thumbnails && 'thumbnails',
 		config.marquee && 'marquee',
+		config.hashNavigation && 'hash',
 	].filter( Boolean );
 }
 

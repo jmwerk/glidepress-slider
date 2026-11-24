@@ -45,8 +45,9 @@ describe( 'featuresFor', () => {
 				effect: 'fade',
 				thumbnails: true,
 				marquee: { speed: 4000 },
+				hashNavigation: true,
 			} ),
-		).toEqual( [ 'effects', 'thumbnails', 'marquee' ] );
+		).toEqual( [ 'effects', 'thumbnails', 'marquee', 'hash' ] );
 	} );
 } );
 

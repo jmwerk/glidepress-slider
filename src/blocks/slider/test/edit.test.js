@@ -98,6 +98,7 @@ const LABELS = [
 	'Autoplay for reduced motion',
 	'Show arrows',
 	'Show pagination',
+	'Link to each slide',
 	'Keyboard navigation',
 	'Drag and swipe',
 	'Show thumbnails',

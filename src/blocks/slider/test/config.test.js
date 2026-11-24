@@ -260,6 +260,13 @@ describe( 'sanitizeSwiperConfig', () => {
 	} );
 
 	describe( 'autoplay', () => {
+		it( 'keeps slide links only when they are switched on', () => {
+			expect( sanitizeSwiperConfig( { hashNavigation: true } ).hashNavigation ).toBe( true );
+			expect( sanitizeSwiperConfig( { hashNavigation: 1 } ) ).not.toHaveProperty(
+				'hashNavigation',
+			);
+		} );
+
 		it( 'keeps the reduced-motion opt-in only when it is true', () => {
 			expect(
 				sanitizeSwiperConfig( { autoplay: { reducedMotion: true } } ).autoplay

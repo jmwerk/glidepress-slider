@@ -291,6 +291,45 @@ class SlidesTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_numbers_a_linkable_sliders_slides_after_its_anchor(): void {
+		$slider = '<!-- wp:glidepress/slider {"hashNavigation":true} --><div id="hero" class="wp-block-glidepress-slider glidepress-slider"><div class="swiper"><div class="swiper-wrapper">'
+			. $this->slide( 'a' )
+			. '<!-- wp:glidepress/slide --><div id="own" class="wp-block-glidepress-slide swiper-slide">b</div><!-- /wp:glidepress/slide -->'
+			. $this->slide( 'c' )
+			. '</div></div></div><!-- /wp:glidepress/slider -->';
+		$ids    = [];
+		$tags   = new WP_HTML_Tag_Processor( do_blocks( $slider ) );
+
+		while ( $tags->next_tag( [ 'class_name' => 'swiper-slide' ] ) ) {
+			$ids[] = $tags->get_attribute( 'id' );
+		}
+
+		// An author's own anchor stands; the numbering still counts that slide.
+		$this->assertSame( [ 'hero-1', 'own', 'hero-3' ], $ids );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_names_slide_links_after_the_label_without_an_anchor(): void {
+		$this->assertSame( 'image-slider', Slides::link_prefix( [ 'hashNavigation' => true ], '<div>' ) );
+		$this->assertSame(
+			'team',
+			Slides::link_prefix(
+				[
+					'hashNavigation' => true,
+					'ariaLabel'      => 'Team',
+				],
+				'<div>'
+			)
+		);
+		$this->assertSame( '', Slides::link_prefix( [], '<div id="hero">' ) );
+		$this->assertStringNotContainsString( 'id=', do_blocks( $this->slider( [], $this->image_slides( 1 ) ) ) );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_is_hooked_by_the_plugin_bootstrap(): void {
 		$backup = self::$hooks_saved['wp_filter']['render_block_glidepress/slide'] ?? null;
 		$hooked = false;

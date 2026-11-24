@@ -354,6 +354,7 @@ function initSlider( sliderEl ) {
 	const {
 		thumbnails: _thumbnails,
 		marquee: _marquee,
+		hashNavigation: _hashNavigation,
 		...swiperParams
 	} = userConfig;
 	if ( userConfig.marquee ) {
@@ -465,6 +466,7 @@ function initSlider( sliderEl ) {
 		}
 
 		features.setupThumbnails?.( swiper, sliderEl );
+		features.setupHashNavigation?.( swiper, sliderEl );
 		setupMediaPausing( swiper, sliderEl );
 		loadNearbyImages( swiper );
 

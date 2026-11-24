@@ -43,6 +43,7 @@ export default function Save( { attributes } ) {
 		thumbnailSize,
 		marquee,
 		marqueeSpeed,
+		hashNavigation,
 	} = attributes;
 
 	const safeEffect = toEffect( effect );
@@ -129,6 +130,7 @@ export default function Save( { attributes } ) {
 		...( overflow && loop && { loopAdditionalSlides: 1 } ),
 		// Only when on, like every option added since 2.4: existing saves stay byte-identical.
 		...( thumbnails && { thumbnails: true } ),
+		...( hashNavigation && { hashNavigation: true } ),
 		...( isMarquee && {
 			marquee: {
 				speed: toNumber( marqueeSpeed, clampArgs( 'marqueeSpeed' ) ),
