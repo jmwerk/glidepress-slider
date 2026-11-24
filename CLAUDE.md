@@ -119,6 +119,11 @@ plugin directory as an optional constructor argument purely so tests can reach t
 image of the first slider in the request (filterable via `glidepress_slider_preload_image`). It
 claims that slider in `render_block_data`, which runs outer-first in document order, because the
 render filter reaches a nested slider before its parent.
+`Render.php` filters `render_block_glidepress/slider` with `WP_HTML_Tag_Processor`: it translates
+the English that `save.js` bakes in (arrow labels, the default name, both `aria-roledescription`s)
+and runs `data-swiper-config` through `glidepress_slider_config`. It is the place for output
+changes that should not cost a deprecation. A slider it leaves alone must come back byte-identical
+(an English site, no filter), and `RenderTest` asserts exactly that.
 
 ### Legacy support (`src/blocks/legacy/`)
 

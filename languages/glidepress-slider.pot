@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-24T16:44:04+00:00\n"
+"POT-Creation-Date: 2026-11-24T18:09:19+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
@@ -136,14 +136,17 @@ msgid "GlidePress"
 msgstr ""
 
 #: includes/Plugin.php:126
+#: includes/Render.php:63
 msgid "Previous slide"
 msgstr ""
 
 #: includes/Plugin.php:127
+#: includes/Render.php:64
 msgid "Next slide"
 msgstr ""
 
 #: includes/Plugin.php:128
+#: includes/Render.php:96
 msgid "Slider"
 msgstr ""
 
@@ -173,6 +176,20 @@ msgstr ""
 #: includes/Plugin.php:317
 #, php-format
 msgid "GlidePress Slider: compiled assets are missing, so the slider blocks are not available. Run %s in the plugin directory, or install the packaged release instead of a source checkout."
+msgstr ""
+
+#: includes/Render.php:59
+msgctxt "aria-roledescription"
+msgid "carousel"
+msgstr ""
+
+#: includes/Render.php:66
+msgctxt "aria-roledescription"
+msgid "slide"
+msgstr ""
+
+#: includes/Render.php:94
+msgid "Image Slider"
 msgstr ""
 
 #: patterns/cards.php:20
@@ -813,11 +830,11 @@ msgstr ""
 msgid "Resume editing"
 msgstr ""
 
-#: src/blocks/slider/preview.js:277
+#: src/blocks/slider/preview.js:279
 msgid "The live preview needs the plugin’s compiled assets, which are missing. Run npm run build."
 msgstr ""
 
-#: src/blocks/slider/preview.js:289
+#: src/blocks/slider/preview.js:291
 msgid "Slider live preview"
 msgstr ""
 
