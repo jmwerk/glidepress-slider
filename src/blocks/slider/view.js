@@ -5,7 +5,6 @@
  * (declared via `viewScript` in block.json).
  */
 
-import { __, sprintf } from '@wordpress/i18n';
 import Swiper from 'swiper';
 import {
 	A11y,
@@ -30,6 +29,7 @@ import {
 	trackPeekBreakout,
 	widenPeekLookahead,
 } from './overflow-runtime';
+import { text } from './strings';
 
 const INITIALISED = 'glidepressSliderReady';
 
@@ -315,17 +315,11 @@ function initSlider( sliderEl ) {
 	// The saved markup carries English fallbacks for the no-JS case; replace
 	// them with strings in the visitor's locale now that we can.
 	if ( prevEl ) {
-		prevEl.setAttribute(
-			'aria-label',
-			__( 'Previous slide', 'glidepress-slider' ),
-		);
+		prevEl.setAttribute( 'aria-label', text( 'previous' ) );
 	}
 
 	if ( nextEl ) {
-		nextEl.setAttribute(
-			'aria-label',
-			__( 'Next slide', 'glidepress-slider' ),
-		);
+		nextEl.setAttribute( 'aria-label', text( 'next' ) );
 	}
 
 	// Pre-2.0 markup hid the pagination from assistive tech while leaving its
@@ -338,10 +332,7 @@ function initSlider( sliderEl ) {
 		: null;
 
 	if ( ! sliderEl.getAttribute( 'aria-label' ) ) {
-		sliderEl.setAttribute(
-			'aria-label',
-			__( 'Slider', 'glidepress-slider' ),
-		);
+		sliderEl.setAttribute( 'aria-label', text( 'slider' ) );
 	}
 
 	const modules = [ A11y, Keyboard ];
@@ -371,27 +362,17 @@ function initSlider( sliderEl ) {
 		...( isNested && { nested: true } ),
 		a11y: {
 			enabled: true,
-			prevSlideMessage: __( 'Previous slide', 'glidepress-slider' ),
-			nextSlideMessage: __( 'Next slide', 'glidepress-slider' ),
+			prevSlideMessage: text( 'previous' ),
+			nextSlideMessage: text( 'next' ),
 			// Announced into Swiper's live region when a keyboard visitor
 			// activates an arrow at either end of a slider that does not loop.
 			// Left unset they are announced in English however the site reads.
-			firstSlideMessage: __(
-				'This is the first slide',
-				'glidepress-slider',
-			),
-			lastSlideMessage: __(
-				'This is the last slide',
-				'glidepress-slider',
-			),
+			firstSlideMessage: text( 'first' ),
+			lastSlideMessage: text( 'last' ),
 			// Kept as the fallback for a bullet this file did not render:
 			// renderBullet below names its own, and Swiper stands down as
 			// soon as that option is set.
-			paginationBulletMessage: sprintf(
-				/* translators: %s: slide number. */
-				__( 'Go to slide %s', 'glidepress-slider' ),
-				'{{index}}',
-			),
+			paginationBulletMessage: text( 'goTo', '{{index}}' ),
 		},
 		...( prevEl &&
 			nextEl && {
@@ -417,11 +398,7 @@ function initSlider( sliderEl ) {
 						bullet.className = className;
 						bullet.setAttribute(
 							'aria-label',
-							sprintf(
-								/* translators: %s: slide number. */
-								__( 'Go to slide %s', 'glidepress-slider' ),
-								index + 1,
-							),
+							text( 'goTo', index + 1 ),
 						);
 
 						return bullet.outerHTML;

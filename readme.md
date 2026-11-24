@@ -342,7 +342,7 @@ packaged plugin via `.distignore`.
 
 ```
 glidepress-slider.php      Plugin header, constants, bootstrap
-includes/Plugin.php        Block registration, script translations, admin notices
+includes/Plugin.php        Block registration, translations, frontend strings, admin notices
 src/blocks/slider/         Slider block: edit, save, view script, styles
   config.js                Shared validation used by both save and view
 src/blocks/slide/          Slide block

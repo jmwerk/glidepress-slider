@@ -152,7 +152,7 @@ an asset legitimately grows, raise its `sizeBudget` entry in `package.json` in t
 since the release zip is installed without a build step.
 
 **Translations are keyed to `build/`, not `src/`.** WordPress finds a script's translations by
-hashing the path of the *registered* script (`build/blocks/slider/view.js`), while `make-pot`
+hashing the path of the *registered* script (`build/blocks/slider/index.js`), while `make-pot`
 extracts the strings from `src/`. `bin/i18n-map.json` maps one to the other, and `npm run makejson`
 is useless without it — the JSON comes out named after a path WordPress never requests, and
 `wp_set_script_translations` finds nothing at all. Adding a file that calls `__()` means adding it
@@ -160,6 +160,14 @@ to that map, pointing at the bundle it compiles into. `npm run i18n` (a CI job) 
 and the `.pot` being current. It compares translatable strings rather than diffing the file, because
 a `.pot` records the line each string sits on and those move constantly — the check stays quiet for
 a refactor that only shifts references, so a failure always means a real string changed.
+
+**The view script never imports `@wordpress/i18n`.** A dependency of a deferred script prints
+render-blocking in the head, so `wp-i18n` would put two blocking requests (it and `wp-hooks`) on
+every page with a slider. Its strings are translated in `Plugin::view_strings()`, printed inline
+before `view.js` as `window.glidepressSliderStrings`, and read through `strings.js`, which holds
+the English fallbacks; the editor preview passes the same strings into its iframe. A new
+frontend string goes in both places. Never `wp_set_script_translations()` the view handle: it
+adds `wp-i18n` back as a dependency.
 
 ## Testing notes
 

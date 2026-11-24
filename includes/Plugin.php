@@ -68,6 +68,7 @@ class Plugin {
 		add_action( 'init', [ $this, 'load_textdomain' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_legacy_support' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_preview_data' ] );
+		add_action( 'wp_enqueue_scripts', [ $this, 'localize_view_script' ] );
 		add_action( 'admin_notices', [ $this, 'render_missing_build_notice' ] );
 		add_filter( 'wp_theme_json_data_theme', [ $this, 'inherit_group_padding' ] );
 		add_filter( 'wp_theme_json_data_user', [ $this, 'inherit_group_padding' ] );
@@ -96,16 +97,58 @@ class Plugin {
 			// WordPress already sets the text domain from block.json, but
 			// without a path, so it only looks in wp-content/languages. This
 			// points each handle at the translations shipped in the plugin.
-			foreach ( [ $block_type->editor_script_handles, $block_type->view_script_handles ] as $handles ) {
-				foreach ( (array) $handles as $handle ) {
-					wp_set_script_translations(
-						$handle,
-						'glidepress-slider',
-						$this->path . 'languages'
-					);
-				}
+			// Editor scripts only: setting translations makes a handle depend
+			// on wp-i18n, which the view script avoids — see view_strings().
+			foreach ( (array) $block_type->editor_script_handles as $handle ) {
+				wp_set_script_translations(
+					$handle,
+					'glidepress-slider',
+					$this->path . 'languages'
+				);
 			}
 		}
+	}
+
+	/**
+	 * The frontend runtime's strings, translated.
+	 *
+	 * `view.js` loads for every visitor on a page with a slider. Translating
+	 * through `@wordpress/i18n` there makes it depend on `wp-i18n` and
+	 * `wp-hooks`, and WordPress prints a deferred script's dependencies
+	 * render-blocking in the head — two requests holding up first paint for
+	 * eight strings. They are translated here instead and handed over inline.
+	 * Keys match `src/blocks/slider/strings.js`.
+	 *
+	 * @return array<string, string> Strings by key.
+	 */
+	public function view_strings(): array {
+		return [
+			'previous' => __( 'Previous slide', 'glidepress-slider' ),
+			'next'     => __( 'Next slide', 'glidepress-slider' ),
+			'slider'   => __( 'Slider', 'glidepress-slider' ),
+			'first'    => __( 'This is the first slide', 'glidepress-slider' ),
+			'last'     => __( 'This is the last slide', 'glidepress-slider' ),
+			/* translators: %s: slide number. */
+			'goTo'     => __( 'Go to slide %s', 'glidepress-slider' ),
+			'play'     => __( 'Play slideshow', 'glidepress-slider' ),
+			'pause'    => __( 'Pause slideshow', 'glidepress-slider' ),
+		];
+	}
+
+	/**
+	 * Print the runtime's strings ahead of the view script.
+	 *
+	 * Attached to the registered handle, so it costs nothing on a page without
+	 * a slider: WordPress prints inline data only alongside an enqueued script.
+	 * Done at `wp_enqueue_scripts` rather than at registration so the text
+	 * domain has loaded by the time the strings are translated.
+	 */
+	public function localize_view_script(): void {
+		wp_add_inline_script(
+			generate_block_asset_handle( 'glidepress/slider', 'viewScript' ),
+			'window.glidepressSliderStrings = ' . wp_json_encode( $this->view_strings() ) . ';',
+			'before'
+		);
 	}
 
 	/**
@@ -242,6 +285,8 @@ class Plugin {
 			'baseUrl' => home_url( '/' ),
 			'isRtl'   => is_rtl(),
 			'lang'    => get_bloginfo( 'language' ),
+			// The frame runs view.js without the frontend's inline strings.
+			'strings' => $this->view_strings(),
 		];
 
 		wp_add_inline_script(
