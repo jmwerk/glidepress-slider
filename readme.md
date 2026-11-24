@@ -29,7 +29,10 @@ admin screens.
 - Equal-height slides and an overflow/peek mode
 - Per-slide height, content position and vertical spacing controls
 - Nested sliders that initialise and navigate independently of their parent
-- Five starter block patterns: hero, testimonials, logo strip, showcase, cards
+- Five starter block patterns: hero, testimonials, logo strip, showcase, cards,
+  also offered from a freshly inserted slider's toolbar ("Start from a pattern")
+- Arrow and pagination styling in the block's Styles tab, each setting resettable
+  to its default; the Responsive panel follows the editor's device preview
 - Assets load only on pages that actually contain a slider
 - A slider far enough down the page defers building Swiper until it scrolls to
   within 200px of the viewport, so Core Web Vitals metrics like LCP and TBT are

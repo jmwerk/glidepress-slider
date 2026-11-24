@@ -183,3 +183,9 @@
 		transform: none;
 	}
 }
+
+// A ToolsPanel lays its children on a two-column grid; the arrow and pagination
+// previews are not panel items and would otherwise take half its width.
+.glidepress-slider-editor__panel-preview {
+	grid-column: 1 / -1;
+}

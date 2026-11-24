@@ -323,4 +323,19 @@ class PatternsTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'esc_html__', $content );
 		$this->assertStringStartsWith( '<!-- wp:glidepress/slider', $content );
 	}
+
+	/**
+	 * @return void
+	 */
+	public function test_every_pattern_is_offered_from_a_slider_block(): void {
+		$registry = WP_Block_Patterns_Registry::get_instance();
+
+		foreach ( self::SLUGS as $slug ) {
+			$this->assertSame(
+				[ 'glidepress/slider' ],
+				$registry->get_registered( $slug )['blockTypes'] ?? null,
+				$slug
+			);
+		}
+	}
 }
