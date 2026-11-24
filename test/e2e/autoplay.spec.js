@@ -270,3 +270,65 @@ test.describe( 'reduced motion', () => {
 		expect( speed ).toBe( 300 );
 	} );
 } );
+
+test.describe( 'pause button layout', () => {
+	/**
+	 * Squeeze the 'Autoplay' slider to a given slide height.
+	 *
+	 * @param {import('@playwright/test').Page} page
+	 * @param {number}                          height Slide height in px.
+	 * @return {Promise<import('@playwright/test').Locator>} The slider.
+	 */
+	async function squeezed( page, height ) {
+		await gotoKitchenSink( page );
+		await page.addStyleTag( {
+			content: `.glidepress-slider[aria-label="Autoplay"] .swiper-slide {
+				height: ${ height }px !important;
+				min-height: 0 !important;
+			}`,
+		} );
+		const sliderEl = slider( page, 'Autoplay' );
+		await sliderEl.scrollIntoViewIfNeeded();
+		await sliderEl.locator( '.swiper' ).evaluate( ( node ) => node.swiper.update() );
+		return sliderEl;
+	}
+
+	const box = ( locator ) => locator.boundingBox();
+	const overlaps = ( a, b ) =>
+		a.x < b.x + b.width &&
+		b.x < a.x + a.width &&
+		a.y < b.y + b.height &&
+		b.y < a.y + a.height;
+
+	for ( const placement of [ 'inset', 'overlay' ] ) {
+		test( `clears the next arrow on a short slider (${ placement })`, async ( {
+			page,
+		} ) => {
+			const sliderEl = await squeezed( page, 130 );
+			await sliderEl.evaluate( ( node, value ) => {
+				node.classList.remove( 'glidepress-slider--arrows-inset' );
+				node.classList.add( `glidepress-slider--arrows-${ value }` );
+			}, placement );
+
+			const toggle = await box(
+				sliderEl.locator( '> .glidepress-slider__autoplay-toggle' ),
+			);
+			const next = await box( sliderEl.locator( '> .glidepress-slider__next' ) );
+			const root = await box( sliderEl );
+
+			expect( overlaps( toggle, next ) ).toBe( false );
+			// Lifted, but still inside the slider.
+			expect( next.y ).toBeGreaterThanOrEqual( root.y );
+		} );
+	}
+
+	test( 'leaves the arrows centred when there is room', async ( { page } ) => {
+		const sliderEl = await squeezed( page, 400 );
+		const next = await box( sliderEl.locator( '> .glidepress-slider__next' ) );
+		const root = await box( sliderEl );
+
+		expect(
+			Math.abs( next.y + ( next.height / 2 ) - ( root.y + ( root.height / 2 ) ) ),
+		).toBeLessThan( 1 );
+	} );
+} );
