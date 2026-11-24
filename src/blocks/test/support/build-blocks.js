@@ -25,6 +25,9 @@ export const SLIDE_ATTRIBUTES = [
 	'hideOnMobile',
 	'hideOnTablet',
 	'hideOnDesktop',
+	'linkUrl',
+	'linkOpensInNewTab',
+	'linkLabel',
 ];
 
 /**

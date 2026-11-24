@@ -80,7 +80,7 @@ class Slides {
 	 */
 	public function init(): void {
 		add_filter( 'render_block_data', [ $this, 'track' ] );
-		add_filter( 'render_block_glidepress/slide', [ $this, 'render' ], 10, 2 );
+		add_filter( 'render_block_glidepress/slide', [ $this, 'render' ], 10, 3 );
 		// Early: a slider's inner blocks have all rendered by now, whatever later filters do.
 		add_filter( 'render_block_glidepress/slider', [ $this, 'leave' ], 5 );
 		add_filter( 'wp_content_img_tag', [ self::class, 'keep_cover_sizes' ] );
@@ -142,14 +142,17 @@ class Slides {
 	/**
 	 * Hint one slide's images, and draw its background as one.
 	 *
-	 * @param string $block_content Rendered slide.
-	 * @param array  $parsed_block  The slide, as marked by track().
+	 * @param string         $block_content Rendered slide.
+	 * @param array          $parsed_block  The slide, as marked by track().
+	 * @param \WP_Block|null $instance      The slide, with its context.
 	 * @return string The markup.
 	 */
-	public function render( string $block_content, array $parsed_block ): string {
+	public function render( string $block_content, array $parsed_block, $instance = null ): string {
 		$place      = $parsed_block[ self::MARK ] ?? null;
 		$attrs      = $parsed_block['attrs'] ?? [];
 		$background = self::background( $attrs );
+
+		$block_content = self::slide_link( $block_content, $attrs, $instance instanceof \WP_Block ? $instance->context : [] );
 
 		if ( ! is_array( $place ) ) {
 			return $block_content;
@@ -215,6 +218,60 @@ class Slides {
 		$close = strrpos( $html, '</' );
 
 		return '' === $image || false === $close ? $html : substr_replace( $html, $image, $close, 0 );
+	}
+
+	/**
+	 * Make the whole slide a link, when it has one.
+	 *
+	 * An empty link stretched over the slide, behind the links and controls
+	 * inside it (the stylesheet lifts those above), so a card-like slide opens
+	 * from anywhere without nesting one link in another. A Query Slides
+	 * template can link each slide to its own post. The link is named for
+	 * screen readers by the author, else the post title or the slide's first
+	 * heading; it is not draggable, so a mouse drag still swipes the slider.
+	 *
+	 * @param string $block_content Rendered slide.
+	 * @param array  $attrs         Slide attributes.
+	 * @param array  $context       Block context: `postId` inside Query Slides.
+	 * @return string The markup.
+	 */
+	private static function slide_link( string $block_content, array $attrs, array $context ): string {
+		$post_id = ! empty( $attrs['linkToPost'] ) ? (int) ( $context['postId'] ?? 0 ) : 0;
+		$url     = $post_id > 0 ? (string) get_permalink( $post_id ) : (string) ( $attrs['linkUrl'] ?? '' );
+		$url     = esc_url( $url );
+
+		if ( '' === $url ) {
+			return $block_content;
+		}
+
+		$label = trim( (string) ( $attrs['linkLabel'] ?? '' ) );
+
+		if ( '' === $label && $post_id > 0 ) {
+			$label = wp_strip_all_tags( get_the_title( $post_id ) );
+		}
+
+		if ( '' === $label && preg_match( '#<h[1-6]\b[^>]*>(.*?)</h[1-6]>#is', $block_content, $heading ) ) {
+			$label = trim( wp_strip_all_tags( $heading[1] ) );
+		}
+
+		$link = sprintf(
+			'<a class="glidepress-slide__link" href="%s" aria-label="%s" draggable="false"%s></a>',
+			$url,
+			esc_attr( '' === $label ? __( 'Open slide', 'glidepress-slider' ) : $label ),
+			empty( $attrs['linkOpensInNewTab'] ) ? '' : ' target="_blank" rel="noopener"'
+		);
+
+		$processor = new \WP_HTML_Tag_Processor( $block_content );
+
+		if ( ! $processor->next_tag() ) {
+			return $block_content;
+		}
+
+		$processor->add_class( 'glidepress-slide--linked' );
+		$html  = $processor->get_updated_html();
+		$close = strrpos( $html, '</' );
+
+		return false === $close ? $html : substr_replace( $html, $link, $close, 0 );
 	}
 
 	/**

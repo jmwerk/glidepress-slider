@@ -189,3 +189,25 @@ $alignments: left start, center center, right end;
 		pointer-events: none;
 	}
 }
+
+// A linked slide (includes/Slides.php): an empty link stretched over the slide,
+// with the slide's own links and controls lifted above it so they still work.
+.glidepress-slide--linked {
+	// Margin-free, like the background image: flow layout's sibling gap would shift it.
+	> .glidepress-slide__link {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		margin: 0;
+
+		&:focus-visible {
+			outline: 2px solid currentcolor;
+			outline-offset: -4px;
+		}
+	}
+
+	:where(a, button, input, select, textarea, label, iframe, video, audio):not(.glidepress-slide__link) {
+		position: relative;
+		z-index: 2;
+	}
+}

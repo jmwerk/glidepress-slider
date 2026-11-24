@@ -5,13 +5,18 @@ import {
 	store as blockEditorStore,
 	useBlockProps,
 	useInnerBlocksProps,
-	/* eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- no stable equivalent; core/cover uses this same control. */
+	/* eslint-disable @wordpress/no-unsafe-wp-apis -- no stable equivalents; core/cover and core/button use these same controls. */
 	__experimentalBlockAlignmentMatrixControl as BlockAlignmentMatrixControl,
+	__experimentalLinkControl as LinkControl,
+	/* eslint-enable @wordpress/no-unsafe-wp-apis */
 } from '@wordpress/block-editor';
 import { store as blocksStore } from '@wordpress/blocks';
 import {
 	PanelBody,
+	Popover,
+	TextControl,
 	ToggleControl,
+	ToolbarButton,
 	/* eslint-disable @wordpress/no-unsafe-wp-apis -- no stable equivalents exist; core's own dimension tools use these controls. */
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
@@ -20,7 +25,7 @@ import {
 } from '@wordpress/components';
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
-import { useEffect } from '@wordpress/element';
+import { useEffect, useState } from '@wordpress/element';
 
 import { getContentPositionClassName } from './content-position';
 
@@ -54,7 +59,13 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		spaceContentEvenly,
 		contentSpacing,
 		contentPosition,
+		linkUrl,
+		linkOpensInNewTab,
+		linkLabel,
+		linkToPost,
 	} = attributes;
+	const [ isEditingLink, setIsEditingLink ] = useState( false );
+	const [ linkAnchor, setLinkAnchor ] = useState( null );
 
 	// spaceContentEvenly is the 2.2.0-beta.1 boolean this control shipped
 	// as; reading it as 'evenly' keeps blocks saved with the beta valid.
@@ -226,6 +237,17 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		[ clientId ],
 	);
 
+	// A Query Slides template renders once per post, so it can link each to its own.
+	const isQueryTemplate = useSelect(
+		( select ) =>
+			select( blockEditorStore ).getBlockParentsByBlockName(
+				clientId,
+				'glidepress/query',
+			).length > 0,
+		[ clientId ],
+	);
+	const isLinked = !! linkUrl || ( isQueryTemplate && linkToPost );
+
 	const allowedBlocks = useSelect(
 		( select ) => {
 			const depth = select( blockEditorStore ).getBlockParentsByBlockName(
@@ -264,7 +286,36 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 					}
 					isDisabled={ ! hasInnerBlocks }
 				/>
+				<ToolbarButton
+					ref={ setLinkAnchor }
+					icon="admin-links"
+					label={ __( 'Link the slide', 'glidepress-slider' ) }
+					isPressed={ isLinked }
+					onClick={ () => setIsEditingLink( ( open ) => ! open ) }
+				/>
 			</BlockControls>
+			{ isEditingLink && (
+				<Popover
+					anchor={ linkAnchor }
+					placement="bottom"
+					onClose={ () => setIsEditingLink( false ) }
+					focusOnMount="firstElement"
+				>
+					<LinkControl
+						value={ { url: linkUrl, opensInNewTab: linkOpensInNewTab } }
+						onChange={ ( { url = '', opensInNewTab = false } ) =>
+							setAttributes( {
+								linkUrl: url,
+								linkOpensInNewTab: opensInNewTab,
+							} )
+						}
+						onRemove={ () => {
+							setAttributes( { linkUrl: '', linkOpensInNewTab: false } );
+							setIsEditingLink( false );
+						} }
+					/>
+				</Popover>
+			) }
 			<InspectorControls>
 				<PanelBody
 					title={ __( 'Slide size & spacing', 'glidepress-slider' ) }
@@ -345,6 +396,38 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 								'glidepress-slider',
 							) }
 						</p>
+					) }
+				</PanelBody>
+				<PanelBody
+					title={ __( 'Link', 'glidepress-slider' ) }
+					initialOpen={ isLinked }
+				>
+					{ isQueryTemplate && (
+						<ToggleControl
+							__nextHasNoMarginBottom
+							label={ __( 'Link each slide to its post', 'glidepress-slider' ) }
+							checked={ linkToPost }
+							onChange={ ( val ) => setAttributes( { linkToPost: val } ) }
+						/>
+					) }
+					<p className="components-base-control__help">
+						{ __(
+							'The whole slide opens the link; links and buttons inside it still work. Set the address with the toolbar’s link button.',
+							'glidepress-slider',
+						) }
+					</p>
+					{ isLinked && (
+						<TextControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( 'Link name', 'glidepress-slider' ) }
+							help={ __(
+								'What screen readers announce for the link. Left empty, it is the post title or the slide’s first heading.',
+								'glidepress-slider',
+							) }
+							value={ linkLabel }
+							onChange={ ( val ) => setAttributes( { linkLabel: val } ) }
+						/>
 					) }
 				</PanelBody>
 				<PanelBody

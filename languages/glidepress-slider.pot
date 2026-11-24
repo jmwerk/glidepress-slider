@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-24T23:31:31+00:00\n"
+"POT-Creation-Date: 2026-11-24T23:38:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
@@ -205,6 +205,10 @@ msgstr ""
 
 #: includes/Render.php:224
 msgid "Image Slider"
+msgstr ""
+
+#: includes/Slides.php:260
+msgid "Open slide"
 msgstr ""
 
 #: patterns/cards.php:20
@@ -435,115 +439,139 @@ msgstr ""
 msgid "Exclude the current post"
 msgstr ""
 
-#: src/blocks/slide/edit.js:42
+#: src/blocks/slide/edit.js:47
 msgid "Slide content…"
 msgstr ""
 
-#: src/blocks/slide/edit.js:152
+#: src/blocks/slide/edit.js:163
 msgid "Height follows the slide’s content."
 msgstr ""
 
-#: src/blocks/slide/edit.js:157
+#: src/blocks/slide/edit.js:168
 msgid "Any CSS unit — 100vh fills the screen."
 msgstr ""
 
-#: src/blocks/slide/edit.js:162
+#: src/blocks/slide/edit.js:173
 msgid "The slide adopts the background image’s aspect ratio so the whole image is visible."
 msgstr ""
 
-#: src/blocks/slide/edit.js:167
+#: src/blocks/slide/edit.js:178
 msgid "Set a background image first (Styles → Background)."
 msgstr ""
 
-#: src/blocks/slide/edit.js:173
+#: src/blocks/slide/edit.js:184
 msgid "Blocks stack from the top with their usual spacing."
 msgstr ""
 
-#: src/blocks/slide/edit.js:178
+#: src/blocks/slide/edit.js:189
 msgid "First block pinned to the very top, last to the very bottom, equal gaps between."
 msgstr ""
 
-#: src/blocks/slide/edit.js:183
+#: src/blocks/slide/edit.js:194
 msgid "Equal gaps above, between and below the blocks."
 msgstr ""
 
-#: src/blocks/slide/edit.js:255
+#: src/blocks/slide/edit.js:277
 msgid "Change content position"
 msgstr ""
 
-#: src/blocks/slide/edit.js:270
+#: src/blocks/slide/edit.js:292
+msgid "Link the slide"
+msgstr ""
+
+#: src/blocks/slide/edit.js:321
 msgid "Slide size & spacing"
 msgstr ""
 
-#: src/blocks/slide/edit.js:276
+#: src/blocks/slide/edit.js:327
 msgid "Height"
 msgstr ""
 
-#: src/blocks/slide/edit.js:282
+#: src/blocks/slide/edit.js:333
 msgid "Auto"
 msgstr ""
 
-#: src/blocks/slide/edit.js:286
+#: src/blocks/slide/edit.js:337
 msgid "Fixed"
 msgstr ""
 
-#: src/blocks/slide/edit.js:290
+#: src/blocks/slide/edit.js:341
 msgid "Match image"
 msgstr ""
 
-#: src/blocks/slide/edit.js:296
+#: src/blocks/slide/edit.js:347
 msgid "Slide height"
 msgstr ""
 
-#: src/blocks/slide/edit.js:313
+#: src/blocks/slide/edit.js:364
 msgid "Vertical spacing"
 msgstr ""
 
-#: src/blocks/slide/edit.js:327
+#: src/blocks/slide/edit.js:378
 msgid "Normal"
 msgstr ""
 
-#: src/blocks/slide/edit.js:331
+#: src/blocks/slide/edit.js:382
 msgid "Between"
 msgstr ""
 
-#: src/blocks/slide/edit.js:335
+#: src/blocks/slide/edit.js:386
 msgid "Evenly"
 msgstr ""
 
-#: src/blocks/slide/edit.js:343
+#: src/blocks/slide/edit.js:394
 msgid "This overrides the vertical half of the content position; the horizontal half still applies."
 msgstr ""
 
-#: src/blocks/slide/edit.js:351
+#: src/blocks/slide/edit.js:402
+msgid "Link"
+msgstr ""
+
+#: src/blocks/slide/edit.js:408
+msgid "Link each slide to its post"
+msgstr ""
+
+#: src/blocks/slide/edit.js:414
+msgid "The whole slide opens the link; links and buttons inside it still work. Set the address with the toolbar’s link button."
+msgstr ""
+
+#: src/blocks/slide/edit.js:423
+msgid "Link name"
+msgstr ""
+
+#: src/blocks/slide/edit.js:424
+msgid "What screen readers announce for the link. Left empty, it is the post title or the slide’s first heading."
+msgstr ""
+
+#: src/blocks/slide/edit.js:434
 msgid "Responsive visibility"
 msgstr ""
 
-#: src/blocks/slide/edit.js:356
+#: src/blocks/slide/edit.js:439
 msgid "Hide on mobile"
 msgstr ""
 
-#: src/blocks/slide/edit.js:361
+#: src/blocks/slide/edit.js:444
 msgid "< 768px"
 msgstr ""
 
-#: src/blocks/slide/edit.js:365
+#: src/blocks/slide/edit.js:448
 msgid "Hide on tablet"
 msgstr ""
 
-#: src/blocks/slide/edit.js:370
+#: src/blocks/slide/edit.js:453
 msgid "768px – 1023px"
 msgstr ""
 
-#: src/blocks/slide/edit.js:374
+#: src/blocks/slide/edit.js:457
 msgid "Hide on desktop"
 msgstr ""
 
-#: src/blocks/slide/edit.js:379
+#: src/blocks/slide/edit.js:462
 msgid "≥ 1024px"
 msgstr ""
 
-#: src/blocks/slide/edit.js:383
+#: src/blocks/slide/edit.js:466
 msgid "This slide is hidden on every screen size."
 msgstr ""
 

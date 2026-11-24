@@ -8,6 +8,7 @@
 	"icon": "format-image",
 	"description": "A single slide within a GlidePress Slider.",
 	"parent": [ "glidepress/slider", "glidepress/query" ],
+	"usesContext": [ "postId", "postType" ],
 	"textdomain": "glidepress-slider",
 	"attributes": {
 		"slideHeight": {
@@ -32,6 +33,22 @@
 		"contentSpacing": {
 			"type": "string",
 			"default": ""
+		},
+		"linkUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"linkOpensInNewTab": {
+			"type": "boolean",
+			"default": false
+		},
+		"linkLabel": {
+			"type": "string",
+			"default": ""
+		},
+		"linkToPost": {
+			"type": "boolean",
+			"default": false
 		},
 		"hideOnMobile": {
 			"type": "boolean",

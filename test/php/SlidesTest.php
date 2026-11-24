@@ -339,6 +339,83 @@ class SlidesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Serialized slide markup with attributes.
+	 *
+	 * @param array  $attrs Slide attributes.
+	 * @param string $inner Slide content.
+	 * @return string Block markup.
+	 */
+	private function slide_with( array $attrs, string $inner ): string {
+		return sprintf( '<!-- wp:glidepress/slide %s -->', wp_json_encode( $attrs ) )
+			. '<div class="wp-block-glidepress-slide swiper-slide">' . $inner . '</div><!-- /wp:glidepress/slide -->';
+	}
+
+	/**
+	 * Each slide link's attributes, in document order.
+	 *
+	 * @param string $html Rendered markup.
+	 * @return array<int, array<string, string|null>> Attributes by name.
+	 */
+	private function slide_links( string $html ): array {
+		$links = [];
+		$tags  = new WP_HTML_Tag_Processor( $html );
+
+		while ( $tags->next_tag( [ 'class_name' => 'glidepress-slide__link' ] ) ) {
+			$links[] = [
+				'href'   => $tags->get_attribute( 'href' ),
+				'label'  => $tags->get_attribute( 'aria-label' ),
+				'target' => $tags->get_attribute( 'target' ),
+			];
+		}
+
+		return $links;
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_stretches_a_link_over_a_linked_slide(): void {
+		$html = do_blocks(
+			$this->slider(
+				[],
+				$this->slide_with( [ 'linkUrl' => 'https://example.org/a' ], '<h3>Our <em>team</em></h3><p><a href="/x">Inner</a></p>' )
+				. $this->slide_with(
+					[
+						'linkUrl'           => 'https://example.org/b',
+						'linkLabel'         => 'Read the case study',
+						'linkOpensInNewTab' => true,
+					],
+					'<p>B</p>'
+				)
+				. $this->slide_with( [ 'linkUrl' => 'https://example.org/c' ], '<p>C</p>' )
+				. $this->slide_with( [ 'linkUrl' => 'javascript:alert(1)' ], '<p>D</p>' )
+			)
+		);
+
+		$this->assertSame(
+			[
+				[
+					'href'   => 'https://example.org/a',
+					'label'  => 'Our team',
+					'target' => null,
+				],
+				[
+					'href'   => 'https://example.org/b',
+					'label'  => 'Read the case study',
+					'target' => '_blank',
+				],
+				[
+					'href'   => 'https://example.org/c',
+					'label'  => 'Open slide',
+					'target' => null,
+				],
+			],
+			$this->slide_links( $html )
+		);
+		$this->assertSame( 3, substr_count( $html, 'glidepress-slide--linked' ) );
+	}
+
+	/**
 	 * @return void
 	 */
 	public function test_is_hooked_by_the_plugin_bootstrap(): void {

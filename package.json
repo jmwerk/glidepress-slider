@@ -45,8 +45,8 @@
     "blocks/slider/features/marquee.js": 900,
   "blocks/slider/features/hash.js": 1100,
     "blocks/slider/index.css": 890,
-    "blocks/slide/index.js": 2675,
-    "blocks/slide/style-index.css": 700,
+    "blocks/slide/index.js": 3500,
+    "blocks/slide/style-index.css": 800,
     "blocks/query/index.js": 2300,
     "blocks/query/index.css": 210,
     "blocks/legacy/index.js": 4550

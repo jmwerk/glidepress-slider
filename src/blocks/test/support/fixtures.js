@@ -311,6 +311,22 @@ export const FIXTURES = [
 		slides: slides( 5 ),
 	},
 
+	{
+		name: 'linked-slides',
+		heading: 'Linked slides',
+		notes: 'Each slide opens its link from anywhere on it; the second is named for screen readers.',
+		attributes: {
+			ariaLabel: 'Linked slides',
+			slidesPerViewTablet: 2,
+			slidesPerViewDesktop: 3,
+		},
+		slides: [
+			{ title: 'Linked 1', linkUrl: '#linked-one' },
+			{ title: 'Linked 2', linkUrl: '#linked-two', linkLabel: 'Read about two' },
+			{ title: 'Linked 3', linkUrl: '#linked-three' },
+		],
+	},
+
 	// ─── Thumbnails ───────────────────────────────────────────────────────────
 	// A file WordPress ships, so thumbnails can be told apart from the 16:9 backdrop.
 	{
