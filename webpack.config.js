@@ -53,6 +53,14 @@ module.exports = {
 			__dirname,
 			'src/blocks/slide/style-index.scss',
 		),
+		'blocks/overlay/index': path.resolve(
+			__dirname,
+			'src/blocks/overlay/index.js',
+		),
+		'blocks/overlay/style-index': path.resolve(
+			__dirname,
+			'src/blocks/overlay/style-index.scss',
+		),
 		'blocks/query/index': path.resolve(
 			__dirname,
 			'src/blocks/query/index.js',

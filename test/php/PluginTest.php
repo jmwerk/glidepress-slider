@@ -120,6 +120,8 @@ class PluginTest extends WP_UnitTestCase {
 
 		$this->assertTrue( $registry->is_registered( 'glidepress/slider' ) );
 		$this->assertTrue( $registry->is_registered( 'glidepress/slide' ) );
+		$this->assertTrue( $registry->is_registered( 'glidepress/query' ) );
+		$this->assertTrue( $registry->is_registered( 'glidepress/overlay' ) );
 	}
 
 	/**
@@ -150,7 +152,7 @@ class PluginTest extends WP_UnitTestCase {
 		$scripts  = wp_scripts();
 		$checked  = 0;
 
-		foreach ( [ 'glidepress/slider', 'glidepress/slide' ] as $name ) {
+		foreach ( [ 'glidepress/slider', 'glidepress/slide', 'glidepress/overlay' ] as $name ) {
 			$block = $registry->get_registered( $name );
 
 			foreach ( (array) $block->editor_script_handles as $handle ) {

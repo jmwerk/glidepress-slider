@@ -48,6 +48,8 @@
     "blocks/slide/index.js": 3500,
     "blocks/slide/style-index.css": 800,
     "blocks/query/index.js": 2300,
+    "blocks/overlay/index.js": 700,
+    "blocks/overlay/style-index.css": 400,
     "blocks/query/index.css": 210,
     "blocks/legacy/index.js": 5300
   },

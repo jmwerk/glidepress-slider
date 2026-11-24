@@ -312,6 +312,18 @@ export const FIXTURES = [
 	},
 
 	{
+		name: 'fixed-overlay',
+		heading: 'Fixed content',
+		notes: 'A headline and button stay put, bottom left, while the slides change beneath them.',
+		attributes: { ariaLabel: 'Fixed content', loop: true },
+		slides: slides( 3 ),
+		overlay: {
+			attributes: { contentPosition: 'bottom left' },
+			title: 'Always here',
+			button: 'Get in touch',
+		},
+	},
+	{
 		name: 'per-device-controls',
 		heading: 'Per-device height and controls',
 		notes: 'Arrows hidden on mobile, pagination hidden on desktop; at least 320px tall, 480px from tablet up.',

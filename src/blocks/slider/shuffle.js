@@ -17,7 +17,7 @@ export function shuffleSlides( sliderEl, wrapperEl, random = Math.random ) {
 		return;
 	}
 
-	const slides = [ ...wrapperEl.children ];
+	const slides = [ ...wrapperEl.querySelectorAll( ':scope > .swiper-slide' ) ];
 
 	for ( let i = slides.length - 1; i > 0; i-- ) {
 		const j = Math.floor( random() * ( i + 1 ) );

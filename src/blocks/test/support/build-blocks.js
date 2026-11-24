@@ -98,8 +98,31 @@ export function buildSlider( fixture, backgroundFor ) {
 	return createBlock(
 		'glidepress/slider',
 		{ ...fixture.attributes },
-		fixture.slides.map( ( slide, index ) =>
-			buildSlide( slide, index, backgroundFor ),
-		),
+		[
+			...fixture.slides.map( ( slide, index ) =>
+				buildSlide( slide, index, backgroundFor ),
+			),
+			...( fixture.overlay ? [ buildOverlay( fixture.overlay ) ] : [] ),
+		],
 	);
+}
+
+/**
+ * @param {Object} overlay Its `attributes`, `title` and optional `button` text.
+ * @return {Object} A glidepress/overlay block.
+ */
+function buildOverlay( overlay ) {
+	return createBlock( 'glidepress/overlay', { ...overlay.attributes }, [
+		createBlock( 'core/heading', { content: overlay.title, level: 2 } ),
+		...( overlay.button
+			? [
+				createBlock( 'core/buttons', {}, [
+					createBlock( 'core/button', {
+						text: overlay.button,
+						url: '#overlay-button',
+					} ),
+				] ),
+			]
+			: [] ),
+	] );
 }

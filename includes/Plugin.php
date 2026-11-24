@@ -23,7 +23,7 @@ class Plugin {
 	 *
 	 * @var string[]
 	 */
-	private const BLOCKS = [ 'slider', 'slide', 'query' ];
+	private const BLOCKS = [ 'slider', 'slide', 'query', 'overlay' ];
 
 	/**
 	 * Style handle for the thumbnail strip, which loads only where a slider uses it.

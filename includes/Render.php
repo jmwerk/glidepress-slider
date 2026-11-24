@@ -111,7 +111,7 @@ class Render {
 			. 'l=p?(p.hasAttribute("data-gp-shuffle")?[p]:[]):[];'
 			. 'if(!l.length)l=d.querySelectorAll("[data-gp-shuffle]:not([data-gp-shuffled])");'
 			. '[].forEach.call(l,function(s){if(s.hasAttribute("data-gp-shuffled"))return;'
-			. 'var w=s.querySelector(":scope>.swiper>.swiper-wrapper"),a=w?[].slice.call(w.children):[],'
+			. 'var w=s.querySelector(":scope>.swiper>.swiper-wrapper"),a=w?[].slice.call(w.querySelectorAll(":scope>.swiper-slide")):[],'
 			. 'n=+s.getAttribute("data-gp-shuffle")||1,i,j,t;'
 			. 'for(i=a.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t}'
 			. 'a.forEach(function(e,k){if(k<n)[].forEach.call(e.querySelectorAll("img[loading=lazy]"),function(m){'

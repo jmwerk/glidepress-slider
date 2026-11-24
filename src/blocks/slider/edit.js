@@ -35,7 +35,11 @@ import { slidesFromMedia } from './media-slides';
 import SliderPreview from './preview';
 import { COLOR_FALLBACKS, rangeProps } from './schema';
 
-const ALLOWED_BLOCKS = [ 'glidepress/slide', 'glidepress/query' ];
+const ALLOWED_BLOCKS = [
+	'glidepress/slide',
+	'glidepress/query',
+	'glidepress/overlay',
+];
 
 /**
  * Whether a slider still holds only what inserting it created: template slides
@@ -900,7 +904,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	// Number of slides, used to mirror the pagination dots in the preview.
 	const slideCount = useSelect(
-		( select ) => select( 'core/block-editor' ).getBlockCount( clientId ),
+		( select ) =>
+			( select( 'core/block-editor' ).getBlocks?.( clientId ) ?? [] ).filter(
+				( { name } ) => name !== 'glidepress/overlay',
+			).length,
 		[ clientId ],
 	);
 

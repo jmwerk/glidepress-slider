@@ -1,0 +1,33 @@
+// Fixed content (the glidepress/overlay block), over the slides and under the
+// controls. Its own sheet, loaded only where one renders: the slider's sits close
+// to WordPress's inline-style budget.
+
+// Before view.js lifts it out of the track (slider/overlay.js) it sits in the
+// untransformed track, which covers the same box. Only its content takes the
+// pointer, so a swipe on the empty part still reaches the slides.
+.glidepress-slider {
+	.wp-block-glidepress-overlay {
+		position: absolute;
+		inset: 0 0 var(--gp-thumbs-room, 0px);
+		z-index: 5;
+		box-sizing: border-box;
+		display: grid;
+		grid-template-columns: minmax(0, max-content);
+		margin: 0;
+		padding: 2rem;
+		pointer-events: none;
+
+		> * {
+			pointer-events: auto;
+		}
+	}
+
+	@each $y, $align in (top: start, center: center, bottom: end) {
+		@each $x, $justify in (left: start, center: center, right: end) {
+			.glidepress-overlay--position-#{$y}-#{$x} {
+				align-content: $align;
+				justify-content: $justify;
+			}
+		}
+	}
+}

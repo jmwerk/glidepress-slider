@@ -79,6 +79,8 @@ const sliderMetadata = require( '../src/blocks/slider/block.json' );
 const slideMetadata = require( '../src/blocks/slide/block.json' );
 const SliderSave = require( '../src/blocks/slider/save' ).default;
 const SlideSave = require( '../src/blocks/slide/save' ).default;
+const overlayMetadata = require( '../src/blocks/overlay/block.json' );
+const OverlaySave = require( '../src/blocks/overlay/save' ).default;
 
 const {
 	buildKitchenSinkBlocks,
@@ -94,13 +96,14 @@ const { loadCoreBlock } = require( '../src/blocks/test/support/core-blocks.js' )
  * transforms; this script only has to render.
  */
 function register() {
-	for ( const block of [ 'paragraph', 'heading' ] ) {
+	for ( const block of [ 'paragraph', 'heading', 'buttons', 'button' ] ) {
 		const { metadata, settings } = loadCoreBlock( block );
 		registerBlockType( metadata, settings );
 	}
 
 	registerBlockType( sliderMetadata, { edit: () => null, save: SliderSave } );
 	registerBlockType( slideMetadata, { edit: () => null, save: SlideSave } );
+	registerBlockType( overlayMetadata, { edit: () => null, save: OverlaySave } );
 
 	setDefaultBlockName( 'core/paragraph' );
 }
