@@ -29,6 +29,7 @@ import {
 import { text } from './strings';
 import { featuresFor, loadFeatures } from './features';
 import { setupMediaPausing, watchMediaPlayback } from './media';
+import { loadNearbyImages } from './nearby';
 
 const INITIALISED = 'glidepressSliderReady';
 
@@ -464,6 +465,7 @@ function initSlider( sliderEl ) {
 
 		features.setupThumbnails?.( swiper, sliderEl );
 		setupMediaPausing( swiper, sliderEl );
+		loadNearbyImages( swiper );
 
 		if ( userConfig.autoplay ) {
 			autoplaySync = setupAutoplayControl(
