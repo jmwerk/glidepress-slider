@@ -27,7 +27,7 @@ import { useSelect } from '@wordpress/data';
 import SliderPreview from './preview';
 import { COLOR_FALLBACKS, rangeProps } from './schema';
 
-const ALLOWED_BLOCKS = [ 'glidepress/slide' ];
+const ALLOWED_BLOCKS = [ 'glidepress/slide', 'glidepress/query' ];
 
 const TEMPLATE = [
 	[ 'glidepress/slide' ],

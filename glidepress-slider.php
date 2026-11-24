@@ -31,6 +31,7 @@ require_once GLIDEPRESS_SLIDER_PATH . 'includes/Plugin.php';
 require_once GLIDEPRESS_SLIDER_PATH . 'includes/Patterns.php';
 require_once GLIDEPRESS_SLIDER_PATH . 'includes/Preload.php';
 require_once GLIDEPRESS_SLIDER_PATH . 'includes/Render.php';
+require_once GLIDEPRESS_SLIDER_PATH . 'includes/QuerySlides.php';
 
 add_action(
 	'plugins_loaded',
@@ -39,5 +40,6 @@ add_action(
 		( new GlidePressSlider\Patterns() )->init();
 		( new GlidePressSlider\Preload() )->init();
 		( new GlidePressSlider\Render() )->init();
+		( new GlidePressSlider\QuerySlides() )->init();
 	}
 );

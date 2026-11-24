@@ -7,7 +7,7 @@
 	"category": "media",
 	"icon": "format-image",
 	"description": "A single slide within a GlidePress Slider.",
-	"parent": [ "glidepress/slider" ],
+	"parent": [ "glidepress/slider", "glidepress/query" ],
 	"textdomain": "glidepress-slider",
 	"attributes": {
 		"slideHeight": {

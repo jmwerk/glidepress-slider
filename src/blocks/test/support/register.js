@@ -24,6 +24,7 @@ import {
 
 import sliderMetadata from '../../slider/block.json';
 import slideMetadata from '../../slide/block.json';
+import queryMetadata from '../../query/block.json';
 import { loadCoreBlock } from './core-blocks';
 
 /**
@@ -62,12 +63,14 @@ export function registerBlocks() {
 	bootstrapServerSideBlockDefinitions( {
 		[ sliderMetadata.name ]: sliderMetadata,
 		[ slideMetadata.name ]: slideMetadata,
+		[ queryMetadata.name ]: queryMetadata,
 	} );
 
 	// Side-effect imports: each module calls registerBlockType at import time,
 	// bringing its deprecations and transforms with it.
 	require( '../../slider/index.js' );
 	require( '../../slide/index.js' );
+	require( '../../query/index.js' );
 	require( '../../legacy/index.js' );
 }
 

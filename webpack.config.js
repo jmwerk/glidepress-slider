@@ -30,6 +30,10 @@ module.exports = {
 			__dirname,
 			'src/blocks/slide/style-index.scss',
 		),
+		'blocks/query/index': path.resolve(
+			__dirname,
+			'src/blocks/query/index.js',
+		),
 		'blocks/legacy/index': path.resolve(
 			__dirname,
 			'src/blocks/legacy/index.js',

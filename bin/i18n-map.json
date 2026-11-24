@@ -2,5 +2,6 @@
 	"src/blocks/slider/edit.js": "build/blocks/slider/index.js",
 	"src/blocks/slider/preview.js": "build/blocks/slider/index.js",
 	"src/blocks/slide/edit.js": "build/blocks/slide/index.js",
-	"src/blocks/legacy/index.js": "build/blocks/legacy/index.js"
+	"src/blocks/legacy/index.js": "build/blocks/legacy/index.js",
+	"src/blocks/query/edit.js": "build/blocks/query/index.js"
 }
