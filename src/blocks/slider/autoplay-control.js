@@ -6,9 +6,8 @@
  * label, the hover and viewport listeners, and the calls into Swiper.
  */
 
-import { __ } from '@wordpress/i18n';
-
 import { createAutoplayState } from './autoplay-state';
+import { text } from './strings';
 
 const CONTROL_PATHS = {
 	pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
@@ -127,9 +126,7 @@ export function setupAutoplayControl(
 		const next = state.buttonState();
 		pauseButton.setAttribute(
 			'aria-label',
-			next === 'play'
-				? __( 'Play slideshow', 'glidepress-slider' )
-				: __( 'Pause slideshow', 'glidepress-slider' ),
+			text( next ),
 		);
 		pauseButton.innerHTML = controlSvg( next );
 	};

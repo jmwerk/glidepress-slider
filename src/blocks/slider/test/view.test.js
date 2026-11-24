@@ -213,6 +213,28 @@ describe( 'initialisation', () => {
 		).toBe( 'Next slide' );
 	} );
 
+	it( 'labels the controls with the strings PHP supplied', () => {
+		window.glidepressSliderStrings = {
+			previous: 'Diapositive précédente',
+			goTo: 'Aller à la diapositive %s',
+		};
+		const el = renderSlider();
+
+		try {
+			initSliders();
+
+			expect(
+				el.querySelector( '.glidepress-slider__prev' ).getAttribute( 'aria-label' ),
+			).toBe( 'Diapositive précédente' );
+			// Swiper calls this later, as it renders, so it reads the strings then.
+			expect(
+				instances[ 0 ].params.pagination.renderBullet( 0, 'b' ),
+			).toContain( 'aria-label="Aller à la diapositive 1"' );
+		} finally {
+			delete window.glidepressSliderStrings;
+		}
+	} );
+
 	it( 'un-hides pre-2.0 pagination from assistive technology', () => {
 		// Pre-2.0 markup hid the pagination while leaving its buttons
 		// focusable, which is a WCAG 4.1.2 failure.

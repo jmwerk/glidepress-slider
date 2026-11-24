@@ -141,7 +141,7 @@ class PluginTest extends WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
-	public function test_registration_points_every_block_script_at_the_bundled_translations(): void {
+	public function test_registration_points_every_editor_script_at_the_bundled_translations(): void {
 		$registry = WP_Block_Type_Registry::get_instance();
 		$scripts  = wp_scripts();
 		$checked  = 0;
@@ -149,12 +149,7 @@ class PluginTest extends WP_UnitTestCase {
 		foreach ( [ 'glidepress/slider', 'glidepress/slide' ] as $name ) {
 			$block = $registry->get_registered( $name );
 
-			$handles = array_merge(
-				(array) $block->editor_script_handles,
-				(array) $block->view_script_handles
-			);
-
-			foreach ( $handles as $handle ) {
+			foreach ( (array) $block->editor_script_handles as $handle ) {
 				$dependency = $scripts->registered[ $handle ] ?? null;
 
 				$this->assertSame(
@@ -172,6 +167,115 @@ class PluginTest extends WP_UnitTestCase {
 		}
 
 		$this->assertGreaterThan( 0, $checked );
+	}
+
+	/**
+	 * The view script loads for every visitor, and a dependency on wp-i18n puts
+	 * it and wp-hooks render-blocking in the head. Setting translations on the
+	 * handle is enough to add that dependency back, so both are asserted.
+	 *
+	 * @return void
+	 */
+	public function test_the_view_script_does_not_pull_in_wp_i18n(): void {
+		$block = WP_Block_Type_Registry::get_instance()->get_registered( 'glidepress/slider' );
+
+		foreach ( (array) $block->view_script_handles as $handle ) {
+			$dependency = wp_scripts()->registered[ $handle ] ?? null;
+
+			$this->assertNotNull( $dependency );
+			$this->assertNotContains( 'wp-i18n', $dependency->deps );
+			$this->assertEmpty( $dependency->textdomain ?? null );
+		}
+	}
+
+	/**
+	 * The strings view.js reads from `window.glidepressSliderStrings`.
+	 *
+	 * @param  Plugin $plugin Plugin to run.
+	 * @return array Decoded strings, or [] if none were printed.
+	 */
+	private function view_strings_printed( Plugin $plugin ): array {
+		$handle = generate_block_asset_handle( 'glidepress/slider', 'viewScript' );
+
+		// Inline data accumulates across tests; see preview_data().
+		wp_scripts()->add_data( $handle, 'before', [] );
+
+		$plugin->localize_view_script();
+
+		$before = wp_scripts()->get_data( $handle, 'before' );
+		$script = implode( "\n", is_array( $before ) ? $before : [] );
+
+		if ( ! preg_match( '/^window\.glidepressSliderStrings = (\{.*\});$/s', $script, $match ) ) {
+			return [];
+		}
+
+		return json_decode( $match[1], true ) ?? [];
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_view_strings_are_printed_ahead_of_the_view_script(): void {
+		$this->assertSame(
+			[ 'previous', 'next', 'slider', 'first', 'last', 'goTo', 'play', 'pause' ],
+			array_keys( $this->view_strings_printed( $this->installed_plugin() ) )
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_view_strings_are_translated(): void {
+		$filter = static function ( $translation, $text, $domain ) {
+			return 'glidepress-slider' === $domain && 'Pause slideshow' === $text
+				? 'Diaporama en pause'
+				: $translation;
+		};
+		add_filter( 'gettext', $filter, 10, 3 );
+
+		$strings = $this->view_strings_printed( $this->installed_plugin() );
+
+		remove_filter( 'gettext', $filter, 10 );
+
+		$this->assertSame( 'Diaporama en pause', $strings['pause'] ?? null );
+		// The placeholder survives for view.js to fill.
+		$this->assertStringContainsString( '%s', $strings['goTo'] ?? '' );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_the_view_strings_cannot_close_the_script_element(): void {
+		$filter = static function ( $translation, $text, $domain ) {
+			return 'glidepress-slider' === $domain && 'Slider' === $text
+				? '</script><script>alert(1)</script>'
+				: $translation;
+		};
+		add_filter( 'gettext', $filter, 10, 3 );
+
+		$handle = generate_block_asset_handle( 'glidepress/slider', 'viewScript' );
+		wp_scripts()->add_data( $handle, 'before', [] );
+		$this->installed_plugin()->localize_view_script();
+
+		remove_filter( 'gettext', $filter, 10 );
+
+		$this->assertStringNotContainsString(
+			'</script>',
+			implode( '', (array) wp_scripts()->get_data( $handle, 'before' ) )
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_init_prints_the_view_strings_on_the_frontend(): void {
+		$plugin = $this->installed_plugin();
+		$plugin->init();
+
+		$this->assertSame(
+			10,
+			has_action( 'wp_enqueue_scripts', [ $plugin, 'localize_view_script' ] )
+		);
 	}
 
 	/**
@@ -505,6 +609,16 @@ class PluginTest extends WP_UnitTestCase {
 		}
 
 		return -1;
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_preview_data_carries_the_view_strings(): void {
+		// The frame runs view.js without the frontend's inline strings.
+		$plugin = $this->installed_plugin();
+
+		$this->assertSame( $plugin->view_strings(), $this->preview_data( $plugin )['strings'] ?? null );
 	}
 
 	/**
