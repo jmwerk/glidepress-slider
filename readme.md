@@ -126,6 +126,29 @@ Swiper's classes and inline styles gone, the author's own styles back, and any s
 the current breakpoint hides returned to the DOM — so a later refresh builds it again
 from the same markup.
 
+### Server-side config filter
+
+Each slider's Swiper options travel in its saved markup. `glidepress_slider_config`
+lets PHP change them per request — a slower autoplay on one template, no loop on
+another — without re-saving the post:
+
+```php
+add_filter( 'glidepress_slider_config', function ( array $config, array $block ) {
+	if ( is_front_page() && isset( $config['autoplay'] ) ) {
+		$config['autoplay']['delay'] = 8000;
+	}
+	return $config;
+}, 10, 2 );
+```
+
+The frontend still rebuilds the config from its allowlist of the options the block
+offers, so anything else a filter adds is dropped rather than handed to Swiper.
+
+The same pass translates the English the saved markup carries — the arrow labels,
+the default slider name and the `aria-roledescription` values — so assistive
+technology hears them in the site's language before the script runs, and when it
+never does.
+
 ## Upgrading from 1.x
 
 1.x registered its blocks as `jw/slider` and `jw/slide`. 2.0 renames them to
@@ -308,6 +331,7 @@ src/blocks/slider/         Slider block: edit, save, view script, styles
 src/blocks/slide/          Slide block
 src/blocks/legacy/         1.x compatibility: block aliases, deprecations, transforms
 includes/Patterns.php      Block pattern registration (titles, descriptions)
+includes/Render.php        Per-request pass over rendered sliders: strings, config filter
 patterns/                  Generated pattern markup — see `npm run patterns`
 src/blocks/test/           Block validity tests
   support/fixtures.js      Every slider configuration, as data

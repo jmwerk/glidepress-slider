@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: GlidePress Slider 2.12.0\n"
+"Project-Id-Version: GlidePress Slider 2.12.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/glidepress-slider\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-08-25T16:17:19+00:00\n"
+"POT-Creation-Date: 2026-11-24T16:49:12+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
@@ -139,6 +139,37 @@ msgstr ""
 #: includes/Plugin.php:272
 #, php-format
 msgid "GlidePress Slider: compiled assets are missing, so the slider blocks are not available. Run %s in the plugin directory, or install the packaged release instead of a source checkout."
+msgstr ""
+
+#: includes/Render.php:59
+msgctxt "aria-roledescription"
+msgid "carousel"
+msgstr ""
+
+#: includes/Render.php:63
+#: src/blocks/slider/view.js:298
+#: src/blocks/slider/view.js:352
+msgid "Previous slide"
+msgstr ""
+
+#: includes/Render.php:64
+#: src/blocks/slider/view.js:305
+#: src/blocks/slider/view.js:353
+msgid "Next slide"
+msgstr ""
+
+#: includes/Render.php:66
+msgctxt "aria-roledescription"
+msgid "slide"
+msgstr ""
+
+#: includes/Render.php:94
+msgid "Image Slider"
+msgstr ""
+
+#: includes/Render.php:96
+#: src/blocks/slider/view.js:321
+msgid "Slider"
 msgstr ""
 
 #: patterns/cards.php:20
@@ -793,20 +824,6 @@ msgstr ""
 
 #: src/blocks/slider/preview.js:289
 msgid "Slider live preview"
-msgstr ""
-
-#: src/blocks/slider/view.js:298
-#: src/blocks/slider/view.js:352
-msgid "Previous slide"
-msgstr ""
-
-#: src/blocks/slider/view.js:305
-#: src/blocks/slider/view.js:353
-msgid "Next slide"
-msgstr ""
-
-#: src/blocks/slider/view.js:321
-msgid "Slider"
 msgstr ""
 
 #: src/blocks/slider/view.js:357

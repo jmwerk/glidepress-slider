@@ -111,6 +111,11 @@ the bundled `languages/`, shows an admin notice when `build/` is missing, and fi
 `Patterns.php` registers the `glidepress` category and five patterns. Both classes take their
 plugin directory as an optional constructor argument purely so tests can reach the
 "assets are missing" branches.
+`Render.php` filters `render_block_glidepress/slider` with `WP_HTML_Tag_Processor`: it translates
+the English that `save.js` bakes in (arrow labels, the default name, both `aria-roledescription`s)
+and runs `data-swiper-config` through `glidepress_slider_config`. It is the place for output
+changes that should not cost a deprecation. A slider it leaves alone must come back byte-identical
+(an English site, no filter), and `RenderTest` asserts exactly that.
 
 ### Legacy support (`src/blocks/legacy/`)
 
