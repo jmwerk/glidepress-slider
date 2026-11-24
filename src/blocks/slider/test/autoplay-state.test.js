@@ -19,6 +19,7 @@ describe( 'createAutoplayState', () => {
 	it.each( [
 		[ 'reduced motion', ( s ) => s.setReducedMotion( true ) ],
 		[ 'hover', ( s ) => s.setHovered( true ) ],
+		[ 'keyboard focus', ( s ) => s.setFocused( true ) ],
 		[ 'an explicit pause', ( s ) => s.togglePaused() ],
 		[ 'being scrolled off screen', ( s ) => s.setOnScreen( false ) ],
 	] )( 'stops for %s', ( _label, suspend ) => {
@@ -98,6 +99,38 @@ describe( 'createAutoplayState', () => {
 		expect( state.shouldRun() ).toBe( false );
 	} );
 
+	it( 'resumes when keyboard focus leaves', () => {
+		const state = createAutoplayState();
+
+		state.setFocused( true );
+		state.setFocused( false );
+
+		expect( state.shouldRun() ).toBe( true );
+	} );
+
+	it( 'does not resume on focus leaving while explicitly paused', () => {
+		const state = createAutoplayState();
+
+		state.setFocused( true );
+		state.togglePaused();
+		state.togglePaused();
+		state.setFocused( false );
+
+		expect( state.shouldRun() ).toBe( false );
+	} );
+
+	it( 'runs when the visitor presses play with focus still inside', () => {
+		// The button is inside the slider, so a keyboard visitor can only press
+		// it with focus in there; play has to beat that focus.
+		const state = createAutoplayState();
+
+		state.setFocused( true );
+		state.togglePaused();
+
+		expect( state.shouldRun() ).toBe( true );
+		expect( state.buttonState() ).toBe( 'pause' );
+	} );
+
 	it( 'still refuses to run when the visitor unpauses under reduced motion', () => {
 		// Reduced motion is a stopped state the visitor cannot override.
 		const state = createAutoplayState();
@@ -143,6 +176,15 @@ describe( 'createAutoplayState', () => {
 		it( 'shows play for an explicit pause', () => {
 			const state = createAutoplayState();
 			state.togglePaused();
+
+			expect( state.buttonState() ).toBe( 'play' );
+		} );
+
+		it( 'shows play while keyboard focus holds it', () => {
+			// Unlike hover, focus is the visitor's intent (APG carousel pattern),
+			// and a screen reader user needs to hear that it has stopped.
+			const state = createAutoplayState();
+			state.setFocused( true );
 
 			expect( state.buttonState() ).toBe( 'play' );
 		} );
