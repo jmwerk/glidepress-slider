@@ -6,6 +6,7 @@ import {
 	normalizeLegacyConfig,
 	sanitizeSwiperConfig,
 	toColor,
+	toLength,
 } from '../config';
 
 describe( 'sanitizeSwiperConfig', () => {
@@ -260,6 +261,16 @@ describe( 'sanitizeSwiperConfig', () => {
 	} );
 
 	describe( 'autoplay', () => {
+		it( 'accepts only plain CSS lengths as a height', () => {
+			expect( toLength( ' 60VH ' ) ).toBe( '60vh' );
+			expect( toLength( '480px' ) ).toBe( '480px' );
+			expect( toLength( '12.50rem' ) ).toBe( '12.5rem' );
+			expect( toLength( '50' ) ).toBe( '' );
+			expect( toLength( 'calc(1px)' ) ).toBe( '' );
+			expect( toLength( '1px;color:red' ) ).toBe( '' );
+			expect( toLength( undefined ) ).toBe( '' );
+		} );
+
 		it( 'keeps random order only when it is switched on', () => {
 			expect( sanitizeSwiperConfig( { shuffle: true } ).shuffle ).toBe( true );
 			expect( sanitizeSwiperConfig( { shuffle: 'true' } ) ).not.toHaveProperty( 'shuffle' );

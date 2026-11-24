@@ -9,14 +9,14 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-24T23:43:19+00:00\n"
+"POT-Creation-Date: 2026-11-24T23:46:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
 
 #. Plugin Name of the plugin
 #: glidepress-slider.php
-#: src/blocks/slider/edit.js:1290
+#: src/blocks/slider/edit.js:1316
 msgid "GlidePress Slider"
 msgstr ""
 
@@ -488,6 +488,7 @@ msgid "Height"
 msgstr ""
 
 #: src/blocks/slide/edit.js:333
+#: src/blocks/slider/edit.js:1060
 msgid "Auto"
 msgstr ""
 
@@ -916,60 +917,80 @@ msgstr ""
 msgid "Gap between slides on the selected device."
 msgstr ""
 
-#: src/blocks/slider/edit.js:1113
+#: src/blocks/slider/edit.js:1055
+msgid "Minimum height"
+msgstr ""
+
+#: src/blocks/slider/edit.js:1056
+msgid "The least height of every slide on the selected device, such as 60vh or 480px. Left empty, it follows the next smaller device."
+msgstr ""
+
+#: src/blocks/slider/edit.js:1065
+msgid "Hide arrows"
+msgstr ""
+
+#: src/blocks/slider/edit.js:1066
+msgid "Swiping and the keyboard still move the slider."
+msgstr ""
+
+#: src/blocks/slider/edit.js:1075
+msgid "Hide pagination"
+msgstr ""
+
+#: src/blocks/slider/edit.js:1139
 msgid "Show this slider as it will appear and behave on the published page. Editing is paused while it runs."
 msgstr ""
 
-#: src/blocks/slider/edit.js:1118
-#: src/blocks/slider/edit.js:1275
+#: src/blocks/slider/edit.js:1144
+#: src/blocks/slider/edit.js:1301
 msgid "Live preview"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1129
+#: src/blocks/slider/edit.js:1155
 msgid "Add slides from images"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1143
+#: src/blocks/slider/edit.js:1169
 msgid "Start from a pattern"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1161
+#: src/blocks/slider/edit.js:1187
 msgid "General"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1168
+#: src/blocks/slider/edit.js:1194
 msgid "Transition"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1175
+#: src/blocks/slider/edit.js:1201
 msgid "Autoplay"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1182
+#: src/blocks/slider/edit.js:1208
 msgid "Navigation"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1189
+#: src/blocks/slider/edit.js:1215
 msgid "Responsive"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1197
+#: src/blocks/slider/edit.js:1223
 msgid "Device"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1198
+#: src/blocks/slider/edit.js:1224
 msgid "Choose which breakpoint the settings below apply to. Follows the editor’s device preview, but choosing here does not change it."
 msgstr ""
 
-#: src/blocks/slider/edit.js:1227
+#: src/blocks/slider/edit.js:1253
 msgid "Arrows"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1246
+#: src/blocks/slider/edit.js:1272
 msgid "Pagination"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1282
+#: src/blocks/slider/edit.js:1308
 msgid "Resume editing"
 msgstr ""
 

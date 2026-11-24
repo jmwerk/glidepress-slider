@@ -1049,6 +1049,32 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				'glidepress-slider',
 			),
 		},
+		{
+			attribute: `minHeight${ responsiveDevice }`,
+			type: 'text',
+			label: __( 'Minimum height', 'glidepress-slider' ),
+			hint: __(
+				'The least height of every slide on the selected device, such as 60vh or 480px. Left empty, it follows the next smaller device.',
+				'glidepress-slider',
+			),
+			props: { placeholder: __( 'Auto', 'glidepress-slider' ) },
+		},
+		{
+			attribute: `hideArrows${ responsiveDevice }`,
+			type: 'toggle',
+			label: __( 'Hide arrows', 'glidepress-slider' ),
+			hint: __(
+				'Swiping and the keyboard still move the slider.',
+				'glidepress-slider',
+			),
+			showIf: ( attrs ) => attrs.arrows && ! isMarquee( attrs ),
+		},
+		{
+			attribute: `hidePagination${ responsiveDevice }`,
+			type: 'toggle',
+			label: __( 'Hide pagination', 'glidepress-slider' ),
+			showIf: ( attrs ) => attrs.pagination && ! isMarquee( attrs ),
+		},
 	];
 
 	// Non-slide effects always render one slide per view on the frontend.

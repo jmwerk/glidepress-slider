@@ -1,6 +1,12 @@
 import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
 
-import { toColor, toEffect, toNumber, toPaginationType } from './config';
+import {
+	toColor,
+	toEffect,
+	toLength,
+	toNumber,
+	toPaginationType,
+} from './config';
 import { COLOR_FALLBACKS, clampArgs, effectConfig } from './schema';
 
 export default function Save( { attributes } ) {
@@ -56,6 +62,29 @@ export default function Save( { attributes } ) {
 	const isMarquee = Boolean( marquee ) && isSlideEffect;
 	const showArrows = arrows && ! isMarquee;
 	const showPagination = pagination && ! isMarquee;
+
+	// Per device, emitted only where set, so a slider using none saves as before.
+	const tiers = [
+		[ 'mobile', 'm', 'Mobile' ],
+		[ 'tablet', 't', 'Tablet' ],
+		[ 'desktop', 'd', 'Desktop' ],
+	];
+	const minHeights = Object.fromEntries(
+		tiers
+			.map( ( [ , short, name ] ) => [
+				`--gp-min-height-${ short }`,
+				toLength( attributes[ `minHeight${ name }` ] ),
+			] )
+			.filter( ( [ , value ] ) => value ),
+	);
+	const hiddenControls = tiers.flatMap( ( [ tier, , name ] ) => [
+		showArrows &&
+			attributes[ `hideArrows${ name }` ] &&
+			`glidepress-slider--hide-arrows-${ tier }`,
+		showPagination &&
+			attributes[ `hidePagination${ name }` ] &&
+			`glidepress-slider--hide-pagination-${ tier }`,
+	] );
 
 	// How many slides one arrow, swipe or keyboard step advances, per tier.
 	// Capped at that tier's slides per view so a step can never skip past a
@@ -171,6 +200,7 @@ export default function Save( { attributes } ) {
 				clampArgs( 'thumbnailSize' ),
 			) }px`,
 		} ),
+		...minHeights,
 	};
 
 	const classes = [
@@ -197,6 +227,7 @@ export default function Save( { attributes } ) {
 		// Lets the stylesheet hold the strip's room open until view.js builds it.
 		thumbnails && 'glidepress-slider--thumbnails',
 		isMarquee && 'glidepress-slider--marquee',
+		...hiddenControls,
 	]
 		.filter( Boolean )
 		.join( ' ' );

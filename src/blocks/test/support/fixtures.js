@@ -312,13 +312,26 @@ export const FIXTURES = [
 	},
 
 	{
+		name: 'per-device-controls',
+		heading: 'Per-device height and controls',
+		notes: 'Arrows hidden on mobile, pagination hidden on desktop; at least 320px tall, 480px from tablet up.',
+		attributes: {
+			ariaLabel: 'Per-device controls',
+			hideArrowsMobile: true,
+			hidePaginationDesktop: true,
+			minHeightMobile: '320px',
+			minHeightTablet: '480px',
+		},
+		slides: slides( 3 ),
+	},
+	{
 		name: 'linked-slides',
 		heading: 'Linked slides',
 		notes: 'Each slide opens its link from anywhere on it; the second is named for screen readers.',
 		attributes: {
 			ariaLabel: 'Linked slides',
 			slidesPerViewTablet: 2,
-			slidesPerViewDesktop: 3,
+			slidesPerViewDesktop: 2,
 		},
 		slides: [
 			{ title: 'Linked 1', linkUrl: '#linked-one' },

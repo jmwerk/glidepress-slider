@@ -36,8 +36,8 @@
   "_sizeBudget": "Gzipped byte ceilings for the compiled assets, checked by `npm run size`. Paths are relative to build/. Seeded ~10% above the sizes at the time of writing. Raising one is a deliberate, reviewable edit — make it in the same change that grows the asset.",
   "sizeBudget": {
     "blocks/slider/view.js": 38000,
-    "blocks/slider/index.js": 11000,
-    "blocks/slider/style-index.css": 2850,
+    "blocks/slider/index.js": 11500,
+    "blocks/slider/style-index.css": 2950,
     "blocks/slider/thumbnails.css": 450,
     "blocks/slider/effects.css": 360,
     "blocks/slider/features/effects.js": 2900,
@@ -49,7 +49,7 @@
     "blocks/slide/style-index.css": 800,
     "blocks/query/index.js": 2300,
     "blocks/query/index.css": 210,
-    "blocks/legacy/index.js": 4550
+    "blocks/legacy/index.js": 5300
   },
   "devDependencies": {
     "@babel/register": "^8.0.1",

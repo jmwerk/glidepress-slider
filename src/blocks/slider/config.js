@@ -44,6 +44,20 @@ export function toPaginationType( value ) {
 	return PAGINATION_TYPES.includes( value ) ? value : 'bullets';
 }
 
+/**
+ * A CSS length safe to print in a style attribute, or '' for anything else.
+ *
+ * @param {*} value An author-entered length, such as `60vh` or `480px`.
+ * @return {string} The length, normalised, or ''.
+ */
+export function toLength( value ) {
+	const match = /^\s*(\d{1,4}(?:\.\d{1,2})?)\s*(px|em|rem|vh|vw|svh|lvh|dvh|%)\s*$/i.exec(
+		String( value ?? '' ),
+	);
+
+	return match ? `${ Number( match[ 1 ] ) }${ match[ 2 ].toLowerCase() }` : '';
+}
+
 export function toColor( value, fallback ) {
 	return typeof value === 'string' && COLOR_PATTERN.test( value.trim() )
 		? value.trim()

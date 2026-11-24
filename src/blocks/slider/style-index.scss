@@ -546,6 +546,39 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		}
 	}
 
+	// ─── Per-device height and controls ───────────────────────────────────────
+
+	// A minimum height per device, each tier inheriting the narrower one's.
+	&[style*='--gp-min-height'] #{$slides} {
+		min-height: var(--gp-min-height-m, auto);
+
+		@media (min-width: 768px) {
+			min-height: var(--gp-min-height-t, var(--gp-min-height-m, auto));
+		}
+
+		@media (min-width: 1024px) {
+			min-height: var(--gp-min-height-d, var(--gp-min-height-t, var(--gp-min-height-m, auto)));
+		}
+	}
+
+	// Hidden arrows give up their gutter too; keyboard and swipe still work.
+	@each $tier, $query in (mobile: '(max-width: 767px)', tablet: '(min-width: 768px) and (max-width: 1023px)', desktop: '(min-width: 1024px)') {
+		@media #{$query} {
+			&--hide-arrows-#{$tier} {
+				--gp-arrow-clearance: 0px;
+
+				> .glidepress-slider__prev,
+				> .glidepress-slider__next {
+					display: none;
+				}
+			}
+
+			&--hide-pagination-#{$tier} > .glidepress-slider__pagination {
+				display: none;
+			}
+		}
+	}
+
 	// ─── Reduced motion ───────────────────────────────────────────────────────
 
 	@media (prefers-reduced-motion: reduce) {

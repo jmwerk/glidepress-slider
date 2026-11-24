@@ -43,6 +43,42 @@
 			"type": "boolean",
 			"default": false
 		},
+		"hideArrowsMobile": {
+			"type": "boolean",
+			"default": false
+		},
+		"hideArrowsTablet": {
+			"type": "boolean",
+			"default": false
+		},
+		"hideArrowsDesktop": {
+			"type": "boolean",
+			"default": false
+		},
+		"hidePaginationMobile": {
+			"type": "boolean",
+			"default": false
+		},
+		"hidePaginationTablet": {
+			"type": "boolean",
+			"default": false
+		},
+		"hidePaginationDesktop": {
+			"type": "boolean",
+			"default": false
+		},
+		"minHeightMobile": {
+			"type": "string",
+			"default": ""
+		},
+		"minHeightTablet": {
+			"type": "string",
+			"default": ""
+		},
+		"minHeightDesktop": {
+			"type": "string",
+			"default": ""
+		},
 		"randomOrder": {
 			"type": "boolean",
 			"default": false
