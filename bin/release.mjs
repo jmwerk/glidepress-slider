@@ -118,6 +118,7 @@ patchFile("readme.txt", [
 
 patchFile("src/blocks/slider/block.json", [[/("version":\s*")[\d.]+(")/, `$1${next}$2`]]);
 patchFile("src/blocks/slide/block.json", [[/("version":\s*")[\d.]+(")/, `$1${next}$2`]]);
+patchFile("src/blocks/query/block.json", [[/("version":\s*")[\d.]+(")/, `$1${next}$2`]]);
 
 if (!dryRun) {
 	execFileSync("npm", ["version", next, "--no-git-tag-version"], {
@@ -136,7 +137,7 @@ if (dryRun) {
 // ---- Commit, tag, push ------------------------------------------------------
 
 git(["add", "glidepress-slider.php", "readme.txt", "package.json", "package-lock.json",
-	"src/blocks/slider/block.json", "src/blocks/slide/block.json"]);
+	"src/blocks/slider/block.json", "src/blocks/slide/block.json", "src/blocks/query/block.json"]);
 git(["commit", "-m", `chore(release): bump version to ${next}`], { capture: false });
 // Annotated, not lightweight: `git push --follow-tags` below only pushes
 // annotated tags, so a lightweight tag would be left behind and the release

@@ -4,8 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-GlidePress Slider is a WordPress plugin shipping two Gutenberg blocks — `glidepress/slider` and
-`glidepress/slide` — on top of Swiper.js v14. It has no admin screens, no stored options and makes
+GlidePress Slider is a WordPress plugin shipping three Gutenberg blocks — `glidepress/slider`,
+`glidepress/slide` and the dynamic `glidepress/query` — on top of Swiper.js v14. It has no admin screens, no stored options and makes
 no external requests: a slider's entire configuration travels inside post content. It is
 distributed privately via Composer and GitHub Releases, not WordPress.org.
 
@@ -111,6 +111,12 @@ the bundled `languages/`, shows an admin notice when `build/` is missing, and fi
 `Patterns.php` registers the `glidepress` category and five patterns. Both classes take their
 plugin directory as an optional constructor argument purely so tests can reach the
 "assets are missing" branches.
+`QuerySlides.php` makes `glidepress/query` dynamic (via `block_type_metadata_settings`, with
+`skip_inner_blocks`) and renders its template slide once per post the way core's Post Template
+does: a `core/null` copy rendered with `dynamic` off and `postId`/`postType` injected through
+`render_block_context`. That is what leaves no wrapper, so the slides land directly in
+`.swiper-wrapper` where `view.js` counts them. Every query attribute is validated there (viewable
+post types only), mirroring the bounds in `src/blocks/query/limits.js`.
 
 ### Legacy support (`src/blocks/legacy/`)
 

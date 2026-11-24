@@ -23,7 +23,7 @@ class Plugin {
 	 *
 	 * @var string[]
 	 */
-	private const BLOCKS = [ 'slider', 'slide' ];
+	private const BLOCKS = [ 'slider', 'slide', 'query' ];
 
 	/**
 	 * Handle for the script that registers the 1.x block names.

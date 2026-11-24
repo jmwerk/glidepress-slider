@@ -1,0 +1,17 @@
+// The template slide sits in the slider canvas's grid cell like any other
+// slide; the label above it says it stands for several.
+.glidepress-query-editor {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+
+	&__label {
+		align-self: flex-start;
+		padding: 2px 8px;
+		border-radius: 2px;
+		background: #f0f0f0;
+		color: #1e1e1e;
+		font-size: 11px;
+		line-height: 1.6;
+	}
+}

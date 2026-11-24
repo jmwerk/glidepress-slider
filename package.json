@@ -41,6 +41,8 @@
     "blocks/slider/index.css": 890,
     "blocks/slide/index.js": 2675,
     "blocks/slide/style-index.css": 645,
+    "blocks/query/index.js": 2300,
+    "blocks/query/index.css": 210,
     "blocks/legacy/index.js": 4550
   },
   "devDependencies": {

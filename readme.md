@@ -10,11 +10,12 @@ A responsive, accessible Swiper-powered slider block for the WordPress Block Edi
 
 ## Overview
 
-GlidePress Slider adds two blocks — **GlidePress Slider** and **GlidePress Slide** —
-built on [Swiper](https://swiperjs.com/). Both are static blocks: the markup and the
-Swiper configuration are stored in post content, and a small view script initialises
-them on the frontend. There is no server-side rendering, no database options, and no
-admin screens.
+GlidePress Slider adds three blocks — **GlidePress Slider**, **GlidePress Slide** and
+**GlidePress Query Slides** — built on [Swiper](https://swiperjs.com/). The slider and
+slide are static blocks: the markup and the Swiper configuration are stored in post
+content, and a small view script initialises them on the frontend. Query Slides is
+dynamic, rendering its template slide once per post on each request. There are no
+database options and no admin screens.
 
 ## Features
 
@@ -29,6 +30,8 @@ admin screens.
 - Equal-height slides and an overflow/peek mode
 - Per-slide height, content position and vertical spacing controls
 - Nested sliders that initialise and navigate independently of their parent
+- Slides built from posts: a Query Slides block repeats one designed slide for each
+  post of a type, filtered by category, ordered by date or title
 - Five starter block patterns: hero, testimonials, logo strip, showcase, cards
 - Assets load only on pages that actually contain a slider
 - A slider far enough down the page defers building Swiper until it scrolls to
@@ -97,6 +100,28 @@ npm run build
 1. In the block editor, insert the **GlidePress Slider** block.
 2. Add **GlidePress Slide** blocks inside it; each slide accepts arbitrary inner blocks.
 3. Configure behaviour and styling in the block sidebar.
+
+### Slides from posts
+
+Add a **GlidePress Query Slides** block inside a slider, alongside or instead of
+ordinary slides. It holds one slide — by default a featured image, title and excerpt
+— which repeats for every post the query finds, with the core post blocks inside it
+reading that post. The block's sidebar sets the post type, the number of posts (up to
+20), the order, an offset, a category filter, and whether to leave out the post the
+slider is on. Only published posts of publicly viewable types are queried.
+
+To go further than the sidebar, filter the WP_Query arguments:
+
+```php
+add_filter( 'glidepress_slider_query_args', function ( array $args, array $attributes ) {
+	$args['meta_key'] = 'featured';
+	$args['meta_value'] = '1';
+	return $args;
+}, 10, 2 );
+```
+
+The editor's live preview serializes the block as stored, so it shows the template
+slide once rather than one per post; the published page shows them all.
 
 ### Content rendered after load
 
@@ -306,8 +331,10 @@ includes/Plugin.php        Block registration, script translations, admin notice
 src/blocks/slider/         Slider block: edit, save, view script, styles
   config.js                Shared validation used by both save and view
 src/blocks/slide/          Slide block
+src/blocks/query/          Query Slides block (dynamic; rendered by QuerySlides.php)
 src/blocks/legacy/         1.x compatibility: block aliases, deprecations, transforms
 includes/Patterns.php      Block pattern registration (titles, descriptions)
+includes/QuerySlides.php   Query Slides rendering: one template slide per post
 patterns/                  Generated pattern markup — see `npm run patterns`
 src/blocks/test/           Block validity tests
   support/fixtures.js      Every slider configuration, as data
