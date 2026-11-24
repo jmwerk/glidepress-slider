@@ -91,6 +91,7 @@ const LABELS = [
 	'Effect',
 	'Duration (ms)',
 	'Enable autoplay',
+	'Continuous scroll (marquee)',
 	'Delay (ms)',
 	'Pause on hover',
 	'Show pause button',
@@ -309,6 +310,29 @@ describe( 'Edit inspector', () => {
 		rerender();
 
 		expect( help() ).toBe( 'Applies below 768px.' );
+	} );
+} );
+
+describe( 'Edit inspector in marquee mode', () => {
+	it( 'swaps the stepping controls for the marquee speed', () => {
+		setup( { marquee: true, marqueeSpeed: 4000 } );
+		const labels = hintLabels();
+
+		expect( labels ).toContain( 'Time per slide (ms)' );
+		expect( labels ).toContain( 'Pause on hover' );
+		expect( labels ).not.toContain( 'Delay (ms)' );
+		expect( labels ).not.toContain( 'Show pause button' );
+		// The arrow and pagination style panels go with the controls they style.
+		expect( labels ).not.toContain( 'Icon color' );
+		expect( labels ).not.toContain( 'Active dot color' );
+	} );
+
+	it( 'is a slide-effect option', () => {
+		setup( { effect: 'fade', marquee: true } );
+		const labels = hintLabels();
+
+		expect( labels ).not.toContain( 'Time per slide (ms)' );
+		expect( labels ).toContain( 'Icon color' );
 	} );
 } );
 

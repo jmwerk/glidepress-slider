@@ -120,11 +120,13 @@ function isKeyboardFocus( el ) {
  * manual-transition speed) and passed in; the caller invokes the returned
  * `sync` on change, so this does not attach its own listener.
  *
- * @param {import('swiper').Swiper} swiper
- * @param {HTMLElement}             sliderEl
- * @param {boolean}                 pauseOnHover
- * @param {HTMLButtonElement|null}  pauseButton
- * @param {MediaQueryList}          reducedMotion
+ * @param {import('swiper').Swiper}           swiper
+ * @param {HTMLElement}                       sliderEl
+ * @param {boolean}                           pauseOnHover
+ * @param {HTMLButtonElement|null}            pauseButton
+ * @param {MediaQueryList}                    reducedMotion
+ * @param {{start: Function, stop: Function}} [runner]      Moves the slides in place of
+ *                                                          `swiper.autoplay` (marquee).
  * @return {() => void} The sync function, to re-run when reduced motion changes.
  */
 export function setupAutoplayControl(
@@ -133,8 +135,11 @@ export function setupAutoplayControl(
 	pauseOnHover,
 	pauseButton,
 	reducedMotion,
+	runner,
 ) {
 	const state = createAutoplayState();
+	// What actually moves the slides: Swiper's autoplay, or a marquee's runner.
+	const player = runner || swiper.autoplay;
 	state.setReducedMotion( reducedMotion.matches );
 
 	const updateButton = () => {
@@ -158,9 +163,9 @@ export function setupAutoplayControl(
 		state.setReducedMotion( reducedMotion.matches );
 
 		if ( state.shouldRun() ) {
-			swiper.autoplay?.start();
+			player?.start();
 		} else {
-			swiper.autoplay?.stop();
+			player?.stop();
 		}
 
 		updateButton();

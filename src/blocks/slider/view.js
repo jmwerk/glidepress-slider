@@ -32,6 +32,7 @@ import {
 import { text } from './strings';
 import { setupThumbnails } from './thumbnails';
 import { setupMediaPausing } from './media';
+import { createMarqueeRunner } from './marquee';
 
 const INITIALISED = 'glidepressSliderReady';
 
@@ -344,7 +345,7 @@ function initSlider( sliderEl ) {
 	if ( paginationEl ) {
 		modules.push( Pagination );
 	}
-	if ( userConfig.autoplay ) {
+	if ( userConfig.autoplay && ! userConfig.marquee ) {
 		modules.push( Autoplay );
 	}
 
@@ -358,7 +359,15 @@ function initSlider( sliderEl ) {
 	}
 
 	/** @type {import('swiper').SwiperOptions} */
-	const { thumbnails: _thumbnails, ...swiperParams } = userConfig;
+	// Ours, not Swiper's: a marquee's autoplay is marquee.js, so Swiper gets neither.
+	const {
+		thumbnails: _thumbnails,
+		marquee: _marquee,
+		...swiperParams
+	} = userConfig;
+	if ( userConfig.marquee ) {
+		delete swiperParams.autoplay;
+	}
 	const config = {
 		...swiperParams,
 		modules,
@@ -475,6 +484,8 @@ function initSlider( sliderEl ) {
 				pauseOnHover,
 				pauseButton,
 				reducedMotion,
+				userConfig.marquee &&
+					createMarqueeRunner( swiper, userConfig.marquee.speed ),
 			);
 		}
 

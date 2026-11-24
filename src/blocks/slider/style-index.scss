@@ -376,6 +376,13 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		padding-bottom: var(--gp-thumbs-room);
 	}
 
+	// ─── Marquee ──────────────────────────────────────────────────────────────
+
+	// A constant speed: marquee.js chains one transition per slide, and easing would pulse at each.
+	&--marquee > .swiper > .swiper-wrapper {
+		transition-timing-function: linear;
+	}
+
 	// ─── Overflow / peek ──────────────────────────────────────────────────────
 
 	// The peek room is the viewport's own inline padding, and the viewport stays

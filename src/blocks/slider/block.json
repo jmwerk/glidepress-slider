@@ -153,6 +153,14 @@
 		"thumbnailSize": {
 			"type": "number",
 			"default": 64
+		},
+		"marquee": {
+			"type": "boolean",
+			"default": false
+		},
+		"marqueeSpeed": {
+			"type": "number",
+			"default": 4000
 		}
 	},
 	"supports": {

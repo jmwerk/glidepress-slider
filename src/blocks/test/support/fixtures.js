@@ -301,6 +301,21 @@ export const FIXTURES = [
 		],
 	},
 
+	// ─── Marquee ──────────────────────────────────────────────────────────────
+	{
+		name: 'marquee',
+		heading: 'Marquee',
+		notes: 'A continuous logo-strip glide, three slides at a time on desktop. Arrows and pagination stay off even though both attributes are on.',
+		attributes: {
+			ariaLabel: 'Marquee',
+			marquee: true,
+			marqueeSpeed: 2000,
+			slidesPerViewTablet: 2,
+			slidesPerViewDesktop: 3,
+		},
+		slides: slides( 5, 'Logo' ),
+	},
+
 	// ─── Responsive ───────────────────────────────────────────────────────────
 	{
 		name: 'multi-view-responsive',

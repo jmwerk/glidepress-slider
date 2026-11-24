@@ -85,6 +85,10 @@ The decisions, as pure functions over numbers — `loop.js` (loop-buffer clampin
 stay fed), `peek.js` (gutter/breakout measurement), `autoplay-state.js` (pause/resume state machine
 over reduced-motion, hover, explicit pause and being scrolled off screen), `device.js` (mobile/tablet/desktop tiers and their
 media queries), `dom.js` (scoping, so a nested slider never grabs its parent's elements).
+`marquee.js` drives marquee mode in place of Swiper's autoplay, which can only stop between
+slides: it chains linear one-slide transitions and freezes the track mid-slide on stop, so the
+pause button stops it on the spot (WCAG 2.2.2). It has `swiper.autoplay`'s `start`/`stop` shape
+and is handed to `setupAutoplayControl`, so every autoplay hold applies to it unchanged.
 `media.js` pauses video, audio and YouTube/Vimeo embeds in slides that leave the screen and
 reports playback to `autoplay-state.js` as one more hold, like keyboard focus. A cross-origin
 embed reports nothing, so clicking into one counts as playing it until its slide leaves; YouTube

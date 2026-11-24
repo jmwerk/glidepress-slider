@@ -22,6 +22,8 @@ database options and no admin screens.
 - Multiple transition effects: slide, fade, flip and creative
 - Per-breakpoint slides-per-view and spacing (mobile / tablet / desktop)
 - Configurable arrows and pagination, with colour, size and placement controls
+- Marquee mode: a continuous, linear glide for logo strips, with a pause button that
+  stops it on the spot, and no motion at all for visitors who prefer reduced motion
 - Video-aware slides: video, audio and YouTube/Vimeo embeds pause when their slide
   leaves, autoplay holds while one plays, and scrubbing a video never swipes the
   slide; muted background video pauses off screen and resumes on return

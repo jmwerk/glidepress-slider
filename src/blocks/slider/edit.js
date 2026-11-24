@@ -365,6 +365,10 @@ const slideEffectOnly = ( { effect } ) => effect !== 'slide';
 // The autoplay panel's three detail settings only apply once it is switched on.
 const whenAutoplay = ( { autoplay } ) => autoplay;
 
+// A marquee is a sliding row that never stops on a slide: it takes over autoplay and drops the
+// controls that step between slides.
+const isMarquee = ( { marquee, effect } ) => marquee && effect === 'slide';
+
 /**
  * Every inspector control that is no more than an attribute, a label and a hint.
  *
@@ -463,6 +467,27 @@ const CONTROLS = {
 				'Advance the slides automatically without visitor interaction.',
 				'glidepress-slider',
 			),
+			disabled: isMarquee,
+		},
+		{
+			attribute: 'marquee',
+			type: 'toggle',
+			label: __( 'Continuous scroll (marquee)', 'glidepress-slider' ),
+			hint: __(
+				'Glide the slides past without stopping, as in a logo strip. Always loops and always shows a pause button. Slide effect only.',
+				'glidepress-slider',
+			),
+			disabled: slideEffectOnly,
+		},
+		{
+			attribute: 'marqueeSpeed',
+			type: 'range',
+			label: __( 'Time per slide (ms)', 'glidepress-slider' ),
+			hint: __(
+				'How long each slide takes to glide past; higher is slower.',
+				'glidepress-slider',
+			),
+			showIf: isMarquee,
 		},
 		{
 			attribute: 'autoplayDelay',
@@ -472,7 +497,7 @@ const CONTROLS = {
 				'How long each slide stays on screen before the next advances.',
 				'glidepress-slider',
 			),
-			showIf: whenAutoplay,
+			showIf: ( attrs ) => whenAutoplay( attrs ) && ! isMarquee( attrs ),
 		},
 		{
 			attribute: 'autoplayPauseOnHover',
@@ -482,7 +507,7 @@ const CONTROLS = {
 				'Pause autoplay while the pointer is over the slider.',
 				'glidepress-slider',
 			),
-			showIf: whenAutoplay,
+			showIf: ( attrs ) => whenAutoplay( attrs ) || isMarquee( attrs ),
 		},
 		{
 			attribute: 'autoplayShowPauseButton',
@@ -492,7 +517,8 @@ const CONTROLS = {
 				'Show a visible pause/play button so visitors can stop the slideshow (WCAG 2.2.2).',
 				'glidepress-slider',
 			),
-			showIf: whenAutoplay,
+			// A marquee always shows it, so there is nothing to choose.
+			showIf: ( attrs ) => whenAutoplay( attrs ) && ! isMarquee( attrs ),
 		},
 	],
 
@@ -502,18 +528,20 @@ const CONTROLS = {
 			type: 'toggle',
 			label: __( 'Show arrows', 'glidepress-slider' ),
 			hint: __(
-				'Display the previous and next arrow buttons.',
+				'Display the previous and next arrow buttons. Not used in marquee mode.',
 				'glidepress-slider',
 			),
+			disabled: isMarquee,
 		},
 		{
 			attribute: 'pagination',
 			type: 'toggle',
 			label: __( 'Show pagination', 'glidepress-slider' ),
 			hint: __(
-				'Display the slide-position indicator (bullets, fraction or progress bar).',
+				'Display the slide-position indicator (bullets, fraction or progress bar). Not used in marquee mode.',
 				'glidepress-slider',
 			),
+			disabled: isMarquee,
 		},
 		{
 			attribute: 'keyboard',
@@ -1129,7 +1157,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			</InspectorControls>
 
 			<InspectorControls group="styles">
-				{ arrows && (
+				{ arrows && ! isMarquee( attributes ) && (
 					<ToolsPanel
 						label={ __( 'Arrows', 'glidepress-slider' ) }
 						panelId={ stylePanelId }
@@ -1148,7 +1176,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					</ToolsPanel>
 				) }
 
-				{ pagination && (
+				{ pagination && ! isMarquee( attributes ) && (
 					<ToolsPanel
 						label={ __( 'Pagination', 'glidepress-slider' ) }
 						panelId={ stylePanelId }

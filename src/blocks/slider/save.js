@@ -40,11 +40,19 @@ export default function Save( { attributes } ) {
 		keyboard,
 		thumbnails,
 		thumbnailSize,
+		marquee,
+		marqueeSpeed,
 	} = attributes;
 
 	const safeEffect = toEffect( effect );
 	const isSlideEffect = safeEffect === 'slide';
 	const safePaginationType = toPaginationType( paginationType );
+
+	// A marquee only makes sense as a sliding row, and it has no use for steps:
+	// it never stops on a slide, so arrows and pagination would only fight it.
+	const isMarquee = Boolean( marquee ) && isSlideEffect;
+	const showArrows = arrows && ! isMarquee;
+	const showPagination = pagination && ! isMarquee;
 
 	// How many slides one arrow, swipe or keyboard step advances, per tier.
 	// Capped at that tier's slides per view so a step can never skip past a
@@ -95,7 +103,7 @@ export default function Save( { attributes } ) {
 				spaceBetween: spaceBetweenDesktop,
 			},
 		},
-		...( autoplay && {
+		...( ( autoplay || isMarquee ) && {
 			autoplay: {
 				delay: autoplayDelay,
 				disableOnInteraction: false,
@@ -117,6 +125,11 @@ export default function Save( { attributes } ) {
 		...( overflow && loop && { loopAdditionalSlides: 1 } ),
 		// Only when on, like every option added since 2.4: existing saves stay byte-identical.
 		...( thumbnails && { thumbnails: true } ),
+		...( isMarquee && {
+			marquee: {
+				speed: toNumber( marqueeSpeed, clampArgs( 'marqueeSpeed' ) ),
+			},
+		} ),
 	};
 
 	// Colours and lengths land in an inline `style` attribute, so validate
@@ -167,14 +180,15 @@ export default function Save( { attributes } ) {
 		// no placement and rendered as overlay — no longer matches this save.
 		// The deprecation in index.js parses those against the old default and
 		// keeps them valid.
-		arrows &&
+		showArrows &&
 			arrowPlacement === 'inset' &&
 			'glidepress-slider--arrows-inset',
-		arrows &&
+		showArrows &&
 			arrowPlacement === 'gutter' &&
 			'glidepress-slider--arrows-gutter',
 		// Lets the stylesheet hold the strip's room open until view.js builds it.
 		thumbnails && 'glidepress-slider--thumbnails',
+		isMarquee && 'glidepress-slider--marquee',
 	]
 		.filter( Boolean )
 		.join( ' ' );
@@ -198,7 +212,7 @@ export default function Save( { attributes } ) {
 				</div>
 			</div>
 
-			{ arrows && (
+			{ showArrows && (
 				<>
 					<button
 						className="glidepress-slider__prev"
@@ -233,7 +247,9 @@ export default function Save( { attributes } ) {
 
 			{ /* Swiper renders focusable <button> bullets in here, so this
 			     must stay exposed to assistive technology. */ }
-			{ pagination && <div className="glidepress-slider__pagination" /> }
+			{ showPagination && (
+				<div className="glidepress-slider__pagination" />
+			) }
 		</div>
 	);
 }
