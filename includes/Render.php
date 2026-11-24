@@ -83,7 +83,74 @@ class Render {
 			}
 		}
 
-		return $processor->get_updated_html();
+		return $this->poster_embeds( $processor->get_updated_html() );
+	}
+
+	/**
+	 * Stand a poster in for each YouTube or Vimeo player until it is played.
+	 *
+	 * A player frame costs every visitor its scripts — the better part of a
+	 * megabyte each — whether or not they ever press play, and a slider can
+	 * hold several. Each is swapped for a button showing the video's poster
+	 * (YouTube publishes one at a predictable address; Vimeo does not, so its
+	 * button is plain), with the frame itself kept in a `<noscript>`: view.js
+	 * builds it from there on click, and a visitor without scripting gets it
+	 * as before. A nested slider's frames are already inside one.
+	 *
+	 * @param string $html Rendered slider.
+	 * @return string The markup.
+	 */
+	private function poster_embeds( string $html ): string {
+		if ( false === stripos( $html, '<iframe' ) ) {
+			return $html;
+		}
+
+		return (string) preg_replace_callback(
+			'#<noscript\b.*?</noscript>|<iframe\b[^>]*>\s*</iframe>#is',
+			function ( array $found ): string {
+				return 0 === stripos( $found[0], '<noscript' ) ? $found[0] : $this->poster( $found[0] );
+			},
+			$html
+		);
+	}
+
+	/**
+	 * The poster button for one player frame.
+	 *
+	 * @param string $iframe The frame's markup.
+	 * @return string The button and the frame kept for view.js; the frame alone if it is no player.
+	 */
+	private function poster( string $iframe ): string {
+		$processor = new \WP_HTML_Tag_Processor( $iframe );
+		$processor->next_tag();
+
+		$src  = (string) $processor->get_attribute( 'src' );
+		$host = (string) wp_parse_url( $src, PHP_URL_HOST );
+		$path = (string) wp_parse_url( $src, PHP_URL_PATH );
+
+		$poster = '';
+		if ( preg_match( '/(^|\.)youtube(-nocookie)?\.com$/i', $host ) ) {
+			if ( preg_match( '#/embed/([\w-]{11})#', $path, $id ) ) {
+				$poster = sprintf( '<img src="%s" alt="" loading="lazy" decoding="async" />', esc_url( 'https://i.ytimg.com/vi/' . $id[1] . '/hqdefault.jpg' ) );
+			}
+		} elseif ( ! preg_match( '/(^|\.)vimeo\.com$/i', $host ) ) {
+			return $iframe;
+		}
+
+		$title = trim( (string) $processor->get_attribute( 'title' ) );
+		/* translators: %s: the video's title. */
+		$label  = '' === $title ? __( 'Play video', 'glidepress-slider' ) : sprintf( __( 'Play video: %s', 'glidepress-slider' ), $title );
+		$width  = (int) $processor->get_attribute( 'width' );
+		$height = (int) $processor->get_attribute( 'height' );
+		$ratio  = $width > 0 && $height > 0 ? sprintf( ' style="aspect-ratio:%d/%d"', $width, $height ) : '';
+
+		return sprintf(
+			'<button type="button" class="glidepress-embed"%s aria-label="%s">%s<svg viewBox="0 0 68 48" aria-hidden="true" focusable="false"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 12.9.1 24 .1 24s0 11.1 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6c1.4-5.2 1.4-16.3 1.4-16.3s0-11.1-1.4-16.3z"/><path d="M27 34V14l18 10z" fill="#fff"/></svg></button><noscript>%s</noscript>',
+			$ratio,
+			esc_attr( $label ),
+			$poster,
+			$iframe
+		);
 	}
 
 	/**

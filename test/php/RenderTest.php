@@ -392,6 +392,35 @@ class RenderTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_stands_a_poster_in_for_each_player_until_played(): void {
+		$youtube = '<iframe title="Launch" width="500" height="281" src="https://www.youtube.com/embed/abcdefghijk?feature=oembed"></iframe>';
+		$vimeo   = '<iframe src="https://player.vimeo.com/video/1"></iframe>';
+		$other   = '<iframe src="https://example.org/map"></iframe>';
+		$html    = do_blocks( $this->slider( [], 'Image Slider', $this->slide( $youtube ) . $this->slide( $vimeo ) . $this->slide( $other ) ) );
+
+		$this->assertSame( [ 'Play video: Launch', 'Play video' ], $this->attributes( $html, 'glidepress-embed', 'aria-label' ) );
+		$this->assertSame( [ 'aspect-ratio:500/281', null ], $this->attributes( $html, 'glidepress-embed', 'style' ) );
+		$this->assertStringContainsString( '<img src="https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg" alt="" loading="lazy"', $html );
+		// Each player is kept, for view.js and for a visitor without scripting.
+		$this->assertSame( 2, substr_count( $html, '</iframe></noscript>' ) );
+		// Any other frame is left as it was.
+		$this->assertStringContainsString( 'aria-roledescription="slide">' . $other, $html );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_a_nested_sliders_posters_are_not_wrapped_twice(): void {
+		$inner = $this->slider( [], 'Image Slider', $this->slide( '<iframe src="https://player.vimeo.com/video/1"></iframe>' ) );
+		$html  = do_blocks( $this->slider( [], 'Image Slider', $this->slide( $inner ) ) );
+
+		$this->assertSame( 1, substr_count( $html, 'class="glidepress-embed"' ) );
+		$this->assertSame( 1, substr_count( $html, '<noscript>' ) );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_ignores_markup_that_is_not_a_slider(): void {
 		$this->speak_french();
 

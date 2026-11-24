@@ -28,7 +28,7 @@ import {
 } from './overflow-runtime';
 import { text } from './strings';
 import { featuresFor, loadFeatures } from './features';
-import { setupMediaPausing, watchMediaPlayback } from './media';
+import { playEmbed, setupMediaPausing, watchMediaPlayback } from './media';
 import { loadNearbyImages } from './nearby';
 
 const INITIALISED = 'glidepressSliderReady';
@@ -776,6 +776,15 @@ if ( document.readyState === 'loading' ) {
 } else {
 	initSliders();
 }
+
+// One listener for every poster button, built or not: pressing play needs no Swiper.
+document.addEventListener( 'click', ( event ) => {
+	const button = event.target.closest?.( '.glidepress-embed' );
+
+	if ( button ) {
+		playEmbed( button );
+	}
+} );
 
 // Let themes and plugins re-scan after injecting content (AJAX pagination,
 // infinite scroll, page builders that render blocks on demand).

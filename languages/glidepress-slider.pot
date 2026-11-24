@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-24T20:45:51+00:00\n"
+"POT-Creation-Date: 2026-11-24T23:17:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
@@ -135,49 +135,49 @@ msgstr ""
 msgid "GlidePress"
 msgstr ""
 
-#: includes/Plugin.php:177
-#: includes/Render.php:63
+#: includes/Plugin.php:200
+#: includes/Render.php:64
 msgid "Previous slide"
 msgstr ""
 
-#: includes/Plugin.php:178
-#: includes/Render.php:64
+#: includes/Plugin.php:201
+#: includes/Render.php:65
 msgid "Next slide"
 msgstr ""
 
-#: includes/Plugin.php:179
-#: includes/Render.php:123
+#: includes/Plugin.php:202
+#: includes/Render.php:191
 msgid "Slider"
 msgstr ""
 
-#: includes/Plugin.php:180
+#: includes/Plugin.php:203
 msgid "This is the first slide"
 msgstr ""
 
-#: includes/Plugin.php:181
+#: includes/Plugin.php:204
 msgid "This is the last slide"
 msgstr ""
 
 #. translators: %s: slide number.
-#: includes/Plugin.php:183
+#: includes/Plugin.php:206
 #, php-format
 msgid "Go to slide %s"
 msgstr ""
 
-#: includes/Plugin.php:184
+#: includes/Plugin.php:207
 msgid "Play slideshow"
 msgstr ""
 
-#: includes/Plugin.php:185
+#: includes/Plugin.php:208
 msgid "Pause slideshow"
 msgstr ""
 
-#: includes/Plugin.php:186
+#: includes/Plugin.php:209
 msgid "Slide thumbnails"
 msgstr ""
 
 #. translators: %s: the build command to run.
-#: includes/Plugin.php:377
+#: includes/Plugin.php:434
 #, php-format
 msgid "GlidePress Slider: compiled assets are missing, so the slider blocks are not available. Run %s in the plugin directory, or install the packaged release instead of a source checkout."
 msgstr ""
@@ -187,12 +187,23 @@ msgctxt "aria-roledescription"
 msgid "carousel"
 msgstr ""
 
-#: includes/Render.php:66
+#: includes/Render.php:67
 msgctxt "aria-roledescription"
 msgid "slide"
 msgstr ""
 
-#: includes/Render.php:121
+#. translators: %s: the video's title.
+#: includes/Render.php:142
+msgid "Play video"
+msgstr ""
+
+#. translators: %s: the video's title.
+#: includes/Render.php:142
+#, php-format
+msgid "Play video: %s"
+msgstr ""
+
+#: includes/Render.php:189
 msgid "Image Slider"
 msgstr ""
 
@@ -906,11 +917,11 @@ msgstr ""
 msgid "Resume editing"
 msgstr ""
 
-#: src/blocks/slider/preview.js:279
+#: src/blocks/slider/preview.js:281
 msgid "The live preview needs the plugin’s compiled assets, which are missing. Run npm run build."
 msgstr ""
 
-#: src/blocks/slider/preview.js:291
+#: src/blocks/slider/preview.js:293
 msgid "Slider live preview"
 msgstr ""
 

@@ -9,7 +9,8 @@
  *   off screen to spare the CPU, resumed when its slide returns, never reported.
  * - YouTube and Vimeo embeds: paused through each player's postMessage API. A
  *   cross-origin frame reports nothing, so clicking into one counts as playing
- *   it until its slide leaves.
+ *   it until its slide leaves. Each arrives as a poster button (Render.php),
+ *   swapped for its player by playEmbed() when pressed.
  */
 
 const MEDIA = 'video, audio, iframe';
@@ -51,6 +52,44 @@ export function embedPlayer( iframe ) {
 	}
 
 	return null;
+}
+
+/**
+ * Swap a poster button (see Render.php) for the player it stands in for.
+ *
+ * The frame is kept in the `<noscript>` after the button, where a scripting
+ * browser holds it as text. It is rebuilt only if it is a player this file
+ * knows, and asked to start at once: the click was the visitor pressing play.
+ * Focus goes into it, which is also how watchMediaPlayback() learns it plays.
+ *
+ * @param {HTMLElement} button The `.glidepress-embed` button.
+ * @return {HTMLIFrameElement|null} The live player, or null if there was none to build.
+ */
+export function playEmbed( button ) {
+	const source = button.nextElementSibling;
+
+	if ( source?.tagName !== 'NOSCRIPT' ) {
+		return null;
+	}
+
+	const iframe = new window.DOMParser()
+		.parseFromString( source.innerHTML, 'text/html' )
+		.querySelector( 'iframe' );
+
+	if ( ! iframe || ! embedPlayer( iframe ) ) {
+		return null;
+	}
+
+	const url = new URL( iframe.getAttribute( 'src' ), window.location.href );
+	url.searchParams.set( 'autoplay', '1' );
+	iframe.setAttribute( 'src', url.href );
+
+	const live = button.ownerDocument.importNode( iframe, true );
+	source.remove();
+	button.replaceWith( live );
+	live.focus();
+
+	return live;
 }
 
 /**

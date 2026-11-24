@@ -467,6 +467,55 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		}
 	}
 
+	// ─── Video posters ────────────────────────────────────────────────────────
+
+	// Render.php stands one in for each YouTube/Vimeo player until it is played.
+	// Inside core/embed's ratio box it fills the box as the frame did.
+	.glidepress-embed {
+		position: relative;
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		padding: 0;
+		border: 0;
+		background: #000;
+		cursor: pointer;
+
+		@at-root .wp-has-aspect-ratio .glidepress-embed {
+			position: absolute;
+			inset: 0;
+			height: 100%;
+			aspect-ratio: auto;
+		}
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+
+		svg {
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 68px;
+			transform: translate(-50%, -50%);
+			fill: #212121;
+			opacity: 0.8;
+		}
+
+		&:hover svg,
+		&:focus-visible svg {
+			fill: #f00;
+			opacity: 1;
+		}
+
+		@media (scripting: none) {
+			display: none;
+		}
+	}
+
 	// ─── Before Swiper builds ─────────────────────────────────────────────────
 
 	// Render.php prints each tier's slides per view and spacing for a slider

@@ -6,6 +6,7 @@
 import {
 	embedPlayer,
 	isDecorative,
+	playEmbed,
 	setupMediaPausing,
 	watchMediaPlayback,
 } from '../media';
@@ -233,5 +234,40 @@ describe( 'watchMediaPlayback', () => {
 
 		jest.useRealTimers();
 		jest.restoreAllMocks();
+	} );
+} );
+
+describe( 'playEmbed', () => {
+	const poster = ( iframe ) => {
+		document.body.innerHTML = `<div class="swiper-slide"><button type="button" class="glidepress-embed"></button><noscript>${ iframe }</noscript></div>`;
+		return document.querySelector( '.glidepress-embed' );
+	};
+
+	it( 'builds the kept player in place of its poster, playing', () => {
+		const button = poster(
+			'<iframe title="Clip" src="https://www.youtube.com/embed/abcdefghijk?feature=oembed&amp;enablejsapi=1" allow="autoplay"></iframe>',
+		);
+
+		const live = playEmbed( button );
+
+		expect( document.querySelector( '.glidepress-embed, noscript' ) ).toBeNull();
+		expect( live.isConnected ).toBe( true );
+		expect( live.getAttribute( 'title' ) ).toBe( 'Clip' );
+		expect( new URL( live.src ).searchParams.get( 'autoplay' ) ).toBe( '1' );
+		expect( new URL( live.src ).searchParams.get( 'enablejsapi' ) ).toBe( '1' );
+		expect( document.activeElement ).toBe( live );
+	} );
+
+	it( 'refuses a frame that is no known player', () => {
+		const button = poster( '<iframe src="https://example.org/evil"></iframe>' );
+
+		expect( playEmbed( button ) ).toBeNull();
+		expect( button.isConnected ).toBe( true );
+	} );
+
+	it( 'does nothing without the kept frame', () => {
+		document.body.innerHTML = '<button class="glidepress-embed"></button>';
+
+		expect( playEmbed( document.querySelector( 'button' ) ) ).toBeNull();
 	} );
 } );
