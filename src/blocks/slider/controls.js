@@ -535,3 +535,38 @@ export function ResetSettings( { onReset } ) {
 		</div>
 	);
 }
+
+/**
+ * A first-run tip, until the author dismisses it. Kept in the user's
+ * WordPress preferences, so it is dismissed once per person, not per slider.
+ *
+ * @param {Object}   props
+ * @param {boolean}  props.isDismissed Whether it was dismissed.
+ * @param {Function} props.onDismiss   Dismisses it.
+ * @return {Element|null} The tip.
+ */
+export function FirstRunTip( { isDismissed, onDismiss } ) {
+	if ( isDismissed ) {
+		return null;
+	}
+	return (
+		<Notice className="glidepress-first-run" status="info" onRemove={ onDismiss }>
+			<strong>{ __( 'Three steps to a slider', 'glidepress-slider' ) }</strong>
+			<ol>
+				<li>{ __( 'Pick the slider type below.', 'glidepress-slider' ) }</li>
+				<li>
+					{ __(
+						'Add and arrange slides in the Slides panel, or straight on the canvas.',
+						'glidepress-slider',
+					) }
+				</li>
+				<li>
+					{ __(
+						'Press Live preview in the toolbar to see it move.',
+						'glidepress-slider',
+					) }
+				</li>
+			</ol>
+		</Notice>
+	);
+}

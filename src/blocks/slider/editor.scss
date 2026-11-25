@@ -814,3 +814,12 @@
 	outline: 2px dashed var(--wp-admin-theme-color, #3858e9);
 	outline-offset: -2px;
 }
+
+.glidepress-first-run.components-notice {
+	margin: 0 0 16px;
+
+	ol {
+		margin: 4px 0 0 1.2em;
+		padding: 0;
+	}
+}

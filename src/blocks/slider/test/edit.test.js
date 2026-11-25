@@ -43,13 +43,14 @@ jest.mock( '@wordpress/data', () => {
 		fn( () => ( {
 			getBlockCount: () => 3,
 			getBlocks: () => global.innerBlocks ?? [],
+			get: () => ( global.showTip ? undefined : true ),
 			getDeviceType: () =>
 				global.noPreviewDevice ? undefined : global.previewDevice ?? 'Desktop',
 		} ) );
 	const useDispatch = ( store ) =>
 		store === 'core/editor'
 			? { setDeviceType: global.setDeviceType }
-			: { replaceBlocks: jest.fn() };
+			: { replaceBlocks: jest.fn(), set: global.setPreference };
 
 	return new Proxy( actual, {
 		get: ( target, prop ) => {
@@ -706,6 +707,35 @@ describe( 'Edit slider check', () => {
 		act( () => fix.click() );
 
 		expect( setAttributes ).toHaveBeenCalledWith( { autoplayDelay: 5000 } );
+	} );
+} );
+
+describe( 'first-run tip', () => {
+	afterEach( () => {
+		delete global.showTip;
+		delete global.setPreference;
+	} );
+
+	it( 'shows until dismissed, then remembers it for the user', () => {
+		global.showTip = true;
+		global.setPreference = jest.fn();
+		setup();
+		const tip = container.querySelector( '.glidepress-first-run' );
+		expect( tip?.textContent ).toContain( 'Three steps to a slider' );
+
+		act( () => tip.querySelector( 'button' ).click() );
+
+		expect( global.setPreference ).toHaveBeenCalledWith(
+			'glidepress-slider',
+			'firstRunTipDismissed',
+			true,
+		);
+	} );
+
+	it( 'stays away once dismissed', () => {
+		global.setPreference = jest.fn();
+		setup();
+		expect( container.querySelector( '.glidepress-first-run' ) ).toBeNull();
 	} );
 } );
 

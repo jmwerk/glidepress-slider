@@ -61,6 +61,7 @@ import {
 	ArrowStyleControl,
 	ColorSchemeControl,
 	DeviceRow,
+	FirstRunTip,
 	HintLabel,
 	ResetSettings,
 	SliderCheck,
@@ -1096,6 +1097,15 @@ export default function Edit( props ) {
 	} = useDispatch( blockEditorStore );
 	const { createErrorNotice } = useDispatch( 'core/notices' ) ?? {};
 
+	// The first-run tip, dismissed once per user (core/preferences, WP 6.0+).
+	const tipDismissed = useSelect( ( select ) => {
+		const preferences = select( 'core/preferences' );
+		return preferences?.get
+			? !! preferences.get( 'glidepress-slider', 'firstRunTipDismissed' )
+			: true;
+	}, [] );
+	const { set: setPreference } = useDispatch( 'core/preferences' ) ?? {};
+
 	const [ isChoosingPattern, setIsChoosingPattern ] = useState( false );
 	const applyPattern = ( pattern ) =>
 		replaceBlocks(
@@ -1334,6 +1344,13 @@ export default function Edit( props ) {
 			title: __( 'Layout', 'glidepress-slider' ),
 			slots: [ 'responsive', 'layout' ],
 			children: [
+				<FirstRunTip
+					key="tip"
+					isDismissed={ tipDismissed || ! setPreference }
+					onDismiss={ () =>
+						setPreference( 'glidepress-slider', 'firstRunTipDismissed', true )
+					}
+				/>,
 				<SliderTypeControl
 					key="type"
 					value={ sliderType }
