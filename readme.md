@@ -19,7 +19,13 @@ database options and no admin screens.
 
 ## Features
 
-- Multiple transition effects: slide, fade, flip and creative
+- A sidebar that starts from one question, what kind of slider this is (Single,
+  Carousel or Ticker), and then shows only the settings that kind uses. Every
+  per-device setting shows Mobile, Tablet and Desktop side by side, and a Slider
+  check flags problems such as a missing pause button or an image without
+  alternative text, with a one-click fix where there is one
+- Inserter variations for a hero slider, carousel, ticker and post slider
+- Multiple transition effects: slide, fade, flip and push back
 - Per-breakpoint slides-per-view and spacing (mobile / tablet / desktop)
 - Configurable arrows and pagination, with colour, size and placement controls
 - Marquee mode: a continuous, linear glide for logo strips, with a pause button that
@@ -40,9 +46,10 @@ database options and no admin screens.
 - Slides built from posts: a Query Slides block repeats one designed slide for each
   post of a type, filtered by category, ordered by date or title
 - Five starter block patterns: hero, testimonials, logo strip, showcase, cards,
-  also offered from a freshly inserted slider's toolbar ("Start from a pattern")
-- Arrow and pagination styling in the block's Styles tab, each setting resettable
-  to its default; the Responsive panel follows the editor's device preview
+  also offered with live previews from a freshly inserted slider ("Start from a
+  pattern")
+- Arrow and position indicator styling in the block's Styles tab, with Circle,
+  Square and Minimal arrow presets and each setting resettable to its default
 - Assets load only on pages that actually contain a slider
 - A slider far enough down the page defers building Swiper until it scrolls to
   within 200px of the viewport, so Core Web Vitals metrics like LCP and TBT are
@@ -243,9 +250,19 @@ rather than taking the slider down.
 ### Adding editor settings
 
 A feature's settings can live in the slider's sidebar. Each settings panel ends with
-whatever the `glidepress-slider.inspector.<panel>` filter returns, for `general`,
-`transition`, `autoplay`, `navigation` and `responsive`. The filter gets the block's
-edit props plus `device`, the tier the Responsive panel is editing:
+whatever the `glidepress-slider.inspector.<panel>` filter returns. The filter gets
+the block's edit props plus `device`, the tier the editor is previewing.
+
+| Panel | Filter names |
+| --- | --- |
+| Layout | `layout`, and `responsive` from 2.x |
+| Motion | `motion`, and `transition` and `autoplay` from 2.x |
+| Controls | `controls`, and `navigation` from 2.x |
+| More settings | `advanced`, and `general` from 2.x |
+
+The 2.x names keep working: each renders at the end of the panel that took its
+settings over. A panel hidden because the slider type has nothing to show in it
+still appears when a filter adds something to it.
 
 ```js
 // The setting needs an attribute to live in; it is saved in the block comment only,

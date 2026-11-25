@@ -165,12 +165,28 @@ an off-screen slide pages to it, and paging with a slide selected moves the sele
 or a child is selected, a shield takes the first click so it selects the slider, not a
 block inside a slide. An untouched slider shows a `MediaPlaceholder` while its template
 slides stay mounted, hidden: the template is what creates the slides it replaces.
-The Responsive device switch dispatches `core/editor`'s `setDeviceType`, so the panel
-and the canvas always show the same tier. All of this is local state, never an attribute.
+The device names in each per-device row dispatch `core/editor`'s `setDeviceType`, so
+the canvas shows the tier being changed. All of this is local state, never an attribute.
+
+The sidebar is built around a slider *type* — Single, Carousel or Ticker — that is never
+stored: `slider-type.js` reads it off the existing attributes and `attributesForType()`
+writes the attributes a choice implies. Settings live in four panels (Layout, Motion,
+Controls, More settings), and a control the current type has no use for is hidden via
+its descriptor's `showIf`, never greyed out. Every write goes through `correct()`
+(`corrections.js`), which adds the settings a change implies (a fade pins one slide per
+view, autoplay brings the pause button back). It must only ever run on a change an
+author makes: running it when a post opens would rewrite content nobody touched, which
+`test/e2e/editor-integrity.spec.js` guards. `checks.js` reports problems for the Slider
+check notices and never writes. `controls.js` holds the composite controls (device row,
+timing presets over millisecond attributes via `units.js`, type picker, arrow presets
+from `arrow-styles.js`), and `wp.js` is the only place experimental WordPress components
+are imported.
 
 Other plugins add sidebar controls through the `glidepress-slider.inspector.<panel>`
 filters and extend a select's choices through `glidepress-slider.options.<attribute>`
-(`slot()` / `slotOptions()` in `edit.js`; documented in `readme.md`). `show-on.js` is
+(`slot()` / `slotOptions()` in `edit.js`; documented in `readme.md`). The 2.x panel
+names (`general`, `transition`, `autoplay`, `navigation`, `responsive`) are public API
+and still render, each in the panel that took its settings over. `show-on.js` is
 shared with the slide bundle, so it holds no strings: a source file can map to only one
 bundle in `bin/i18n-map.json`.
 
