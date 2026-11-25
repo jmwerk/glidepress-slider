@@ -126,13 +126,38 @@ test.describe( 'editor UX', () => {
 		} );
 		const [ before ] = await sliders();
 
-		await page.getByRole( 'button', { name: 'Add slides from images' } ).click();
-		const modal = page.locator( '.media-modal' );
-		await modal.getByRole( 'tab', { name: 'Media Library' } ).click();
-		const items = modal.locator( '.attachments .attachment' );
-		await items.nth( 0 ).click();
-		await items.nth( 1 ).click( { modifiers: [ 'ControlOrMeta' ] } );
-		await modal.getByRole( 'button', { name: 'Select', exact: true } ).click();
+		// Its own two images: a fresh site, as in CI, has none in its library.
+		const ids = await page.evaluate( async () => {
+			const png = await ( await fetch( '/wp-includes/images/w-logo-blue.png' ) ).blob();
+			const upload = ( name ) => {
+				const body = new window.FormData();
+				body.append( 'file', png, name );
+				return window.wp.apiFetch( { path: '/wp/v2/media', method: 'POST', body } );
+			};
+			return [ ( await upload( 'slide-a.png' ) ).id, ( await upload( 'slide-b.png' ) ).id ];
+		} );
+
+		try {
+			await page.getByRole( 'button', { name: 'Add slides from images' } ).click();
+			const modal = page.locator( '.media-modal' );
+			await modal.getByRole( 'tab', { name: 'Media Library' } ).click();
+			await modal.locator( `.attachment[data-id="${ ids[ 0 ] }"]` ).click();
+			await modal
+				.locator( `.attachment[data-id="${ ids[ 1 ] }"]` )
+				.click( { modifiers: [ 'ControlOrMeta' ] } );
+			await modal.getByRole( 'button', { name: 'Select', exact: true } ).click();
+		} finally {
+			await page.evaluate( ( toDelete ) =>
+				Promise.all(
+					toDelete.map( ( id ) =>
+						window.wp.apiFetch( {
+							path: `/wp/v2/media/${ id }?force=true`,
+							method: 'DELETE',
+						} ),
+					),
+				),
+			ids );
+		}
 
 		// The slider already has content, so the new slides join its end.
 		const added = await page.evaluate( ( clientId ) =>
