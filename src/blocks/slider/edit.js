@@ -56,8 +56,10 @@ import { slidesFromMedia, unplacedMedia } from './media-slides';
 import SliderPreview from './preview';
 import { arrowStyleAttributes, arrowStyleOf } from './arrow-styles';
 import { sliderChecks } from './checks';
+import { colorSchemeAttributes, colorSchemeOf } from './color-schemes';
 import {
 	ArrowStyleControl,
+	ColorSchemeControl,
 	DeviceRow,
 	HintLabel,
 	ResetSettings,
@@ -1642,6 +1644,16 @@ export default function Edit( props ) {
 			</InspectorControls>
 
 			<InspectorControls group="styles">
+				{ ( arrows || pagination ) && ! isTicker( attributes ) && (
+					<PanelBody title={ __( 'Quick style', 'glidepress-slider' ) }>
+						<ColorSchemeControl
+							value={ colorSchemeOf( attributes ) }
+							onChange={ ( scheme ) =>
+								update( colorSchemeAttributes( scheme, attributes ) )
+							}
+						/>
+					</PanelBody>
+				) }
 				{ arrows && ! isTicker( attributes ) && (
 					<ToolsPanel
 						label={ __( 'Arrows', 'glidepress-slider' ) }

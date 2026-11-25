@@ -470,6 +470,35 @@ export function ArrowStyleControl( { value, onChange } ) {
 }
 
 /**
+ * Colours for the arrows and position indicator together.
+ *
+ * @param {Object}   props
+ * @param {string}   [props.value]  Scheme in use, if any.
+ * @param {Function} props.onChange Given the scheme name.
+ * @return {Element} The control.
+ */
+export function ColorSchemeControl( { value, onChange } ) {
+	return (
+		<ToggleGroupControl
+			__nextHasNoMarginBottom
+			__next40pxDefaultSize
+			isBlock
+			label={ __( 'Control colours', 'glidepress-slider' ) }
+			help={ __(
+				'Light controls suit dark photos; dark controls suit light slides. Fine-tune below.',
+				'glidepress-slider',
+			) }
+			value={ value }
+			onChange={ onChange }
+		>
+			<ToggleGroupControlOption value="standard" label={ __( 'Standard', 'glidepress-slider' ) } />
+			<ToggleGroupControlOption value="light" label={ __( 'Light', 'glidepress-slider' ) } />
+			<ToggleGroupControlOption value="dark" label={ __( 'Dark', 'glidepress-slider' ) } />
+		</ToggleGroupControl>
+	);
+}
+
+/**
  * Every setting back to its default, after a second click to confirm: the
  * reset is undoable, but a whole slider's setup is a lot to lose by accident.
  *

@@ -239,7 +239,11 @@ describe( 'Edit inspector', () => {
 
 		expect( radio( 'Carousel' )?.getAttribute( 'aria-checked' ) ).toBe( 'true' );
 		expect(
-			[ ...container.querySelectorAll( '.components-panel__body.is-opened' ) ].map(
+			[
+				...container.querySelectorAll(
+					'[data-inspector-group="settings"] .components-panel__body.is-opened',
+				),
+			].map(
 				( el ) => el.querySelector( '.components-panel__body-title' ).textContent,
 			),
 		).toEqual( [ 'Layout' ] );
@@ -378,6 +382,19 @@ describe( 'Edit inspector', () => {
 			arrowColor: '#ffffff',
 			arrowBackground: 'rgba(0,0,0,0.5)',
 		} );
+	} );
+
+	it( 'colours the arrows and indicator together', () => {
+		const setAttributes = setup();
+		const light = [ ...container.querySelectorAll( '[data-inspector-group="styles"] button' ) ].find(
+			( button ) => button.textContent === 'Light',
+		);
+
+		act( () => light.click() );
+
+		expect( setAttributes ).toHaveBeenCalledWith(
+			expect.objectContaining( { arrowColor: '#111111', paginationColor: '#ffffff' } ),
+		);
 	} );
 
 	it( 'applies an arrow style preset', () => {
