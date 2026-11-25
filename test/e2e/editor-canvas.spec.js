@@ -184,6 +184,11 @@ test.describe( 'editor canvas', () => {
 			await page.getByRole( 'button', { name: 'Settings', exact: true } ).first().click();
 		}
 		await sidebar.getByRole( 'tab', { name: 'Settings' } ).click().catch( () => {} );
+		// A row whose devices agree is one field until it is split.
+		const split = sidebar.getByRole( 'button', { name: 'Set per device' } ).first();
+		if ( await split.isVisible().catch( () => false ) ) {
+			await split.click();
+		}
 		await sidebar
 			.getByRole( 'button', { name: 'Preview on Tablet (768px to 1023px)' } )
 			.first()
