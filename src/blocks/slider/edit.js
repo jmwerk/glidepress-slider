@@ -9,8 +9,6 @@ import {
 	useBlockProps,
 	ColorPalette,
 	store as blockEditorStore,
-	/* eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- no stable equivalent; core/cover uses it too. */
-	__experimentalBlockAlignmentMatrixControl as BlockAlignmentMatrixControl,
 } from '@wordpress/block-editor';
 import {
 	BaseControl,
@@ -26,12 +24,6 @@ import {
 	ToolbarButton,
 	ToolbarDropdownMenu,
 	ToolbarGroup,
-	/* eslint-disable @wordpress/no-unsafe-wp-apis -- no stable equivalents exist; core's own tools use these controls. */
-	__experimentalToggleGroupControl as ToggleGroupControl,
-	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
-	__experimentalToolsPanel as ToolsPanel,
-	__experimentalToolsPanelItem as ToolsPanelItem,
-	/* eslint-enable @wordpress/no-unsafe-wp-apis */
 } from '@wordpress/components';
 import {
 	Fragment,
@@ -60,6 +52,13 @@ import { slidesFromMedia, unplacedMedia } from './media-slides';
 import SliderPreview from './preview';
 import { COLOR_FALLBACKS, rangeProps } from './schema';
 import ShowOn from './show-on';
+import {
+	BlockAlignmentMatrixControl,
+	ToggleGroupControl,
+	ToggleGroupControlOption,
+	ToolsPanel,
+	ToolsPanelItem,
+} from './wp';
 
 const ALLOWED_BLOCKS = [
 	'glidepress/slide',

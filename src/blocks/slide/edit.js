@@ -6,10 +6,6 @@ import {
 	store as blockEditorStore,
 	useBlockProps,
 	useInnerBlocksProps,
-	/* eslint-disable @wordpress/no-unsafe-wp-apis -- no stable equivalents; core/cover and core/button use these same controls. */
-	__experimentalBlockAlignmentMatrixControl as BlockAlignmentMatrixControl,
-	__experimentalLinkControl as LinkControl,
-	/* eslint-enable @wordpress/no-unsafe-wp-apis */
 } from '@wordpress/block-editor';
 import { store as blocksStore } from '@wordpress/blocks';
 import {
@@ -19,11 +15,6 @@ import {
 	TextControl,
 	ToggleControl,
 	ToolbarButton,
-	/* eslint-disable @wordpress/no-unsafe-wp-apis -- no stable equivalents exist; core's own dimension tools use these controls. */
-	__experimentalToggleGroupControl as ToggleGroupControl,
-	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
-	__experimentalUnitControl as UnitControl,
-	/* eslint-enable @wordpress/no-unsafe-wp-apis */
 } from '@wordpress/components';
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
@@ -31,6 +22,13 @@ import { useEffect, useState } from '@wordpress/element';
 
 import { getContentPositionClassName } from './content-position';
 import ShowOn from '../slider/show-on';
+import {
+	BlockAlignmentMatrixControl,
+	LinkControl,
+	ToggleGroupControl,
+	ToggleGroupControlOption,
+	UnitControl,
+} from '../slider/wp';
 import { Divider, ShapePicker } from './dividers';
 
 const DEVICES = [
