@@ -1,5 +1,5 @@
 === GlidePress Slider ===
-Contributors: joewerkheiser
+Contributors: jmwerk
 Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.5
 Tested up to: 7.1
