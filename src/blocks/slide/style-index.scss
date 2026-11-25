@@ -19,6 +19,11 @@
 	box-sizing: border-box;
 }
 
+// Swiper makes a slide relative on the frontend; the canvas needs it for dividers.
+.glidepress-slide:has(> .glidepress-slide__divider) {
+	position: relative;
+}
+
 // Background-image height: edit.js measures the image and writes its
 // intrinsic ratio to --glidepress-slide-ratio (inline, via save.js). Sizing
 // the slide by that ratio keeps the entire image visible — Swiper drives the
@@ -211,5 +216,29 @@ $alignments: left start, center center, right end;
 	:where(a, button, input, select, textarea, label, iframe, video, audio):not(.glidepress-slide__link) {
 		position: relative;
 		z-index: 2;
+	}
+}
+
+// Shape dividers (includes/Slides.php): a shape along the slide's top or bottom
+// edge, in the theme's base colour unless the slide picks one. Doubled up to
+// outweigh flow layout's sibling margin, which would shift it off the edge.
+.wp-block-glidepress-slide > .glidepress-slide__divider {
+	position: absolute;
+	inset-inline: calc(-1 * var(--gp-slide-bleed, 0px));
+	z-index: 1;
+	display: block;
+	width: calc(100% + 2 * var(--gp-slide-bleed, 0px));
+	height: clamp(24px, 6vw, 80px);
+	margin: 0;
+	color: var(--wp--preset--color--base, #fff);
+	pointer-events: none;
+
+	&--bottom {
+		bottom: -1px;
+	}
+
+	&--top {
+		top: -1px;
+		transform: scaleY(-1);
 	}
 }

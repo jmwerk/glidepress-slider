@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import {
 	BlockControls,
+	ColorPalette,
 	InspectorControls,
 	store as blockEditorStore,
 	useBlockProps,
@@ -12,8 +13,10 @@ import {
 } from '@wordpress/block-editor';
 import { store as blocksStore } from '@wordpress/blocks';
 import {
+	BaseControl,
 	PanelBody,
 	Popover,
+	SelectControl,
 	TextControl,
 	ToggleControl,
 	ToolbarButton,
@@ -28,6 +31,7 @@ import { useSelect } from '@wordpress/data';
 import { useEffect, useState } from '@wordpress/element';
 
 import { getContentPositionClassName } from './content-position';
+import { Divider, DIVIDER_OPTIONS } from './dividers';
 
 // The sensible per-unit starting values UnitControl applies when the user
 // switches unit with the field empty.
@@ -63,6 +67,9 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		linkOpensInNewTab,
 		linkLabel,
 		linkToPost,
+		dividerTop,
+		dividerBottom,
+		dividerColor,
 	} = attributes;
 	const [ isEditingLink, setIsEditingLink ] = useState( false );
 	const [ linkAnchor, setLinkAnchor ] = useState( null );
@@ -265,7 +272,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		[ clientId ],
 	);
 
-	const innerBlocksProps = useInnerBlocksProps( blockProps, {
+	const { children, ...innerBlocksProps } = useInnerBlocksProps( blockProps, {
 		template: TEMPLATE,
 		allowedBlocks,
 	} );
@@ -431,6 +438,45 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 					) }
 				</PanelBody>
 				<PanelBody
+					title={ __( 'Shape dividers', 'glidepress-slider' ) }
+					initialOpen={ !! ( dividerTop || dividerBottom ) }
+				>
+					<SelectControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( 'Top', 'glidepress-slider' ) }
+						value={ dividerTop }
+						options={ DIVIDER_OPTIONS }
+						onChange={ ( val ) => setAttributes( { dividerTop: val } ) }
+					/>
+					<SelectControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( 'Bottom', 'glidepress-slider' ) }
+						value={ dividerBottom }
+						options={ DIVIDER_OPTIONS }
+						onChange={ ( val ) => setAttributes( { dividerBottom: val } ) }
+					/>
+					{ ( dividerTop || dividerBottom ) && (
+						<BaseControl
+							__nextHasNoMarginBottom
+							id="glidepress-slide-divider-color"
+							label={ __( 'Divider color', 'glidepress-slider' ) }
+							help={ __(
+								'Usually the colour of what sits above or below the slider. Left unset, it is the theme’s base colour.',
+								'glidepress-slider',
+							) }
+						>
+							<ColorPalette
+								value={ dividerColor }
+								onChange={ ( val ) =>
+									setAttributes( { dividerColor: val ?? '' } )
+								}
+							/>
+						</BaseControl>
+					) }
+				</PanelBody>
+				<PanelBody
 					title={ __( 'Responsive visibility', 'glidepress-slider' ) }
 					initialOpen
 				>
@@ -471,7 +517,11 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 					) }
 				</PanelBody>
 			</InspectorControls>
-			<div { ...innerBlocksProps } />
+			<div { ...innerBlocksProps }>
+				{ children }
+				<Divider shape={ dividerTop } edge="top" color={ dividerColor } />
+				<Divider shape={ dividerBottom } edge="bottom" color={ dividerColor } />
+			</div>
 		</>
 	);
 }

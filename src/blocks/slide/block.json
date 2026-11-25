@@ -34,6 +34,20 @@
 			"type": "string",
 			"default": ""
 		},
+		"dividerTop": {
+			"type": "string",
+			"default": "",
+			"enum": [ "", "wave", "curve", "tilt", "triangle" ]
+		},
+		"dividerBottom": {
+			"type": "string",
+			"default": "",
+			"enum": [ "", "wave", "curve", "tilt", "triangle" ]
+		},
+		"dividerColor": {
+			"type": "string",
+			"default": ""
+		},
 		"linkUrl": {
 			"type": "string",
 			"default": ""

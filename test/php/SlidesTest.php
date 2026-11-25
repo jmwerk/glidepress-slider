@@ -375,6 +375,50 @@ class SlidesTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_draws_shape_dividers_along_the_slide_edges(): void {
+		$html     = do_blocks(
+			$this->slider(
+				[],
+				$this->slide_with(
+					[
+						'dividerTop'    => 'wave',
+						'dividerBottom' => 'tilt',
+						'dividerColor'  => '#f5f5f5',
+					],
+					'<p>A</p>'
+				)
+				. $this->slide_with(
+					[
+						'dividerBottom' => 'curve',
+						'dividerColor'  => 'red;background:url(x)',
+					],
+					'<p>B</p>'
+				)
+				. $this->slide_with( [ 'dividerBottom' => 'zigzag' ], '<p>C</p>' )
+			)
+		);
+		$dividers = [];
+		$tags     = new WP_HTML_Tag_Processor( $html );
+
+		while ( $tags->next_tag( 'svg' ) ) {
+			$dividers[] = [ $tags->get_attribute( 'class' ), $tags->get_attribute( 'style' ) ];
+		}
+
+		$this->assertSame(
+			[
+				[ 'glidepress-slide__divider glidepress-slide__divider--top', 'color:#f5f5f5' ],
+				[ 'glidepress-slide__divider glidepress-slide__divider--bottom', 'color:#f5f5f5' ],
+				// An unsafe colour is dropped, an unknown shape draws nothing.
+				[ 'glidepress-slide__divider glidepress-slide__divider--bottom', null ],
+			],
+			$dividers
+		);
+		$this->assertMatchesRegularExpression( '#<p>A</p><svg[^>]*--top.*</svg><svg[^>]*--bottom.*</svg></div>#s', $html );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_stretches_a_link_over_a_linked_slide(): void {
 		$html = do_blocks(
 			$this->slider(

@@ -153,6 +153,7 @@ class Slides {
 		$background = self::background( $attrs );
 
 		$block_content = self::slide_link( $block_content, $attrs, $instance instanceof \WP_Block ? $instance->context : [] );
+		$block_content = self::dividers( $block_content, $attrs );
 
 		if ( ! is_array( $place ) ) {
 			return $block_content;
@@ -218,6 +219,55 @@ class Slides {
 		$close = strrpos( $html, '</' );
 
 		return '' === $image || false === $close ? $html : substr_replace( $html, $image, $close, 0 );
+	}
+
+	/**
+	 * Shape divider paths, in a 1200×120 box. Mirrored in src/blocks/slide/dividers.js.
+	 */
+	private const DIVIDERS = [
+		'wave'     => 'M0 60C300 120 900 0 1200 60V120H0Z',
+		'curve'    => 'M0 120Q600 0 1200 120Z',
+		'tilt'     => 'M0 120L1200 0V120Z',
+		'triangle' => 'M0 120L600 20L1200 120Z',
+	];
+
+	/**
+	 * Draw the slide's shape dividers along its top and bottom edges.
+	 *
+	 * Printed here rather than saved, so a slide without one is untouched and
+	 * the shapes can change without a block deprecation. The colour is a hex
+	 * value or a theme preset; anything else falls back to the theme's base.
+	 *
+	 * @param string $block_content Rendered slide.
+	 * @param array  $attrs         Slide attributes.
+	 * @return string The markup.
+	 */
+	private static function dividers( string $block_content, array $attrs ): string {
+		$svgs  = '';
+		$color = (string) ( $attrs['dividerColor'] ?? '' );
+		$color = sanitize_hex_color( $color ) ?? ( preg_match( '/^var\(--wp--preset--color--[a-z0-9-]+\)$/', $color ) ? $color : '' );
+
+		$edges = [
+			'top'    => 'dividerTop',
+			'bottom' => 'dividerBottom',
+		];
+
+		foreach ( $edges as $edge => $key ) {
+			$path = self::DIVIDERS[ $attrs[ $key ] ?? '' ] ?? null;
+
+			if ( null !== $path ) {
+				$svgs .= sprintf(
+					'<svg class="glidepress-slide__divider glidepress-slide__divider--%s" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true" focusable="false"%s><path d="%s" fill="currentColor"/></svg>',
+					$edge,
+					'' === $color ? '' : ' style="color:' . esc_attr( $color ) . '"',
+					$path
+				);
+			}
+		}
+
+		$close = '' === $svgs ? false : strrpos( $block_content, '</' );
+
+		return false === $close ? $block_content : substr_replace( $block_content, $svgs, $close, 0 );
 	}
 
 	/**

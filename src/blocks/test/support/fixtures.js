@@ -312,6 +312,17 @@ export const FIXTURES = [
 	},
 
 	{
+		name: 'shape-dividers',
+		heading: 'Shape dividers',
+		notes: 'A wave along the bottom of the first slide, a tilt at the top of the second.',
+		attributes: { ariaLabel: 'Shape dividers' },
+		slides: [
+			{ title: 'Wave below', dividerBottom: 'wave', dividerColor: '#ffffff' },
+			{ title: 'Tilt above', dividerTop: 'tilt' },
+			{ title: 'Plain' },
+		],
+	},
+	{
 		name: 'image-lightbox',
 		heading: 'Expand on click',
 		notes: 'Core’s image lightbox, inside a looping slider: each image opens itself, not a moved copy.',
