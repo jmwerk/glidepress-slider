@@ -291,6 +291,24 @@ The single 1.x "desktop" tier seeds both the tablet and desktop tiers in 2.0.
 
 ## Development
 
+### Branches and releases
+
+| Branch | What it is | What a push does |
+| --- | --- | --- |
+| feature branches | One change each | CI, on its pull request into `dev` |
+| `dev` | Everything queued for the next release | CI, then a **development build** |
+| `main` | What has been released | CI; `npm run release` is cut from here |
+
+Work lands in `dev` by pull request. Each push there that passes every CI job is
+packaged as the `dev-build` prerelease on GitHub Releases, replacing the previous
+one: a zip stamped with the last release's version plus `-dev.<run>` (for example
+`2.12.1-dev.42`), with notes listing the commits since that release. Install it on a
+test site by uploading the zip, then choosing "Replace current with uploaded". It is
+never published to the Composer repo, and its tag cannot trigger `release.yml`.
+
+To release, merge `dev` into `main` and run `npm run release -- minor` (or `patch`,
+`major`) on `main`; the version tag it pushes builds the real release.
+
 ### Prerequisites
 
 - Node.js 20–24. Newer majors have no prebuilt binary for one of `wp-env`'s

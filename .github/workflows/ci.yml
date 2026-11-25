@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
   # Screenshot baselines are platform-specific, and the ones the E2E job
   # compares against are Linux — so this workflow is the only place they can be
@@ -256,3 +256,70 @@ jobs:
       # how a security check stops being believed.
       - name: Audit dependencies
         run: npm run audit
+
+  # Every push to dev that passes everything above becomes a downloadable
+  # prerelease. One rolling release, replaced each time, so the newest build is
+  # always the one under the dev-build tag (not "dev": that is the branch's name).
+  # It is never published to the Composer repo, and its v-less tag cannot set
+  # off release.yml.
+  dev-build:
+    name: Development build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    needs: [lint-js, test-js, lint-css, lint-php, i18n, test-php, build, e2e, audit]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: dev-build
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The notes list the commits since the last release tag.
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      # For make-json in bin/package.sh.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: wp-cli
+      - run: npm ci
+
+      # Stamped in the runner's copy only: dev's committed version stays the last
+      # release's, and the release script bumps it from there on main.
+      - name: Stamp the development version
+        run: |
+          BASE=$(sed -n 's/^ \* Version:[[:space:]]*//p' glidepress-slider.php)
+          DEV="$BASE-dev.$GITHUB_RUN_NUMBER"
+          sed -i "s/^\( \* Version:[[:space:]]*\).*/\1$DEV/" glidepress-slider.php
+          sed -i "s/define( 'GLIDEPRESS_SLIDER_VERSION', '[^']*' )/define( 'GLIDEPRESS_SLIDER_VERSION', '$DEV' )/" glidepress-slider.php
+          grep -q "Version:[[:space:]]*$DEV" glidepress-slider.php
+          grep -q "'GLIDEPRESS_SLIDER_VERSION', '$DEV'" glidepress-slider.php
+          echo "DEV_VERSION=$DEV" >> "$GITHUB_ENV"
+
+      - name: Package
+        run: bash bin/package.sh
+
+      - name: Publish the development prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ZIP="dist/glidepress-slider-$DEV_VERSION.zip"
+          LAST=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          {
+            echo "Development build of \`dev\` at ${GITHUB_SHA::7}: everything queued for the next release."
+            echo "Not a release. Install it on a test site by uploading the zip (Plugins → Add New → Upload Plugin, then \"Replace current with uploaded\")."
+            echo
+            echo "### Changes since ${LAST:-the first commit}"
+            git log --no-merges --format='- %s' "${LAST:+$LAST..}HEAD"
+          } > notes.md
+          gh release delete dev-build --cleanup-tag --yes 2>/dev/null || true
+          gh release create dev-build "$ZIP" \
+            --prerelease --latest=false \
+            --target "$GITHUB_SHA" \
+            --title "GlidePress Slider $DEV_VERSION (development build)" \
+            --notes-file notes.md

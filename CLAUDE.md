@@ -31,7 +31,11 @@ distributed privately via Composer and GitHub Releases, not WordPress.org.
 | `npm run i18n` | Check the `.pot` still covers every translatable string (needs WP-CLI) |
 | `npm run makepot` | Regenerate `languages/glidepress-slider.pot` |
 | `npm run makejson` | Build the per-script translation JSON from any `.po` in `languages/` |
-| `npm run release -- patch\|minor\|major\|<x.y.z>` | Bump, changelog, commit, tag, push (tag triggers `release.yml`) |
+| `npm run release -- patch\|minor\|major\|<x.y.z>` | Bump, changelog, commit, tag, push (tag triggers `release.yml`); `main` only |
+
+**Branches:** feature branches merge into `dev` by pull request; every green push to `dev`
+replaces the `dev-build` GitHub prerelease (`ci.yml`'s `dev-build` job, version stamped
+`<last>-dev.<run>` in the runner only). `dev` merges into `main` to release.
 
 **Do not run `npm run format`.** It reflows dozens of files unrelated to the change at hand; use
 the linters instead.
