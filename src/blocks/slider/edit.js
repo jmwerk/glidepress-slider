@@ -51,6 +51,7 @@ import {
 	selectedChildOf,
 	stepOffset,
 } from './canvas';
+import SlidesPanel from './slides-panel';
 import { slidesFromMedia, unplacedMedia } from './media-slides';
 import SliderPreview from './preview';
 import { arrowStyleAttributes, arrowStyleOf } from './arrow-styles';
@@ -1083,6 +1084,10 @@ export default function Edit( props ) {
 		replaceInnerBlocks,
 		selectBlock,
 		updateBlockAttributes,
+		moveBlocksUp,
+		moveBlocksDown,
+		duplicateBlocks,
+		removeBlock,
 		__unstableMarkNextChangeAsNotPersistent: markNotPersistent,
 	} = useDispatch( blockEditorStore );
 	const { createErrorNotice } = useDispatch( 'core/notices' ) ?? {};
@@ -1323,6 +1328,33 @@ export default function Edit( props ) {
 				/>,
 				...CONTROLS.layout.map( render ),
 				<SliderCheck key="check" checks={ checks } handlers={ checkHandlers } />,
+			],
+		},
+		{
+			key: 'slides',
+			title: sprintf(
+				/* translators: %d: number of slides */
+				__( 'Slides (%d)', 'glidepress-slider' ),
+				track.length,
+			),
+			slots: [],
+			children: [
+				<SlidesPanel
+					key="slides"
+					track={ track }
+					offset={ offset }
+					perView={ perView }
+					selected={ selectedChild }
+					actions={ {
+						select: ( id ) => selectBlock( id ),
+						moveUp: ( id ) => moveBlocksUp( [ id ], clientId ),
+						moveDown: ( id ) => moveBlocksDown( [ id ], clientId ),
+						duplicate: ( id ) => duplicateBlocks( [ id ] ),
+						remove: ( id ) => removeBlock( id, false ),
+						add: addSlide,
+						addImages: addSlidesFromMedia,
+					} }
+				/>,
 			],
 		},
 		{
