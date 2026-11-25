@@ -50,8 +50,35 @@ import {
 } from './canvas';
 import { slidesFromMedia, unplacedMedia } from './media-slides';
 import SliderPreview from './preview';
-import { COLOR_FALLBACKS, rangeProps } from './schema';
+import { arrowStyleAttributes, arrowStyleOf } from './arrow-styles';
+import { sliderChecks } from './checks';
+import {
+	ArrowStyleControl,
+	DeviceRow,
+	HintLabel,
+	SliderCheck,
+	SliderTypeControl,
+	TIER_LABELS,
+	TimingControl,
+} from './controls';
+import { correct } from './corrections';
+import { COLOR_FALLBACKS, RANGES, rangeProps } from './schema';
 import ShowOn from './show-on';
+import {
+	MULTIPLE,
+	SINGLE,
+	TICKER,
+	TIERS,
+	attributesForType,
+	sliderTypeOf,
+} from './slider-type';
+import {
+	MARQUEE_PRESETS,
+	SPEED_PRESETS,
+	secondsRange,
+	toMs,
+	toSeconds,
+} from './units';
 import {
 	BlockAlignmentMatrixControl,
 	ToggleGroupControl,
@@ -114,13 +141,13 @@ const EFFECT_OPTIONS = [
 	{ label: __( 'Slide', 'glidepress-slider' ), value: 'slide' },
 	{ label: __( 'Fade', 'glidepress-slider' ), value: 'fade' },
 	{ label: __( 'Flip', 'glidepress-slider' ), value: 'flip' },
-	{ label: __( 'Creative', 'glidepress-slider' ), value: 'creative' },
+	{ label: __( 'Push back', 'glidepress-slider' ), value: 'creative' },
 ];
 
 const PAGINATION_TYPE_OPTIONS = [
-	{ label: __( 'Bullets', 'glidepress-slider' ), value: 'bullets' },
-	{ label: __( 'Fraction', 'glidepress-slider' ), value: 'fraction' },
-	{ label: __( 'Progress', 'glidepress-slider' ), value: 'progressbar' },
+	{ label: __( 'Dots', 'glidepress-slider' ), value: 'bullets' },
+	{ label: __( 'Numbers', 'glidepress-slider' ), value: 'fraction' },
+	{ label: __( 'Progress bar', 'glidepress-slider' ), value: 'progressbar' },
 ];
 
 const PAGINATION_PLACEMENT_OPTIONS = [
@@ -129,32 +156,19 @@ const PAGINATION_PLACEMENT_OPTIONS = [
 ];
 
 const ARROW_PLACEMENT_OPTIONS = [
-	{ label: __( 'Overlay', 'glidepress-slider' ), value: 'overlay' },
+	{ label: __( 'Over', 'glidepress-slider' ), value: 'overlay' },
 	{ label: __( 'Inset', 'glidepress-slider' ), value: 'inset' },
-	{ label: __( 'Gutter', 'glidepress-slider' ), value: 'gutter' },
+	{ label: __( 'Outside', 'glidepress-slider' ), value: 'gutter' },
 ];
-
-/**
- * A setting's label with the tier it writes to, e.g. "Slides per view (Tablet)".
- *
- * @param {string} label  Setting name.
- * @param {string} device Tier value.
- * @return {string} Label.
- */
-const perDevice = ( label, device ) =>
-	sprintf(
-		/* translators: 1: setting name, 2: device name, like "Tablet" */
-		__( '%1$s (%2$s)', 'glidepress-slider' ),
-		label,
-		RESPONSIVE_DEVICE_OPTIONS.find( ( { value } ) => value === device )
-			?.label ?? device,
-	);
 
 /**
  * Elements other plugins add at the end of a sidebar panel, through the
  * `glidepress-slider.inspector.<panel>` filter.
  *
- * @param {string} panel Panel key: general, transition, autoplay, navigation, responsive.
+ * @param {string} panel Panel key: layout, motion, controls or advanced, or one of
+ *                       the 2.x names each of those still renders: responsive
+ *                       (layout), transition and autoplay (motion), navigation
+ *                       (controls), general (advanced).
  * @param {Object} props The block's edit props, plus `device`.
  * @return {Element[]} Keyed elements.
  */
@@ -198,37 +212,7 @@ export function slotOptions( attribute, options, value ) {
 	];
 }
 
-const RESPONSIVE_DEVICE_OPTIONS = [
-	{ label: __( 'Mobile', 'glidepress-slider' ), value: 'Mobile' },
-	{ label: __( 'Tablet', 'glidepress-slider' ), value: 'Tablet' },
-	{ label: __( 'Desktop', 'glidepress-slider' ), value: 'Desktop' },
-];
-
-// The breakpoint each device covers, shown under the switcher so the two
-// controls below it always say which screens they affect.
-const DEVICE_RANGE_HELP = {
-	Mobile: __( 'Applies below 768px.', 'glidepress-slider' ),
-	Tablet: __( 'Applies from 768px to 1023px.', 'glidepress-slider' ),
-	Desktop: __( 'Applies at 1024px and up.', 'glidepress-slider' ),
-};
-
-const PER_VIEW_ATTRIBUTE = {
-	Mobile: 'slidesPerViewMobile',
-	Tablet: 'slidesPerViewTablet',
-	Desktop: 'slidesPerViewDesktop',
-};
-
-const PER_GROUP_ATTRIBUTE = {
-	Mobile: 'slidesPerGroupMobile',
-	Tablet: 'slidesPerGroupTablet',
-	Desktop: 'slidesPerGroupDesktop',
-};
-
-const SPACE_BETWEEN_ATTRIBUTE = {
-	Mobile: 'spaceBetweenMobile',
-	Tablet: 'spaceBetweenTablet',
-	Desktop: 'spaceBetweenDesktop',
-};
+const DEVICES = TIERS.map( ( value ) => ( { value, label: TIER_LABELS[ value ] } ) );
 
 // Checkerboard backdrop so both light and dark colors stay visible.
 const PREVIEW_STYLE = {
@@ -366,28 +350,6 @@ function LabeledColorPalette( { label, value, onChange } ) {
 	);
 }
 
-// A control label with a trailing info icon that reveals its explanation on
-// hover or focus, replacing the help text that used to sit beneath each
-// setting. The trigger is a real Button, so it carries its own accessible
-// tooltip and keyboard focus; per the HTML spec, clicking an interactive
-// element inside a <label> does not activate the labelled control, so the
-// icon can live inside the label without toggling it.
-function HintLabel( { text, hint } ) {
-	return (
-		<span className="glidepress-hint">
-			{ text }
-			<Button
-				className="glidepress-hint__icon"
-				icon="info-outline"
-				iconSize={ 16 }
-				label={ hint }
-				showTooltip
-				tooltipPosition="top center"
-			/>
-		</span>
-	);
-}
-
 // Mirrors the three frontend pagination types so the sidebar preview matches
 // what publishes: dots, a "1 / N" fraction, or a part-filled progress bar.
 function PaginationPreview( { type, size, color, colorInactive, count } ) {
@@ -449,68 +411,225 @@ function PaginationPreview( { type, size, color, colorInactive, count } ) {
 	);
 }
 
-// Effects other than 'slide' show exactly one slide at a time, so the settings
-// that only mean something across several slides are disabled under them.
-const slideEffectOnly = ( { effect } ) => effect !== 'slide';
+// Effects other than 'slide' show exactly one slide at a time.
+const isSlideEffect = ( { effect } ) => effect === 'slide';
 
-// The autoplay panel's three detail settings only apply once it is switched on.
-const whenAutoplay = ( { autoplay } ) => autoplay;
+const typeIs =
+	( ...types ) =>
+		( attributes ) =>
+			types.includes( sliderTypeOf( attributes ) );
 
-// A marquee is a sliding row that never stops on a slide: it takes over autoplay and drops the
-// controls that step between slides.
-const isMarquee = ( { marquee, effect } ) => marquee && effect === 'slide';
+const isTicker = typeIs( TICKER );
+const notTicker = ( attributes ) => ! isTicker( attributes );
+const whenAutoplay = ( attributes ) => attributes.autoplay && notTicker( attributes );
+
+// Kept visible while on, so a setting the current type does not use can still be turned off.
+const unlessOn =
+	( attribute, test ) =>
+		( attributes ) =>
+			test( attributes ) || !! attributes[ attribute ];
 
 /**
  * Every inspector control that is no more than an attribute, a label and a hint.
  *
- * These are descriptors rather than JSX because the controls were, almost to the
- * last one, the same ten lines with two strings changed: the wrapper each label
- * needs made a one-attribute setting cost a dozen lines, and buried the few
- * controls that genuinely differ among the ones that do not. `renderControl()`
- * turns one entry into its control. The escape hatches — `showIf`, `disabled`,
- * `onChange`, `props` — cover the settings that need a little more; anything
- * beyond them stays written out by hand in `Edit`.
+ * Descriptors rather than JSX, so a one-attribute setting costs one entry and
+ * the few controls that genuinely differ stand out. `renderControl()` turns an
+ * entry into its control. A setting the slider's current type has no use for
+ * is not rendered at all (`showIf`) rather than shown greyed out.
  *
  * @typedef {Object} ControlDescriptor
- * @property {string}   attribute  Block attribute the control reads and writes.
- * @property {string}   type       text, toggle, select, range, choice or color.
+ * @property {string}   attribute  Attribute, or its prefix for `devices`.
+ * @property {string}   type       text, toggle, select, range, choice, color,
+ *                                 timing (presets in ms), seconds or devices.
  * @property {string}   label      Visible label.
- * @property {string}   hint       Tooltip shown by the label's info icon.
+ * @property {string}   [hint]     Tooltip shown by the label's info icon.
  * @property {Array}    [options]  Choices, for `select` and `choice`.
  * @property {string}   [range]    Key in `RANGES`, where it is not `attribute`.
  * @property {Function} [showIf]   Given the attributes, whether to render at all.
- * @property {Function} [disabled] Given the attributes, whether to disable.
  * @property {Function} [onChange] Replaces the default single-attribute write.
  * @property {Object}   [props]    Extra props, applied last so they win.
  */
 
 /** @type {Object<string, ControlDescriptor[]>} */
 const CONTROLS = {
-	general: [
+	layout: [
 		{
-			attribute: 'ariaLabel',
-			type: 'text',
-			label: __( 'ARIA Label', 'glidepress-slider' ),
+			attribute: 'slidesPerView',
+			type: 'devices',
+			range: 'slidesPerView',
+			label: __( 'Slides on screen', 'glidepress-slider' ),
+			showIf: typeIs( MULTIPLE, TICKER ),
+		},
+		{
+			attribute: 'spaceBetween',
+			type: 'devices',
+			range: 'spaceBetween',
+			label: __( 'Space between (px)', 'glidepress-slider' ),
+			showIf: typeIs( MULTIPLE, TICKER ),
+		},
+		{
+			attribute: 'overflow',
+			type: 'toggle',
+			label: __( 'Show edges of the next slides', 'glidepress-slider' ),
 			hint: __(
-				'The accessible name announced to screen readers for the whole slider.',
+				'A sliver of the slides on either side peeks in, hinting there is more.',
+				'glidepress-slider',
+			),
+			showIf: unlessOn( 'overflow', isSlideEffect ),
+		},
+		{
+			attribute: 'minHeight',
+			type: 'devices',
+			input: 'length',
+			label: __( 'Minimum height', 'glidepress-slider' ),
+			hint: __(
+				'The least height of every slide, such as 60vh or 480px. Left empty, a device uses the next smaller one’s.',
 				'glidepress-slider',
 			),
 		},
+	],
+
+	motion: [
+		{
+			attribute: 'effect',
+			type: 'select',
+			label: __( 'Transition', 'glidepress-slider' ),
+			options: EFFECT_OPTIONS,
+			showIf: typeIs( SINGLE ),
+		},
+		{
+			attribute: 'speed',
+			type: 'timing',
+			presets: SPEED_PRESETS,
+			names: {
+				fast: __( 'Fast', 'glidepress-slider' ),
+				normal: __( 'Normal', 'glidepress-slider' ),
+				slow: __( 'Slow', 'glidepress-slider' ),
+			},
+			label: __( 'Transition speed', 'glidepress-slider' ),
+			showIf: notTicker,
+		},
+		{
+			attribute: 'marqueeSpeed',
+			type: 'timing',
+			presets: MARQUEE_PRESETS,
+			names: {
+				slow: __( 'Slow', 'glidepress-slider' ),
+				normal: __( 'Normal', 'glidepress-slider' ),
+				fast: __( 'Fast', 'glidepress-slider' ),
+			},
+			label: __( 'Speed', 'glidepress-slider' ),
+			hint: __(
+				'Custom sets how long each slide takes to glide past.',
+				'glidepress-slider',
+			),
+			showIf: isTicker,
+		},
+		{
+			attribute: 'autoplay',
+			type: 'toggle',
+			label: __( 'Play automatically', 'glidepress-slider' ),
+			showIf: notTicker,
+		},
+		{
+			attribute: 'autoplayDelay',
+			type: 'seconds',
+			label: __( 'Time on each slide (seconds)', 'glidepress-slider' ),
+			showIf: whenAutoplay,
+		},
+		{
+			attribute: 'autoplayPauseOnHover',
+			type: 'toggle',
+			label: __( 'Pause on hover', 'glidepress-slider' ),
+			showIf: ( attributes ) =>
+				whenAutoplay( attributes ) || isTicker( attributes ),
+		},
+		{
+			attribute: 'autoplayShowPauseButton',
+			type: 'toggle',
+			label: __( 'Show pause button', 'glidepress-slider' ),
+			hint: __(
+				'Lets visitors stop the slides moving. Needed for accessibility (WCAG 2.2.2).',
+				'glidepress-slider',
+			),
+			// A ticker always shows it, so there is nothing to choose.
+			showIf: whenAutoplay,
+		},
+		{
+			attribute: 'autoplayReducedMotion',
+			type: 'toggle',
+			label: __( 'Play for visitors who prefer less motion', 'glidepress-slider' ),
+			hint: __(
+				'Off by default. When on, the slides fade for these visitors instead of moving.',
+				'glidepress-slider',
+			),
+			showIf: whenAutoplay,
+		},
+	],
+
+	controls: [
+		{
+			attribute: 'arrows',
+			type: 'toggle',
+			label: __( 'Show arrows', 'glidepress-slider' ),
+			// A ticker never stops on a slide, so it saves none.
+			showIf: notTicker,
+		},
+		{
+			attribute: 'pagination',
+			type: 'toggle',
+			label: __( 'Show position indicator', 'glidepress-slider' ),
+			hint: __(
+				'Dots, numbers or a progress bar showing which slide is on screen. Style it in the Styles tab.',
+				'glidepress-slider',
+			),
+			showIf: notTicker,
+		},
+		{
+			attribute: 'thumbnails',
+			type: 'toggle',
+			label: __( 'Show thumbnails', 'glidepress-slider' ),
+			hint: __(
+				'A row of small previews under the slider, from each slide’s first image or background.',
+				'glidepress-slider',
+			),
+			showIf: unlessOn( 'thumbnails', notTicker ),
+		},
+		{
+			attribute: 'thumbnailSize',
+			type: 'range',
+			label: __( 'Thumbnail size (px)', 'glidepress-slider' ),
+			showIf: ( { thumbnails } ) => thumbnails,
+		},
+	],
+
+	advanced: [
 		{
 			attribute: 'loop',
 			type: 'toggle',
 			label: __( 'Loop', 'glidepress-slider' ),
 			hint: __(
-				'Continue from the last slide back to the first instead of stopping at the end.',
+				'Go from the last slide back to the first instead of stopping.',
 				'glidepress-slider',
 			),
+			// A ticker always loops.
+			showIf: notTicker,
 		},
 		{
 			attribute: 'randomOrder',
 			type: 'toggle',
 			label: __( 'Random order', 'glidepress-slider' ),
 			hint: __(
-				'Show the slides in a new order on every visit, cached pages included.',
+				'Shuffle the slides on every visit, cached pages included.',
+				'glidepress-slider',
+			),
+		},
+		{
+			attribute: 'hashNavigation',
+			type: 'toggle',
+			label: __( 'Link to each slide', 'glidepress-slider' ),
+			hint: __(
+				'Give every slide an address a link can open, such as #hero-2. It starts with the slider’s HTML anchor (Advanced), or else its name.',
 				'glidepress-slider',
 			),
 		},
@@ -519,185 +638,41 @@ const CONTROLS = {
 			type: 'toggle',
 			label: __( 'Equal height slides', 'glidepress-slider' ),
 			hint: __(
-				'Stretch every slide to match the tallest one. Slide effect only.',
+				'Stretch every slide to match the tallest one.',
 				'glidepress-slider',
 			),
-			disabled: slideEffectOnly,
+			showIf: unlessOn( 'equalHeight', isSlideEffect ),
 		},
 		{
-			attribute: 'overflow',
-			type: 'toggle',
-			label: __( 'Overflow / peek effect', 'glidepress-slider' ),
+			attribute: 'slidesPerGroup',
+			type: 'devices',
+			range: 'slidesPerGroup',
+			label: __( 'Slides to move at a time', 'glidepress-slider' ),
 			hint: __(
-				'Reveal a sliver of the neighbouring slides on each side. Slide effect only.',
+				'How far each arrow press or swipe moves. Never more than are on screen.',
 				'glidepress-slider',
 			),
-			disabled: slideEffectOnly,
-		},
-	],
-
-	transition: [
-		{
-			attribute: 'effect',
-			type: 'select',
-			label: __( 'Effect', 'glidepress-slider' ),
-			hint: __(
-				'The animation used when moving from one slide to the next.',
-				'glidepress-slider',
-			),
-			options: EFFECT_OPTIONS,
-		},
-		{
-			attribute: 'speed',
-			type: 'range',
-			label: __( 'Duration (ms)', 'glidepress-slider' ),
-			hint: __(
-				'How long each slide transition takes, in milliseconds.',
-				'glidepress-slider',
-			),
-		},
-	],
-
-	autoplay: [
-		{
-			attribute: 'autoplay',
-			type: 'toggle',
-			label: __( 'Enable autoplay', 'glidepress-slider' ),
-			hint: __(
-				'Advance the slides automatically without visitor interaction.',
-				'glidepress-slider',
-			),
-			disabled: isMarquee,
-		},
-		{
-			attribute: 'marquee',
-			type: 'toggle',
-			label: __( 'Continuous scroll (marquee)', 'glidepress-slider' ),
-			hint: __(
-				'Glide the slides past without stopping, as in a logo strip. Always loops and always shows a pause button. Slide effect only.',
-				'glidepress-slider',
-			),
-			disabled: slideEffectOnly,
-		},
-		{
-			attribute: 'marqueeSpeed',
-			type: 'range',
-			label: __( 'Time per slide (ms)', 'glidepress-slider' ),
-			hint: __(
-				'How long each slide takes to glide past; higher is slower.',
-				'glidepress-slider',
-			),
-			showIf: isMarquee,
-		},
-		{
-			attribute: 'autoplayDelay',
-			type: 'range',
-			label: __( 'Delay (ms)', 'glidepress-slider' ),
-			hint: __(
-				'How long each slide stays on screen before the next advances.',
-				'glidepress-slider',
-			),
-			showIf: ( attrs ) => whenAutoplay( attrs ) && ! isMarquee( attrs ),
-		},
-		{
-			attribute: 'autoplayPauseOnHover',
-			type: 'toggle',
-			label: __( 'Pause on hover', 'glidepress-slider' ),
-			hint: __(
-				'Pause autoplay while the pointer is over the slider.',
-				'glidepress-slider',
-			),
-			showIf: ( attrs ) => whenAutoplay( attrs ) || isMarquee( attrs ),
-		},
-		{
-			attribute: 'autoplayShowPauseButton',
-			type: 'toggle',
-			label: __( 'Show pause button', 'glidepress-slider' ),
-			hint: __(
-				'Show a visible pause/play button so visitors can stop the slideshow (WCAG 2.2.2).',
-				'glidepress-slider',
-			),
-			// A marquee always shows it, so there is nothing to choose.
-			showIf: ( attrs ) => whenAutoplay( attrs ) && ! isMarquee( attrs ),
-		},
-		{
-			attribute: 'autoplayReducedMotion',
-			type: 'toggle',
-			label: __( 'Autoplay for reduced motion', 'glidepress-slider' ),
-			hint: __(
-				'Keep autoplay running for visitors whose system asks for less motion; the slides fade instead of moving. Off by default.',
-				'glidepress-slider',
-			),
-			showIf: ( attrs ) => whenAutoplay( attrs ) && ! isMarquee( attrs ),
-		},
-	],
-
-	navigation: [
-		{
-			attribute: 'arrows',
-			type: 'toggle',
-			label: __( 'Show arrows', 'glidepress-slider' ),
-			hint: __(
-				'Display the previous and next arrow buttons. Not used in marquee mode.',
-				'glidepress-slider',
-			),
-			disabled: isMarquee,
-		},
-		{
-			attribute: 'pagination',
-			type: 'toggle',
-			label: __( 'Show pagination', 'glidepress-slider' ),
-			hint: __(
-				'Display the slide-position indicator (bullets, fraction or progress bar). Not used in marquee mode.',
-				'glidepress-slider',
-			),
-			disabled: isMarquee,
-		},
-		{
-			attribute: 'hashNavigation',
-			type: 'toggle',
-			label: __( 'Link to each slide', 'glidepress-slider' ),
-			hint: __(
-				'Give every slide an address a link can open, such as #hero-2. The slider’s HTML anchor (Advanced) starts it; without one, its ARIA label does.',
-				'glidepress-slider',
-			),
-		},
-		{
-			attribute: 'keyboard',
-			type: 'toggle',
-			label: __( 'Keyboard navigation', 'glidepress-slider' ),
-			hint: __(
-				'Let visitors move between slides with the left and right arrow keys.',
-				'glidepress-slider',
-			),
+			showIf: typeIs( MULTIPLE ),
 		},
 		{
 			attribute: 'draggable',
 			type: 'toggle',
 			label: __( 'Drag and swipe', 'glidepress-slider' ),
-			hint: __(
-				'Let visitors change slides by dragging with the mouse or swiping on touch.',
-				'glidepress-slider',
-			),
 		},
 		{
-			attribute: 'thumbnails',
+			attribute: 'keyboard',
 			type: 'toggle',
-			label: __( 'Show thumbnails', 'glidepress-slider' ),
-			hint: __(
-				'Show a row of slide thumbnails under the slider, built from each slide’s first image or its background.',
-				'glidepress-slider',
-			),
+			label: __( 'Arrow keys move the slides', 'glidepress-slider' ),
+			showIf: unlessOn( 'keyboard', notTicker ),
 		},
 		{
-			attribute: 'thumbnailSize',
-			type: 'range',
-			label: __( 'Thumbnail size (px)', 'glidepress-slider' ),
+			attribute: 'ariaLabel',
+			type: 'text',
+			label: __( 'Name for screen readers', 'glidepress-slider' ),
 			hint: __(
-				'Width and height of each thumbnail.',
+				'Announced for the whole slider, such as “Customer stories”.',
 				'glidepress-slider',
 			),
-			showIf: ( { thumbnails } ) => thumbnails,
 		},
 	],
 
@@ -707,7 +682,7 @@ const CONTROLS = {
 			type: 'choice',
 			label: __( 'Placement', 'glidepress-slider' ),
 			hint: __(
-				'Overlay: arrows sit on top of the slides and can cover edge content. Inset: slides stay full width and their content is padded inward so the arrows clear it. Gutter: the slides are narrowed so the arrows sit in the gutters to either side. Inset and Gutter keep the arrows on screen at any width.',
+				'Over: on top of the slides. Inset: slides stay full width and their content moves in to clear the arrows. Outside: slides narrow so the arrows sit beside them.',
 				'glidepress-slider',
 			),
 			options: ARROW_PLACEMENT_OPTIONS,
@@ -716,34 +691,22 @@ const CONTROLS = {
 			attribute: 'arrowSize',
 			type: 'range',
 			label: __( 'Size (px)', 'glidepress-slider' ),
-			hint: __(
-				'Width and height of the round arrow buttons.',
-				'glidepress-slider',
-			),
 		},
 		{
 			attribute: 'arrowBorderRadius',
 			type: 'range',
-			label: __( 'Border radius (%)', 'glidepress-slider' ),
-			hint: __(
-				'Corner rounding of the arrow buttons; 50% makes a full circle.',
-				'glidepress-slider',
-			),
+			label: __( 'Corner rounding (%)', 'glidepress-slider' ),
+			hint: __( '50% makes a circle.', 'glidepress-slider' ),
 		},
 		{
 			attribute: 'arrowColor',
 			type: 'color',
-			label: __( 'Icon color', 'glidepress-slider' ),
-			hint: __( 'Colour of the arrow glyph.', 'glidepress-slider' ),
+			label: __( 'Arrow color', 'glidepress-slider' ),
 		},
 		{
 			attribute: 'arrowBackground',
 			type: 'color',
 			label: __( 'Background color', 'glidepress-slider' ),
-			hint: __(
-				'Colour of the circle behind each arrow.',
-				'glidepress-slider',
-			),
 		},
 	],
 
@@ -751,21 +714,13 @@ const CONTROLS = {
 		{
 			attribute: 'paginationType',
 			type: 'choice',
-			label: __( 'Type', 'glidepress-slider' ),
-			hint: __(
-				'Show bullets, a “1 / N” fraction, or a progress bar.',
-				'glidepress-slider',
-			),
+			label: __( 'Style', 'glidepress-slider' ),
 			options: PAGINATION_TYPE_OPTIONS,
 		},
 		{
 			attribute: 'paginationPlacement',
 			type: 'choice',
 			label: __( 'Placement', 'glidepress-slider' ),
-			hint: __(
-				'Overlay the indicator on the slides or place it in flow below them.',
-				'glidepress-slider',
-			),
 			options: PAGINATION_PLACEMENT_OPTIONS,
 			// The progress bar always hugs the bottom edge of the slider, so it
 			// has no placement choice.
@@ -775,29 +730,17 @@ const CONTROLS = {
 			attribute: 'paginationSize',
 			type: 'range',
 			label: __( 'Dot size (px)', 'glidepress-slider' ),
-			hint: __(
-				'Diameter of each pagination bullet.',
-				'glidepress-slider',
-			),
 			showIf: ( { paginationType } ) => paginationType === 'bullets',
 		},
 		{
 			attribute: 'paginationColor',
 			type: 'color',
-			label: __( 'Active dot color', 'glidepress-slider' ),
-			hint: __(
-				'Colour of the indicator for the current slide.',
-				'glidepress-slider',
-			),
+			label: __( 'Current slide color', 'glidepress-slider' ),
 		},
 		{
 			attribute: 'paginationColorInactive',
 			type: 'color',
-			label: __( 'Inactive dot color', 'glidepress-slider' ),
-			hint: __(
-				'Colour of the indicator for the other slides.',
-				'glidepress-slider',
-			),
+			label: __( 'Other slides color', 'glidepress-slider' ),
 		},
 	],
 };
@@ -805,20 +748,21 @@ const CONTROLS = {
 /**
  * Renders one {@link ControlDescriptor} as its control.
  *
- * @param {ControlDescriptor} control       The descriptor to render.
- * @param {Object}            attributes    The block's attributes.
- * @param {Function}          setAttributes The block's attribute setter.
- * @param {string}            [panelId]     Set inside a ToolsPanel, which then
- *                                          offers to reset the control.
+ * @param {ControlDescriptor} control   The descriptor to render.
+ * @param {Object}            context   attributes, update (the corrected
+ *                                      setter), device and onDevice.
+ * @param {string}            [panelId] Set inside a ToolsPanel, which then
+ *                                      offers to reset the control.
  * @return {Element|null} The control, or null where `showIf` rules it out.
  */
-function renderControl( control, attributes, setAttributes, panelId ) {
-	const element = renderField( control, attributes, setAttributes );
+function renderControl( control, context, panelId ) {
+	const element = renderField( control, context );
 
 	if ( ! element || ! panelId ) {
 		return element;
 	}
 
+	const { attributes, update } = context;
 	const { attribute, label } = control;
 
 	return (
@@ -828,9 +772,7 @@ function renderControl( control, attributes, setAttributes, panelId ) {
 			label={ label }
 			isShownByDefault
 			hasValue={ () => attributes[ attribute ] !== DEFAULTS[ attribute ] }
-			onDeselect={ () =>
-				setAttributes( { [ attribute ]: DEFAULTS[ attribute ] } )
-			}
+			onDeselect={ () => update( { [ attribute ]: DEFAULTS[ attribute ] } ) }
 		>
 			{ element }
 		</ToolsPanelItem>
@@ -840,12 +782,12 @@ function renderControl( control, attributes, setAttributes, panelId ) {
 /**
  * The bare control for a descriptor, without any panel wrapping.
  *
- * @param {ControlDescriptor} control       The descriptor to render.
- * @param {Object}            attributes    The block's attributes.
- * @param {Function}          setAttributes The block's attribute setter.
+ * @param {ControlDescriptor} control The descriptor to render.
+ * @param {Object}            context See renderControl().
  * @return {Element|null} The control, or null where `showIf` rules it out.
  */
-function renderField( control, attributes, setAttributes ) {
+function renderField( control, context ) {
+	const { attributes, update, device, onDevice } = context;
 	const { attribute, type, label, hint, options, range, showIf, props } =
 		control;
 
@@ -856,16 +798,13 @@ function renderField( control, attributes, setAttributes ) {
 	const value = attributes[ attribute ];
 	const choices = options && slotOptions( attribute, options, value );
 	const onChange =
-		control.onChange ??
-		( ( val ) => setAttributes( { [ attribute ]: val } ) );
+		control.onChange ?? ( ( val ) => update( { [ attribute ]: val } ) );
 
-	// `props` lands last so a descriptor can override anything above it — which
-	// is how 'slidesPerGroup' narrows the max its range key supplies. `key`
+	// `props` lands last so a descriptor can override anything above it. `key`
 	// stays out of here and off every spread: React reads it before props, and
 	// a spread `key` is a warning today and dropped outright in React 19.
 	const shared = {
 		label: <HintLabel text={ label } hint={ hint } />,
-		disabled: control.disabled?.( attributes ),
 		...props,
 	};
 
@@ -875,6 +814,7 @@ function renderField( control, attributes, setAttributes ) {
 				<TextControl
 					key={ attribute }
 					__nextHasNoMarginBottom
+					__next40pxDefaultSize
 					{ ...shared }
 					value={ value }
 					onChange={ onChange }
@@ -897,6 +837,7 @@ function renderField( control, attributes, setAttributes ) {
 				<SelectControl
 					key={ attribute }
 					__nextHasNoMarginBottom
+					__next40pxDefaultSize
 					{ ...shared }
 					value={ value }
 					options={ choices }
@@ -909,10 +850,62 @@ function renderField( control, attributes, setAttributes ) {
 				<RangeControl
 					key={ attribute }
 					__nextHasNoMarginBottom
+					__next40pxDefaultSize
 					{ ...rangeProps( range ?? attribute ) }
 					{ ...shared }
 					value={ value }
 					onChange={ onChange }
+				/>
+			);
+
+		case 'seconds':
+			return (
+				<RangeControl
+					key={ attribute }
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					{ ...secondsRange( attribute ) }
+					{ ...shared }
+					value={ toSeconds( value ) }
+					onChange={ ( seconds ) => onChange( toMs( seconds, attribute ) ) }
+				/>
+			);
+
+		case 'timing':
+			return (
+				<TimingControl
+					key={ attribute }
+					label={ label }
+					hint={ hint }
+					value={ value }
+					option={ attribute }
+					presets={ control.presets }
+					names={ control.names }
+					onChange={ onChange }
+				/>
+			);
+
+		case 'devices':
+			return (
+				<DeviceRow
+					key={ attribute }
+					label={ label }
+					hint={ hint }
+					attribute={ attribute }
+					attributes={ attributes }
+					input={ control.input }
+					device={ device }
+					onDevice={ onDevice }
+					limits={ ( tier ) => {
+						const { min, max } = RANGES[ range ];
+						// A step can never jump over a slide nobody has seen.
+						return attribute === 'slidesPerGroup'
+							? { min, max: Math.max( 1, attributes[ `slidesPerView${ tier }` ] ) }
+							: { min, max };
+					} }
+					onChange={ ( tier, val ) =>
+						update( { [ `${ attribute }${ tier }` ]: val } )
+					}
 				/>
 			);
 
@@ -921,6 +914,7 @@ function renderField( control, attributes, setAttributes ) {
 				<ToggleGroupControl
 					key={ attribute }
 					__nextHasNoMarginBottom
+					__next40pxDefaultSize
 					isBlock
 					{ ...shared }
 					value={ value }
@@ -1015,9 +1009,6 @@ export default function Edit( props ) {
 		slidesPerViewMobile,
 		slidesPerViewTablet,
 		slidesPerViewDesktop,
-		slidesPerGroupMobile,
-		slidesPerGroupTablet,
-		slidesPerGroupDesktop,
 		spaceBetweenMobile,
 		spaceBetweenTablet,
 		spaceBetweenDesktop,
@@ -1030,7 +1021,6 @@ export default function Edit( props ) {
 		paginationSize,
 	} = attributes;
 
-	const isSlideEffect = effect === 'slide';
 	const registry = useRegistry();
 
 	// getBlocks is memoised per parent, so this re-renders only when the
@@ -1165,11 +1155,9 @@ export default function Edit( props ) {
 	const [ startEmpty, setStartEmpty ] = useState( false );
 	const showPlaceholder = untouched && ! startEmpty;
 
-	// Which tier the Responsive panel edits is the editor's preview device, so
-	// the canvas always shows the values being edited.
-	const [ device, setDevice ] = useDevice();
-	const deviceType = device;
-	const responsiveDevice = device;
+	// The canvas shows the editor's preview device; the device names beside
+	// each per-device setting switch it.
+	const [ deviceType, setDevice ] = useDevice();
 
 	// Editor-only state, deliberately not a block attribute. Attributes are
 	// serialised into post content, so a preview flag kept there would change
@@ -1186,21 +1174,14 @@ export default function Edit( props ) {
 		Tablet: slidesPerViewTablet,
 		Desktop: slidesPerViewDesktop,
 	};
-	const perGroupByDevice = {
-		Mobile: slidesPerGroupMobile,
-		Tablet: slidesPerGroupTablet,
-		Desktop: slidesPerGroupDesktop,
-	};
 	const gapByDevice = {
 		Mobile: spaceBetweenMobile,
 		Tablet: spaceBetweenTablet,
 		Desktop: spaceBetweenDesktop,
 	};
 
-	const selectedPerView = perViewByDevice[ responsiveDevice ];
-
 	// Non-slide effects always render one slide per view on the frontend.
-	const perView = isSlideEffect
+	const perView = effect === 'slide'
 		? perViewByDevice[ deviceType ] ?? slidesPerViewDesktop
 		: 1;
 	const perViewGap = gapByDevice[ deviceType ] ?? spaceBetweenDesktop;
@@ -1258,25 +1239,19 @@ export default function Edit( props ) {
 			{ contentPosition },
 		);
 
-	// Lowering slides per view drags the group down with it: advancing by more
-	// than a screenful would step over slides nobody ever sees.
-	const onPerViewChange = ( val ) =>
-		setAttributes( {
-			[ PER_VIEW_ATTRIBUTE[ responsiveDevice ] ]: val,
-			...( perGroupByDevice[ responsiveDevice ] > val && {
-				[ PER_GROUP_ATTRIBUTE[ responsiveDevice ] ]: val,
-			} ),
-		} );
-
-	const render = ( control ) =>
-		renderControl( control, attributes, setAttributes );
-	const slotProps = { ...props, device };
+	// Every write goes through the corrections, so a change brings along the
+	// settings it implies and an impossible combination is never saved.
+	const update = ( change ) => setAttributes( correct( change, attributes ) );
+	const context = { attributes, update, device: deviceType, onDevice: setDevice };
+	const render = ( control ) => renderControl( control, context );
+	const slotProps = { ...props, device: deviceType };
+	const sliderType = sliderTypeOf( attributes );
 
 	// The appearance panels sit in the Styles tab as ToolsPanels, as core's own
 	// style tools do, so every value there can go back to its default.
 	const stylePanelId = clientId;
 	const renderStyle = ( control ) =>
-		renderControl( control, attributes, setAttributes, stylePanelId );
+		renderControl( control, context, stylePanelId );
 	const resetAll = ( controls ) => () =>
 		setAttributes(
 			Object.fromEntries(
@@ -1287,107 +1262,94 @@ export default function Edit( props ) {
 			),
 		);
 
-	// The responsive settings write to whichever tier the switcher above them
-	// has selected, so their descriptors are built here rather than in
-	// CONTROLS — the attribute they target is not known until render.
-	const responsiveControls = [
-		{
-			attribute: PER_VIEW_ATTRIBUTE[ responsiveDevice ],
-			type: 'range',
-			range: 'slidesPerView',
-			label: perDevice(
-				__( 'Slides per view', 'glidepress-slider' ),
-				responsiveDevice,
-			),
-			hint: __(
-				'How many slides are visible at once on the selected device. Slide effect only.',
-				'glidepress-slider',
-			),
-			onChange: onPerViewChange,
-			disabled: () => ! isSlideEffect,
-		},
-		{
-			attribute: PER_GROUP_ATTRIBUTE[ responsiveDevice ],
-			type: 'range',
-			range: 'slidesPerGroup',
-			label: perDevice(
-				__( 'Slides to advance', 'glidepress-slider' ),
-				responsiveDevice,
-			),
-			hint: __(
-				'How many slides each arrow, swipe or keyboard step moves. Never more than are on screen, so it needs more than one slide per view.',
-				'glidepress-slider',
-			),
-			// Capped at this tier's slides per view, so a step can never jump
-			// over a slide nobody has seen.
-			props: { max: Math.max( selectedPerView, 1 ) },
-			disabled: () => ! isSlideEffect || selectedPerView < 2,
-		},
-		{
-			attribute: SPACE_BETWEEN_ATTRIBUTE[ responsiveDevice ],
-			type: 'range',
-			range: 'spaceBetween',
-			label: perDevice(
-				__( 'Space between (px)', 'glidepress-slider' ),
-				responsiveDevice,
-			),
-			hint: __(
-				'Gap between slides on the selected device.',
-				'glidepress-slider',
-			),
-		},
-		{
-			attribute: `minHeight${ responsiveDevice }`,
-			type: 'text',
-			label: perDevice(
-				__( 'Minimum height', 'glidepress-slider' ),
-				responsiveDevice,
-			),
-			hint: __(
-				'The least height of every slide on the selected device, such as 60vh or 480px. Left empty, it follows the next smaller device.',
-				'glidepress-slider',
-			),
-			props: { placeholder: __( 'Auto', 'glidepress-slider' ) },
-		},
-	];
+	// Arrows and the indicator per device, each straight under its own toggle.
+	const showOnRow = ( key, label ) => {
+		const attributeOf = ( tier ) => `hide${ key }${ tier }`;
+		return (
+			<ShowOn
+				key={ `show-on-${ key }` }
+				label={ label }
+				devices={ DEVICES }
+				isShown={ ( tier ) => ! attributes[ attributeOf( tier ) ] }
+				onToggle={ ( tier ) =>
+					update( {
+						[ attributeOf( tier ) ]: ! attributes[ attributeOf( tier ) ],
+					} )
+				}
+			/>
+		);
+	};
+	const controlsPanel = CONTROLS.controls.flatMap( ( control ) => {
+		const element = render( control );
+		if ( ! element ) {
+			return [];
+		}
+		if ( control.attribute === 'arrows' && attributes.arrows && ! isTicker( attributes ) ) {
+			return [ element, showOnRow( 'Arrows', __( 'Arrows on', 'glidepress-slider' ) ) ];
+		}
+		if ( control.attribute === 'pagination' && attributes.pagination && ! isTicker( attributes ) ) {
+			return [ element, showOnRow( 'Pagination', __( 'Indicator on', 'glidepress-slider' ) ) ];
+		}
+		return [ element ];
+	} );
 
-	// Arrows and pagination per tier, as one row each rather than a toggle per
-	// tier: every tier at a glance, whichever one is being previewed.
-	const showOnRows = [
-		arrows &&
-			! isMarquee( attributes ) && {
-			key: 'arrows',
-			label: __( 'Arrows on', 'glidepress-slider' ),
-			help: __(
-				'Swiping and the keyboard still move the slider where they are off.',
-				'glidepress-slider',
-			),
+	const checks = useMemo(
+		() => ( showPlaceholder ? [] : sliderChecks( attributes, track ) ),
+		[ attributes, track, showPlaceholder ],
+	);
+	const checkHandlers = {
+		'add-slide': () => addSlide(),
+		'pause-button': () => update( { autoplayShowPauseButton: true } ),
+		select: ( { target } ) => selectBlock( target ),
+	};
+
+	// The Settings panels, each with the 2.x slot names it took over.
+	const panels = [
+		{
+			key: 'layout',
+			title: __( 'Layout', 'glidepress-slider' ),
+			slots: [ 'responsive', 'layout' ],
+			children: [
+				<SliderTypeControl
+					key="type"
+					value={ sliderType }
+					onChange={ ( type ) => update( attributesForType( type, attributes ) ) }
+				/>,
+				...CONTROLS.layout.map( render ),
+				<SliderCheck key="check" checks={ checks } handlers={ checkHandlers } />,
+			],
 		},
-		pagination &&
-			! isMarquee( attributes ) && {
-			key: 'pagination',
-			label: __( 'Pagination on', 'glidepress-slider' ),
+		{
+			key: 'motion',
+			title: __( 'Motion', 'glidepress-slider' ),
+			slots: [ 'transition', 'autoplay', 'motion' ],
+			children: CONTROLS.motion.map( render ),
+		},
+		{
+			key: 'controls',
+			title: __( 'Controls', 'glidepress-slider' ),
+			slots: [ 'navigation', 'controls' ],
+			children: controlsPanel,
+		},
+		{
+			key: 'advanced',
+			title: __( 'More settings', 'glidepress-slider' ),
+			slots: [ 'general', 'advanced' ],
+			children: CONTROLS.advanced.map( render ),
 		},
 	]
-		.filter( Boolean )
-		.map( ( { key, label, help } ) => {
-			const attributeOf = ( tier ) =>
-				`hide${ key === 'arrows' ? 'Arrows' : 'Pagination' }${ tier }`;
-			return (
-				<ShowOn
-					key={ key }
-					label={ label }
-					help={ help }
-					devices={ RESPONSIVE_DEVICE_OPTIONS }
-					isShown={ ( tier ) => ! attributes[ attributeOf( tier ) ] }
-					onToggle={ ( tier ) =>
-						setAttributes( {
-							[ attributeOf( tier ) ]: ! attributes[ attributeOf( tier ) ],
-						} )
-					}
-				/>
-			);
-		} );
+		.map( ( panel ) => ( {
+			...panel,
+			children: [
+				...panel.children.filter( Boolean ),
+				...panel.slots.flatMap( ( name ) =>
+					slot( name, slotProps ).map( ( element, i ) => (
+						<Fragment key={ `${ name }-${ i }` }>{ element }</Fragment>
+					) ),
+				),
+			],
+		} ) )
+		.filter( ( panel ) => panel.children.length > 0 );
 
 	const cssVars = useMemo(
 		() => ( {
@@ -1427,7 +1389,7 @@ export default function Edit( props ) {
 	// and style-index.scss do. Where the slider has none, the canvas still needs
 	// a way to page, so its arrows fall back to sitting over the slide edges.
 	const arrowsShown =
-		arrows && ! isMarquee( attributes ) && ! attributes[ `hideArrows${ deviceType }` ];
+		arrows && ! isTicker( attributes ) && ! attributes[ `hideArrows${ deviceType }` ];
 
 	const blockProps = useBlockProps( {
 		// Mirrors save.js, which keys the frontend classes off `equalHeight`
@@ -1587,78 +1549,19 @@ export default function Edit( props ) {
 			</BlockControls>
 
 			<InspectorControls>
-				<PanelBody
-					title={ __( 'General', 'glidepress-slider' ) }
-					initialOpen
-				>
-					{ CONTROLS.general.map( render ) }
-					{ slot( 'general', slotProps ) }
-				</PanelBody>
-
-				<PanelBody
-					title={ __( 'Transition', 'glidepress-slider' ) }
-					initialOpen={ false }
-				>
-					{ CONTROLS.transition.map( render ) }
-					{ slot( 'transition', slotProps ) }
-				</PanelBody>
-
-				<PanelBody
-					title={ __( 'Autoplay', 'glidepress-slider' ) }
-					initialOpen={ false }
-				>
-					{ CONTROLS.autoplay.map( render ) }
-					{ slot( 'autoplay', slotProps ) }
-				</PanelBody>
-
-				<PanelBody
-					title={ __( 'Navigation', 'glidepress-slider' ) }
-					initialOpen={ false }
-				>
-					{ CONTROLS.navigation.map( render ) }
-					{ slot( 'navigation', slotProps ) }
-				</PanelBody>
-
-				<PanelBody
-					title={ __( 'Responsive', 'glidepress-slider' ) }
-					initialOpen={ false }
-				>
-					<ToggleGroupControl
-						__nextHasNoMarginBottom
-						isBlock
-						label={
-							<HintLabel
-								text={ __( 'Device', 'glidepress-slider' ) }
-								hint={ __(
-									'Choose which breakpoint the settings marked with a device apply to. This also switches the editor’s preview to that device.',
-									'glidepress-slider',
-								) }
-							/>
-						}
-						value={ responsiveDevice }
-						onChange={ setDevice }
+				{ panels.map( ( panel ) => (
+					<PanelBody
+						key={ panel.key }
+						title={ panel.title }
+						initialOpen={ panel.key === 'layout' }
 					>
-						{ RESPONSIVE_DEVICE_OPTIONS.map( ( option ) => (
-							<ToggleGroupControlOption
-								key={ option.value }
-								value={ option.value }
-								label={ option.label }
-							/>
-						) ) }
-					</ToggleGroupControl>
-					{ /* Visible rather than a tooltip: it reflects the current
-					     selection, so it has to change with it. */ }
-					<p className="components-base-control__help">
-						{ DEVICE_RANGE_HELP[ responsiveDevice ] }
-					</p>
-					{ responsiveControls.map( render ) }
-					{ showOnRows }
-					{ slot( 'responsive', slotProps ) }
-				</PanelBody>
+						{ panel.children }
+					</PanelBody>
+				) ) }
 			</InspectorControls>
 
 			<InspectorControls group="styles">
-				{ arrows && ! isMarquee( attributes ) && (
+				{ arrows && ! isTicker( attributes ) && (
 					<ToolsPanel
 						label={ __( 'Arrows', 'glidepress-slider' ) }
 						panelId={ stylePanelId }
@@ -1673,13 +1576,19 @@ export default function Edit( props ) {
 								background={ arrowBackground }
 							/>
 						</div>
+						<ArrowStyleControl
+							value={ arrowStyleOf( attributes ) }
+							onChange={ ( style ) =>
+								update( arrowStyleAttributes( style, attributes ) )
+							}
+						/>
 						{ CONTROLS.arrows.map( renderStyle ) }
 					</ToolsPanel>
 				) }
 
-				{ pagination && ! isMarquee( attributes ) && (
+				{ pagination && ! isTicker( attributes ) && (
 					<ToolsPanel
-						label={ __( 'Pagination', 'glidepress-slider' ) }
+						label={ __( 'Position indicator', 'glidepress-slider' ) }
 						panelId={ stylePanelId }
 						resetAll={ resetAll( CONTROLS.pagination ) }
 					>

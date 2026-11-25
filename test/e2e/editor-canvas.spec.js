@@ -175,7 +175,7 @@ test.describe( 'editor canvas', () => {
 		await expect( position() ).toHaveText( 'Slide 1 of 3' );
 	} );
 
-	test( 'the Responsive device switch drives the editor preview', async () => {
+	test( 'a device name in the sidebar drives the editor preview', async () => {
 		await seed( 2 );
 		await slider().click();
 
@@ -184,8 +184,10 @@ test.describe( 'editor canvas', () => {
 			await page.getByRole( 'button', { name: 'Settings', exact: true } ).first().click();
 		}
 		await sidebar.getByRole( 'tab', { name: 'Settings' } ).click().catch( () => {} );
-		await sidebar.getByRole( 'button', { name: 'Responsive' } ).click();
-		await sidebar.getByRole( 'radio', { name: 'Tablet' } ).click();
+		await sidebar
+			.getByRole( 'button', { name: 'Preview on Tablet (768px to 1023px)' } )
+			.first()
+			.click();
 
 		try {
 			await expect
@@ -193,7 +195,9 @@ test.describe( 'editor canvas', () => {
 					editor( () => window.wp.data.select( 'core/editor' ).getDeviceType() ),
 				)
 				.toBe( 'Tablet' );
-			await expect( sidebar.getByText( 'Slides per view (Tablet)' ) ).toBeVisible();
+			await expect(
+				sidebar.locator( '.glidepress-device-row__cell.is-previewed' ).first(),
+			).toContainText( 'Tablet' );
 		} finally {
 			await editor( () => window.wp.data.dispatch( 'core/editor' ).setDeviceType( 'Desktop' ) );
 		}

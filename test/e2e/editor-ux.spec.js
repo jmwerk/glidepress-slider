@@ -86,7 +86,7 @@ test.describe( 'editor UX', () => {
 		await page.getByRole( 'tab', { name: 'Styles' } ).click();
 		await expect(
 			sidebar.locator( '.components-tools-panel-header h2' ),
-		).toContainText( [ 'Arrows', 'Pagination' ] );
+		).toContainText( [ 'Arrows', 'Position indicator' ] );
 		await expect(
 			sidebar.getByRole( 'button', { name: 'Arrows options' } ),
 		).toBeVisible();

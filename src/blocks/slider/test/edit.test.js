@@ -97,39 +97,37 @@ const ATTRIBUTES = {
 	paginationSize: 8,
 };
 
+// Every label a carousel with autoplay, arrows and the indicator shows.
 const LABELS = [
-	'ARIA Label',
-	'Loop',
-	'Random order',
-	'Minimum height (Desktop)',
-	'Equal height slides',
-	'Overflow / peek effect',
-	'Effect',
-	'Duration (ms)',
-	'Enable autoplay',
-	'Continuous scroll (marquee)',
-	'Delay (ms)',
+	'Slides on screen',
+	'Space between (px)',
+	'Show edges of the next slides',
+	'Minimum height',
+	'Transition speed',
+	'Play automatically',
+	'Time on each slide (seconds)',
 	'Pause on hover',
 	'Show pause button',
-	'Autoplay for reduced motion',
+	'Play for visitors who prefer less motion',
 	'Show arrows',
-	'Show pagination',
-	'Link to each slide',
-	'Keyboard navigation',
-	'Drag and swipe',
+	'Show position indicator',
 	'Show thumbnails',
+	'Loop',
+	'Random order',
+	'Link to each slide',
+	'Equal height slides',
+	'Slides to move at a time',
+	'Drag and swipe',
+	'Arrow keys move the slides',
+	'Name for screen readers',
 	'Size (px)',
-	'Border radius (%)',
-	'Icon color',
+	'Corner rounding (%)',
+	'Arrow color',
 	'Background color',
-	'Type',
+	'Style',
 	'Dot size (px)',
-	'Active dot color',
-	'Inactive dot color',
-	'Device',
-	'Slides per view (Desktop)',
-	'Slides to advance (Desktop)',
-	'Space between (px) (Desktop)',
+	'Current slide color',
+	'Other slides color',
 ];
 
 global.IS_REACT_ACT_ENVIRONMENT = true;
@@ -191,6 +189,18 @@ const hintLabels = () =>
 		el.firstChild?.textContent?.trim(),
 	);
 
+const radio = ( name ) =>
+	[ ...container.querySelectorAll( '[role="radio"]' ) ].find(
+		( el ) => el.textContent.trim() === name,
+	);
+
+const panelOf = ( label ) =>
+	[ ...container.querySelectorAll( '.glidepress-hint' ) ]
+		.find( ( el ) => el.firstChild?.textContent?.trim() === label )
+		?.closest( '.components-panel__body' )
+		?.querySelector( '.components-panel__body-title' )
+		?.textContent?.trim();
+
 describe( 'Edit inspector', () => {
 	it( 'renders every control label exactly once, bar the two Placements', () => {
 		setup();
@@ -203,18 +213,86 @@ describe( 'Edit inspector', () => {
 		expect( labels ).toHaveLength( LABELS.length + 2 );
 	} );
 
+	it( 'groups the settings into Layout, Motion, Controls and More settings', () => {
+		setup();
+
+		expect( panelOf( 'Slides on screen' ) ).toBe( 'Layout' );
+		expect( panelOf( 'Transition speed' ) ).toBe( 'Motion' );
+		expect( panelOf( 'Show arrows' ) ).toBe( 'Controls' );
+		expect( panelOf( 'Loop' ) ).toBe( 'More settings' );
+	} );
+
+	it( 'opens on the slider type, with only Layout expanded', () => {
+		const setAttributes = jest.fn();
+		container = document.createElement( 'div' );
+		document.body.appendChild( container );
+		root = createRoot( container );
+		act( () =>
+			root.render(
+				<Edit
+					attributes={ ATTRIBUTES }
+					setAttributes={ setAttributes }
+					clientId="abc"
+				/>,
+			),
+		);
+
+		expect( radio( 'Carousel' )?.getAttribute( 'aria-checked' ) ).toBe( 'true' );
+		expect(
+			[ ...container.querySelectorAll( '.components-panel__body.is-opened' ) ].map(
+				( el ) => el.querySelector( '.components-panel__body-title' ).textContent,
+			),
+		).toEqual( [ 'Layout' ] );
+		// The first screen stays short: the type, then at most eight settings.
+		expect(
+			container.querySelectorAll(
+				'[data-inspector-group="settings"] .is-opened .glidepress-hint',
+			).length,
+		).toBeLessThanOrEqual( 8 );
+	} );
+
+	it( 'shows a single slider only what one slide at a time uses', () => {
+		setup( {
+			slidesPerViewTablet: 1,
+			slidesPerViewDesktop: 1,
+			slidesPerGroupDesktop: 1,
+		} );
+		const labels = hintLabels();
+
+		expect( labels ).toContain( 'Transition' );
+		expect( labels ).not.toContain( 'Slides on screen' );
+		expect( labels ).not.toContain( 'Slides to move at a time' );
+	} );
+
+	it( 'hides the slide-only settings under another effect instead of greying them', () => {
+		setup( { effect: 'fade' } );
+		const labels = hintLabels();
+
+		expect( labels ).not.toContain( 'Show edges of the next slides' );
+		expect( labels ).not.toContain( 'Equal height slides' );
+		expect( labels ).not.toContain( 'Slides on screen' );
+		expect(
+			container.querySelectorAll( '[data-inspector-group] :disabled' ),
+		).toHaveLength( 0 );
+	} );
+
+	it( 'keeps a setting the type does not use visible while it is on', () => {
+		setup( { effect: 'fade', overflow: true } );
+
+		expect( hintLabels() ).toContain( 'Show edges of the next slides' );
+	} );
+
 	it( 'hides the autoplay detail controls when autoplay is off', () => {
 		setup( { autoplay: false } );
 		const labels = hintLabels();
 
-		expect( labels ).toContain( 'Enable autoplay' );
-		expect( labels ).not.toContain( 'Delay (ms)' );
+		expect( labels ).toContain( 'Play automatically' );
+		expect( labels ).not.toContain( 'Time on each slide (seconds)' );
 		expect( labels ).not.toContain( 'Pause on hover' );
 		expect( labels ).not.toContain( 'Show pause button' );
-		expect( labels ).not.toContain( 'Autoplay for reduced motion' );
 	} );
 
-	it( 'drops pagination placement for the progress bar and dot size off bullets', () => {
+	it( 'drops pagination placement for the progress bar and dot size off dots', () => {
 		setup( { paginationType: 'progressbar' } );
 		const labels = hintLabels();
 
@@ -222,33 +300,12 @@ describe( 'Edit inspector', () => {
 		expect( labels ).not.toContain( 'Dot size (px)' );
 	} );
 
-	it( 'hides whole panels when arrows and pagination are off', () => {
+	it( 'hides whole style panels when arrows and the indicator are off', () => {
 		setup( { arrows: false, pagination: false } );
 		const labels = hintLabels();
 
-		expect( labels ).not.toContain( 'Icon color' );
-		expect( labels ).not.toContain( 'Active dot color' );
-		expect( labels ).not.toContain( 'Type' );
-	} );
-
-	it( 'disables the slide-only settings under a non-slide effect', () => {
-		setup( { effect: 'fade' } );
-		const disabled = [ ...container.querySelectorAll( '.glidepress-hint' ) ]
-			.filter( ( el ) => {
-				const field = el.closest(
-					'.components-base-control, .components-toggle-control',
-				);
-				return field?.querySelector( ':disabled' );
-			} )
-			.map( ( el ) => el.firstChild?.textContent?.trim() );
-
-		expect( disabled ).toEqual(
-			expect.arrayContaining( [
-				'Equal height slides',
-				'Overflow / peek effect',
-				'Slides per view (Desktop)',
-			] ),
-		);
+		expect( labels ).not.toContain( 'Arrow color' );
+		expect( labels ).not.toContain( 'Current slide color' );
 	} );
 
 	it( 'writes the attribute its descriptor names', () => {
@@ -270,14 +327,18 @@ describe( 'Edit inspector', () => {
 		expect( setAttributes ).toHaveBeenCalledWith( { loop: true } );
 	} );
 
-	it( 'caps slides to advance at the selected tier slides per view', () => {
-		setup();
-		const numbers = [
-			...container.querySelectorAll( 'input[type=number]' ),
-		].map( ( el ) => el.getAttribute( 'max' ) );
+	it( 'turns the pause button back on with autoplay', () => {
+		const setAttributes = setup( { autoplay: false, autoplayShowPauseButton: false } );
+		const toggle = [ ...container.querySelectorAll( '.components-toggle-control' ) ]
+			.find( ( el ) => el.textContent.includes( 'Play automatically' ) )
+			.querySelector( 'input' );
 
-		// Desktop is the seeded tier: 3 per view, so the group caps at 3.
-		expect( numbers ).toContain( '3' );
+		act( () => toggle.click() );
+
+		expect( setAttributes ).toHaveBeenCalledWith( {
+			autoplay: true,
+			autoplayShowPauseButton: true,
+		} );
 	} );
 
 	it( 'puts the appearance panels in the Styles tab and the rest in Settings', () => {
@@ -288,10 +349,10 @@ describe( 'Edit inspector', () => {
 				?.closest( '[data-inspector-group]' )
 				?.dataset.inspectorGroup;
 
-		expect( groupOf( 'Icon color' ) ).toBe( 'styles' );
+		expect( groupOf( 'Arrow color' ) ).toBe( 'styles' );
 		expect( groupOf( 'Dot size (px)' ) ).toBe( 'styles' );
 		expect( groupOf( 'Loop' ) ).toBe( 'settings' );
-		expect( groupOf( 'Slides per view (Desktop)' ) ).toBe( 'settings' );
+		expect( groupOf( 'Slides on screen' ) ).toBe( 'settings' );
 	} );
 
 	it( 'resets a style panel to the block.json defaults', async () => {
@@ -319,47 +380,176 @@ describe( 'Edit inspector', () => {
 		} );
 	} );
 
-	it( 'follows the editor device preview into the Responsive panel', () => {
-		const help = () =>
-			[ ...container.querySelectorAll( '.components-base-control__help' ) ]
-				.map( ( el ) => el.textContent )
-				.find( ( text ) => text.startsWith( 'Applies' ) );
+	it( 'applies an arrow style preset', () => {
+		const setAttributes = setup();
+		expect( radio( 'Circle' )?.getAttribute( 'aria-checked' ) ).toBe( 'true' );
 
-		const rerender = setup().rerender;
-		expect( help() ).toBe( 'Applies at 1024px and up.' );
+		act( () => radio( 'Square' ).click() );
 
-		global.previewDevice = 'Mobile';
-		rerender();
-
-		expect( help() ).toBe( 'Applies below 768px.' );
+		expect( setAttributes ).toHaveBeenCalledWith( { arrowBorderRadius: 0 } );
 	} );
 } );
 
-describe( 'Edit device tiers', () => {
-	const deviceButton = ( name ) =>
-		[ ...container.querySelectorAll( '[role="radio"], button' ) ].find(
-			( el ) => el.textContent.trim() === name,
+describe( 'Edit slider type', () => {
+	it( 'turns a carousel into a ticker', () => {
+		const setAttributes = setup();
+
+		act( () => radio( 'Ticker' ).click() );
+
+		expect( setAttributes ).toHaveBeenCalledWith(
+			expect.objectContaining( { effect: 'slide', marquee: true } ),
+		);
+	} );
+
+	it( 'turns it back into one slide at a time', () => {
+		const setAttributes = setup();
+
+		act( () => radio( 'Single' ).click() );
+
+		expect( setAttributes ).toHaveBeenCalledWith(
+			expect.objectContaining( {
+				slidesPerViewDesktop: 1,
+				slidesPerGroupDesktop: 1,
+			} ),
+		);
+	} );
+
+	it( 'shows a ticker its speed and none of the stepping controls', () => {
+		setup( { marquee: true, marqueeSpeed: 4000 } );
+		const labels = hintLabels();
+
+		expect( labels ).toContain( 'Speed' );
+		expect( labels ).toContain( 'Pause on hover' );
+		expect( labels ).toContain( 'Slides on screen' );
+		[
+			'Transition speed',
+			'Play automatically',
+			'Show pause button',
+			'Show arrows',
+			'Show position indicator',
+			'Loop',
+			// The arrow and indicator style panels go with the controls they style.
+			'Arrow color',
+			'Current slide color',
+		].forEach( ( label ) => expect( labels ).not.toContain( label ) );
+	} );
+
+	it( 'is a slide-effect option', () => {
+		setup( { effect: 'fade', marquee: true } );
+		const labels = hintLabels();
+
+		expect( labels ).not.toContain( 'Speed' );
+		expect( labels ).toContain( 'Arrow color' );
+	} );
+} );
+
+describe( 'Edit timings', () => {
+	it( 'shows a stored speed as its preset', () => {
+		setup( { speed: 600 } );
+
+		expect( radio( 'Slow' )?.getAttribute( 'aria-checked' ) ).toBe( 'true' );
+		expect( container.querySelector( '[aria-label="Transition speed in seconds"]' ) ).toBeNull();
+	} );
+
+	it( 'opens any other stored speed on Custom, in seconds', () => {
+		setup( { speed: 450 } );
+
+		expect( radio( 'Custom' )?.getAttribute( 'aria-checked' ) ).toBe( 'true' );
+		const range = [ ...container.querySelectorAll( 'input[type=number]' ) ].find(
+			( input ) => input.value === '0.45',
+		);
+		expect( range ).toBeDefined();
+	} );
+
+	it( 'writes a preset in milliseconds', () => {
+		const setAttributes = setup();
+
+		act( () => radio( 'Fast' ).click() );
+
+		expect( setAttributes ).toHaveBeenCalledWith( { speed: 200 } );
+	} );
+
+	it( 'shows the autoplay delay in seconds', () => {
+		setup( { autoplayDelay: 2500 } );
+
+		expect(
+			[ ...container.querySelectorAll( 'input[type=number]' ) ].some(
+				( input ) => input.value === '2.5',
+			),
+		).toBe( true );
+	} );
+} );
+
+describe( 'Edit device rows', () => {
+	const field = ( label ) =>
+		[ ...container.querySelectorAll( 'input' ) ].find(
+			( input ) =>
+				container.querySelector( `label[for="${ input.id }"]` )?.textContent ===
+				label,
 		);
 
-	it( 'switches the editor preview when a tier is picked', () => {
+	it( 'shows every device side by side', () => {
+		setup();
+
+		expect( field( 'Slides on screen (Mobile)' )?.value ).toBe( '1' );
+		expect( field( 'Slides on screen (Tablet)' )?.value ).toBe( '2' );
+		expect( field( 'Slides on screen (Desktop)' )?.value ).toBe( '3' );
+	} );
+
+	it( 'caps the step on each device at that device’s slides on screen', () => {
+		setup();
+
+		expect( field( 'Slides to move at a time (Tablet)' )?.getAttribute( 'max' ) ).toBe( '2' );
+		expect( field( 'Slides to move at a time (Desktop)' )?.getAttribute( 'max' ) ).toBe( '3' );
+	} );
+
+	it( 'previews a device from its name', () => {
 		global.setDeviceType = jest.fn();
 		setup();
 
-		act( () => deviceButton( 'Tablet' ).click() );
+		act( () =>
+			container
+				.querySelector( '[aria-label="Preview on Tablet (768px to 1023px)"]' )
+				.click(),
+		);
 
 		expect( global.setDeviceType ).toHaveBeenCalledWith( 'Tablet' );
+	} );
+
+	it( 'marks the device being previewed', () => {
+		global.previewDevice = 'Mobile';
+		setup();
+
+		const previewed = [ ...container.querySelectorAll( '.glidepress-device-row__cell.is-previewed' ) ];
+		expect( previewed.length ).toBeGreaterThan( 0 );
+		previewed.forEach( ( cell ) =>
+			expect( cell.textContent ).toContain( 'Mobile' ),
+		);
 	} );
 
 	it( 'falls back to its own state where there is no preview device', () => {
 		global.noPreviewDevice = true;
 		setup();
 
-		act( () => deviceButton( 'Mobile' ).click() );
+		act( () =>
+			container
+				.querySelector( '[aria-label="Preview on Mobile (below 768px)"]' )
+				.click(),
+		);
 
-		expect( hintLabels() ).toContain( 'Slides per view (Mobile)' );
+		expect(
+			container.querySelector( '.glidepress-device-row__cell.is-previewed' )
+				.textContent,
+		).toContain( 'Mobile' );
 	} );
 
-	it( 'shows arrows and pagination per tier as rows of device buttons', () => {
+	it( 'shows a saved height no unit control can show as text', () => {
+		setup( { minHeightDesktop: 'calc(50vh + 2rem)' } );
+
+		expect( field( 'Minimum height (Desktop)' )?.value ).toBe( 'calc(50vh + 2rem)' );
+	} );
+
+	it( 'shows arrows and the indicator per device as rows of device buttons', () => {
 		const setAttributes = setup( { hideArrowsTablet: true } );
 		const row = ( label ) =>
 			[ ...container.querySelectorAll( '[role="group"]' ) ].find(
@@ -367,7 +557,7 @@ describe( 'Edit device tiers', () => {
 			);
 
 		const arrowsRow = row( 'Arrows on' );
-		expect( row( 'Pagination on' ) ).toBeDefined();
+		expect( row( 'Indicator on' ) ).toBeDefined();
 		const pressed = [ ...arrowsRow.querySelectorAll( 'button' ) ].map(
 			( button ) => [
 				button.getAttribute( 'aria-label' ),
@@ -385,22 +575,97 @@ describe( 'Edit device tiers', () => {
 	} );
 } );
 
+describe( 'Edit slider check', () => {
+	const slide = ( content ) => ( {
+		clientId: `slide-${ content }`,
+		name: 'glidepress/slide',
+		attributes: {},
+		innerBlocks: [
+			{
+				clientId: `p-${ content }`,
+				name: 'core/paragraph',
+				attributes: { content },
+				innerBlocks: [],
+			},
+		],
+	} );
+
+	it( 'asks for a second slide', () => {
+		global.innerBlocks = [ slide( 'One' ) ];
+		setup();
+
+		expect( container.querySelector( '.glidepress-slider-check' )?.textContent ).toContain(
+			'Add another slide',
+		);
+	} );
+
+	it( 'says nothing when all is well', () => {
+		global.innerBlocks = [ slide( 'One' ), slide( 'Two' ) ];
+		setup();
+
+		expect( container.querySelector( '.glidepress-slider-check' ) ).toBeNull();
+	} );
+
+	it( 'fixes a missing pause button in one click', () => {
+		global.innerBlocks = [ slide( 'One' ), slide( 'Two' ) ];
+		const setAttributes = setup( { autoplayShowPauseButton: false } );
+		const fix = [ ...container.querySelectorAll( '.glidepress-slider-check button' ) ].find(
+			( button ) => button.textContent === 'Show pause button',
+		);
+
+		act( () => fix.click() );
+
+		expect( setAttributes ).toHaveBeenCalledWith( { autoplayShowPauseButton: true } );
+	} );
+} );
+
 describe( 'Edit extension points', () => {
 	const { addFilter, removeAllFilters } = require( '@wordpress/hooks' );
+	const PANELS = {
+		responsive: 'Layout',
+		layout: 'Layout',
+		transition: 'Motion',
+		autoplay: 'Motion',
+		motion: 'Motion',
+		navigation: 'Controls',
+		controls: 'Controls',
+		general: 'More settings',
+		advanced: 'More settings',
+	};
 
 	afterEach( () => {
-		removeAllFilters( 'glidepress-slider.inspector.general' );
+		Object.keys( PANELS ).forEach( ( name ) =>
+			removeAllFilters( `glidepress-slider.inspector.${ name }` ),
+		);
 		removeAllFilters( 'glidepress-slider.options.effect' );
 	} );
 
-	it( 'appends what a filter returns to its panel', () => {
-		addFilter( 'glidepress-slider.inspector.general', 'test/extra', ( items, props ) => [
-			...items,
-			<p key="x" data-extra>{ props.device }</p>,
-		] );
-		setup();
+	it.each( Object.entries( PANELS ) )(
+		'renders the %s slot in %s',
+		( name, title ) => {
+			addFilter( `glidepress-slider.inspector.${ name }`, 'test/extra', ( items, props ) => [
+				...items,
+				<p key="x" data-extra>{ props.device }</p>,
+			] );
+			setup();
 
-		expect( container.querySelector( '[data-extra]' )?.textContent ).toBe( 'Desktop' );
+			const extra = container.querySelector( '[data-extra]' );
+			expect( extra?.textContent ).toBe( 'Desktop' );
+			expect(
+				extra
+					.closest( '.components-panel__body' )
+					.querySelector( '.components-panel__body-title' ).textContent,
+			).toBe( title );
+		},
+	);
+
+	it( 'shows a panel only an extension fills', () => {
+		addFilter( 'glidepress-slider.inspector.navigation', 'test/extra', () => [
+			<p key="x" data-extra>extra</p>,
+		] );
+		setup( { marquee: true, thumbnails: false, arrows: false, pagination: false } );
+
+		expect( container.querySelector( '[data-extra]' ) ).not.toBeNull();
 	} );
 
 	it( 'extends a select and keeps a saved value it lacks', () => {
@@ -463,30 +728,6 @@ describe( 'Edit canvas', () => {
 		expect(
 			container.querySelector( '[data-matrix="Content position of every slide"]' ),
 		).not.toBeNull();
-	} );
-} );
-
-describe( 'Edit inspector in marquee mode', () => {
-	it( 'swaps the stepping controls for the marquee speed', () => {
-		setup( { marquee: true, marqueeSpeed: 4000 } );
-		const labels = hintLabels();
-
-		expect( labels ).toContain( 'Time per slide (ms)' );
-		expect( labels ).toContain( 'Pause on hover' );
-		expect( labels ).not.toContain( 'Delay (ms)' );
-		expect( labels ).not.toContain( 'Show pause button' );
-		expect( labels ).not.toContain( 'Autoplay for reduced motion' );
-		// The arrow and pagination style panels go with the controls they style.
-		expect( labels ).not.toContain( 'Icon color' );
-		expect( labels ).not.toContain( 'Active dot color' );
-	} );
-
-	it( 'is a slide-effect option', () => {
-		setup( { effect: 'fade', marquee: true } );
-		const labels = hintLabels();
-
-		expect( labels ).not.toContain( 'Time per slide (ms)' );
-		expect( labels ).toContain( 'Icon color' );
 	} );
 } );
 
