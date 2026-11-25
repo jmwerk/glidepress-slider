@@ -718,6 +718,79 @@ describe( 'Edit canvas', () => {
 		expect( container.querySelectorAll( '.glidepress-slider-editor__dot' ) ).toHaveLength( 4 );
 	} );
 
+	describe( 'mirrors what publishes', () => {
+		const slides = () =>
+			Array.from( { length: 4 }, () =>
+				block( 'glidepress/slide', { style: { color: { background: '#000' } } } ),
+			);
+		const has = ( selector ) => container.querySelector( selector ) !== null;
+
+		it( 'draws no arrows or dots the slider does not publish, and pages from the bar', () => {
+			global.innerBlocks = slides();
+			setup( { arrows: false, pagination: false } );
+
+			expect( has( '.glidepress-slider-editor__arrow' ) ).toBe( false );
+			expect( has( '.glidepress-slider-editor__pagination' ) ).toBe( false );
+			expect( has( '[aria-label="Show later slides"]' ) ).toBe( true );
+		} );
+
+		it( 'hides them on the device being previewed', () => {
+			global.innerBlocks = slides();
+			setup( { hideArrowsDesktop: true, hidePaginationDesktop: true } );
+
+			expect( has( '.glidepress-slider-editor__arrow' ) ).toBe( false );
+			expect( has( '.glidepress-slider-editor__pagination' ) ).toBe( false );
+		} );
+
+		it( 'draws the indicator style and placement', () => {
+			global.innerBlocks = slides();
+			setup( { paginationType: 'fraction', paginationPlacement: 'below' } );
+
+			const fraction = container.querySelector(
+				'.glidepress-slider-editor > .glidepress-slider-editor__pagination--fraction',
+			);
+			expect( fraction?.textContent ).toBe( '1 / 2' );
+		} );
+
+		it( 'draws a progress bar inside the slides', () => {
+			global.innerBlocks = slides();
+			setup( { paginationType: 'progressbar', paginationPlacement: 'below' } );
+
+			expect(
+				has( '.glidepress-slider-editor__stage > .glidepress-slider-editor__pagination--progressbar' ),
+			).toBe( true );
+		} );
+
+		it( 'draws the pause button with autoplay, and always for a ticker', () => {
+			global.innerBlocks = slides();
+			setup( { autoplay: false } );
+			expect( has( '.glidepress-slider-editor__pause' ) ).toBe( false );
+			act( () => root.unmount() );
+			container.remove();
+
+			setup( { autoplay: true } );
+			expect( has( '.glidepress-slider-editor__pause' ) ).toBe( true );
+			act( () => root.unmount() );
+			container.remove();
+
+			setup( { autoplay: false, marquee: true } );
+			expect( has( '.glidepress-slider-editor__pause' ) ).toBe( true );
+			expect( has( '.glidepress-slider-editor__arrow' ) ).toBe( false );
+		} );
+
+		it( 'draws thumbnails, peek and the minimum height', () => {
+			global.innerBlocks = slides();
+			setup( { thumbnails: true, overflow: true, minHeightMobile: '300px' } );
+
+			expect( container.querySelectorAll( '.glidepress-slider-editor__thumb' ) ).toHaveLength( 4 );
+			const frame = container.querySelector( '.glidepress-slider-editor' );
+			expect( frame.classList ).toContain( 'glidepress-slider-editor--overflow' );
+			expect( frame.classList ).toContain( 'glidepress-slider-editor--thumbnails' );
+			expect( frame.style.getPropertyValue( '--gp-editor-min-height' ) ).toBe( '300px' );
+			expect( container.querySelector( 'style' )?.textContent ).toContain( 'opacity: 0.7' );
+		} );
+	} );
+
 	it( 'sets one content position on every slide, Query Slides template included', () => {
 		global.innerBlocks = [
 			block( 'glidepress/slide', { contentPosition: 'top left', style: {} } ),

@@ -1,8 +1,11 @@
 import {
 	canvasOffset,
+	minHeightFor,
+	peekStyle,
 	revealOffset,
 	selectedChildOf,
 	stepOffset,
+	thumbnailOf,
 } from '../canvas';
 
 describe( 'canvasOffset', () => {
@@ -54,5 +57,53 @@ describe( 'selectedChildOf', () => {
 	it( 'is null for the slider itself or a block elsewhere', () => {
 		expect( selectedChildOf( [ 'slider' ], 'slider' ) ).toBeNull();
 		expect( selectedChildOf( [ 'other', 'para' ], 'slider' ) ).toBeNull();
+	} );
+} );
+
+describe( 'thumbnailOf', () => {
+	const block = ( name, attributes = {}, innerBlocks = [] ) => ( {
+		name,
+		attributes,
+		innerBlocks,
+	} );
+
+	it( 'takes the first image, however deep', () => {
+		const slide = block( 'glidepress/slide', {}, [
+			block( 'core/group', {}, [ block( 'core/image', { url: 'a.jpg' } ) ] ),
+			block( 'core/image', { url: 'b.jpg' } ),
+		] );
+		expect( thumbnailOf( slide ) ).toBe( 'a.jpg' );
+	} );
+
+	it( 'falls back to the background', () => {
+		const slide = block( 'glidepress/slide', {
+			style: { background: { backgroundImage: { url: 'bg.jpg' } } },
+		} );
+		expect( thumbnailOf( slide ) ).toBe( 'bg.jpg' );
+	} );
+
+	it( 'gives nothing for a slide with neither', () => {
+		expect( thumbnailOf( block( 'glidepress/slide' ) ) ).toBe( '' );
+	} );
+} );
+
+describe( 'minHeightFor', () => {
+	it( 'inherits from the next smaller device', () => {
+		const attributes = { minHeightMobile: '300px', minHeightTablet: '', minHeightDesktop: '' };
+		expect( minHeightFor( attributes, 'Desktop' ) ).toBe( '300px' );
+		expect( minHeightFor( { ...attributes, minHeightTablet: '50vh' }, 'Desktop' ) ).toBe( '50vh' );
+	} );
+
+	it( 'never borrows from a larger device', () => {
+		expect( minHeightFor( { minHeightDesktop: '600px' }, 'Mobile' ) ).toBe( '' );
+	} );
+} );
+
+describe( 'peekStyle', () => {
+	it( 'dims the items before and after the screenful, past fixed content', () => {
+		const css = peekStyle( '#block-x', 2, 3 );
+		expect( css ).toContain( ':nth-child(-n+2 of :not(.wp-block-glidepress-overlay))' );
+		expect( css ).toContain( ':nth-child(n+6 of :not(.wp-block-glidepress-overlay))' );
+		expect( css ).toContain( 'opacity: 0.7' );
 	} );
 } );

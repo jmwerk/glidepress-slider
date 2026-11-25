@@ -39,10 +39,14 @@ import metadata from './block.json';
 import {
 	ARROW_PATHS,
 	CanvasArrows,
-	CanvasDots,
+	CanvasPagination,
+	CanvasPause,
+	CanvasThumbs,
 	EditorBar,
 	OVERLAY,
 	canvasOffset,
+	minHeightFor,
+	peekStyle,
 	revealOffset,
 	selectedChildOf,
 	stepOffset,
@@ -1352,6 +1356,8 @@ export default function Edit( props ) {
 		} ) )
 		.filter( ( panel ) => panel.children.length > 0 );
 
+	const minHeight = minHeightFor( attributes, deviceType );
+
 	const cssVars = useMemo(
 		() => ( {
 			'--arrow-color': arrowColor,
@@ -1361,6 +1367,8 @@ export default function Edit( props ) {
 			'--pagination-color': paginationColor,
 			'--pagination-color-inactive': paginationColorInactive,
 			'--pagination-size': `${ paginationSize }px`,
+			'--thumb-size': `${ attributes.thumbnailSize }px`,
+			'--gp-editor-min-height': minHeight || undefined,
 			'--gp-editor-per-view': perView,
 			'--gp-editor-gap': `${ perViewGap }px`,
 			'--gp-editor-count': Math.max( track.length, 1 ),
@@ -1376,6 +1384,8 @@ export default function Edit( props ) {
 			paginationColor,
 			paginationColorInactive,
 			paginationSize,
+			attributes.thumbnailSize,
+			minHeight,
 			perView,
 			perViewGap,
 			track.length,
@@ -1391,6 +1401,15 @@ export default function Edit( props ) {
 	// a way to page, so its arrows fall back to sitting over the slide edges.
 	const arrowsShown =
 		arrows && ! isTicker( attributes ) && ! attributes[ `hideArrows${ deviceType }` ];
+	// Everything else the canvas draws, drawn only where the published slider has it.
+	const paginationShown =
+		pagination && ! isTicker( attributes ) && ! attributes[ `hidePagination${ deviceType }` ];
+	const paginationBelow =
+		paginationPlacement === 'below' && paginationType !== 'progressbar';
+	const pauseShown =
+		isTicker( attributes ) ||
+		( attributes.autoplay && attributes.autoplayShowPauseButton );
+	const isPeeking = attributes.overflow && effect === 'slide';
 
 	const blockProps = useBlockProps( {
 		// Mirrors save.js, which keys the frontend classes off `equalHeight`
@@ -1406,6 +1425,9 @@ export default function Edit( props ) {
 			equalHeight && 'glidepress-slider-editor--equal-height',
 			paginationPlacement === 'below' &&
 				'glidepress-slider-editor--pagination-below',
+			isPeeking && 'glidepress-slider-editor--overflow',
+			pauseShown && 'glidepress-slider-editor--has-pause',
+			attributes.thumbnails && 'glidepress-slider-editor--thumbnails',
 		]
 			.filter( Boolean )
 			.join( ' ' ),
@@ -1662,20 +1684,44 @@ export default function Edit( props ) {
 								orientation="horizontal"
 								renderAppender={ isCarousel ? false : undefined }
 							/>
-							{ isCarousel && positions > 1 && (
+							{ isCarousel && arrowsShown && positions > 1 && (
 								<CanvasArrows
 									canPrev={ canPrev }
 									canNext={ canNext }
 									onStep={ step }
 								/>
 							) }
+							{ isCarousel && paginationShown && ! paginationBelow && (
+								<CanvasPagination
+									type={ paginationType }
+									positions={ positions }
+									offset={ offset }
+									onGo={ goTo }
+								/>
+							) }
+							{ isCarousel && pauseShown && <CanvasPause /> }
+							{ isCarousel && attributes.thumbnails && (
+								<CanvasThumbs
+									track={ track }
+									offset={ offset }
+									onGo={ ( index ) =>
+										goTo( canvasOffset( index, track.length, perView ) )
+									}
+								/>
+							) }
 						</div>
-						{ isCarousel && (
-							<CanvasDots
+						{ isCarousel && paginationShown && paginationBelow && (
+							<CanvasPagination
+								type={ paginationType }
 								positions={ positions }
 								offset={ offset }
 								onGo={ goTo }
 							/>
+						) }
+						{ isCarousel && isPeeking && (
+							<style>
+								{ peekStyle( `#block-${ clientId }`, offset, perView ) }
+							</style>
 						) }
 						{ ! showPlaceholder && (
 							<EditorBar
@@ -1687,6 +1733,9 @@ export default function Edit( props ) {
 								onAddSlide={ addSlide }
 								onAddOverlay={ addOverlay }
 								onShowAll={ setShowAll }
+								onStep={ isCarousel ? step : undefined }
+								canPrev={ canPrev }
+								canNext={ canNext }
 							/>
 						) }
 					</>

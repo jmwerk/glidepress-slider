@@ -19,6 +19,74 @@ export const ARROW_PATHS = {
 	next: 'M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z',
 };
 
+// The frontend toggle's pause glyph (autoplay-control.js).
+const PAUSE_PATH = 'M6 19h4V5H6v14zm8-14v14h4V5h-4z';
+
+/**
+ * The image a slide's thumbnail shows, as thumbnails.js picks it on the
+ * frontend: the slide's first image, else its background.
+ *
+ * @param {Object} block A track item, with its inner blocks.
+ * @return {string} Image URL, or '' for a slide with neither.
+ */
+export function thumbnailOf( block ) {
+	const firstImage = ( blocks ) => {
+		for ( const inner of blocks ?? [] ) {
+			if ( inner.name === 'core/image' && inner.attributes.url ) {
+				return inner.attributes.url;
+			}
+			const nested = firstImage( inner.innerBlocks );
+			if ( nested ) {
+				return nested;
+			}
+		}
+		return '';
+	};
+
+	return (
+		firstImage( block.innerBlocks ) ||
+		block.attributes?.style?.background?.backgroundImage?.url ||
+		''
+	);
+}
+
+/**
+ * The minimum height a device resolves to: its own, else the next smaller
+ * device's, as the frontend's custom properties fall back.
+ *
+ * @param {Object} attributes Slider attributes.
+ * @param {string} device     Mobile, Tablet or Desktop.
+ * @return {string} A length, or '' for none.
+ */
+export function minHeightFor( attributes, device ) {
+	const tiers = [ 'Mobile', 'Tablet', 'Desktop' ];
+	return (
+		tiers
+			.slice( 0, tiers.indexOf( device ) + 1 )
+			.map( ( tier ) => attributes[ `minHeight${ tier }` ] )
+			.filter( Boolean )
+			.pop() ?? ''
+	);
+}
+
+/**
+ * CSS dimming the slides outside the screenful, as the frontend dims peeked
+ * slides. Track items are counted past fixed content, which sits in the same
+ * list but is not a slide.
+ *
+ * @param {string} scope   Selector for the slider's block wrapper.
+ * @param {number} offset  First item on screen.
+ * @param {number} perView Items on screen.
+ * @return {string} A style sheet.
+ */
+export function peekStyle( scope, offset, perView ) {
+	const item = `:not(.wp-block-${ OVERLAY.replace( '/', '-' ) })`;
+	const list = `${ scope } > .glidepress-slider-editor__stage > .block-editor-inner-blocks > .block-editor-block-list__layout > .block-editor-block-list__block${ item }`;
+	return `${ list }:is(:nth-child(-n+${ offset } of ${ item }), :nth-child(n+${
+		offset + perView + 1
+	} of ${ item })) { opacity: 0.7; }`;
+}
+
 /**
  * The first track position the canvas shows: `current`, held back so the last
  * screenful is full rather than trailing empty space after the last slide.
@@ -167,6 +235,103 @@ export function CanvasDots( { positions, offset, onGo } ) {
 }
 
 /**
+ * The position indicator as it publishes: dots, "2 / 5" or a progress bar.
+ *
+ * @param {Object}   props
+ * @param {string}   props.type      bullets, fraction or progressbar.
+ * @param {number}   props.positions How many positions there are.
+ * @param {number}   props.offset    The current one.
+ * @param {Function} props.onGo      Given a position.
+ * @return {Element|null} The indicator.
+ */
+export function CanvasPagination( { type, positions, offset, onGo } ) {
+	if ( type === 'fraction' ) {
+		return (
+			<div
+				className="glidepress-slider-editor__pagination glidepress-slider-editor__pagination--fraction"
+				aria-hidden="true"
+			>
+				<span className="glidepress-slider-editor__pagination-current">
+					{ offset + 1 }
+				</span>
+				{ ` / ${ Math.max( positions, 1 ) }` }
+			</div>
+		);
+	}
+	if ( type === 'progressbar' ) {
+		return (
+			<div
+				className="glidepress-slider-editor__pagination glidepress-slider-editor__pagination--progressbar"
+				aria-hidden="true"
+			>
+				<span
+					className="glidepress-slider-editor__pagination-fill"
+					style={ {
+						transform: `scaleX(${ ( offset + 1 ) / Math.max( positions, 1 ) })`,
+					} }
+				/>
+			</div>
+		);
+	}
+	return (
+		<div className="glidepress-slider-editor__pagination">
+			<CanvasDots positions={ positions } offset={ offset } onGo={ onGo } />
+		</div>
+	);
+}
+
+/**
+ * The autoplay pause button, drawn where it publishes. Decorative here: the
+ * canvas never plays.
+ *
+ * @return {Element} The button's look.
+ */
+export function CanvasPause() {
+	return (
+		<span className="glidepress-slider-editor__pause" aria-hidden="true">
+			<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" focusable="false">
+				<path d={ PAUSE_PATH } />
+			</svg>
+		</span>
+	);
+}
+
+/**
+ * The thumbnail strip, built from the track as the frontend builds it.
+ *
+ * @param {Object}   props
+ * @param {Object[]} props.track  Track items.
+ * @param {number}   props.offset First item on screen.
+ * @param {Function} props.onGo   Given a track index.
+ * @return {Element} The strip.
+ */
+export function CanvasThumbs( { track, offset, onGo } ) {
+	return (
+		<div className="glidepress-slider-editor__thumbs">
+			{ track.map( ( block, i ) => {
+				const url = thumbnailOf( block );
+				return (
+					<button
+						key={ block.clientId }
+						type="button"
+						className="glidepress-slider-editor__thumb"
+						aria-label={ sprintf(
+							/* translators: %d: slide number */
+							__( 'Show slide %d', 'glidepress-slider' ),
+							i + 1,
+						) }
+						aria-current={ i === offset ? 'true' : undefined }
+						onClick={ () => onGo( i ) }
+					>
+						{ url ? <img src={ url } alt="" /> : i + 1 }
+					</button>
+				);
+			} ) }
+		</div>
+	);
+}
+
+/**
  * Where the canvas is, and the actions that add to it.
  *
  * @param {Object}   props
@@ -178,6 +343,10 @@ export function CanvasDots( { positions, offset, onGo } ) {
  * @param {Function} props.onAddSlide   Adds a slide after the ones on screen.
  * @param {Function} props.onAddOverlay Adds fixed content.
  * @param {Function} props.onShowAll    Given the new showAll value.
+ * @param {Function} [props.onStep]     Given -1 or +1; paging works here even
+ *                                      when the slider publishes no arrows.
+ * @param {boolean}  [props.canPrev]    Whether there is somewhere to go back to.
+ * @param {boolean}  [props.canNext]    Whether there is somewhere to go on to.
  * @return {Element} The bar.
  */
 export function EditorBar( {
@@ -189,6 +358,9 @@ export function EditorBar( {
 	onAddSlide,
 	onAddOverlay,
 	onShowAll,
+	onStep,
+	canPrev,
+	canNext,
 } ) {
 	const last = Math.min( count, offset + perView );
 	let position = sprintf(
@@ -216,6 +388,26 @@ export function EditorBar( {
 
 	return (
 		<div className="glidepress-slider-editor__bar">
+			{ onStep && ! showAll && count > perView && (
+				<span className="glidepress-slider-editor__paging">
+					<Button
+						size="compact"
+						icon={ <Chevron direction="prev" /> }
+						label={ __( 'Show earlier slides', 'glidepress-slider' ) }
+						disabled={ ! canPrev }
+						accessibleWhenDisabled
+						onClick={ () => onStep( -1 ) }
+					/>
+					<Button
+						size="compact"
+						icon={ <Chevron direction="next" /> }
+						label={ __( 'Show later slides', 'glidepress-slider' ) }
+						disabled={ ! canNext }
+						accessibleWhenDisabled
+						onClick={ () => onStep( 1 ) }
+					/>
+				</span>
+			) }
 			<span className="glidepress-slider-editor__position" aria-live="polite">
 				{ position }
 			</span>
