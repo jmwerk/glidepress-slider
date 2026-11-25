@@ -165,13 +165,19 @@ an off-screen slide pages to it, and paging with a slide selected moves the sele
 or a child is selected, a shield takes the first click so it selects the slider, not a
 block inside a slide. An untouched slider shows a `MediaPlaceholder` while its template
 slides stay mounted, hidden: the template is what creates the slides it replaces.
-The device names in each per-device row dispatch `core/editor`'s `setDeviceType`, so
-the canvas shows the tier being changed. All of this is local state, never an attribute.
+The canvas draws only the controls the published slider has on the previewed device
+(arrows, indicator style and placement, pause button, thumbnails, peek, minimum height),
+so paging lives in the editor bar too. A per-device row is one field while every device
+agrees ("Set per device" splits it, worked out from the values plus a local flag); its
+device names dispatch `core/editor`'s `setDeviceType`, so the canvas shows the tier being
+changed. All of this is local state, never an attribute.
 
 The sidebar is built around a slider *type* — Single, Carousel or Ticker — that is never
 stored: `slider-type.js` reads it off the existing attributes and `attributesForType()`
-writes the attributes a choice implies. Settings live in four panels (Layout, Motion,
-Controls, More settings), and a control the current type has no use for is hidden via
+writes the attributes a choice implies. Settings live in five panels (Layout, Slides,
+Motion, Controls, More settings); Slides (`slides-panel.js`) lists the track and acts
+only through block-editor actions. A selected slide opens on `slide/navigator.js`
+("Slide 2 of 5", neighbours, back to the slider). In the panels, a control the current type has no use for is hidden via
 its descriptor's `showIf`, never greyed out. Every write goes through `correct()`
 (`corrections.js`), which adds the settings a change implies (a fade pins one slide per
 view, autoplay brings the pause button back). It must only ever run on a change an

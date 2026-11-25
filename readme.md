@@ -20,10 +20,13 @@ database options and no admin screens.
 ## Features
 
 - A sidebar that starts from one question, what kind of slider this is (Single,
-  Carousel or Ticker), and then shows only the settings that kind uses. Every
-  per-device setting shows Mobile, Tablet and Desktop side by side, and a Slider
-  check flags problems such as a missing pause button or an image without
-  alternative text, with a one-click fix where there is one
+  Carousel or Ticker), and then shows only the settings that kind uses. A
+  per-device setting is one field until you set it per device, a Slides panel
+  lists every slide to pick, reorder, duplicate or remove, and a Slider check
+  flags problems such as a missing pause button, autoplay too fast to read or an
+  image without alternative text, with a one-click fix where there is one
+- An editor canvas that shows the arrows, position indicator, pause button,
+  thumbnails and peek exactly as the published slider will
 - Inserter variations for a hero slider, carousel, ticker and post slider
 - Multiple transition effects: slide, fade, flip and push back
 - Per-breakpoint slides-per-view and spacing (mobile / tablet / desktop)

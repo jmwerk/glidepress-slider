@@ -28,7 +28,11 @@ Features:
 * Slide, fade, flip and creative transition effects
 * Per-breakpoint slides-per-view and spacing (mobile, tablet, desktop)
 * A sidebar that asks what kind of slider you want (Single, Carousel or Ticker)
-  and then shows only the settings it uses, with every device side by side
+  and then shows only the settings it uses, one value for every device until you
+  set them per device
+* A Slides panel listing every slide to pick, reorder, duplicate or remove
+* An editor canvas that shows arrows, indicator, pause button and thumbnails as
+  they will publish
 * A Slider check that flags problems such as a missing pause button or an image
   without alternative text, with a one-click fix
 * Inserter variations for a hero slider, carousel, ticker and post slider
