@@ -801,3 +801,16 @@
 	padding-block-start: 16px;
 	border-block-start: 1px solid #e0e0e0;
 }
+
+.glidepress-slides__item[draggable="true"] {
+	cursor: grab;
+}
+
+.glidepress-slides__item.is-dragged {
+	opacity: 0.4;
+}
+
+.glidepress-slides__item.is-drop-target {
+	outline: 2px dashed var(--wp-admin-theme-color, #3858e9);
+	outline-offset: -2px;
+}

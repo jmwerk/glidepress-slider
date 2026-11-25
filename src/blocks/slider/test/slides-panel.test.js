@@ -101,3 +101,35 @@ describe( 'SlidesPanel', () => {
 		expect( container.textContent ).toContain( 'One slide per post' );
 	} );
 } );
+
+describe( 'SlidesPanel dragging', () => {
+	it( 'moves a dragged slide to where it is dropped', () => {
+		const container = document.createElement( 'div' );
+		document.body.append( container );
+		const root = createRoot( container );
+		const actions = { moveTo: jest.fn() };
+		const track = [ 'a', 'b', 'c' ].map( ( id ) =>
+			block( 'glidepress/slide', {}, [], id ),
+		);
+		act( () =>
+			root.render(
+				<SlidesPanel track={ track } offset={ 0 } perView={ 1 } selected={ null } actions={ actions } />,
+			),
+		);
+		const items = container.querySelectorAll( '.glidepress-slides__item' );
+		const fire = ( el, type ) => {
+			const event = new window.Event( type, { bubbles: true, cancelable: true } );
+			event.dataTransfer = { setData: () => {}, effectAllowed: '' };
+			act( () => el.dispatchEvent( event ) );
+		};
+
+		fire( items[ 0 ], 'dragstart' );
+		fire( items[ 2 ], 'dragover' );
+		expect( items[ 2 ].classList ).toContain( 'is-drop-target' );
+		fire( items[ 2 ], 'drop' );
+
+		expect( actions.moveTo ).toHaveBeenCalledWith( 'a', 2 );
+		act( () => root.unmount() );
+		container.remove();
+	} );
+} );

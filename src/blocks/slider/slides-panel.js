@@ -7,6 +7,7 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { Button, DropdownMenu } from '@wordpress/components';
 import { MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
+import { useState } from '@wordpress/element';
 
 import { thumbnailOf } from './canvas';
 
@@ -74,6 +75,14 @@ export default function SlidesPanel( {
 	selected,
 	actions,
 } ) {
+	// Drag a row onto another to put it there; the menu does the same by keyboard.
+	const [ dragged, setDragged ] = useState( null );
+	const [ over, setOver ] = useState( null );
+	const endDrag = () => {
+		setDragged( null );
+		setOver( null );
+	};
+
 	return (
 		<div className="glidepress-slides">
 			{ track.length > 0 && (
@@ -98,9 +107,32 @@ export default function SlidesPanel( {
 									'glidepress-slides__item',
 									onScreen && 'is-on-screen',
 									selected === block.clientId && 'is-selected',
+									dragged === block.clientId && 'is-dragged',
+									over === i && dragged !== block.clientId && 'is-drop-target',
 								]
 									.filter( Boolean )
 									.join( ' ' ) }
+								draggable={ track.length > 1 }
+								onDragStart={ ( event ) => {
+									event.dataTransfer.effectAllowed = 'move';
+									// Firefox starts no drag without data.
+									event.dataTransfer.setData( 'text/plain', name );
+									setDragged( block.clientId );
+								} }
+								onDragOver={ ( event ) => {
+									if ( dragged ) {
+										event.preventDefault();
+										setOver( i );
+									}
+								} }
+								onDrop={ ( event ) => {
+									event.preventDefault();
+									if ( dragged && dragged !== block.clientId ) {
+										actions.moveTo( dragged, i );
+									}
+									endDrag();
+								} }
+								onDragEnd={ endDrag }
 							>
 								<Button
 									className="glidepress-slides__select"

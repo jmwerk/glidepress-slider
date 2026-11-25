@@ -1089,6 +1089,7 @@ export default function Edit( props ) {
 		updateBlockAttributes,
 		moveBlocksUp,
 		moveBlocksDown,
+		moveBlocksToPosition,
 		duplicateBlocks,
 		removeBlock,
 		__unstableMarkNextChangeAsNotPersistent: markNotPersistent,
@@ -1361,6 +1362,16 @@ export default function Edit( props ) {
 						select: ( id ) => selectBlock( id ),
 						moveUp: ( id ) => moveBlocksUp( [ id ], clientId ),
 						moveDown: ( id ) => moveBlocksDown( [ id ], clientId ),
+						// Track positions skip fixed content; the block list counts it.
+						moveTo: ( id, index ) =>
+							moveBlocksToPosition(
+								[ id ],
+								clientId,
+								clientId,
+								innerBlocks.findIndex(
+									( inner ) => inner.clientId === track[ index ].clientId,
+								),
+							),
 						duplicate: ( id ) => duplicateBlocks( [ id ] ),
 						remove: ( id ) => removeBlock( id, false ),
 						add: addSlide,
