@@ -1,0 +1,86 @@
+import metadata from '../block.json';
+import { sliderChecks } from '../checks';
+
+const DEFAULTS = Object.fromEntries(
+	Object.entries( metadata.attributes ).map( ( [ name, { default: value } ] ) => [
+		name,
+		value,
+	] ),
+);
+
+let next = 0;
+const block = ( name, attributes = {}, innerBlocks = [] ) => ( {
+	clientId: `${ name }-${ ++next }`,
+	name,
+	attributes,
+	innerBlocks,
+} );
+const filled = () =>
+	block( 'glidepress/slide', {}, [ block( 'core/paragraph', { content: 'Hi' } ) ] );
+const ids = ( attributes, track ) =>
+	sliderChecks( { ...DEFAULTS, ...attributes }, track ).map( ( { id } ) => id );
+
+describe( 'sliderChecks', () => {
+	it( 'finds nothing wrong with a filled slider', () => {
+		expect( ids( {}, [ filled(), filled() ] ) ).toEqual( [] );
+	} );
+
+	it( 'asks for a second slide', () => {
+		expect( ids( {}, [ filled() ] ) ).toEqual( [ 'few-slides' ] );
+	} );
+
+	it( 'counts a Query Slides block as enough slides', () => {
+		expect( ids( {}, [ block( 'glidepress/query' ) ] ) ).toEqual( [] );
+	} );
+
+	it( 'puts the missing pause button first, as an error', () => {
+		const [ first ] = sliderChecks(
+			{ ...DEFAULTS, autoplay: true, autoplayShowPauseButton: false },
+			[ filled() ],
+		);
+		expect( first ).toMatchObject( { id: 'pause-button', status: 'error' } );
+	} );
+
+	it( 'leaves a ticker’s pause button alone: it always has one', () => {
+		expect(
+			ids(
+				{ marquee: true, autoplay: true, autoplayShowPauseButton: false },
+				Array.from( { length: 6 }, filled ),
+			),
+		).toEqual( [] );
+	} );
+
+	it( 'asks a ticker for more slides than fit on screen', () => {
+		const [ check ] = sliderChecks(
+			{ ...DEFAULTS, marquee: true, slidesPerViewDesktop: 4 },
+			[ filled(), filled(), filled() ],
+		);
+		expect( check ).toMatchObject( { id: 'ticker-short', action: 'add-slide' } );
+		expect( check.message ).toContain( '5' );
+	} );
+
+	it( 'points at the first empty slide', () => {
+		const empty = block( 'glidepress/slide', {}, [
+			block( 'core/image' ),
+			block( 'core/paragraph' ),
+		] );
+		const [ check ] = sliderChecks( DEFAULTS, [ filled(), empty, block( 'glidepress/slide' ) ] );
+		expect( check ).toMatchObject( { id: 'empty-slide', target: empty.clientId } );
+		expect( check.message ).toBe( '2 slides are empty.' );
+	} );
+
+	it( 'does not call a slide with only a background empty', () => {
+		const backdrop = block( 'glidepress/slide', {
+			style: { background: { backgroundImage: { url: 'a.jpg' } } },
+		} );
+		expect( ids( {}, [ filled(), backdrop ] ) ).toEqual( [] );
+	} );
+
+	it( 'finds images without alternative text, however deep', () => {
+		const image = block( 'core/image', { url: 'a.jpg', alt: '' } );
+		const nested = block( 'glidepress/slide', {}, [ block( 'core/group', {}, [ image ] ) ] );
+		const [ check ] = sliderChecks( DEFAULTS, [ filled(), nested ] );
+		expect( check ).toMatchObject( { id: 'image-alt', target: image.clientId } );
+		expect( check.message ).toBe( '1 image has no alternative text for screen readers.' );
+	} );
+} );

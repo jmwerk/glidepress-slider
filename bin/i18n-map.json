@@ -7,5 +7,6 @@
 	"src/blocks/query/edit.js": "build/blocks/query/index.js",
 	"src/blocks/overlay/edit.js": "build/blocks/overlay/index.js",
 	"src/blocks/slider/index.js": "build/blocks/slider/index.js",
-	"src/blocks/slider/canvas.js": "build/blocks/slider/index.js"
+	"src/blocks/slider/canvas.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/checks.js": "build/blocks/slider/index.js"
 }
