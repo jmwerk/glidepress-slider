@@ -176,7 +176,9 @@ The sidebar is built around a slider *type* — Single, Carousel or Ticker — t
 stored: `slider-type.js` reads it off the existing attributes and `attributesForType()`
 writes the attributes a choice implies. Settings live in five panels (Layout, Slides,
 Motion, Controls, More settings); Slides (`slides-panel.js`) lists the track and acts
-only through block-editor actions. A selected slide opens on `slide/navigator.js`
+only through block-editor actions, drag-to-reorder included. Styles opens on a Quick
+style panel whose colour schemes (`color-schemes.js`) write the four control colours
+together. A first-run tip in Layout is dismissed per user in `core/preferences`. A selected slide opens on `slide/navigator.js`
 ("Slide 2 of 5", neighbours, back to the slider). In the panels, a control the current type has no use for is hidden via
 its descriptor's `showIf`, never greyed out. Every write goes through `correct()`
 (`corrections.js`), which adds the settings a change implies (a fade pins one slide per

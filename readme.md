@@ -22,7 +22,8 @@ database options and no admin screens.
 - A sidebar that starts from one question, what kind of slider this is (Single,
   Carousel or Ticker), and then shows only the settings that kind uses. A
   per-device setting is one field until you set it per device, a Slides panel
-  lists every slide to pick, reorder, duplicate or remove, and a Slider check
+  lists every slide to pick, drag into order, duplicate or remove, Quick style
+  colours the arrows and indicator for light or dark slides in one click, and a Slider check
   flags problems such as a missing pause button, autoplay too fast to read or an
   image without alternative text, with a one-click fix where there is one
 - An editor canvas that shows the arrows, position indicator, pause button,
