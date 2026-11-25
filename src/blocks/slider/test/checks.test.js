@@ -79,6 +79,13 @@ describe( 'sliderChecks', () => {
 		expect( check.message ).toBe( '2 slides are empty.' );
 	} );
 
+	it( 'leaves the slide being worked on alone', () => {
+		const blank = block( 'glidepress/slide' );
+		expect(
+			sliderChecks( DEFAULTS, [ filled(), blank ], blank.clientId ).map( ( { id } ) => id ),
+		).toEqual( [] );
+	} );
+
 	it( 'does not call a slide with only a background empty', () => {
 		const backdrop = block( 'glidepress/slide', {
 			style: { background: { backgroundImage: { url: 'a.jpg' } } },

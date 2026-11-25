@@ -1367,8 +1367,9 @@ export default function Edit( props ) {
 	} );
 
 	const checks = useMemo(
-		() => ( showPlaceholder ? [] : sliderChecks( attributes, track ) ),
-		[ attributes, track, showPlaceholder ],
+		() =>
+			showPlaceholder ? [] : sliderChecks( attributes, track, selectedChild ),
+		[ attributes, track, showPlaceholder, selectedChild ],
 	);
 	const checkHandlers = {
 		'add-slide': () => addSlide(),

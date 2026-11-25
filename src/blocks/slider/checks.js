@@ -61,9 +61,10 @@ const imagesWithoutAlt = ( blocks ) =>
  *
  * @param {Object}   attributes Slider attributes.
  * @param {Object[]} track      The slider's slides and Query Slides blocks, with inner blocks.
+ * @param {?string}  [editing]  The slide being worked on, which is not called empty yet.
  * @return {Check[]} Problems, most serious first.
  */
-export function sliderChecks( attributes, track ) {
+export function sliderChecks( attributes, track, editing = null ) {
 	const checks = [];
 	const isTicker = sliderTypeOf( attributes ) === TICKER;
 	const hasQuery = track.some( ( block ) => block.name === QUERY );
@@ -130,7 +131,9 @@ export function sliderChecks( attributes, track ) {
 		}
 	}
 
-	const empty = slides.filter( isEmptySlide );
+	const empty = slides.filter(
+		( slide ) => slide.clientId !== editing && isEmptySlide( slide ),
+	);
 	if ( empty.length && slides.length > 0 ) {
 		checks.push( {
 			id: 'empty-slide',
