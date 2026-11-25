@@ -754,3 +754,44 @@
 	flex-wrap: wrap;
 	gap: 8px;
 }
+
+// Slide sidebar: where the selected slide sits, and its background image.
+.glidepress-slide-nav {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 8px 16px;
+	border-block-end: 1px solid #e0e0e0;
+}
+
+.glidepress-slide-nav__position {
+	font-weight: 500;
+}
+
+.glidepress-slide-nav__slider.components-button.is-link {
+	margin-inline-start: auto;
+	text-decoration: none;
+}
+
+.glidepress-slide-background__preview {
+	display: block;
+	inline-size: 100%;
+	margin-block-end: 8px;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	border-radius: 2px;
+	cursor: pointer;
+
+	img {
+		display: block;
+		inline-size: 100%;
+		max-block-size: 140px;
+		object-fit: cover;
+	}
+}
+
+.glidepress-slide-background__actions {
+	display: flex;
+	gap: 8px;
+}

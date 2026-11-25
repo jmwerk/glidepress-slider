@@ -15,6 +15,8 @@ jest.mock( '@wordpress/block-editor', () => ( {
 		<div data-inspector-group={ group }>{ children }</div>
 	),
 	ColorPalette: () => <div />,
+	MediaUpload: ( { render } ) => render( { open: global.openMedia ?? ( () => {} ) } ),
+	MediaUploadCheck: ( { children } ) => <>{ children }</>,
 	store: 'core/block-editor',
 	useBlockProps: ( props ) => props,
 	useInnerBlocksProps: ( props ) => ( { ...props, children: null } ),
@@ -32,6 +34,11 @@ jest.mock( '@wordpress/data', () => {
 		getBlockParentsByBlockName: ( _id, name ) =>
 			name === 'glidepress/query' && global.isQueryTemplate ? [ 'q' ] : [],
 		getBlockTypes: () => [],
+		getBlockRootClientId: () => ( global.inSlider ? 'slider' : 'post' ),
+		getBlockName: ( id ) =>
+			( { slider: 'glidepress/slider', overlay: 'glidepress/overlay' }[ id ] ??
+			'glidepress/slide' ),
+		getBlockOrder: () => [ 'a', 'overlay', 'slide', 'c' ],
 	} );
 	return new Proxy( actual, {
 		get: ( target, prop ) => {
@@ -39,7 +46,10 @@ jest.mock( '@wordpress/data', () => {
 				return ( fn ) => fn( select );
 			}
 			if ( prop === 'useDispatch' ) {
-				return () => ( { __unstableMarkNextChangeAsNotPersistent: jest.fn() } );
+				return () => ( {
+					__unstableMarkNextChangeAsNotPersistent: jest.fn(),
+					selectBlock: global.selectBlock,
+				} );
 			}
 			return target[ prop ];
 		},
@@ -93,7 +103,14 @@ afterEach( () => {
 	act( () => root.unmount() );
 	container.remove();
 	delete global.isQueryTemplate;
+	delete global.inSlider;
+	delete global.selectBlock;
 } );
+
+const button = ( text ) =>
+	[ ...container.querySelectorAll( 'button' ) ].find(
+		( el ) => el.textContent === text || el.getAttribute( 'aria-label' ) === text,
+	);
 
 const panelTitles = ( group ) =>
 	[
@@ -159,5 +176,56 @@ describe( 'first background image', () => {
 		render( { ...withImage, slideHeight: '480px' } );
 
 		expect( setAttributes ).not.toHaveBeenCalledWith( { matchBackgroundHeight: true } );
+	} );
+} );
+
+describe( 'slide navigator', () => {
+	it( 'says where the slide is, past fixed content', () => {
+		global.inSlider = true;
+		render();
+
+		expect( container.textContent ).toContain( 'Slide 2 of 3' );
+	} );
+
+	it( 'steps to the slides either side and back to the slider', () => {
+		global.inSlider = true;
+		global.selectBlock = jest.fn();
+		render();
+
+		act( () => button( 'Previous slide' ).click() );
+		act( () => button( 'Next slide' ).click() );
+		act( () => button( 'Slider settings' ).click() );
+
+		expect( global.selectBlock.mock.calls ).toEqual( [ [ 'a' ], [ 'c' ], [ 'slider' ] ] );
+	} );
+
+	it( 'stays out of a Query Slides template', () => {
+		render();
+
+		expect( container.textContent ).not.toContain( 'Slider settings' );
+	} );
+} );
+
+describe( 'background image', () => {
+	it( 'offers to choose one', () => {
+		render();
+
+		expect( button( 'Choose image' ) ).toBeDefined();
+		expect( button( 'Remove' ) ).toBeUndefined();
+	} );
+
+	it( 'removes it, keeping the rest of the style', () => {
+		render( {
+			style: {
+				color: { text: '#fff' },
+				background: { backgroundImage: { url: 'a.jpg' } },
+			},
+		} );
+
+		act( () => button( 'Remove' ).click() );
+
+		expect( setAttributes ).toHaveBeenLastCalledWith( {
+			style: { color: { text: '#fff' } },
+		} );
 	} );
 } );

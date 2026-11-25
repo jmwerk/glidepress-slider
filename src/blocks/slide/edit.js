@@ -3,6 +3,8 @@ import {
 	BlockControls,
 	ColorPalette,
 	InspectorControls,
+	MediaUpload,
+	MediaUploadCheck,
 	store as blockEditorStore,
 	useBlockProps,
 	useInnerBlocksProps,
@@ -10,6 +12,7 @@ import {
 import { store as blocksStore } from '@wordpress/blocks';
 import {
 	BaseControl,
+	Button,
 	PanelBody,
 	Popover,
 	TextControl,
@@ -30,6 +33,7 @@ import {
 	UnitControl,
 } from '../slider/wp';
 import { Divider, ShapePicker } from './dividers';
+import SlideNavigator from './navigator';
 
 const DEVICES = [
 	{ label: __( 'Mobile', 'glidepress-slider' ), value: 'Mobile' },
@@ -83,7 +87,8 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 	const distribution =
 		contentSpacing || ( spaceContentEvenly ? 'evenly' : '' );
 
-	// Set via the block's Background support (Styles → Background).
+	// The block's Background support (Styles → Background); the Slide panel
+	// offers the image too, written the same way.
 	const backgroundImage = attributes.style?.background?.backgroundImage;
 	const imageUrl = backgroundImage?.url;
 	const imageId = backgroundImage?.id;
@@ -275,6 +280,23 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 	);
 	const isLinked = !! linkUrl || ( isQueryTemplate && linkToPost );
 
+	const setBackgroundImage = ( image ) => {
+		const { backgroundImage: _image, ...background } = attributes.style?.background ?? {};
+		if ( image?.url ) {
+			background.backgroundImage = {
+				...( image.id && { id: image.id } ),
+				url: image.url,
+				source: 'file',
+				...( image.title && { title: image.title } ),
+			};
+		}
+		const { background: _background, ...style } = attributes.style ?? {};
+		if ( Object.keys( background ).length ) {
+			style.background = background;
+		}
+		setAttributes( { style: Object.keys( style ).length ? style : undefined } );
+	};
+
 	const allowedBlocks = useSelect(
 		( select ) => {
 			const depth = select( blockEditorStore ).getBlockParentsByBlockName(
@@ -371,10 +393,59 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 				</Popover>
 			) }
 			<InspectorControls>
+				<SlideNavigator clientId={ clientId } />
 				<PanelBody
 					title={ __( 'Slide', 'glidepress-slider' ) }
 					initialOpen
 				>
+					<BaseControl
+						__nextHasNoMarginBottom
+						id={ `glidepress-slide-background-${ clientId }` }
+						label={ __( 'Background image', 'glidepress-slider' ) }
+					>
+						<MediaUploadCheck>
+							<MediaUpload
+								allowedTypes={ [ 'image' ] }
+								value={ imageId }
+								onSelect={ setBackgroundImage }
+								render={ ( { open } ) => (
+									<div className="glidepress-slide-background">
+										{ imageUrl && (
+											<button
+												type="button"
+												className="glidepress-slide-background__preview"
+												onClick={ open }
+												aria-label={ __( 'Replace background image', 'glidepress-slider' ) }
+											>
+												<img src={ imageUrl } alt="" />
+											</button>
+										) }
+										<div className="glidepress-slide-background__actions">
+											<Button
+												__next40pxDefaultSize
+												variant="secondary"
+												onClick={ open }
+											>
+												{ imageUrl
+													? __( 'Replace', 'glidepress-slider' )
+													: __( 'Choose image', 'glidepress-slider' ) }
+											</Button>
+											{ imageUrl && (
+												<Button
+													__next40pxDefaultSize
+													variant="tertiary"
+													isDestructive
+													onClick={ () => setBackgroundImage( null ) }
+												>
+													{ __( 'Remove', 'glidepress-slider' ) }
+												</Button>
+											) }
+										</div>
+									</div>
+								) }
+							/>
+						</MediaUploadCheck>
+					</BaseControl>
 					<ToggleGroupControl
 						__nextHasNoMarginBottom
 						isBlock
