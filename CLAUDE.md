@@ -153,6 +153,27 @@ a media query, `window`, the document element — must push its removal onto the
 `cleanups` array, or it survives the block being taken off the page and holds the detached
 DOM with it. Per-instance listeners can hang off Swiper's own `destroy` event instead.
 
+### Editor canvas (`src/blocks/slider/edit.js`, `canvas.js`)
+
+The canvas pages like the slider without running Swiper (it would rewrite nodes React
+owns): the inner block list is a CSS grid of `--gp-editor-count` columns sized by slides
+per view, shifted by `--gp-editor-offset` (`editor.scss`, `--carousel`), so paging needs
+no measuring. Fixed content sits in row 1 over the slides on screen. `canvas.js` holds
+the pure position maths plus the editor's arrows, dots and bar; selecting a block in
+an off-screen slide pages to it, and paging with a slide selected moves the selection.
+"Show all slides" (`--all`) is the old wrapping grid, for reordering. Until the slider
+or a child is selected, a shield takes the first click so it selects the slider, not a
+block inside a slide. An untouched slider shows a `MediaPlaceholder` while its template
+slides stay mounted, hidden: the template is what creates the slides it replaces.
+The Responsive device switch dispatches `core/editor`'s `setDeviceType`, so the panel
+and the canvas always show the same tier. All of this is local state, never an attribute.
+
+Other plugins add sidebar controls through the `glidepress-slider.inspector.<panel>`
+filters and extend a select's choices through `glidepress-slider.options.<attribute>`
+(`slot()` / `slotOptions()` in `edit.js`; documented in `readme.md`). `show-on.js` is
+shared with the slide bundle, so it holds no strings: a source file can map to only one
+bundle in `bin/i18n-map.json`.
+
 ### PHP side (`includes/`)
 
 `Plugin.php` registers both blocks from `build/blocks/*/block.json`, points script translations at

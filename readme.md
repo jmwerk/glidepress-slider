@@ -240,6 +240,52 @@ the rest of the config. A built-in feature's name cannot be taken over, a script
 fails to load costs only its own feature, and an error thrown in `setup` is logged
 rather than taking the slider down.
 
+### Adding editor settings
+
+A feature's settings can live in the slider's sidebar. Each settings panel ends with
+whatever the `glidepress-slider.inspector.<panel>` filter returns, for `general`,
+`transition`, `autoplay`, `navigation` and `responsive`. The filter gets the block's
+edit props plus `device`, the tier the Responsive panel is editing:
+
+```js
+// The setting needs an attribute to live in; it is saved in the block comment only,
+// so the markup — and block validity — are untouched.
+wp.hooks.addFilter( 'blocks.registerBlockType', 'acme/ken-burns', ( settings, name ) =>
+	name === 'glidepress/slider'
+		? {
+				...settings,
+				attributes: {
+					...settings.attributes,
+					acmeKenBurns: { type: 'boolean', default: false },
+				},
+		  }
+		: settings
+);
+
+wp.hooks.addFilter(
+	'glidepress-slider.inspector.transition',
+	'acme/ken-burns',
+	( items, { attributes, setAttributes } ) => [
+		...items,
+		wp.element.createElement( wp.components.ToggleControl, {
+			key: 'ken-burns',
+			label: 'Ken Burns zoom',
+			checked: attributes.acmeKenBurns,
+			onChange: ( acmeKenBurns ) => setAttributes( { acmeKenBurns } ),
+		} ),
+	],
+);
+```
+
+The `glidepress_slider_config` filter above then reads it from
+`$block['attrs']['acmeKenBurns']`.
+
+The choices of a built-in select (or button group) are extended through
+`glidepress-slider.options.<attribute>`, such as `glidepress-slider.options.effect`.
+If a block holds a value that no choice offers, the control lists it as "(saved value)"
+instead of quietly showing the first choice. The frontend only acts on what
+`config.js` allows, so a new choice also needs a feature that reads it.
+
 ## Upgrading from 1.x
 
 1.x registered its blocks as `jw/slider` and `jw/slide`. 2.0 renames them to
