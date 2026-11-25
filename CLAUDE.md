@@ -4,8 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-GlidePress Slider is a WordPress plugin shipping three Gutenberg blocks — `glidepress/slider`,
-`glidepress/slide` and the dynamic `glidepress/query` — on top of Swiper.js v14. It has no admin screens, no stored options and makes
+GlidePress Slider is a WordPress plugin shipping four Gutenberg blocks — `glidepress/slider`,
+`glidepress/slide`, the dynamic `glidepress/query` and `glidepress/overlay` (fixed content over
+the slides) — on top of Swiper.js v14. It has no admin screens, no stored options and makes
 no external requests: a slider's entire configuration travels inside post content. It is
 distributed privately via Composer and GitHub Releases, not WordPress.org.
 
@@ -98,7 +99,14 @@ covers Query Slides and responsive rebuilds; the root reserves its room as botto
 (`--gp-thumbs-room`), which every overlay control offsets by. The strip's own styles are a separate
 handle (`Plugin::THUMBNAILS_STYLE`, from `thumbnails.scss`) enqueued only when such a slider renders:
 `style-index.css` sits close to WordPress's 20,000-byte inline-style budget (`styles_inline_size_limit`),
-and past it every page with a slider pays a render-blocking request.
+and past it every page with a slider pays a render-blocking request. The overlay block's CSS is its
+own block stylesheet for the same reason.
+
+Smaller runtime helpers: `nearby.js` makes the images of the slides either side of the visible
+ones eager on every change; `reduced-motion.js` turns slide changes into a fade for reduced-motion
+visitors; `shuffle.js` is the fallback for Random order, whose real shuffle is the inline
+pre-paint script `Render.php` prints after the slider (a PHP shuffle would be frozen into the page
+cache); `overlay.js` lifts `glidepress/overlay` out of the moving track before Swiper builds.
 
 **Opt-in features load on demand.** The fade/flip/creative effects (`effects.js`), the
 thumbnail strip and marquee mode are not in `view.js`: each is its own webpack entry under
@@ -107,7 +115,10 @@ thumbnail strip and marquee mode are not in `view.js`: each is its own webpack e
 ones a slider needs and adds their `<script>`s just before it builds; a slider needing none builds
 synchronously. URLs come from `Plugin::feature_urls()` (printed inline as
 `window.glidepressSliderFeatureUrls`, and passed to the editor preview), each versioned by its own
-`.asset.php`. Not webpack's `import()`: its chunk runtime costs `view.js` about what the split
+`.asset.php`. Third-party features join through the `glidepress_slider_feature_urls` filter under
+`vendor/name` keys, keyed to options in the config's `extensions` (plain JSON, rebuilt by
+`plainData()` in `config.js`); their exports stay under `features.extensions` so none can replace a
+built-in, and view.js calls each one's `setup()` per build. Not webpack's `import()`: its chunk runtime costs `view.js` about what the split
 saves. Media handling stays in `view.js`, because media can arrive after the build. Their CSS
 follows the same rule: `effects.scss` and `thumbnails.scss` are separate handles
 (`Plugin::OPTIONAL_STYLES`) enqueued per slider, and they load *after* the main sheet, so a Swiper
@@ -151,7 +162,13 @@ render filter reaches a nested slider before its parent.
 the English that `save.js` bakes in (arrow labels, the default name, both `aria-roledescription`s)
 and runs `data-swiper-config` through `glidepress_slider_config`. It is the place for output
 changes that should not cost a deprecation. A slider it leaves alone must come back byte-identical
-(an English site, no filter), and `RenderTest` asserts exactly that.
+(an English site, no filter), and `RenderTest` asserts exactly that. It also prints
+`--gp-per-view-*`/`--gp-space-*` so a multi-up slider has its layout before Swiper builds, and
+swaps iframes for poster buttons (the iframe kept in `<noscript>`, which `media.js` plays).
+`Slides.php` is the per-slide render pass: it tracks sliders as a stack in `render_block_data` and
+gives slide images loading/`sizes` hints, draws a library cover background as a srcset `<img>`,
+adds slide-link ids, the stretched whole-slide link and shape dividers — all at render time, so
+none costs a deprecation.
 `QuerySlides.php` makes `glidepress/query` dynamic (via `block_type_metadata_settings`, with
 `skip_inner_blocks`) and renders its template slide once per post the way core's Post Template
 does: a `core/null` copy rendered with `dynamic` off and `postId`/`postType` injected through
