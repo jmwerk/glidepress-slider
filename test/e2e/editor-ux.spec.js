@@ -141,6 +141,65 @@ test.describe( 'editor UX', () => {
 		expect( ticker ).toEqual( { active: 'Ticker', valid: true } );
 	} );
 
+	test( 'every slide layout adds a valid slide', async () => {
+		await page.evaluate( () => {
+			const { createBlock } = window.wp.blocks;
+			const editor = window.wp.data.dispatch( 'core/block-editor' );
+			const slider = createBlock( 'glidepress/slider', {}, [
+				createBlock( 'glidepress/slide', {}, [
+					createBlock( 'core/paragraph', { content: 'First' } ),
+				] ),
+			] );
+			editor.resetBlocks( [ slider ] );
+			editor.selectBlock( slider.clientId );
+		} );
+		const sidebar = page.locator( '.interface-complementary-area' );
+		if ( ! ( await sidebar.isVisible().catch( () => false ) ) ) {
+			await page.getByRole( 'button', { name: 'Settings', exact: true } ).first().click();
+		}
+		await sidebar.getByRole( 'tab', { name: 'Settings' } ).click().catch( () => {} );
+		const layouts = [ 'Image and text', 'Heading, text and button', 'Quote', 'Text only' ];
+		for ( const layout of layouts ) {
+			// Reselecting the slider closes the panel again.
+			const menu = sidebar.getByRole( 'button', { name: 'Add a slide with a layout' } );
+			if ( ! ( await menu.isVisible().catch( () => false ) ) ) {
+				await sidebar.getByRole( 'button', { name: /^Slides \(/ } ).click();
+			}
+			await menu.click();
+			await page.getByRole( 'menuitem', { name: layout } ).click();
+			// Adding selects the new slide; come back to the slider for the next.
+			await page.evaluate( () => {
+				const store = window.wp.data.select( 'core/block-editor' );
+				window.wp.data
+					.dispatch( 'core/block-editor' )
+					.selectBlock( store.getBlocks()[ 0 ].clientId );
+			} );
+		}
+
+		const result = await page.evaluate( () => {
+			const [ slider ] = window.wp.data.select( 'core/block-editor' ).getBlocks();
+			const reparsed = window.wp.blocks.parse( window.wp.blocks.serialize( slider ) );
+			const flat = ( blocks ) => blocks.flatMap( ( b ) => [ b, ...flat( b.innerBlocks ) ] );
+			return {
+				slides: slider.innerBlocks.length,
+				names: slider.innerBlocks.map( ( slide ) =>
+					slide.innerBlocks.map( ( inner ) => inner.name ).join( '+' ),
+				),
+				valid: flat( reparsed ).every( ( b ) => b.isValid ),
+			};
+		} );
+
+		expect( result.slides ).toBe( 5 );
+		expect( result.names ).toEqual(
+			expect.arrayContaining( [
+				'core/heading+core/paragraph+core/buttons',
+				'core/quote',
+				'core/paragraph',
+			] ),
+		);
+		expect( result.valid ).toBe( true );
+	} );
+
 	test( 'images picked in the Media Library become slides', async () => {
 		// A slider of its own: the pattern the last test chose locks its toolbar to content.
 		await page.evaluate( () => {

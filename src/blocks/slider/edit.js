@@ -52,6 +52,7 @@ import {
 	stepOffset,
 } from './canvas';
 import SlidesPanel from './slides-panel';
+import { SLIDE_LAYOUTS, slideInLayout } from './slide-layouts';
 import { slidesFromMedia, unplacedMedia } from './media-slides';
 import SliderPreview from './preview';
 import { arrowStyleAttributes, arrowStyleOf } from './arrow-styles';
@@ -1242,12 +1243,12 @@ export default function Edit( props ) {
 
 	// A new slide lands straight after the ones on screen, and is selected, so
 	// the effect above pages to it.
-	const addSlide = () => {
+	const addSlide = ( layout ) => {
 		const after = trackIds[ Math.min( offset + perView, trackIds.length ) - 1 ];
 		const index = after
 			? innerBlocks.findIndex( ( block ) => block.clientId === after ) + 1
 			: innerBlocks.length;
-		insertBlocks( createBlock( 'glidepress/slide' ), index, clientId, true );
+		insertBlocks( slideInLayout( layout ), index, clientId, true );
 	};
 	const addOverlay = () =>
 		insertBlocks( createBlock( OVERLAY ), innerBlocks.length, clientId, true );
@@ -1392,6 +1393,7 @@ export default function Edit( props ) {
 						duplicate: ( id ) => duplicateBlocks( [ id ] ),
 						remove: ( id ) => removeBlock( id, false ),
 						add: addSlide,
+						layouts: SLIDE_LAYOUTS,
 						addImages: addSlidesFromMedia,
 					} }
 				/>,
@@ -1816,7 +1818,7 @@ export default function Edit( props ) {
 								perView={ perView }
 								showAll={ showAll }
 								hasOverlay={ hasOverlay }
-								onAddSlide={ addSlide }
+								onAddSlide={ () => addSlide() }
 								onAddOverlay={ addOverlay }
 								onShowAll={ setShowAll }
 								onStep={ isCarousel ? step : undefined }

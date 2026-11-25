@@ -12,5 +12,6 @@
 	"src/blocks/slider/checks.js": "build/blocks/slider/index.js",
 	"src/blocks/slider/controls.js": "build/blocks/slider/index.js",
 	"src/blocks/slider/variations.js": "build/blocks/slider/index.js",
-	"src/blocks/slider/slides-panel.js": "build/blocks/slider/index.js"
+	"src/blocks/slider/slides-panel.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/slide-layouts.js": "build/blocks/slider/index.js"
 }

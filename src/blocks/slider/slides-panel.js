@@ -204,10 +204,22 @@ export default function SlidesPanel( {
 					__next40pxDefaultSize
 					variant="secondary"
 					icon="plus-alt2"
-					onClick={ actions.add }
+					onClick={ () => actions.add() }
 				>
 					{ __( 'Add slide', 'glidepress-slider' ) }
 				</Button>
+				{ actions.layouts?.length > 0 && (
+					<DropdownMenu
+						icon="layout"
+						label={ __( 'Add a slide with a layout', 'glidepress-slider' ) }
+						toggleProps={ { __next40pxDefaultSize: true, variant: 'secondary' } }
+						controls={ actions.layouts.map( ( layout ) => ( {
+							title: layout.title,
+							icon: layout.icon,
+							onClick: () => actions.add( layout.name ),
+						} ) ) }
+					/>
+				) }
 				<MediaUploadCheck>
 					<MediaUpload
 						multiple
