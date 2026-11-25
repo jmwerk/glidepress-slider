@@ -543,6 +543,67 @@ describe( 'Edit device rows', () => {
 		).toContain( 'Mobile' );
 	} );
 
+	it( 'shows one field while every device shares a value', () => {
+		const setAttributes = setup( {
+			spaceBetweenMobile: 24,
+			spaceBetweenTablet: 24,
+			spaceBetweenDesktop: 24,
+		} );
+
+		expect( field( 'Space between (px) (Tablet)' ) ).toBeUndefined();
+		const shared = field( 'Space between (px)' );
+		expect( shared?.value ).toBe( '24' );
+
+		act( () => {
+			const setter = Object.getOwnPropertyDescriptor(
+				window.HTMLInputElement.prototype,
+				'value',
+			).set;
+			setter.call( shared, '30' );
+			shared.dispatchEvent( new window.Event( 'input', { bubbles: true } ) );
+		} );
+
+		expect( setAttributes ).toHaveBeenCalledWith( {
+			spaceBetweenMobile: 30,
+			spaceBetweenTablet: 30,
+			spaceBetweenDesktop: 30,
+		} );
+	} );
+
+	it( 'splits a shared value per device on request', () => {
+		setup( {
+			spaceBetweenMobile: 24,
+			spaceBetweenTablet: 24,
+			spaceBetweenDesktop: 24,
+		} );
+		const split = [ ...container.querySelectorAll( 'button' ) ].find(
+			( button ) =>
+				button.textContent === 'Set per device' &&
+				button.closest( '.glidepress-device-row' ).textContent.includes( 'Space between' ),
+		);
+
+		act( () => split.click() );
+
+		expect( field( 'Space between (px) (Tablet)' )?.value ).toBe( '24' );
+	} );
+
+	it( 'joins differing devices on the previewed device’s value', () => {
+		const setAttributes = setup();
+		const join = [ ...container.querySelectorAll( 'button' ) ].find(
+			( button ) =>
+				button.textContent === 'Same on every device' &&
+				button.closest( '.glidepress-device-row' ).textContent.includes( 'Space between' ),
+		);
+
+		act( () => join.click() );
+
+		expect( setAttributes ).toHaveBeenCalledWith( {
+			spaceBetweenMobile: 40,
+			spaceBetweenTablet: 40,
+			spaceBetweenDesktop: 40,
+		} );
+	} );
+
 	it( 'shows a saved height no unit control can show as text', () => {
 		setup( { minHeightDesktop: 'calc(50vh + 2rem)' } );
 

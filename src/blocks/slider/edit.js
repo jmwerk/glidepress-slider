@@ -901,15 +901,16 @@ function renderField( control, context ) {
 					device={ device }
 					onDevice={ onDevice }
 					limits={ ( tier ) => {
+						if ( ! RANGES[ range ] ) {
+							return {};
+						}
 						const { min, max } = RANGES[ range ];
 						// A step can never jump over a slide nobody has seen.
 						return attribute === 'slidesPerGroup'
 							? { min, max: Math.max( 1, attributes[ `slidesPerView${ tier }` ] ) }
 							: { min, max };
 					} }
-					onChange={ ( tier, val ) =>
-						update( { [ `${ attribute }${ tier }` ]: val } )
-					}
+					onChange={ update }
 				/>
 			);
 

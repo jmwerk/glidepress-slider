@@ -563,7 +563,24 @@
 	grid-column: 1 / -1;
 }
 
-// One per-device setting: a column per device, its name a preview switch above the field.
+// One per-device setting: a single field, or a column per device with its
+// name a preview switch above the field.
+.glidepress-device-row__head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+
+	.components-base-control__label {
+		margin-block-end: 8px;
+	}
+}
+
+.glidepress-device-row__toggle.components-button.is-link {
+	font-size: 12px;
+	text-decoration: none;
+}
+
 .glidepress-device-row__cells {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
