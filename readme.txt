@@ -32,6 +32,7 @@ Features:
   set them per device
 * A Slides panel listing every slide to pick, drag into order, duplicate or remove
 * Light and dark control colours in one click
+* Starting layouts for new slides, and copy/paste of slider settings
 * An editor canvas that shows arrows, indicator, pause button and thumbnails as
   they will publish
 * A Slider check that flags problems such as a missing pause button or an image

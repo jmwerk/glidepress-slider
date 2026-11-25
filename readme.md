@@ -26,6 +26,8 @@ database options and no admin screens.
   colours the arrows and indicator for light or dark slides in one click, and a Slider check
   flags problems such as a missing pause button, autoplay too fast to read or an
   image without alternative text, with a one-click fix where there is one
+- New slides from starting layouts (image and text, call to action, quote, text),
+  and Copy/Paste slider settings in the block menu to reuse a setup anywhere
 - An editor canvas that shows the arrows, position indicator, pause button,
   thumbnails and peek exactly as the published slider will
 - Inserter variations for a hero slider, carousel, ticker and post slider
