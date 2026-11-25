@@ -2,7 +2,7 @@
 Contributors: joewerkheiser
 Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.5
-Tested up to: 7.0.2
+Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 2.12.1
 License: GPL-2.0-or-later
@@ -12,13 +12,16 @@ A responsive, accessible Swiper-powered slider block for the WordPress Block Edi
 
 == Description ==
 
-GlidePress Slider adds three blocks — GlidePress Slider, GlidePress Slide and
-GlidePress Query Slides — built on the Swiper library. Slides accept arbitrary inner blocks, so you can build image
-carousels, testimonial rotators or full-width hero sliders with the blocks you already
-use.
+GlidePress Slider adds four blocks — GlidePress Slider, GlidePress Slide,
+GlidePress Query Slides and GlidePress Fixed Content — built on the Swiper library.
+Slides accept arbitrary inner blocks, so you can build image carousels, testimonial
+rotators or full-width hero sliders with the blocks you already use.
 
-Assets load only on pages that actually contain a slider. The plugin stores no
-options, adds no admin screens and makes no external requests.
+Assets load only on pages that actually contain a slider, and each optional feature's
+script loads only for a slider that uses it. The plugin stores no options, adds no
+admin screens and contacts no service of its own. The one outside request it can
+cause is a YouTube video's poster image, from YouTube, for a YouTube embed you put
+in a slide.
 
 Features:
 
@@ -34,6 +37,19 @@ Features:
 * Right-to-left locale support, with mirrored arrows and controls
 * Equal-height slides and an overflow/peek mode
 * Per-slide height, content position and vertical spacing controls
+* Per-device minimum height, and arrows or pagination hidden per device
+* Whole-slide links, with Query Slides linking each slide to its post
+* Fixed content: a headline or button that stays put while the slides change
+* Random order, fresh on every visit even from a cached page
+* A link to each slide by URL fragment, for sharing one slide directly
+* Add slides from the Media Library: one slide per image, its caption as the text
+* Shape dividers along a slide's top or bottom edge
+* A gentle fade instead of motion for visitors who prefer reduced motion
+* Responsive background images with srcset, loading hints for slide images, and
+  the next slides' images fetched ahead
+* YouTube embeds show a lightweight poster until played
+* Works with the core Image block's "Expand on click" lightbox
+* Extensible: other plugins can add features that load only where used
 * Nested sliders that initialise and navigate independently of their parent
 * Slides built from posts: one designed slide repeated for each post a query finds
 * Five starter block patterns: hero, testimonials, logo strip, showcase and cards,
@@ -49,25 +65,8 @@ versions up to 2.10.1 supported a wider range of older browsers.
 
 == Installation ==
 
-GlidePress Slider is distributed through a private Composer repository at
-https://glidepress.jmwerk.com. It is not on the WordPress.org plugin directory.
-
-With Composer (recommended):
-
-1. Add the repository and require the package:
-
-   "repositories": [ { "type": "composer", "url": "https://glidepress.jmwerk.com" } ],
-   "require": { "composer/installers": "^2.0", "glidepress/glidepress-slider": "^2.8" }
-
-2. Authenticate once with your access token:
-
-   composer config --global http-basic.glidepress.jmwerk.com token <TOKEN>
-
-3. composer require glidepress/glidepress-slider:^2.8
-
-From a release zip:
-
-1. Upload the plugin through Plugins → Add New → Upload Plugin.
+1. In Plugins → Add New, search for "GlidePress Slider", then install and activate
+   it. Or upload the plugin zip through Plugins → Add New → Upload Plugin.
 2. Activate the plugin.
 3. Insert the GlidePress Slider block in the editor and add slides inside it.
 
@@ -75,15 +74,8 @@ From a release zip:
 
 = How do I update the plugin? =
 
-Run composer update glidepress/glidepress-slider. If you installed from a zip,
-upload the newer zip through Plugins → Add New → Upload Plugin.
-
-WordPress will not offer this plugin an update on its own. It ships
-Update URI: false, which leaves WordPress with no update source to consult for
-it and tells the WordPress.org directory not to serve updates for this slug —
-so a plugin published there under the same name can never be offered as an
-update to your site. Released versions and their notes are listed at
-https://glidepress.jmwerk.com/changelog.
+Like any plugin from the directory: WordPress offers each new version under
+Dashboard → Updates, and can install them automatically if you turn that on.
 
 = I upgraded from 1.x and my sliders still look right. Do I need to do anything? =
 

@@ -10,9 +10,9 @@ A responsive, accessible Swiper-powered slider block for the WordPress Block Edi
 
 ## Overview
 
-GlidePress Slider adds three blocks — **GlidePress Slider**, **GlidePress Slide** and
-**GlidePress Query Slides** — built on [Swiper](https://swiperjs.com/). The slider and
-slide are static blocks: the markup and the Swiper configuration are stored in post
+GlidePress Slider adds four blocks — **GlidePress Slider**, **GlidePress Slide**,
+**GlidePress Query Slides** and **GlidePress Fixed Content** — built on
+[Swiper](https://swiperjs.com/). The slider, slide and fixed content are static blocks: the markup and the Swiper configuration are stored in post
 content, and a small view script initialises them on the frontend. Query Slides is
 dynamic, rendering its template slide once per post on each request. There are no
 database options and no admin screens.
@@ -50,48 +50,22 @@ database options and no admin screens.
 
 ## Installation
 
-GlidePress Slider is distributed through a private Composer repository at
-`https://glidepress.jmwerk.com`. It is not on the WordPress.org plugin directory
-and does not update itself — Composer is the supported way to install it and the
-supported way to move between versions.
+### From WordPress.org
 
-### With Composer (recommended)
+Search for "GlidePress Slider" under **Plugins → Add New**, install and activate it.
+WordPress then offers each new version like any other plugin. Composer users can
+require it through WordPress Packagist as `wpackagist-plugin/glidepress-slider`.
 
-```jsonc
-// composer.json
-"repositories": [ { "type": "composer", "url": "https://glidepress.jmwerk.com" } ],
-"require": {
-  "composer/installers": "^2.0",
-  "glidepress/glidepress-slider": "^2.8"
-}
-```
-
-Authenticate once with your access token, then install:
-
-```bash
-composer config --global http-basic.glidepress.jmwerk.com token <TOKEN>
-composer require glidepress/glidepress-slider:^2.8
-```
-
-Updating is `composer update glidepress/glidepress-slider`. Released versions and
-their notes are listed at <https://glidepress.jmwerk.com/changelog>.
+Sites that already install it from the private Composer repository at
+`https://glidepress.jmwerk.com` keep working; that repository is retired once the
+directory listing carries the same versions.
 
 ### From a release zip
 
-Upload the zip through **Plugins → Add New → Upload Plugin** and activate it.
-Release packages contain the compiled `build/` directory.
-
-**A zip install will not notify you of new versions.** To move to a newer
-version, upload the new zip or switch to Composer.
-
-The plugin ships `Update URI: false`. That does two things: WordPress finds no
-update source of its own for the plugin (the `update_plugins_{$hostname}` filter
-it would consult is never hooked), and the header is passed to WordPress.org on
-every update check, which is the documented way of telling the directory not to
-serve updates for this slug. The second half matters because `glidepress-slider`
-is not a registered slug there — without the header, anyone who published a
-plugin under that name would have it offered as an update to every site running
-this one.
+Upload the zip from GitHub Releases through **Plugins → Add New → Upload Plugin**
+and activate it. Release packages contain the compiled `build/` directory. The
+`dev-build` prerelease is the same for the next version in progress (see
+[Branches and releases](#branches-and-releases)).
 
 ### From source
 

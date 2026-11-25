@@ -8,7 +8,10 @@ GlidePress Slider is a WordPress plugin shipping four Gutenberg blocks — `glid
 `glidepress/slide`, the dynamic `glidepress/query` and `glidepress/overlay` (fixed content over
 the slides) — on top of Swiper.js v14. It has no admin screens, no stored options and makes
 no external requests: a slider's entire configuration travels inside post content. It is
-distributed privately via Composer and GitHub Releases, not WordPress.org.
+being prepared for the WordPress.org directory; until it is listed, releases still go to GitHub
+Releases and the private Composer repo (`bin/publish-composer.mjs`). Keep the zip passing the
+Plugin Check plugin (`wp plugin check`): no `Update URI`, `Tested up to` only in `readme.txt`,
+no `load_plugin_textdomain()`.
 
 ## Commands
 
