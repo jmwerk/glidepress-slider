@@ -13,7 +13,7 @@ import {
 import {
 	BaseControl,
 	Button,
-	DropdownMenu,
+	Modal,
 	PanelBody,
 	Placeholder,
 	Spinner,
@@ -22,7 +22,6 @@ import {
 	SelectControl,
 	TextControl,
 	ToolbarButton,
-	ToolbarDropdownMenu,
 	ToolbarGroup,
 } from '@wordpress/components';
 import {
@@ -81,6 +80,7 @@ import {
 } from './units';
 import {
 	BlockAlignmentMatrixControl,
+	BlockPatternsList,
 	ToggleGroupControl,
 	ToggleGroupControlOption,
 	ToolsPanel,
@@ -1082,6 +1082,7 @@ export default function Edit( props ) {
 	} = useDispatch( blockEditorStore );
 	const { createErrorNotice } = useDispatch( 'core/notices' ) ?? {};
 
+	const [ isChoosingPattern, setIsChoosingPattern ] = useState( false );
 	const applyPattern = ( pattern ) =>
 		replaceBlocks(
 			clientId,
@@ -1460,19 +1461,13 @@ export default function Edit( props ) {
 			} }
 		>
 			{ patterns.length > 0 && (
-				<DropdownMenu
-					icon={ null }
-					text={ __( 'Start from a pattern', 'glidepress-slider' ) }
-					label={ __( 'Start from a pattern', 'glidepress-slider' ) }
-					toggleProps={ {
-						variant: 'secondary',
-						__next40pxDefaultSize: true,
-					} }
-					controls={ patterns.map( ( pattern ) => ( {
-						title: pattern.title,
-						onClick: () => applyPattern( pattern ),
-					} ) ) }
-				/>
+				<Button
+					__next40pxDefaultSize
+					variant="secondary"
+					onClick={ () => setIsChoosingPattern( true ) }
+				>
+					{ __( 'Start from a pattern', 'glidepress-slider' ) }
+				</Button>
 			) }
 			<Button
 				__next40pxDefaultSize
@@ -1536,17 +1531,35 @@ export default function Edit( props ) {
 				</ToolbarGroup>
 				{ untouched && patterns.length > 0 && (
 					<ToolbarGroup>
-						<ToolbarDropdownMenu
+						<ToolbarButton
 							icon="layout"
 							label={ __( 'Start from a pattern', 'glidepress-slider' ) }
-							controls={ patterns.map( ( pattern ) => ( {
-								title: pattern.title,
-								onClick: () => applyPattern( pattern ),
-							} ) ) }
+							onClick={ () => setIsChoosingPattern( true ) }
 						/>
 					</ToolbarGroup>
 				) }
 			</BlockControls>
+
+			{ isChoosingPattern && (
+				<Modal
+					className="glidepress-pattern-modal"
+					title={ __( 'Start from a pattern', 'glidepress-slider' ) }
+					size="large"
+					onRequestClose={ () => setIsChoosingPattern( false ) }
+				>
+					{ /* shownPatterns: WordPress 6.5 renders only the patterns
+					     listed there; later versions ignore it. */ }
+					<BlockPatternsList
+						blockPatterns={ patterns }
+						shownPatterns={ patterns }
+						label={ __( 'Slider patterns', 'glidepress-slider' ) }
+						onClickPattern={ ( pattern ) => {
+							setIsChoosingPattern( false );
+							applyPattern( pattern );
+						} }
+					/>
+				</Modal>
+			) }
 
 			<InspectorControls>
 				{ panels.map( ( panel ) => (

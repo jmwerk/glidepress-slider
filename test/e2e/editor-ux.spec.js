@@ -94,10 +94,12 @@ test.describe( 'editor UX', () => {
 
 	test( 'a fresh slider can start from a pattern', async () => {
 		const toggle = page.getByRole( 'button', { name: 'Start from a pattern' } );
-		await expect( toggle ).toBeVisible();
+		await expect( toggle.first() ).toBeVisible();
 
-		await toggle.click();
-		await page.getByRole( 'menuitem', { name: 'Card carousel' } ).click();
+		await toggle.first().click();
+		const chooser = page.getByRole( 'dialog', { name: 'Start from a pattern' } );
+		await chooser.getByRole( 'option', { name: 'Card carousel' } ).click();
+		await expect( chooser ).toHaveCount( 0 );
 
 		const [ slider ] = await sliders();
 		expect( slider.isValid ).toBe( true );
@@ -109,6 +111,34 @@ test.describe( 'editor UX', () => {
 			window.wp.data.dispatch( 'core/block-editor' ).selectBlock( clientId ),
 		slider.clientId );
 		await expect( toggle ).toHaveCount( 0 );
+	} );
+
+	test( 'the inserter offers a ticker that names itself', async () => {
+		const ticker = await page.evaluate( () => {
+			const { select } = window.wp.data;
+			const variation = select( 'core/blocks' )
+				.getBlockVariations( 'glidepress/slider', 'inserter' )
+				.find( ( { name } ) => name === 'ticker' );
+			const block = window.wp.blocks.createBlock(
+				'glidepress/slider',
+				variation.attributes,
+				window.wp.blocks.createBlocksFromInnerBlocksTemplate( [
+					[ 'glidepress/slide' ],
+					[ 'glidepress/slide' ],
+				] ),
+			);
+			return {
+				active: select( 'core/blocks' ).getActiveBlockVariation(
+					'glidepress/slider',
+					block.attributes,
+				)?.title,
+				valid: window.wp.blocks
+					.parse( window.wp.blocks.serialize( block ) )
+					.every( ( parsed ) => parsed.isValid ),
+			};
+		} );
+
+		expect( ticker ).toEqual( { active: 'Ticker', valid: true } );
 	} );
 
 	test( 'images picked in the Media Library become slides', async () => {

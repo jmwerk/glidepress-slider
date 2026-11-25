@@ -455,3 +455,22 @@
 .glidepress-shape-picker__none {
 	font-size: 11px;
 }
+
+// The pattern chooser, laid out the way core's Query Loop chooser is.
+.glidepress-pattern-modal .block-editor-block-patterns-list {
+	column-count: 2;
+	column-gap: 24px;
+
+	@media (min-width: 1280px) {
+		column-count: 3;
+	}
+
+	.block-editor-block-patterns-list__list-item {
+		break-inside: avoid-column;
+	}
+
+	// A full-screen hero would otherwise preview taller than the modal.
+	.block-editor-block-preview__container {
+		max-block-size: 240px;
+	}
+}

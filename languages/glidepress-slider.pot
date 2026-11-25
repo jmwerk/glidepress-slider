@@ -9,16 +9,16 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-25T16:13:43+00:00\n"
+"POT-Creation-Date: 2026-11-25T16:16:29+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
 
 #. Plugin Name of the plugin
 #: glidepress-slider.php
-#: src/blocks/slider/edit.js:1438
-#: src/blocks/slider/edit.js:1447
-#: src/blocks/slider/edit.js:1636
+#: src/blocks/slider/edit.js:1439
+#: src/blocks/slider/edit.js:1448
+#: src/blocks/slider/edit.js:1649
 msgid "GlidePress Slider"
 msgstr ""
 
@@ -50,10 +50,12 @@ msgid "hero"
 msgstr ""
 
 #: includes/Patterns.php:77
+#: src/blocks/slider/variations.js:24
 msgid "banner"
 msgstr ""
 
 #: includes/Patterns.php:78
+#: src/blocks/slider/variations.js:24
 msgid "header"
 msgstr ""
 
@@ -90,6 +92,7 @@ msgid "logo"
 msgstr ""
 
 #: includes/Patterns.php:100
+#: src/blocks/slider/variations.js:59
 msgid "clients"
 msgstr ""
 
@@ -106,6 +109,7 @@ msgid "A looping carousel that reveals a sliver of the neighbouring slides, with
 msgstr ""
 
 #: includes/Patterns.php:110
+#: src/blocks/slider/variations.js:39
 msgid "gallery"
 msgstr ""
 
@@ -126,6 +130,7 @@ msgid "Cards advancing a full row at a time, one up on mobile and three on deskt
 msgstr ""
 
 #: includes/Patterns.php:121
+#: src/blocks/slider/variations.js:39
 msgid "cards"
 msgstr ""
 
@@ -757,6 +762,7 @@ msgid "One slide at a time."
 msgstr ""
 
 #: src/blocks/slider/controls.js:331
+#: src/blocks/slider/variations.js:36
 msgid "Carousel"
 msgstr ""
 
@@ -765,10 +771,12 @@ msgid "Several slides side by side."
 msgstr ""
 
 #: src/blocks/slider/controls.js:336
+#: src/blocks/slider/variations.js:50
 msgid "Ticker"
 msgstr ""
 
 #: src/blocks/slider/controls.js:337
+#: src/blocks/slider/variations.js:51
 msgid "A row that glides past without stopping, like a logo strip."
 msgstr ""
 
@@ -1041,90 +1049,94 @@ msgstr ""
 msgid "Other slides color"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1288
+#: src/blocks/slider/edit.js:1289
 msgid "Arrows on"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1291
+#: src/blocks/slider/edit.js:1292
 msgid "Indicator on"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1310
+#: src/blocks/slider/edit.js:1311
 msgid "Layout"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1324
+#: src/blocks/slider/edit.js:1325
 msgid "Motion"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1330
+#: src/blocks/slider/edit.js:1331
 msgid "Controls"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1336
+#: src/blocks/slider/edit.js:1337
 msgid "More settings"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1439
+#: src/blocks/slider/edit.js:1440
 msgid "Uploading…"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1448
+#: src/blocks/slider/edit.js:1449
 msgid "Drop images here or choose them: each one becomes a slide. Or start with empty slides and add any blocks to them."
 msgstr ""
 
-#: src/blocks/slider/edit.js:1465
-#: src/blocks/slider/edit.js:1466
-#: src/blocks/slider/edit.js:1541
+#: src/blocks/slider/edit.js:1469
+#: src/blocks/slider/edit.js:1536
+#: src/blocks/slider/edit.js:1546
 msgid "Start from a pattern"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1482
+#: src/blocks/slider/edit.js:1477
 msgid "Start with empty slides"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1492
+#: src/blocks/slider/edit.js:1487
 msgid "Content position of every slide"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1511
+#: src/blocks/slider/edit.js:1506
 msgid "Show this slider as it will appear and behave on the published page. Editing is paused while it runs."
 msgstr ""
 
-#: src/blocks/slider/edit.js:1516
-#: src/blocks/slider/edit.js:1620
+#: src/blocks/slider/edit.js:1511
+#: src/blocks/slider/edit.js:1633
 msgid "Live preview"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1527
+#: src/blocks/slider/edit.js:1522
 msgid "Add slides from images"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1566
+#: src/blocks/slider/edit.js:1555
+msgid "Slider patterns"
+msgstr ""
+
+#: src/blocks/slider/edit.js:1579
 msgid "Arrows"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1591
+#: src/blocks/slider/edit.js:1604
 msgid "Position indicator"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1627
+#: src/blocks/slider/edit.js:1640
 msgid "Resume editing"
 msgstr ""
 
-#: src/blocks/slider/index.js:125
+#: src/blocks/slider/index.js:126
 msgid "Glide into view"
 msgstr ""
 
-#: src/blocks/slider/index.js:126
+#: src/blocks/slider/index.js:127
 msgid "Any blocks, on every slide."
 msgstr ""
 
-#: src/blocks/slider/index.js:130
+#: src/blocks/slider/index.js:131
 msgid "Second slide"
 msgstr ""
 
-#: src/blocks/slider/index.js:131
+#: src/blocks/slider/index.js:132
 msgid "Swipe, arrows or autoplay."
 msgstr ""
 
@@ -1134,6 +1146,54 @@ msgstr ""
 
 #: src/blocks/slider/preview.js:293
 msgid "Slider live preview"
+msgstr ""
+
+#: src/blocks/slider/variations.js:18
+msgid "Hero slider"
+msgstr ""
+
+#: src/blocks/slider/variations.js:19
+msgid "Full-width slides that take turns at the top of a page."
+msgstr ""
+
+#: src/blocks/slider/variations.js:26
+msgid "Highlights"
+msgstr ""
+
+#: src/blocks/slider/variations.js:37
+msgid "Several slides side by side, such as cards."
+msgstr ""
+
+#: src/blocks/slider/variations.js:57
+msgid "logos"
+msgstr ""
+
+#: src/blocks/slider/variations.js:58
+msgid "marquee"
+msgstr ""
+
+#: src/blocks/slider/variations.js:62
+msgid "Logos"
+msgstr ""
+
+#: src/blocks/slider/variations.js:73
+msgid "Post slider"
+msgstr ""
+
+#: src/blocks/slider/variations.js:74
+msgid "One slide per post, filled in automatically from your latest posts."
+msgstr ""
+
+#: src/blocks/slider/variations.js:79
+msgid "query"
+msgstr ""
+
+#: src/blocks/slider/variations.js:79
+msgid "latest"
+msgstr ""
+
+#: src/blocks/slider/variations.js:81
+msgid "Latest posts"
 msgstr ""
 
 #: src/blocks/overlay/block.json
