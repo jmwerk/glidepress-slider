@@ -59,3 +59,22 @@ export function slidesFromMedia( media ) {
 			),
 		);
 }
+
+/**
+ * The picked files that have no slide yet, each with the next file in the list
+ * that has one: the slide to insert in front of, so slides keep the list's
+ * order however the upload reports its files.
+ *
+ * @param {Object[]} items  Picked files, in order, each with an attachment id.
+ * @param {Function} placed Given an id, the clientId of its live slide, or null.
+ * @return {Array<{item: Object, before: (number|null)}>} Files to place.
+ */
+export function unplacedMedia( items, placed ) {
+	return items.flatMap( ( item, i ) => {
+		if ( placed( item.id ) ) {
+			return [];
+		}
+		const next = items.slice( i + 1 ).find( ( later ) => placed( later.id ) );
+		return [ { item, before: next ? next.id : null } ];
+	} );
+}

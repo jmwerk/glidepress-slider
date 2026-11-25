@@ -20,7 +20,14 @@ jest.mock( '@wordpress/block-editor', () => ( {
 		<div data-inspector-group={ group }>{ children }</div>
 	),
 	InnerBlocks: () => <div />,
+	MediaPlaceholder: ( { children } ) => (
+		<div data-media-placeholder>{ children }</div>
+	),
 	MediaUpload: () => null,
+	__experimentalBlockAlignmentMatrixControl: ( { label } ) => (
+		<div data-matrix={ label } />
+	),
+	store: 'core/block-editor',
 	MediaUploadCheck: ( { children } ) => <>{ children }</>,
 	useBlockProps: ( props ) => props,
 	ColorPalette: ( { 'aria-label': label } ) => (
@@ -35,9 +42,14 @@ jest.mock( '@wordpress/data', () => {
 	const useSelect = ( fn ) =>
 		fn( () => ( {
 			getBlockCount: () => 3,
-			getDeviceType: () => global.previewDevice ?? 'Desktop',
+			getBlocks: () => global.innerBlocks ?? [],
+			getDeviceType: () =>
+				global.noPreviewDevice ? undefined : global.previewDevice ?? 'Desktop',
 		} ) );
-	const useDispatch = () => ( { replaceBlocks: jest.fn() } );
+	const useDispatch = ( store ) =>
+		store === 'core/editor'
+			? { setDeviceType: global.setDeviceType }
+			: { replaceBlocks: jest.fn() };
 
 	return new Proxy( actual, {
 		get: ( target, prop ) => {
@@ -89,9 +101,7 @@ const LABELS = [
 	'ARIA Label',
 	'Loop',
 	'Random order',
-	'Minimum height',
-	'Hide arrows',
-	'Hide pagination',
+	'Minimum height (Desktop)',
 	'Equal height slides',
 	'Overflow / peek effect',
 	'Effect',
@@ -117,9 +127,9 @@ const LABELS = [
 	'Active dot color',
 	'Inactive dot color',
 	'Device',
-	'Slides per view',
-	'Slides to advance',
-	'Space between (px)',
+	'Slides per view (Desktop)',
+	'Slides to advance (Desktop)',
+	'Space between (px) (Desktop)',
 ];
 
 global.IS_REACT_ACT_ENVIRONMENT = true;
@@ -169,6 +179,9 @@ afterEach( () => {
 	act( () => root.unmount() );
 	container.remove();
 	delete global.previewDevice;
+	delete global.setDeviceType;
+	delete global.innerBlocks;
+	delete global.noPreviewDevice;
 } );
 
 // The visible half of a HintLabel: the label text sits directly in the span,
@@ -233,7 +246,7 @@ describe( 'Edit inspector', () => {
 			expect.arrayContaining( [
 				'Equal height slides',
 				'Overflow / peek effect',
-				'Slides per view',
+				'Slides per view (Desktop)',
 			] ),
 		);
 	} );
@@ -278,7 +291,7 @@ describe( 'Edit inspector', () => {
 		expect( groupOf( 'Icon color' ) ).toBe( 'styles' );
 		expect( groupOf( 'Dot size (px)' ) ).toBe( 'styles' );
 		expect( groupOf( 'Loop' ) ).toBe( 'settings' );
-		expect( groupOf( 'Slides per view' ) ).toBe( 'settings' );
+		expect( groupOf( 'Slides per view (Desktop)' ) ).toBe( 'settings' );
 	} );
 
 	it( 'resets a style panel to the block.json defaults', async () => {
@@ -319,6 +332,137 @@ describe( 'Edit inspector', () => {
 		rerender();
 
 		expect( help() ).toBe( 'Applies below 768px.' );
+	} );
+} );
+
+describe( 'Edit device tiers', () => {
+	const deviceButton = ( name ) =>
+		[ ...container.querySelectorAll( '[role="radio"], button' ) ].find(
+			( el ) => el.textContent.trim() === name,
+		);
+
+	it( 'switches the editor preview when a tier is picked', () => {
+		global.setDeviceType = jest.fn();
+		setup();
+
+		act( () => deviceButton( 'Tablet' ).click() );
+
+		expect( global.setDeviceType ).toHaveBeenCalledWith( 'Tablet' );
+	} );
+
+	it( 'falls back to its own state where there is no preview device', () => {
+		global.noPreviewDevice = true;
+		setup();
+
+		act( () => deviceButton( 'Mobile' ).click() );
+
+		expect( hintLabels() ).toContain( 'Slides per view (Mobile)' );
+	} );
+
+	it( 'shows arrows and pagination per tier as rows of device buttons', () => {
+		const setAttributes = setup( { hideArrowsTablet: true } );
+		const row = ( label ) =>
+			[ ...container.querySelectorAll( '[role="group"]' ) ].find(
+				( el ) => el.getAttribute( 'aria-label' ) === label,
+			);
+
+		const arrowsRow = row( 'Arrows on' );
+		expect( row( 'Pagination on' ) ).toBeDefined();
+		const pressed = [ ...arrowsRow.querySelectorAll( 'button' ) ].map(
+			( button ) => [
+				button.getAttribute( 'aria-label' ),
+				button.getAttribute( 'aria-pressed' ),
+			],
+		);
+		expect( pressed ).toEqual( [
+			[ 'Mobile', 'true' ],
+			[ 'Tablet', 'false' ],
+			[ 'Desktop', 'true' ],
+		] );
+
+		act( () => arrowsRow.querySelector( '[aria-label="Tablet"]' ).click() );
+		expect( setAttributes ).toHaveBeenCalledWith( { hideArrowsTablet: false } );
+	} );
+} );
+
+describe( 'Edit extension points', () => {
+	const { addFilter, removeAllFilters } = require( '@wordpress/hooks' );
+
+	afterEach( () => {
+		removeAllFilters( 'glidepress-slider.inspector.general' );
+		removeAllFilters( 'glidepress-slider.options.effect' );
+	} );
+
+	it( 'appends what a filter returns to its panel', () => {
+		addFilter( 'glidepress-slider.inspector.general', 'test/extra', ( items, props ) => [
+			...items,
+			<p key="x" data-extra>{ props.device }</p>,
+		] );
+		setup();
+
+		expect( container.querySelector( '[data-extra]' )?.textContent ).toBe( 'Desktop' );
+	} );
+
+	it( 'extends a select and keeps a saved value it lacks', () => {
+		const { slotOptions } = require( '../edit' );
+		addFilter( 'glidepress-slider.options.effect', 'test/cube', ( options ) => [
+			...options,
+			{ label: 'Cube', value: 'cube' },
+		] );
+
+		expect( slotOptions( 'effect', [ { label: 'Slide', value: 'slide' } ], 'cube' ) ).toEqual( [
+			{ label: 'Slide', value: 'slide' },
+			{ label: 'Cube', value: 'cube' },
+		] );
+		expect(
+			slotOptions( 'effect', [ { label: 'Slide', value: 'slide' } ], 'tilt' ).pop(),
+		).toEqual( { value: 'tilt', label: 'tilt (saved value)' } );
+	} );
+} );
+
+describe( 'Edit canvas', () => {
+	const block = ( name, attributes = {}, innerBlocks = [] ) => ( {
+		clientId: `${ name }-${ Math.random() }`,
+		name,
+		attributes,
+		innerBlocks,
+	} );
+
+	it( 'offers the media placeholder while the slider is untouched', () => {
+		global.innerBlocks = [
+			block( 'glidepress/slide', {}, [ block( 'core/image' ) ] ),
+		];
+		setup();
+
+		expect( container.querySelector( '[data-media-placeholder]' ) ).not.toBeNull();
+		expect( container.textContent ).toContain( 'Start with empty slides' );
+	} );
+
+	it( 'pages through the slides and reports where it is', () => {
+		global.innerBlocks = Array.from( { length: 5 }, () =>
+			block( 'glidepress/slide', { style: { color: { background: '#000' } } } ),
+		);
+		setup( { slidesPerViewDesktop: 2 } );
+		const position = () =>
+			container.querySelector( '.glidepress-slider-editor__position' ).textContent;
+
+		expect( position() ).toBe( 'Slides 1–2 of 5' );
+		act( () => container.querySelector( '[aria-label="Next slide"]' ).click() );
+		expect( position() ).toBe( 'Slides 2–3 of 5' );
+		// Four positions for five slides two at a time.
+		expect( container.querySelectorAll( '.glidepress-slider-editor__dot' ) ).toHaveLength( 4 );
+	} );
+
+	it( 'sets one content position on every slide, Query Slides template included', () => {
+		global.innerBlocks = [
+			block( 'glidepress/slide', { contentPosition: 'top left', style: {} } ),
+			block( 'glidepress/query', {}, [ block( 'glidepress/slide' ) ] ),
+		];
+		setup();
+
+		expect(
+			container.querySelector( '[data-matrix="Content position of every slide"]' ),
+		).not.toBeNull();
 	} );
 } );
 

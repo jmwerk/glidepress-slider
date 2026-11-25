@@ -3,8 +3,10 @@ import {
 	createBlocksFromInnerBlocksTemplate,
 	registerBlockType,
 } from '@wordpress/blocks';
+import { __ } from '@wordpress/i18n';
 import './editor.scss';
 import metadata from './block.json';
+import { coversMatch, sliderFromCovers } from './cover';
 import Edit from './edit';
 import Save from './save';
 
@@ -89,10 +91,53 @@ const deprecated = [
 	},
 ];
 
+/**
+ * A finished-looking slide for the inserter's preview.
+ *
+ * @param {string} gradient Background.
+ * @param {string} heading  Heading text.
+ * @param {string} text     Paragraph text.
+ * @return {Object} Block description.
+ */
+const exampleSlide = ( gradient, heading, text ) => ( {
+	name: 'glidepress/slide',
+	attributes: {
+		style: { color: { gradient, text: '#ffffff' } },
+		slideHeight: '260px',
+		contentPosition: 'center center',
+	},
+	innerBlocks: [
+		{
+			name: 'core/heading',
+			attributes: { content: heading, textAlign: 'center' },
+		},
+		{
+			name: 'core/paragraph',
+			attributes: { content: text, align: 'center' },
+		},
+	],
+} );
+
+const EXAMPLE = {
+	innerBlocks: [
+		exampleSlide(
+			'linear-gradient(135deg, #2b1d6b 0%, #2f6fd6 100%)',
+			__( 'Glide into view', 'glidepress-slider' ),
+			__( 'Any blocks, on every slide.', 'glidepress-slider' ),
+		),
+		exampleSlide(
+			'linear-gradient(135deg, #0f5b52 0%, #3bb39f 100%)',
+			__( 'Second slide', 'glidepress-slider' ),
+			__( 'Swipe, arrows or autoplay.', 'glidepress-slider' ),
+		),
+	],
+};
+
 registerBlockType( metadata.name, {
 	edit: Edit,
 	save: Save,
 	deprecated,
+	example: EXAMPLE,
 	transforms: {
 		from: [
 			{
@@ -113,6 +158,13 @@ registerBlockType( metadata.name, {
 				isMultiBlock: true,
 				transform: ( attributesList ) =>
 					sliderFromImages( attributesList ),
+			},
+			{
+				type: 'block',
+				blocks: [ 'core/cover' ],
+				isMultiBlock: true,
+				isMatch: coversMatch,
+				transform: sliderFromCovers,
 			},
 		],
 		to: [
