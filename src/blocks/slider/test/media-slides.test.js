@@ -43,3 +43,20 @@ describe( 'slidesFromMedia', () => {
 		).toEqual( [] );
 	} );
 } );
+
+describe( 'unplacedMedia', () => {
+	const { unplacedMedia } = require( '../media-slides' );
+
+	it( 'skips placed files and inserts the rest before the next placed one', () => {
+		const placed = { 2: 'slide-b' };
+		const result = unplacedMedia(
+			[ { id: 1 }, { id: 2 }, { id: 3 } ],
+			( id ) => placed[ id ] ?? null,
+		);
+
+		expect( result ).toEqual( [
+			{ item: { id: 1 }, before: 2 },
+			{ item: { id: 3 }, before: null },
+		] );
+	} );
+} );

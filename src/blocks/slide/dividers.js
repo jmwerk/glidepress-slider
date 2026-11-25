@@ -6,6 +6,7 @@
  */
 
 import { __ } from '@wordpress/i18n';
+import { BaseControl, Button } from '@wordpress/components';
 
 /** Paths in a 1200×120 box, filled from the bottom edge up. */
 export const DIVIDER_PATHS = {
@@ -46,5 +47,58 @@ export function Divider( { shape, edge, color } ) {
 		>
 			<path d={ DIVIDER_PATHS[ shape ] } fill="currentColor" />
 		</svg>
+	);
+}
+
+/**
+ * The shapes as a grid of pressable previews, each drawn with its real path.
+ *
+ * @param {Object}   props
+ * @param {string}   props.label    Visible label.
+ * @param {string}   props.value    A DIVIDER_PATHS key, or '' for none.
+ * @param {Function} props.onChange Given the picked key.
+ * @return {Element} The picker.
+ */
+export function ShapePicker( { label, value, onChange } ) {
+	return (
+		<BaseControl __nextHasNoMarginBottom className="glidepress-shape-picker">
+			<BaseControl.VisualLabel>{ label }</BaseControl.VisualLabel>
+			<div
+				className="glidepress-shape-picker__options"
+				role="radiogroup"
+				aria-label={ label }
+			>
+				{ DIVIDER_OPTIONS.map( ( option ) => (
+					<Button
+						key={ option.value }
+						role="radio"
+						aria-checked={ ( value || '' ) === option.value }
+						isPressed={ ( value || '' ) === option.value }
+						label={ option.label }
+						showTooltip
+						className="glidepress-shape-picker__option"
+						onClick={ () => onChange( option.value ) }
+					>
+						{ DIVIDER_PATHS[ option.value ] ? (
+							<svg
+								viewBox="0 0 1200 120"
+								preserveAspectRatio="none"
+								aria-hidden="true"
+								focusable="false"
+							>
+								<path
+									d={ DIVIDER_PATHS[ option.value ] }
+									fill="currentColor"
+								/>
+							</svg>
+						) : (
+							<span className="glidepress-shape-picker__none">
+								{ option.label }
+							</span>
+						) }
+					</Button>
+				) ) }
+			</div>
+		</BaseControl>
 	);
 }

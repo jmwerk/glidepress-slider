@@ -16,7 +16,6 @@ import {
 	BaseControl,
 	PanelBody,
 	Popover,
-	SelectControl,
 	TextControl,
 	ToggleControl,
 	ToolbarButton,
@@ -31,7 +30,14 @@ import { useSelect } from '@wordpress/data';
 import { useEffect, useState } from '@wordpress/element';
 
 import { getContentPositionClassName } from './content-position';
-import { Divider, DIVIDER_OPTIONS } from './dividers';
+import ShowOn from '../slider/show-on';
+import { Divider, ShapePicker } from './dividers';
+
+const DEVICES = [
+	{ label: __( 'Mobile', 'glidepress-slider' ), value: 'Mobile' },
+	{ label: __( 'Tablet', 'glidepress-slider' ), value: 'Tablet' },
+	{ label: __( 'Desktop', 'glidepress-slider' ), value: 'Desktop' },
+];
 
 // The sensible per-unit starting values UnitControl applies when the user
 // switches unit with the field empty.
@@ -217,6 +223,8 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		Tablet: hideOnTablet,
 		Desktop: hideOnDesktop,
 	};
+	const hiddenEverywhere = hideOnMobile && hideOnTablet && hideOnDesktop;
+	const hiddenSomewhere = hideOnMobile || hideOnTablet || hideOnDesktop;
 
 	const blockProps = useBlockProps( {
 		className: [
@@ -441,20 +449,14 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 					title={ __( 'Shape dividers', 'glidepress-slider' ) }
 					initialOpen={ !! ( dividerTop || dividerBottom ) }
 				>
-					<SelectControl
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
+					<ShapePicker
 						label={ __( 'Top', 'glidepress-slider' ) }
 						value={ dividerTop }
-						options={ DIVIDER_OPTIONS }
 						onChange={ ( val ) => setAttributes( { dividerTop: val } ) }
 					/>
-					<SelectControl
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
+					<ShapePicker
 						label={ __( 'Bottom', 'glidepress-slider' ) }
 						value={ dividerBottom }
-						options={ DIVIDER_OPTIONS }
 						onChange={ ( val ) => setAttributes( { dividerBottom: val } ) }
 					/>
 					{ ( dividerTop || dividerBottom ) && (
@@ -477,44 +479,42 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 					) }
 				</PanelBody>
 				<PanelBody
-					title={ __( 'Responsive visibility', 'glidepress-slider' ) }
-					initialOpen
+					title={ __( 'Visibility', 'glidepress-slider' ) }
+					initialOpen={ hiddenSomewhere }
 				>
+					<ShowOn
+						label={ __( 'Show on', 'glidepress-slider' ) }
+						devices={ DEVICES }
+						isShown={ ( device ) => ! hiddenByDevice[ device ] }
+						onToggle={ ( device ) =>
+							setAttributes( {
+								[ `hideOn${ device }` ]: ! hiddenByDevice[ device ],
+							} )
+						}
+						help={ __(
+							'Mobile is below 768px, tablet 768px to 1023px, desktop 1024px and up.',
+							'glidepress-slider',
+						) }
+					/>
+					{ /* All three tiers off is what hiding a slide means: no
+					     attribute of its own, so the saved markup is the one
+					     hiding per device already writes. */ }
 					<ToggleControl
 						__nextHasNoMarginBottom
-						label={ __( 'Hide on mobile', 'glidepress-slider' ) }
-						checked={ hideOnMobile }
-						onChange={ ( val ) =>
-							setAttributes( { hideOnMobile: val } )
+						label={ __( 'Hide this slide', 'glidepress-slider' ) }
+						help={ __(
+							'It stays here, dimmed, so you can bring it back; visitors do not see it.',
+							'glidepress-slider',
+						) }
+						checked={ hiddenEverywhere }
+						onChange={ ( hide ) =>
+							setAttributes( {
+								hideOnMobile: hide,
+								hideOnTablet: hide,
+								hideOnDesktop: hide,
+							} )
 						}
-						help={ __( '< 768px', 'glidepress-slider' ) }
 					/>
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={ __( 'Hide on tablet', 'glidepress-slider' ) }
-						checked={ hideOnTablet }
-						onChange={ ( val ) =>
-							setAttributes( { hideOnTablet: val } )
-						}
-						help={ __( '768px – 1023px', 'glidepress-slider' ) }
-					/>
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={ __( 'Hide on desktop', 'glidepress-slider' ) }
-						checked={ hideOnDesktop }
-						onChange={ ( val ) =>
-							setAttributes( { hideOnDesktop: val } )
-						}
-						help={ __( '≥ 1024px', 'glidepress-slider' ) }
-					/>
-					{ hideOnMobile && hideOnTablet && hideOnDesktop && (
-						<p style={ { color: '#cc1818', marginBottom: 0 } }>
-							{ __(
-								'This slide is hidden on every screen size.',
-								'glidepress-slider',
-							) }
-						</p>
-					) }
 				</PanelBody>
 			</InspectorControls>
 			<div { ...innerBlocksProps }>
