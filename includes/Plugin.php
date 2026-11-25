@@ -91,7 +91,6 @@ class Plugin {
 		add_action( 'init', [ $this, 'register_optional_styles' ] );
 		add_filter( 'render_block_glidepress/slider', [ $this, 'enqueue_optional_styles' ], 10, 2 );
 		add_filter( 'render_block_jw/slider', [ $this, 'enqueue_optional_styles' ], 10, 2 );
-		add_action( 'init', [ $this, 'load_textdomain' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_legacy_support' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_preview_data' ] );
 		add_action( 'wp_enqueue_scripts', [ $this, 'localize_view_script' ] );
@@ -458,17 +457,6 @@ class Plugin {
 				'dismissible'    => true,
 				'paragraph_wrap' => true,
 			]
-		);
-	}
-
-	/**
-	 * Load plugin translations.
-	 */
-	public function load_textdomain(): void {
-		load_plugin_textdomain(
-			'glidepress-slider',
-			false,
-			dirname( plugin_basename( $this->file ) ) . '/languages'
 		);
 	}
 }

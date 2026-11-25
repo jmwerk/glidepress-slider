@@ -67,10 +67,6 @@ class PluginTest extends WP_UnitTestCase {
 			'Blocks are never registered.'
 		);
 		$this->assertNotFalse(
-			has_action( 'init', [ $plugin, 'load_textdomain' ] ),
-			'Translations are never loaded.'
-		);
-		$this->assertNotFalse(
 			has_action( 'enqueue_block_editor_assets', [ $plugin, 'enqueue_legacy_support' ] ),
 			'1.x content would show as unrecognised blocks.'
 		);
@@ -894,36 +890,5 @@ class PluginTest extends WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'subscriber' ] ) );
 
 		$this->assertSame( '', $this->capture_notice( new Plugin( $this->make_plugin_dir() ) ) );
-	}
-
-	/*
-	 * ---------------------------------------------------------------------
-	 * load_textdomain()
-	 * ---------------------------------------------------------------------
-	 */
-
-	/**
-	 * `load_plugin_textdomain()` resolves its third argument against
-	 * WP_PLUGIN_DIR, so the path has to be relative to that: an absolute one
-	 * produces a nonsense path and finds no translations, without complaining.
-	 *
-	 * The registry keeps that resolved path to itself, and it is the only place
-	 * the result is observable — WordPress 7.0 no longer fires `plugin_locale`
-	 * here, and this plugin ships no compiled .mo to detect by loading.
-	 *
-	 * @return void
-	 */
-	public function test_textdomain_resolves_to_the_plugins_own_languages_directory(): void {
-		$this->installed_plugin()->load_textdomain();
-
-		$custom_paths = new ReflectionProperty( WP_Textdomain_Registry::class, 'custom_paths' );
-		$custom_paths->setAccessible( true );
-
-		$paths = $custom_paths->getValue( $GLOBALS['wp_textdomain_registry'] );
-
-		$this->assertSame(
-			untrailingslashit( GLIDEPRESS_SLIDER_PATH . 'languages' ),
-			$paths['glidepress-slider'] ?? null
-		);
 	}
 }

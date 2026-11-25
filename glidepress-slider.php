@@ -2,11 +2,9 @@
 /**
  * Plugin Name:       GlidePress Slider
  * Plugin URI:        https://glidepress.jmwerk.com
- * Update URI:        false
  * Description:       A responsive, accessible Swiper-powered slider block for the WordPress Block Editor.
  * Version:           2.12.1
  * Requires at least: 6.5
- * Tested up to:      7.0.2
  * Requires PHP:      7.4
  * Author:            Joe Werkheiser
  * License:           GPL-2.0-or-later
