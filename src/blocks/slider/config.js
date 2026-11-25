@@ -44,6 +44,20 @@ export function toPaginationType( value ) {
 	return PAGINATION_TYPES.includes( value ) ? value : 'bullets';
 }
 
+/**
+ * A CSS length safe to print in a style attribute, or '' for anything else.
+ *
+ * @param {*} value An author-entered length, such as `60vh` or `480px`.
+ * @return {string} The length, normalised, or ''.
+ */
+export function toLength( value ) {
+	const match = /^\s*(\d{1,4}(?:\.\d{1,2})?)\s*(px|em|rem|vh|vw|svh|lvh|dvh|%)\s*$/i.exec(
+		String( value ?? '' ),
+	);
+
+	return match ? `${ Number( match[ 1 ] ) }${ match[ 2 ].toLowerCase() }` : '';
+}
+
 export function toColor( value, fallback ) {
 	return typeof value === 'string' && COLOR_PATTERN.test( value.trim() )
 		? value.trim()
@@ -80,6 +94,52 @@ export function normalizeLegacyConfig( raw ) {
 			1024: wide ?? {},
 		},
 	};
+}
+
+/** A third-party feature's name: `vendor/feature`, as block names are spelled. */
+export const EXTENSION_NAME = /^[a-z0-9-]+\/[a-z0-9-]+$/;
+
+/**
+ * Plain JSON data, copied into fresh objects, for a third-party feature.
+ *
+ * Its options are its own business, so they are not checked against any list,
+ * only rebuilt the way the rest of the config is: keys that would reach an
+ * object's prototype are dropped, and anything that is not a string, finite
+ * number, boolean, null, array or plain object goes too. Depth is capped so a
+ * hostile post cannot hand the runtime something absurd to walk.
+ *
+ * @param {*}      value
+ * @param {number} [depth]
+ * @return {*} The copy, or undefined to drop the value.
+ */
+function plainData( value, depth = 0 ) {
+	if ( value === null || typeof value === 'string' || typeof value === 'boolean' ) {
+		return value;
+	}
+	if ( typeof value === 'number' ) {
+		return Number.isFinite( value ) ? value : undefined;
+	}
+	if ( depth >= 6 || typeof value !== 'object' ) {
+		return undefined;
+	}
+	if ( Array.isArray( value ) ) {
+		return value
+			.slice( 0, 100 )
+			.map( ( item ) => plainData( item, depth + 1 ) )
+			.filter( ( item ) => item !== undefined );
+	}
+
+	const copy = {};
+	for ( const key of Object.keys( value ).slice( 0, 100 ) ) {
+		if ( key === '__proto__' || key === 'constructor' || key === 'prototype' ) {
+			continue;
+		}
+		const item = plainData( value[ key ], depth + 1 );
+		if ( item !== undefined ) {
+			copy[ key ] = item;
+		}
+	}
+	return copy;
 }
 
 /**
@@ -168,6 +228,11 @@ export function sanitizeSwiperConfig( raw ) {
 				true,
 			),
 		};
+
+		// Keeps running for a visitor who prefers reduced motion, changing by fade.
+		if ( toBool( raw.autoplay?.reducedMotion ) ) {
+			config.autoplay.reducedMotion = true;
+		}
 	}
 
 	// Derived from the validated effect, not copied from `raw` — the stored
@@ -206,6 +271,27 @@ export function sanitizeSwiperConfig( raw ) {
 
 	if ( toBool( raw.thumbnails ) ) {
 		config.thumbnails = true;
+	}
+
+	if ( toBool( raw.hashNavigation ) ) {
+		config.hashNavigation = true;
+	}
+
+	if ( toBool( raw.shuffle ) ) {
+		config.shuffle = true;
+	}
+
+	// Options for third-party features (see features.js), under their own names.
+	if ( raw.extensions && typeof raw.extensions === 'object' && ! Array.isArray( raw.extensions ) ) {
+		const extensions = {};
+		for ( const name of Object.keys( raw.extensions ) ) {
+			if ( EXTENSION_NAME.test( name ) ) {
+				extensions[ name ] = plainData( raw.extensions[ name ], 1 ) ?? null;
+			}
+		}
+		if ( Object.keys( extensions ).length ) {
+			config.extensions = extensions;
+		}
 	}
 
 	if ( config.loop && config.watchSlidesProgress ) {

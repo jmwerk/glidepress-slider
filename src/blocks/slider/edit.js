@@ -3,6 +3,8 @@ import {
 	BlockControls,
 	InspectorControls,
 	InnerBlocks,
+	MediaUpload,
+	MediaUploadCheck,
 	useBlockProps,
 	ColorPalette,
 } from '@wordpress/block-editor';
@@ -29,10 +31,15 @@ import { cloneBlock, parse } from '@wordpress/blocks';
 import { useDispatch, useSelect } from '@wordpress/data';
 
 import metadata from './block.json';
+import { slidesFromMedia } from './media-slides';
 import SliderPreview from './preview';
 import { COLOR_FALLBACKS, rangeProps } from './schema';
 
-const ALLOWED_BLOCKS = [ 'glidepress/slide', 'glidepress/query' ];
+const ALLOWED_BLOCKS = [
+	'glidepress/slide',
+	'glidepress/query',
+	'glidepress/overlay',
+];
 
 /**
  * Whether a slider still holds only what inserting it created: template slides
@@ -415,6 +422,15 @@ const CONTROLS = {
 			),
 		},
 		{
+			attribute: 'randomOrder',
+			type: 'toggle',
+			label: __( 'Random order', 'glidepress-slider' ),
+			hint: __(
+				'Show the slides in a new order on every visit, cached pages included.',
+				'glidepress-slider',
+			),
+		},
+		{
 			attribute: 'equalHeight',
 			type: 'toggle',
 			label: __( 'Equal height slides', 'glidepress-slider' ),
@@ -520,6 +536,16 @@ const CONTROLS = {
 			// A marquee always shows it, so there is nothing to choose.
 			showIf: ( attrs ) => whenAutoplay( attrs ) && ! isMarquee( attrs ),
 		},
+		{
+			attribute: 'autoplayReducedMotion',
+			type: 'toggle',
+			label: __( 'Autoplay for reduced motion', 'glidepress-slider' ),
+			hint: __(
+				'Keep autoplay running for visitors whose system asks for less motion; the slides fade instead of moving. Off by default.',
+				'glidepress-slider',
+			),
+			showIf: ( attrs ) => whenAutoplay( attrs ) && ! isMarquee( attrs ),
+		},
 	],
 
 	navigation: [
@@ -542,6 +568,15 @@ const CONTROLS = {
 				'glidepress-slider',
 			),
 			disabled: isMarquee,
+		},
+		{
+			attribute: 'hashNavigation',
+			type: 'toggle',
+			label: __( 'Link to each slide', 'glidepress-slider' ),
+			hint: __(
+				'Give every slide an address a link can open, such as #hero-2. The slider’s HTML anchor (Advanced) starts it; without one, its ARIA label does.',
+				'glidepress-slider',
+			),
 		},
 		{
 			attribute: 'keyboard',
@@ -869,7 +904,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	// Number of slides, used to mirror the pagination dots in the preview.
 	const slideCount = useSelect(
-		( select ) => select( 'core/block-editor' ).getBlockCount( clientId ),
+		( select ) =>
+			( select( 'core/block-editor' ).getBlocks?.( clientId ) ?? [] ).filter(
+				( { name } ) => name !== 'glidepress/overlay',
+			).length,
 		[ clientId ],
 	);
 
@@ -891,7 +929,23 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		},
 		[ clientId ],
 	);
-	const { replaceBlocks } = useDispatch( 'core/block-editor' );
+	const { insertBlocks, replaceBlocks, replaceInnerBlocks } =
+		useDispatch( 'core/block-editor' );
+
+	// Picked images replace an untouched slider's template slides, else join the end.
+	const addSlidesFromMedia = ( media ) => {
+		const slides = slidesFromMedia( media );
+
+		if ( slides.length === 0 ) {
+			return;
+		}
+
+		if ( untouched ) {
+			replaceInnerBlocks( clientId, slides );
+		} else {
+			insertBlocks( slides, undefined, clientId );
+		}
+	};
 
 	// The editor's device-preview toggle; the canvas mirrors the responsive
 	// slides-per-view value for whichever device is being previewed. The
@@ -1002,6 +1056,32 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				'glidepress-slider',
 			),
 		},
+		{
+			attribute: `minHeight${ responsiveDevice }`,
+			type: 'text',
+			label: __( 'Minimum height', 'glidepress-slider' ),
+			hint: __(
+				'The least height of every slide on the selected device, such as 60vh or 480px. Left empty, it follows the next smaller device.',
+				'glidepress-slider',
+			),
+			props: { placeholder: __( 'Auto', 'glidepress-slider' ) },
+		},
+		{
+			attribute: `hideArrows${ responsiveDevice }`,
+			type: 'toggle',
+			label: __( 'Hide arrows', 'glidepress-slider' ),
+			hint: __(
+				'Swiping and the keyboard still move the slider.',
+				'glidepress-slider',
+			),
+			showIf: ( attrs ) => attrs.arrows && ! isMarquee( attrs ),
+		},
+		{
+			attribute: `hidePagination${ responsiveDevice }`,
+			type: 'toggle',
+			label: __( 'Hide pagination', 'glidepress-slider' ),
+			showIf: ( attrs ) => attrs.pagination && ! isMarquee( attrs ),
+		},
 	];
 
 	// Non-slide effects always render one slide per view on the frontend.
@@ -1070,6 +1150,24 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					>
 						{ __( 'Live preview', 'glidepress-slider' ) }
 					</ToolbarButton>
+					<MediaUploadCheck>
+						<MediaUpload
+							multiple
+							gallery={ false }
+							allowedTypes={ [ 'image' ] }
+							onSelect={ addSlidesFromMedia }
+							render={ ( { open } ) => (
+								<ToolbarButton
+									icon="images-alt2"
+									label={ __(
+										'Add slides from images',
+										'glidepress-slider',
+									) }
+									onClick={ open }
+								/>
+							) }
+						/>
+					</MediaUploadCheck>
 				</ToolbarGroup>
 				{ untouched && patterns.length > 0 && (
 					<ToolbarGroup>

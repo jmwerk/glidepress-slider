@@ -28,7 +28,11 @@ import {
 } from './overflow-runtime';
 import { text } from './strings';
 import { featuresFor, loadFeatures } from './features';
-import { setupMediaPausing, watchMediaPlayback } from './media';
+import { playEmbed, setupMediaPausing, watchMediaPlayback } from './media';
+import { loadNearbyImages } from './nearby';
+import { fadeThrough } from './reduced-motion';
+import { liftOverlays } from './overlay';
+import { shuffleSlides } from './shuffle';
 
 const INITIALISED = 'glidepressSliderReady';
 
@@ -348,10 +352,29 @@ function initSlider( sliderEl ) {
 	// What features.js loaded for this slider; filled in before the first build.
 	let features = {};
 
+	// A third-party feature's `setup` runs on every build. It is handed this
+	// slider's options for it and the undo list, and cannot take the slider down.
+	const setupExtensions = ( swiper ) => {
+		for ( const [ name, extension ] of Object.entries( features.extensions ?? {} ) ) {
+			try {
+				extension.setup?.( swiper, {
+					sliderEl,
+					options: userConfig.extensions?.[ name ] ?? null,
+					cleanups,
+				} );
+			} catch ( error ) {
+				window.console?.error?.( `GlidePress Slider: "${ name }" failed`, error );
+			}
+		}
+	};
+
 	// Ours, not Swiper's: a marquee's autoplay is marquee.js, so Swiper gets neither.
 	const {
 		thumbnails: _thumbnails,
 		marquee: _marquee,
+		hashNavigation: _hashNavigation,
+		shuffle: _shuffle,
+		extensions: _extensions,
 		...swiperParams
 	} = userConfig;
 	if ( userConfig.marquee ) {
@@ -463,7 +486,15 @@ function initSlider( sliderEl ) {
 		}
 
 		features.setupThumbnails?.( swiper, sliderEl );
+		features.setupHashNavigation?.( swiper, sliderEl );
+		setupExtensions( swiper );
 		setupMediaPausing( swiper, sliderEl );
+		loadNearbyImages( swiper );
+
+		// A marquee's motion is its content: reduced motion holds it instead.
+		if ( ! userConfig.marquee ) {
+			fadeThrough( swiper, reducedMotion );
+		}
 
 		if ( userConfig.autoplay ) {
 			autoplaySync = setupAutoplayControl(
@@ -471,7 +502,8 @@ function initSlider( sliderEl ) {
 				sliderEl,
 				pauseOnHover,
 				pauseButton,
-				reducedMotion,
+				// The author's opt-in: the preference turns its changes into fades instead.
+				userConfig.autoplay.reducedMotion ? { matches: false } : reducedMotion,
 				{
 					runner: features.createMarqueeRunner?.(
 						swiper,
@@ -490,6 +522,16 @@ function initSlider( sliderEl ) {
 	// be display:none — Swiper still counts a hidden slide, so it would get a
 	// pagination bullet, occupy a per-view slot and skew the loop math.
 	const wrapperEl = swiperEl.querySelector( '.swiper-wrapper' );
+
+	if ( wrapperEl ) {
+		liftOverlays( swiperEl, wrapperEl );
+	}
+
+	// Before anything reads the order: the shuffled one is this visit's saved order.
+	if ( userConfig.shuffle && wrapperEl ) {
+		shuffleSlides( sliderEl, wrapperEl );
+	}
+
 	const allSlides = wrapperEl
 		? [ ...wrapperEl.querySelectorAll( ':scope > .swiper-slide' ) ]
 		: [];
@@ -774,6 +816,15 @@ if ( document.readyState === 'loading' ) {
 } else {
 	initSliders();
 }
+
+// One listener for every poster button, built or not: pressing play needs no Swiper.
+document.addEventListener( 'click', ( event ) => {
+	const button = event.target.closest?.( '.glidepress-embed' );
+
+	if ( button ) {
+		playEmbed( button );
+	}
+} );
 
 // Let themes and plugins re-scan after injecting content (AJAX pagination,
 // infinite scroll, page builders that render blocks on demand).

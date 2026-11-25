@@ -1,0 +1,50 @@
+/**
+ * Shape dividers: the shapes includes/Slides.php draws along a slide's edge.
+ *
+ * Drawn server-side, so saved markup never changes; the editor draws the same
+ * paths so the canvas matches. Keep both lists in step.
+ */
+
+import { __ } from '@wordpress/i18n';
+
+/** Paths in a 1200×120 box, filled from the bottom edge up. */
+export const DIVIDER_PATHS = {
+	wave: 'M0 60C300 120 900 0 1200 60V120H0Z',
+	curve: 'M0 120Q600 0 1200 120Z',
+	tilt: 'M0 120L1200 0V120Z',
+	triangle: 'M0 120L600 20L1200 120Z',
+};
+
+export const DIVIDER_OPTIONS = [
+	{ label: __( 'None', 'glidepress-slider' ), value: '' },
+	{ label: __( 'Wave', 'glidepress-slider' ), value: 'wave' },
+	{ label: __( 'Curve', 'glidepress-slider' ), value: 'curve' },
+	{ label: __( 'Tilt', 'glidepress-slider' ), value: 'tilt' },
+	{ label: __( 'Triangle', 'glidepress-slider' ), value: 'triangle' },
+];
+
+/**
+ * @param {Object} props
+ * @param {string} props.shape   A DIVIDER_PATHS key.
+ * @param {string} props.edge    'top' or 'bottom'.
+ * @param {string} [props.color]
+ * @return {Element|null} The divider, as Slides.php prints it.
+ */
+export function Divider( { shape, edge, color } ) {
+	if ( ! DIVIDER_PATHS[ shape ] ) {
+		return null;
+	}
+
+	return (
+		<svg
+			className={ `glidepress-slide__divider glidepress-slide__divider--${ edge }` }
+			viewBox="0 0 1200 120"
+			preserveAspectRatio="none"
+			aria-hidden="true"
+			focusable="false"
+			style={ color ? { color } : undefined }
+		>
+			<path d={ DIVIDER_PATHS[ shape ] } fill="currentColor" />
+		</svg>
+	);
+}

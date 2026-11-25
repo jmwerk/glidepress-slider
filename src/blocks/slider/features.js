@@ -3,7 +3,7 @@
  *
  * view.js loads for every visitor on a page with a slider, so code most sliders
  * never run stays out of it: the fade/flip/creative effects, the thumbnail
- * strip and marquee mode are each their own script (see webpack.config.js),
+ * strip, marquee mode and slide links are each their own script (see webpack.config.js),
  * added to the page when a slider that needs one is about to build. A slider
  * needing none builds synchronously, exactly as before.
  *
@@ -13,7 +13,14 @@
  * PHP prints each script's versioned URL inline ahead of view.js, as
  * `window.glidepressSliderFeatureUrls`; each script, once run, leaves its
  * exports on `window.glidepressSliderFeatures`.
+ *
+ * Other plugins add features the same way: a script registered through the
+ * `glidepress_slider_feature_urls` filter under a `vendor/name` key, loaded
+ * for a slider whose config carries options under that key in `extensions`.
+ * Its exports are kept apart from ours, so none can stand in for a built-in.
  */
+
+import { EXTENSION_NAME } from './config';
 
 /** @type {Map<string, Promise<Object>>} One load per feature, however many sliders want it. */
 const loads = new Map();
@@ -29,6 +36,10 @@ export function featuresFor( config ) {
 		config.effect && config.effect !== 'slide' && 'effects',
 		config.thumbnails && 'thumbnails',
 		config.marquee && 'marquee',
+		config.hashNavigation && 'hash',
+		...Object.keys( config.extensions ?? {} ).filter(
+			( name ) => window.glidepressSliderFeatureUrls?.[ name ],
+		),
 	].filter( Boolean );
 }
 
@@ -68,7 +79,24 @@ function loadFeature( name ) {
  * @return {Promise<Object>} Every export of every feature, by name.
  */
 export async function loadFeatures( names ) {
-	const modules = await Promise.all( names.map( loadFeature ) );
+	const modules = await Promise.all(
+		names.map( ( name ) =>
+			// A third party's failed script costs only its own feature.
+			EXTENSION_NAME.test( name )
+				? loadFeature( name ).catch( () => null )
+				: loadFeature( name ),
+		),
+	);
+	const extensions = {};
+	const builtIn = modules.filter( ( module, index ) => {
+		if ( ! EXTENSION_NAME.test( names[ index ] ) ) {
+			return true;
+		}
+		if ( module ) {
+			extensions[ names[ index ] ] = module;
+		}
+		return false;
+	} );
 
-	return Object.assign( {}, ...modules );
+	return Object.assign( {}, ...builtIn, { extensions } );
 }

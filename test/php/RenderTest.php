@@ -76,14 +76,17 @@ class RenderTest extends WP_UnitTestCase {
 	 * @param array  $attrs  Block attributes for the comment.
 	 * @param string $label  The saved root aria-label.
 	 * @param string $slides Inner slide markup.
+	 * @param string $config Saved config JSON; a one-per-view slider when blank.
+	 * @param string $style  Saved root style attribute; none when blank.
 	 * @return string Block markup.
 	 */
-	private function slider( array $attrs = [], string $label = 'Image Slider', string $slides = '' ): string {
-		$config = esc_attr( '{"effect":"slide","speed":300,"loop":false,"slidesPerView":1,"keyboard":{"enabled":true,"onlyInViewport":true},"breakpoints":{"768":{"slidesPerView":1,"spaceBetween":30}}}' );
+	private function slider( array $attrs = [], string $label = 'Image Slider', string $slides = '', string $config = '', string $style = '' ): string {
+		$config = esc_attr( '' !== $config ? $config : '{"effect":"slide","speed":300,"loop":false,"slidesPerView":1,"keyboard":{"enabled":true,"onlyInViewport":true},"breakpoints":{"768":{"slidesPerView":1,"spaceBetween":30}}}' );
+		$style  = '' === $style ? '' : ' style="' . esc_attr( $style ) . '"';
 		$slides = '' === $slides ? $this->slide( 'A' ) . $this->slide( 'B' ) : $slides;
 
 		return sprintf( '<!-- wp:glidepress/slider %s -->', [] === $attrs ? '' : wp_json_encode( $attrs ) )
-			. '<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide" data-swiper-config="' . $config . '" role="region"'
+			. '<div class="wp-block-glidepress-slider glidepress-slider glidepress-slider--slide"' . $style . ' data-swiper-config="' . $config . '" role="region"'
 			. ' aria-label="' . esc_attr( $label ) . '" aria-roledescription="carousel">'
 			. '<div class="swiper"><div class="swiper-wrapper">' . $slides . '</div></div>'
 			. '<button class="glidepress-slider__prev" type="button" aria-label="Previous slide"></button>'
@@ -146,6 +149,58 @@ class RenderTest extends WP_UnitTestCase {
 		( new Render() )->init();
 
 		$this->assertSame( $untouched, do_blocks( $markup ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_prints_each_tiers_layout_for_a_multi_slide_slider(): void {
+		$config = '{"effect":"slide","slidesPerView":1,"spaceBetween":20,"breakpoints":{"768":{"slidesPerView":2,"spaceBetween":30},"1024":{"slidesPerView":3,"spaceBetween":40}}}';
+		$html   = do_blocks( $this->slider( [], 'Image Slider', '', $config, '--arrow-size:44px' ) );
+
+		$this->assertSame(
+			[ '--arrow-size:44px;--gp-per-view-m:1;--gp-space-m:20px;--gp-per-view-t:2;--gp-space-t:30px;--gp-per-view-d:3;--gp-space-d:40px' ],
+			$this->attributes( $html, 'glidepress-slider', 'style' )
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_bounds_the_layout_and_inherits_missing_tiers(): void {
+		$this->assertSame(
+			[
+				'm' => [
+					'perView' => 6,
+					'space'   => 0,
+				],
+				't' => [
+					'perView' => 6,
+					'space'   => 0,
+				],
+				'd' => [
+					'perView' => 1,
+					'space'   => 100,
+				],
+			],
+			Render::layout(
+				[
+					'slidesPerView' => 40,
+					'spaceBetween'  => -5,
+					'breakpoints'   => [ '1024' => [ 'spaceBetween' => 999 ] ],
+				]
+			)
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_leaves_the_layout_alone_for_one_slide_at_a_time(): void {
+		$fade = '{"effect":"fade","slidesPerView":3,"breakpoints":{"768":{"slidesPerView":3},"1024":{"slidesPerView":3}}}';
+		$html = do_blocks( $this->slider( [], 'Image Slider', '', $fade ) );
+
+		$this->assertSame( [ null ], $this->attributes( $html, 'glidepress-slider', 'style' ) );
 	}
 
 	/**
@@ -332,6 +387,58 @@ class RenderTest extends WP_UnitTestCase {
 			],
 			$this->iframe_srcs( $html )
 		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_stands_a_poster_in_for_each_player_until_played(): void {
+		$youtube = '<iframe title="Launch" width="500" height="281" src="https://www.youtube.com/embed/abcdefghijk?feature=oembed"></iframe>';
+		$vimeo   = '<iframe src="https://player.vimeo.com/video/1"></iframe>';
+		$other   = '<iframe src="https://example.org/map"></iframe>';
+		$html    = do_blocks( $this->slider( [], 'Image Slider', $this->slide( $youtube ) . $this->slide( $vimeo ) . $this->slide( $other ) ) );
+
+		$this->assertSame( [ 'Play video: Launch', 'Play video' ], $this->attributes( $html, 'glidepress-embed', 'aria-label' ) );
+		$this->assertSame( [ 'aspect-ratio:500/281', null ], $this->attributes( $html, 'glidepress-embed', 'style' ) );
+		$this->assertStringContainsString( '<img src="https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg" alt="" loading="lazy"', $html );
+		// Each player is kept, for view.js and for a visitor without scripting.
+		$this->assertSame( 2, substr_count( $html, '</iframe></noscript>' ) );
+		// Any other frame is left as it was.
+		$this->assertStringContainsString( 'aria-roledescription="slide">' . $other, $html );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_a_nested_sliders_posters_are_not_wrapped_twice(): void {
+		$inner = $this->slider( [], 'Image Slider', $this->slide( '<iframe src="https://player.vimeo.com/video/1"></iframe>' ) );
+		$html  = do_blocks( $this->slider( [], 'Image Slider', $this->slide( $inner ) ) );
+
+		$this->assertSame( 1, substr_count( $html, 'class="glidepress-embed"' ) );
+		$this->assertSame( 1, substr_count( $html, '<noscript>' ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_shuffles_a_random_order_slider_as_the_page_parses(): void {
+		$config = '{"effect":"slide","slidesPerView":2,"shuffle":true}';
+		$html   = do_blocks( $this->slider( [ 'randomOrder' => true ], 'Image Slider', '', $config ) );
+
+		$this->assertSame( [ '2' ], $this->attributes( $html, 'glidepress-slider', 'data-gp-shuffle' ) );
+		$this->assertMatchesRegularExpression( '#</div><script[^>]*>\s*\(function\(d\)\{.*</script>\\s*$#s', $html );
+		// The content filters would turn an ampersand into an entity, breaking the script.
+		$this->assertStringNotContainsString( '&', (string) strstr( $html, '<script' ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_prints_no_shuffle_for_a_slider_in_saved_order(): void {
+		$html = do_blocks( $this->slider() );
+
+		$this->assertStringNotContainsString( '<script', $html );
+		$this->assertSame( [ null ], $this->attributes( $html, 'glidepress-slider', 'data-gp-shuffle' ) );
 	}
 
 	/**

@@ -81,6 +81,17 @@
 		}
 	}
 
+	// Fixed content spans the canvas's first row, above the slides it will sit over.
+	> .block-editor-inner-blocks > .block-editor-block-list__layout > .wp-block-glidepress-overlay {
+		grid-column: 1 / -1;
+		order: -1;
+		display: grid;
+		grid-template-columns: minmax(0, max-content);
+		min-height: 120px;
+		padding: 1rem;
+		outline: 1px dashed #949494;
+	}
+
 	// A slide hidden on the currently previewed device (see slide/edit.js)
 	// stays in the canvas so it can still be edited, but is dimmed to show
 	// it will not render at that screen size.

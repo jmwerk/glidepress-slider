@@ -25,13 +25,14 @@ import {
 import sliderMetadata from '../../slider/block.json';
 import slideMetadata from '../../slide/block.json';
 import queryMetadata from '../../query/block.json';
+import overlayMetadata from '../../overlay/block.json';
 import { loadCoreBlock } from './core-blocks';
 
 /**
  * Core blocks the fixtures and transforms actually use. See `core-blocks.js`
  * for why they are loaded one at a time.
  */
-const CORE_BLOCKS = [ 'paragraph', 'heading', 'image', 'gallery' ];
+const CORE_BLOCKS = [ 'paragraph', 'heading', 'image', 'gallery', 'buttons', 'button' ];
 
 /**
  * Register the GlidePress blocks plus the core blocks the fixtures rely on.
@@ -64,6 +65,7 @@ export function registerBlocks() {
 		[ sliderMetadata.name ]: sliderMetadata,
 		[ slideMetadata.name ]: slideMetadata,
 		[ queryMetadata.name ]: queryMetadata,
+		[ overlayMetadata.name ]: overlayMetadata,
 	} );
 
 	// Side-effect imports: each module calls registerBlockType at import time,
@@ -71,6 +73,7 @@ export function registerBlocks() {
 	require( '../../slider/index.js' );
 	require( '../../slide/index.js' );
 	require( '../../query/index.js' );
+	require( '../../overlay/index.js' );
 	require( '../../legacy/index.js' );
 }
 

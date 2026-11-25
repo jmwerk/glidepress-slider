@@ -57,7 +57,13 @@ class Render {
 
 		$this->translate_root_label( $processor, $block['attrs'] ?? [] );
 		$this->replace_if_english( $processor, 'aria-roledescription', 'carousel', _x( 'carousel', 'aria-roledescription', 'glidepress-slider' ) );
-		$this->filter_config( $processor, $block );
+		$config = $this->filter_config( $processor, $block );
+		$this->add_layout_vars( $processor, $config );
+		$shuffle = ! empty( $config['shuffle'] );
+
+		if ( $shuffle ) {
+			$processor->set_attribute( 'data-gp-shuffle', (string) self::layout( $config )['m']['perView'] );
+		}
 
 		$labels = [
 			'glidepress-slider__prev' => [ 'Previous slide', __( 'Previous slide', 'glidepress-slider' ) ],
@@ -82,7 +88,104 @@ class Render {
 			}
 		}
 
-		return $processor->get_updated_html();
+		return $this->poster_embeds( $processor->get_updated_html() ) . ( $shuffle ? self::shuffle_script() : '' );
+	}
+
+	/**
+	 * The script that puts a "Random order" slider's slides in a new order.
+	 *
+	 * Printed straight after the slider, so it runs while the page is parsed:
+	 * before the first paint and before view.js, and on every visit, cached
+	 * pages too — a shuffle done here in PHP would be frozen into the cache.
+	 * The slides that open the slider now are made eager (Slides.php left every
+	 * slide of it lazy, not knowing which would come first); `data-gp-shuffle`
+	 * says how many show on a phone. An optimiser that defers inline scripts
+	 * moves it away from its slider, so it then takes every slider still
+	 * waiting. view.js shuffles a slider this never reached. No ampersand
+	 * anywhere: the content filters would turn one into an entity.
+	 *
+	 * @return string The script tag.
+	 */
+	private static function shuffle_script(): string {
+		$js = '(function(d){var c=d.currentScript,p=c?c.previousElementSibling:null,'
+			. 'l=p?(p.hasAttribute("data-gp-shuffle")?[p]:[]):[];'
+			. 'if(!l.length)l=d.querySelectorAll("[data-gp-shuffle]:not([data-gp-shuffled])");'
+			. '[].forEach.call(l,function(s){if(s.hasAttribute("data-gp-shuffled"))return;'
+			. 'var w=s.querySelector(":scope>.swiper>.swiper-wrapper"),a=w?[].slice.call(w.querySelectorAll(":scope>.swiper-slide")):[],'
+			. 'n=+s.getAttribute("data-gp-shuffle")||1,i,j,t;'
+			. 'for(i=a.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t}'
+			. 'a.forEach(function(e,k){if(k<n)[].forEach.call(e.querySelectorAll("img[loading=lazy]"),function(m){'
+			. 'm.sizes=m.sizes.replace(/^auto,\\s*/,"");m.loading="eager"});w.appendChild(e)});'
+			. 's.setAttribute("data-gp-shuffled","")})})(document);';
+
+		return wp_get_inline_script_tag( $js );
+	}
+
+	/**
+	 * Stand a poster in for each YouTube or Vimeo player until it is played.
+	 *
+	 * A player frame costs every visitor its scripts — the better part of a
+	 * megabyte each — whether or not they ever press play, and a slider can
+	 * hold several. Each is swapped for a button showing the video's poster
+	 * (YouTube publishes one at a predictable address; Vimeo does not, so its
+	 * button is plain), with the frame itself kept in a `<noscript>`: view.js
+	 * builds it from there on click, and a visitor without scripting gets it
+	 * as before. A nested slider's frames are already inside one.
+	 *
+	 * @param string $html Rendered slider.
+	 * @return string The markup.
+	 */
+	private function poster_embeds( string $html ): string {
+		if ( false === stripos( $html, '<iframe' ) ) {
+			return $html;
+		}
+
+		return (string) preg_replace_callback(
+			'#<noscript\b.*?</noscript>|<iframe\b[^>]*>\s*</iframe>#is',
+			function ( array $found ): string {
+				return 0 === stripos( $found[0], '<noscript' ) ? $found[0] : $this->poster( $found[0] );
+			},
+			$html
+		);
+	}
+
+	/**
+	 * The poster button for one player frame.
+	 *
+	 * @param string $iframe The frame's markup.
+	 * @return string The button and the frame kept for view.js; the frame alone if it is no player.
+	 */
+	private function poster( string $iframe ): string {
+		$processor = new \WP_HTML_Tag_Processor( $iframe );
+		$processor->next_tag();
+
+		$src  = (string) $processor->get_attribute( 'src' );
+		$host = (string) wp_parse_url( $src, PHP_URL_HOST );
+		$path = (string) wp_parse_url( $src, PHP_URL_PATH );
+
+		$poster = '';
+		if ( preg_match( '/(^|\.)youtube(-nocookie)?\.com$/i', $host ) ) {
+			if ( preg_match( '#/embed/([\w-]{11})#', $path, $id ) ) {
+				$poster = sprintf( '<img src="%s" alt="" loading="lazy" decoding="async" />', esc_url( 'https://i.ytimg.com/vi/' . $id[1] . '/hqdefault.jpg' ) );
+			}
+		} elseif ( ! preg_match( '/(^|\.)vimeo\.com$/i', $host ) ) {
+			return $iframe;
+		}
+
+		$title = trim( (string) $processor->get_attribute( 'title' ) );
+		/* translators: %s: the video's title. */
+		$label  = '' === $title ? __( 'Play video', 'glidepress-slider' ) : sprintf( __( 'Play video: %s', 'glidepress-slider' ), $title );
+		$width  = (int) $processor->get_attribute( 'width' );
+		$height = (int) $processor->get_attribute( 'height' );
+		$ratio  = $width > 0 && $height > 0 ? sprintf( ' style="aspect-ratio:%d/%d"', $width, $height ) : '';
+
+		return sprintf(
+			'<button type="button" class="glidepress-embed"%s aria-label="%s">%s<svg viewBox="0 0 68 48" aria-hidden="true" focusable="false"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 12.9.1 24 .1 24s0 11.1 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6c1.4-5.2 1.4-16.3 1.4-16.3s0-11.1-1.4-16.3z"/><path d="M27 34V14l18 10z" fill="#fff"/></svg></button><noscript>%s</noscript>',
+			$ratio,
+			esc_attr( $label ),
+			$poster,
+			$iframe
+		);
 	}
 
 	/**
@@ -129,18 +232,19 @@ class Render {
 	 *
 	 * @param \WP_HTML_Tag_Processor $processor Positioned on the root.
 	 * @param array                  $block     Parsed block.
+	 * @return array The config the slider renders with; empty when unreadable.
 	 */
-	private function filter_config( \WP_HTML_Tag_Processor $processor, array $block ): void {
+	private function filter_config( \WP_HTML_Tag_Processor $processor, array $block ): array {
 		$raw = $processor->get_attribute( 'data-swiper-config' );
 
 		if ( ! is_string( $raw ) ) {
-			return;
+			return [];
 		}
 
 		$config = json_decode( $raw, true );
 
 		if ( ! is_array( $config ) ) {
-			return;
+			return [];
 		}
 
 		/**
@@ -157,14 +261,84 @@ class Render {
 
 		// Re-encoding an unchanged config could still reshape it ({} → []).
 		if ( ! is_array( $filtered ) || $filtered === $config ) {
-			return;
+			return $config;
 		}
 
 		$json = wp_json_encode( $filtered, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 
-		if ( is_string( $json ) ) {
-			$processor->set_attribute( 'data-swiper-config', $json );
+		if ( ! is_string( $json ) ) {
+			return $config;
 		}
+
+		$processor->set_attribute( 'data-swiper-config', $json );
+
+		return $filtered;
+	}
+
+	/**
+	 * Print each tier's slides per view and spacing as custom properties.
+	 *
+	 * Until view.js builds Swiper the stylesheet can only lay the track out
+	 * from what CSS can read, and the config is JSON. Without these a
+	 * three-up carousel paints one full-width slide first, then reflows —
+	 * a layout shift, and a first image fetched three times too wide.
+	 *
+	 * Only for a slider showing more than one slide on some tier: the
+	 * stylesheet's fallbacks already describe one per view, and leaving those
+	 * sliders alone keeps their markup exactly as saved.
+	 *
+	 * @param \WP_HTML_Tag_Processor $processor Positioned on the root.
+	 * @param array                  $config    The config the slider renders with.
+	 */
+	private function add_layout_vars( \WP_HTML_Tag_Processor $processor, array $config ): void {
+		$tiers = self::layout( $config );
+
+		if ( max( array_column( $tiers, 'perView' ) ) <= 1 ) {
+			return;
+		}
+
+		$vars = '';
+
+		foreach ( $tiers as $tier => [ 'perView' => $per_view, 'space' => $space ] ) {
+			$vars .= sprintf( '--gp-per-view-%1$s:%2$d;--gp-space-%1$s:%3$dpx;', $tier, $per_view, $space );
+		}
+
+		$style = trim( (string) $processor->get_attribute( 'style' ) );
+		$processor->set_attribute( 'style', ( '' === $style ? '' : rtrim( $style, ';' ) . ';' ) . rtrim( $vars, ';' ) );
+	}
+
+	/**
+	 * Slides per view and spacing per tier, bounded as config.js bounds them.
+	 *
+	 * The tier keys match the stylesheet's (`m`, `t`, `d`); the bounds match
+	 * `RANGES` in schema.js, and a non-slide effect always shows one slide.
+	 *
+	 * @param array $config Decoded Swiper config.
+	 * @return array<string, array{perView: int, space: int}> By tier.
+	 */
+	public static function layout( array $config ): array {
+		$sliding = 'slide' === ( $config['effect'] ?? 'slide' );
+		$read    = static function ( $source ) use ( $sliding ): array {
+			$source   = is_array( $source ) ? $source : [];
+			$per_view = is_numeric( $source['slidesPerView'] ?? null ) ? (int) $source['slidesPerView'] : 1;
+			$space    = is_numeric( $source['spaceBetween'] ?? null ) ? (int) $source['spaceBetween'] : 0;
+
+			return [
+				'perView' => $sliding ? max( 1, min( 6, $per_view ) ) : 1,
+				'space'   => max( 0, min( 100, $space ) ),
+			];
+		};
+
+		$breakpoints = is_array( $config['breakpoints'] ?? null ) ? $config['breakpoints'] : [];
+		$mobile      = $read( $config );
+		// A tier without a breakpoint of its own inherits the narrower one, as in Swiper.
+		$tablet = isset( $breakpoints['768'] ) ? $read( $breakpoints['768'] ) : $mobile;
+
+		return [
+			'm' => $mobile,
+			't' => $tablet,
+			'd' => isset( $breakpoints['1024'] ) ? $read( $breakpoints['1024'] ) : $tablet,
+		];
 	}
 
 	/**

@@ -23,7 +23,7 @@ class Plugin {
 	 *
 	 * @var string[]
 	 */
-	private const BLOCKS = [ 'slider', 'slide', 'query' ];
+	private const BLOCKS = [ 'slider', 'slide', 'query', 'overlay' ];
 
 	/**
 	 * Style handle for the thumbnail strip, which loads only where a slider uses it.
@@ -38,7 +38,7 @@ class Plugin {
 	/**
 	 * The frontend's opt-in feature scripts, which view.js loads only for a slider using one.
 	 */
-	private const FEATURES = [ 'effects', 'thumbnails', 'marquee' ];
+	private const FEATURES = [ 'effects', 'thumbnails', 'marquee', 'hash' ];
 
 	/**
 	 * Each optional stylesheet by handle, relative to the plugin directory.
@@ -239,6 +239,10 @@ class Plugin {
 	 * Printed rather than derived in JS, so each one's cache key follows its own content and
 	 * any `plugins_url` filtering (a CDN, say) applies to it as to every other asset.
 	 *
+	 * Other plugins add features of their own through `glidepress_slider_feature_urls`,
+	 * under `vendor/name` keys; view.js loads one for a slider whose config carries options
+	 * for it in `extensions` (see the readme). The built-in features cannot be replaced.
+	 *
 	 * @return array<string, string> URL by feature name; a feature not built is left out.
 	 */
 	public function feature_urls(): array {
@@ -254,6 +258,21 @@ class Plugin {
 
 			$version       = ( require $asset )['version'] ?? GLIDEPRESS_SLIDER_VERSION;
 			$urls[ $name ] = add_query_arg( 'ver', $version, plugins_url( $script, $this->file ) );
+		}
+
+		/**
+		 * Filters the feature scripts view.js may load.
+		 *
+		 * @param array<string, string> $urls URL by feature name.
+		 */
+		$filtered = apply_filters( 'glidepress_slider_feature_urls', $urls );
+
+		foreach ( is_array( $filtered ) ? $filtered : [] as $name => $url ) {
+			$url = is_string( $url ) ? esc_url_raw( $url ) : '';
+
+			if ( is_string( $name ) && preg_match( '#^[a-z0-9-]+/[a-z0-9-]+$#', $name ) && '' !== $url ) {
+				$urls[ $name ] = $url;
+			}
 		}
 
 		return $urls;

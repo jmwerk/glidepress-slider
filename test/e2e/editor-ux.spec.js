@@ -110,4 +110,42 @@ test.describe( 'editor UX', () => {
 		slider.clientId );
 		await expect( toggle ).toHaveCount( 0 );
 	} );
+
+	test( 'images picked in the Media Library become slides', async () => {
+		// A slider of its own: the pattern the last test chose locks its toolbar to content.
+		await page.evaluate( () => {
+			const { createBlock } = window.wp.blocks;
+			const editor = window.wp.data.dispatch( 'core/block-editor' );
+			const slider = createBlock( 'glidepress/slider', {}, [
+				createBlock( 'glidepress/slide', {}, [
+					createBlock( 'core/paragraph', { content: 'Kept' } ),
+				] ),
+			] );
+			editor.resetBlocks( [ slider ] );
+			editor.selectBlock( slider.clientId );
+		} );
+		const [ before ] = await sliders();
+
+		await page.getByRole( 'button', { name: 'Add slides from images' } ).click();
+		const modal = page.locator( '.media-modal' );
+		await modal.getByRole( 'tab', { name: 'Media Library' } ).click();
+		const items = modal.locator( '.attachments .attachment' );
+		await items.nth( 0 ).click();
+		await items.nth( 1 ).click( { modifiers: [ 'ControlOrMeta' ] } );
+		await modal.getByRole( 'button', { name: 'Select', exact: true } ).click();
+
+		// The slider already has content, so the new slides join its end.
+		const added = await page.evaluate( ( clientId ) =>
+			window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks( clientId )
+				.slice( -2 )
+				.map( ( block ) => Boolean( block.attributes.style?.background?.backgroundImage?.id ) ),
+		before.clientId );
+		const [ after ] = await sliders();
+
+		expect( after.slides ).toBe( before.slides + 2 );
+		expect( added ).toEqual( [ true, true ] );
+		expect( after.isValid ).toBe( true );
+	} );
 } );

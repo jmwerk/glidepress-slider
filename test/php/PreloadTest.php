@@ -129,6 +129,30 @@ class PreloadTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_leaves_a_background_drawn_as_an_image_to_the_scanner(): void {
+		$id = self::factory()->attachment->create_object(
+			[
+				'file'           => 'hero.jpg',
+				'post_mime_type' => 'image/jpeg',
+			]
+		);
+		$bg = [
+			'style' => [
+				'background' => [
+					'backgroundImage' => [
+						'id'  => $id,
+						'url' => 'https://example.org/hero.jpg',
+					],
+				],
+			],
+		];
+
+		$this->assertSame( [], $this->preloads( do_blocks( $this->slider( $this->slide( $bg ) ) ) ) );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_only_the_first_slider_on_the_page_is_a_candidate(): void {
 		$html = do_blocks(
 			$this->slider( $this->slide( $this->with_background( 'https://example.org/one.jpg' ) ) )

@@ -6,6 +6,7 @@ import {
 	normalizeLegacyConfig,
 	sanitizeSwiperConfig,
 	toColor,
+	toLength,
 } from '../config';
 
 describe( 'sanitizeSwiperConfig', () => {
@@ -260,6 +261,64 @@ describe( 'sanitizeSwiperConfig', () => {
 	} );
 
 	describe( 'autoplay', () => {
+		it( 'accepts only plain CSS lengths as a height', () => {
+			expect( toLength( ' 60VH ' ) ).toBe( '60vh' );
+			expect( toLength( '480px' ) ).toBe( '480px' );
+			expect( toLength( '12.50rem' ) ).toBe( '12.5rem' );
+			expect( toLength( '50' ) ).toBe( '' );
+			expect( toLength( 'calc(1px)' ) ).toBe( '' );
+			expect( toLength( '1px;color:red' ) ).toBe( '' );
+			expect( toLength( undefined ) ).toBe( '' );
+		} );
+
+		it( 'passes namespaced extension options through as fresh plain data', () => {
+			const raw = JSON.parse(
+				'{"extensions":{"acme/zoom":{"scale":1.2,"__proto__":{"polluted":true},' +
+					'"list":[1,"a",{"constructor":1,"ok":true}]},"Bad Name":{"x":1},"acme/flag":true}}',
+			);
+			const { extensions } = sanitizeSwiperConfig( raw );
+
+			expect( extensions ).toEqual( {
+				'acme/zoom': { scale: 1.2, list: [ 1, 'a', { ok: true } ] },
+				'acme/flag': true,
+			} );
+			expect( Object.getPrototypeOf( extensions[ 'acme/zoom' ] ) ).toBe(
+				Object.prototype,
+			);
+			expect( {}.polluted ).toBeUndefined();
+			expect( sanitizeSwiperConfig( { extensions: [] } ) ).not.toHaveProperty(
+				'extensions',
+			);
+		} );
+
+		it( 'keeps random order only when it is switched on', () => {
+			expect( sanitizeSwiperConfig( { shuffle: true } ).shuffle ).toBe( true );
+			expect( sanitizeSwiperConfig( { shuffle: 'true' } ) ).not.toHaveProperty( 'shuffle' );
+		} );
+
+		it( 'keeps slide links only when they are switched on', () => {
+			expect( sanitizeSwiperConfig( { hashNavigation: true } ).hashNavigation ).toBe( true );
+			expect( sanitizeSwiperConfig( { hashNavigation: 1 } ) ).not.toHaveProperty(
+				'hashNavigation',
+			);
+		} );
+
+		it( 'keeps the reduced-motion opt-in only when it is true', () => {
+			expect(
+				sanitizeSwiperConfig( { autoplay: { reducedMotion: true } } ).autoplay
+					.reducedMotion,
+			).toBe( true );
+			expect(
+				sanitizeSwiperConfig( { autoplay: { reducedMotion: 'yes' } } ).autoplay,
+			).not.toHaveProperty( 'reducedMotion' );
+			expect(
+				sanitizeSwiperConfig( {
+					marquee: { speed: 4000 },
+					autoplay: { reducedMotion: true },
+				} ).autoplay,
+			).not.toHaveProperty( 'reducedMotion' );
+		} );
+
 		it( 'is absent when raw.autoplay is falsy', () => {
 			expect( sanitizeSwiperConfig( {} ).autoplay ).toBeUndefined();
 		} );

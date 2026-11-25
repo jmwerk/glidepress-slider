@@ -17,12 +17,13 @@ class QuerySlidesTest extends WP_UnitTestCase {
 	/**
 	 * Serialized Query Slides block whose template slide shows the post title.
 	 *
-	 * @param array $attrs Query block attributes.
+	 * @param array  $attrs       Query block attributes.
+	 * @param string $slide_attrs The template slide's attributes, as JSON.
 	 * @return string Block markup.
 	 */
-	private function query_block( array $attrs = [] ): string {
+	private function query_block( array $attrs = [], string $slide_attrs = '' ): string {
 		return sprintf( '<!-- wp:glidepress/query %s -->', [] === $attrs ? '' : wp_json_encode( $attrs ) )
-			. '<!-- wp:glidepress/slide --><div class="wp-block-glidepress-slide swiper-slide" aria-roledescription="slide">'
+			. '<!-- wp:glidepress/slide ' . $slide_attrs . ' --><div class="wp-block-glidepress-slide swiper-slide" aria-roledescription="slide">'
 			. '<!-- wp:post-title /-->'
 			. '</div><!-- /wp:glidepress/slide -->'
 			. '<!-- /wp:glidepress/query -->';
@@ -212,6 +213,28 @@ class QuerySlidesTest extends WP_UnitTestCase {
 
 		$this->assertSame( 'page', $args['post_type'] );
 		$this->assertArrayNotHasKey( 'category__in', $args );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_links_each_slide_to_its_own_post(): void {
+		[ $first, $second ] = $this->posts( [ 'First', 'Second' ] );
+		$html               = do_blocks( $this->query_block( [], '{"linkToPost":true}' ) );
+		$links              = [];
+		$tags               = new WP_HTML_Tag_Processor( $html );
+
+		while ( $tags->next_tag( [ 'class_name' => 'glidepress-slide__link' ] ) ) {
+			$links[ $tags->get_attribute( 'aria-label' ) ] = $tags->get_attribute( 'href' );
+		}
+
+		$this->assertSame(
+			[
+				'Second' => get_permalink( $second ),
+				'First'  => get_permalink( $first ),
+			],
+			$links
+		);
 	}
 
 	/**

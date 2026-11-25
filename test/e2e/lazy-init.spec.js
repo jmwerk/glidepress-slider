@@ -46,6 +46,28 @@ test.describe( 'lazy initialisation', () => {
 		await expect( viewport ).toHaveClass( /swiper-initialized/ );
 	} );
 
+	test( 'a multi-up slider has its built layout before Swiper builds it', async ( {
+		page,
+	} ) => {
+		await page.goto( KITCHEN_SINK, { waitUntil: 'load' } );
+
+		const el = slider( page, 'Responsive per view' );
+		const firstSlide = el.locator(
+			':scope > .swiper > .swiper-wrapper > .swiper-slide',
+		).first();
+		const width = () =>
+			firstSlide.evaluate( ( node ) => node.getBoundingClientRect().width );
+
+		expect( await isReady( el ) ).toBe( false );
+		const before = await width();
+
+		await el.scrollIntoViewIfNeeded();
+		await expect.poll( () => isReady( el ) ).toBe( true );
+
+		// Render.php's per-tier properties already gave the slide Swiper's width.
+		expect( Math.abs( ( await width() ) - before ) ).toBeLessThan( 1 );
+	} );
+
 	test( 'a slider already in the opening viewport builds without scrolling', async ( {
 		page,
 	} ) => {
