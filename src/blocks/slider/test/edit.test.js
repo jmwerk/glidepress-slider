@@ -16,6 +16,11 @@ import Edit, { isUntouchedSlider } from '../edit';
 
 jest.mock( '@wordpress/block-editor', () => ( {
 	BlockControls: ( { children } ) => <div>{ children }</div>,
+	BlockSettingsMenuControls: ( { children } ) => (
+		<div data-settings-menu>
+			{ children( { selectedClientIds: [ 'abc' ], onClose: () => {} } ) }
+		</div>
+	),
 	InspectorControls: ( { children, group = 'settings' } ) => (
 		<div data-inspector-group={ group }>{ children }</div>
 	),
@@ -43,7 +48,10 @@ jest.mock( '@wordpress/data', () => {
 		fn( () => ( {
 			getBlockCount: () => 3,
 			getBlocks: () => global.innerBlocks ?? [],
-			get: () => ( global.showTip ? undefined : true ),
+			get: ( _scope, name ) =>
+				name === 'copiedSettings'
+					? global.copiedSettings
+					: ! global.showTip || undefined,
 			getDeviceType: () =>
 				global.noPreviewDevice ? undefined : global.previewDevice ?? 'Desktop',
 		} ) );
@@ -736,6 +744,40 @@ describe( 'first-run tip', () => {
 		global.setPreference = jest.fn();
 		setup();
 		expect( container.querySelector( '.glidepress-first-run' ) ).toBeNull();
+	} );
+} );
+
+describe( 'copy and paste settings', () => {
+	afterEach( () => {
+		delete global.copiedSettings;
+		delete global.setPreference;
+	} );
+	const item = ( text ) =>
+		[ ...container.querySelectorAll( '[data-settings-menu] button' ) ].find(
+			( button ) => button.textContent === text,
+		);
+
+	it( 'copies every setting but the name into the user’s preferences', () => {
+		global.setPreference = jest.fn();
+		setup( { arrows: false } );
+
+		expect( item( 'Paste slider settings' ).getAttribute( 'aria-disabled' ) ).toBe( 'true' );
+		act( () => item( 'Copy slider settings' ).click() );
+
+		const [ [ scope, key, copied ] ] = global.setPreference.mock.calls;
+		expect( [ scope, key ] ).toEqual( [ 'glidepress-slider', 'copiedSettings' ] );
+		expect( copied.arrows ).toBe( false );
+		expect( copied ).not.toHaveProperty( 'ariaLabel' );
+	} );
+
+	it( 'pastes only settings it knows', () => {
+		global.setPreference = jest.fn();
+		global.copiedSettings = { arrows: false, ariaLabel: 'Other', bogus: 1 };
+		const setAttributes = setup();
+
+		act( () => item( 'Paste slider settings' ).click() );
+
+		expect( setAttributes ).toHaveBeenCalledWith( { arrows: false } );
 	} );
 } );
 

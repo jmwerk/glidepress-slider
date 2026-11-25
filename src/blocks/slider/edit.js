@@ -1,6 +1,7 @@
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	BlockControls,
+	BlockSettingsMenuControls,
 	InspectorControls,
 	InnerBlocks,
 	MediaPlaceholder,
@@ -13,6 +14,7 @@ import {
 import {
 	BaseControl,
 	Button,
+	MenuItem,
 	Modal,
 	PanelBody,
 	Placeholder,
@@ -1096,7 +1098,8 @@ export default function Edit( props ) {
 		removeBlock,
 		__unstableMarkNextChangeAsNotPersistent: markNotPersistent,
 	} = useDispatch( blockEditorStore );
-	const { createErrorNotice } = useDispatch( 'core/notices' ) ?? {};
+	const { createErrorNotice, createSuccessNotice } =
+		useDispatch( 'core/notices' ) ?? {};
 
 	// The first-run tip, dismissed once per user (core/preferences, WP 6.0+).
 	const tipDismissed = useSelect( ( select ) => {
@@ -1106,6 +1109,42 @@ export default function Edit( props ) {
 			: true;
 	}, [] );
 	const { set: setPreference } = useDispatch( 'core/preferences' ) ?? {};
+
+	// Settings copied from one slider, for pasting onto another in any post.
+	// Kept in the user's preferences: no clipboard permission, and it survives
+	// moving between posts. The slider's name is its own, so it never travels.
+	const copiedSettings = useSelect(
+		( select ) =>
+			select( 'core/preferences' )?.get?.( 'glidepress-slider', 'copiedSettings' ),
+		[],
+	);
+	const copySettings = () => {
+		setPreference(
+			'glidepress-slider',
+			'copiedSettings',
+			Object.fromEntries(
+				Object.keys( DEFAULTS )
+					.filter( ( name ) => name !== 'ariaLabel' )
+					.map( ( name ) => [ name, attributes[ name ] ] ),
+			),
+		);
+		createSuccessNotice?.( __( 'Slider settings copied.', 'glidepress-slider' ), {
+			type: 'snackbar',
+		} );
+	};
+	const pasteSettings = () => {
+		// Only attributes this version knows, so an older copy cannot add strays.
+		setAttributes(
+			Object.fromEntries(
+				Object.entries( copiedSettings ).filter(
+					( [ name ] ) => name in DEFAULTS && name !== 'ariaLabel',
+				),
+			),
+		);
+		createSuccessNotice?.( __( 'Slider settings pasted.', 'glidepress-slider' ), {
+			type: 'snackbar',
+		} );
+	};
 
 	const [ isChoosingPattern, setIsChoosingPattern ] = useState( false );
 	const applyPattern = ( pattern ) =>
@@ -1581,6 +1620,34 @@ export default function Edit( props ) {
 
 	return (
 		<>
+			{ setPreference && (
+				<BlockSettingsMenuControls>
+					{ ( { selectedClientIds, onClose } ) =>
+						selectedClientIds.length === 1 &&
+						selectedClientIds[ 0 ] === clientId && (
+							<>
+								<MenuItem
+									onClick={ () => {
+										copySettings();
+										onClose();
+									} }
+								>
+									{ __( 'Copy slider settings', 'glidepress-slider' ) }
+								</MenuItem>
+								<MenuItem
+									disabled={ ! copiedSettings }
+									onClick={ () => {
+										pasteSettings();
+										onClose();
+									} }
+								>
+									{ __( 'Paste slider settings', 'glidepress-slider' ) }
+								</MenuItem>
+							</>
+						)
+					}
+				</BlockSettingsMenuControls>
+			) }
 			<BlockControls group="block">
 				{ slides.length > 0 && (
 					<BlockAlignmentMatrixControl
