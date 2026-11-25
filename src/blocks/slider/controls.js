@@ -353,6 +353,7 @@ export function SliderCheck( { checks, handlers } ) {
 	const actionLabels = {
 		'add-slide': __( 'Add slide', 'glidepress-slider' ),
 		'pause-button': __( 'Show pause button', 'glidepress-slider' ),
+		'slow-autoplay': __( 'Use 5 seconds', 'glidepress-slider' ),
 		select: __( 'Show me', 'glidepress-slider' ),
 	};
 
@@ -464,6 +465,44 @@ export function ArrowStyleControl( { value, onChange } ) {
 					<ToggleGroupControlOption key={ style } value={ style } label={ names[ style ] } />
 				) ) }
 			</ToggleGroupControl>
+		</div>
+	);
+}
+
+/**
+ * Every setting back to its default, after a second click to confirm: the
+ * reset is undoable, but a whole slider's setup is a lot to lose by accident.
+ *
+ * @param {Object}   props
+ * @param {Function} props.onReset Resets.
+ * @return {Element} The button.
+ */
+export function ResetSettings( { onReset } ) {
+	const [ isConfirming, setIsConfirming ] = useState( false );
+	return (
+		<div className="glidepress-reset-settings">
+			<Button
+				__next40pxDefaultSize
+				variant={ isConfirming ? 'primary' : 'secondary' }
+				isDestructive
+				onClick={ () => {
+					if ( isConfirming ) {
+						onReset();
+					}
+					setIsConfirming( ! isConfirming );
+				} }
+				onBlur={ () => setIsConfirming( false ) }
+			>
+				{ isConfirming
+					? __( 'Click again to reset', 'glidepress-slider' )
+					: __( 'Reset all settings', 'glidepress-slider' ) }
+			</Button>
+			<p className="components-base-control__help">
+				{ __(
+					'Puts every slider setting back to its default. Your slides stay as they are.',
+					'glidepress-slider',
+				) }
+			</p>
 		</div>
 	);
 }

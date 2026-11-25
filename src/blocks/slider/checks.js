@@ -8,6 +8,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { TICKER, TIERS, sliderTypeOf } from './slider-type';
 
 const SLIDE = 'glidepress/slide';
+export const FASTEST_READABLE = 3000;
 const QUERY = 'glidepress/query';
 
 /**
@@ -15,7 +16,8 @@ const QUERY = 'glidepress/query';
  * @property {string} id       Stable key.
  * @property {string} status   'error' or 'warning', as Notice takes it.
  * @property {string} message  What is wrong.
- * @property {string} [action] Fix: 'add-slide', 'pause-button' or 'select'.
+ * @property {string} [action] Fix: 'add-slide', 'pause-button', 'slow-autoplay'
+ *                             or 'select'.
  * @property {string} [target] Block to select, for 'select'.
  */
 
@@ -76,6 +78,19 @@ export function sliderChecks( attributes, track ) {
 				'glidepress-slider',
 			),
 			action: 'pause-button',
+		} );
+	}
+
+	// Under three seconds most visitors cannot finish reading a slide.
+	if ( attributes.autoplay && ! isTicker && attributes.autoplayDelay < FASTEST_READABLE ) {
+		checks.push( {
+			id: 'fast-autoplay',
+			status: 'warning',
+			message: __(
+				'Slides change too fast to read. Give each one at least 3 seconds.',
+				'glidepress-slider',
+			),
+			action: 'slow-autoplay',
 		} );
 	}
 

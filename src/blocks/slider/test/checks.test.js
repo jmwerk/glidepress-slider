@@ -41,6 +41,16 @@ describe( 'sliderChecks', () => {
 		expect( first ).toMatchObject( { id: 'pause-button', status: 'error' } );
 	} );
 
+	it( 'warns of autoplay too fast to read, never for a ticker', () => {
+		const two = [ filled(), filled() ];
+		expect( ids( { autoplay: true, autoplayDelay: 2000 }, two ) ).toEqual( [ 'fast-autoplay' ] );
+		expect( ids( { autoplay: true, autoplayDelay: 3000 }, two ) ).toEqual( [] );
+		expect( ids( { autoplay: false, autoplayDelay: 1000 }, two ) ).toEqual( [] );
+		expect(
+			ids( { marquee: true, autoplayDelay: 1000, slidesPerViewDesktop: 1 }, two ),
+		).toEqual( [] );
+	} );
+
 	it( 'leaves a ticker’s pause button alone: it always has one', () => {
 		expect(
 			ids(

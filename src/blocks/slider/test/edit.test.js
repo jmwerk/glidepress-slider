@@ -678,6 +678,35 @@ describe( 'Edit slider check', () => {
 
 		expect( setAttributes ).toHaveBeenCalledWith( { autoplayShowPauseButton: true } );
 	} );
+
+	it( 'slows autoplay too fast to read in one click', () => {
+		global.innerBlocks = [ slide( 'One' ), slide( 'Two' ) ];
+		const setAttributes = setup( { autoplayDelay: 1500 } );
+		const fix = [ ...container.querySelectorAll( '.glidepress-slider-check button' ) ].find(
+			( button ) => button.textContent === 'Use 5 seconds',
+		);
+
+		act( () => fix.click() );
+
+		expect( setAttributes ).toHaveBeenCalledWith( { autoplayDelay: 5000 } );
+	} );
+} );
+
+describe( 'Reset all settings', () => {
+	it( 'resets on a second click, keeping the name', () => {
+		const setAttributes = setup( { arrows: false } );
+		const reset = () =>
+			[ ...container.querySelectorAll( '.glidepress-reset-settings button' ) ][ 0 ];
+
+		act( () => reset().click() );
+		expect( setAttributes ).not.toHaveBeenCalled();
+		expect( reset().textContent ).toBe( 'Click again to reset' );
+
+		act( () => reset().click() );
+		const [ [ written ] ] = setAttributes.mock.calls;
+		expect( written.arrows ).toBe( true );
+		expect( written ).not.toHaveProperty( 'ariaLabel' );
+	} );
 } );
 
 describe( 'Edit extension points', () => {

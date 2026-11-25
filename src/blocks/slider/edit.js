@@ -60,6 +60,7 @@ import {
 	ArrowStyleControl,
 	DeviceRow,
 	HintLabel,
+	ResetSettings,
 	SliderCheck,
 	SliderTypeControl,
 	TIER_LABELS,
@@ -1273,6 +1274,14 @@ export default function Edit( props ) {
 			),
 		);
 
+	// Every setting back to its default; the slides and the slider's name stay.
+	const resetSettings = () =>
+		setAttributes(
+			Object.fromEntries(
+				Object.entries( DEFAULTS ).filter( ( [ name ] ) => name !== 'ariaLabel' ),
+			),
+		);
+
 	// Arrows and the indicator per device, each straight under its own toggle.
 	const showOnRow = ( key, label ) => {
 		const attributeOf = ( tier ) => `hide${ key }${ tier }`;
@@ -1311,6 +1320,7 @@ export default function Edit( props ) {
 	const checkHandlers = {
 		'add-slide': () => addSlide(),
 		'pause-button': () => update( { autoplayShowPauseButton: true } ),
+		'slow-autoplay': () => update( { autoplayDelay: DEFAULTS.autoplayDelay } ),
 		select: ( { target } ) => selectBlock( target ),
 	};
 
@@ -1373,7 +1383,10 @@ export default function Edit( props ) {
 			key: 'advanced',
 			title: __( 'More settings', 'glidepress-slider' ),
 			slots: [ 'general', 'advanced' ],
-			children: CONTROLS.advanced.map( render ),
+			children: [
+				...CONTROLS.advanced.map( render ),
+				<ResetSettings key="reset" onReset={ resetSettings } />,
+			],
 		},
 	]
 		.map( ( panel ) => ( {
