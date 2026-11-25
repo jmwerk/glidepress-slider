@@ -957,6 +957,14 @@ describe( 'Edit canvas', () => {
 			expect( has( '.glidepress-slider-editor__arrow' ) ).toBe( false );
 		} );
 
+		it( 'names the dot and thumbnail rows for screen readers', () => {
+			global.innerBlocks = slides();
+			setup( { thumbnails: true } );
+
+			expect( container.querySelector( '[role="group"][aria-label="Slide positions"]' ) ).not.toBeNull();
+			expect( container.querySelector( '[role="group"][aria-label="Slide thumbnails"]' ) ).not.toBeNull();
+		} );
+
 		it( 'draws thumbnails, peek and the minimum height', () => {
 			global.innerBlocks = slides();
 			setup( { thumbnails: true, overflow: true, minHeightMobile: '300px' } );

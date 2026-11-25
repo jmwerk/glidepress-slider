@@ -380,6 +380,12 @@
 			border-color: var(--pagination-color, #007aff);
 		}
 
+		&:focus-visible {
+			opacity: 1;
+			outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+			outline-offset: 2px;
+		}
+
 		img {
 			display: block;
 			inline-size: 100%;
@@ -821,5 +827,13 @@
 	ol {
 		margin: 4px 0 0 1.2em;
 		padding: 0;
+	}
+}
+
+// The canvas never animates for someone who asked for less motion.
+@media (prefers-reduced-motion: reduce) {
+	.glidepress-slider-editor,
+	.glidepress-slider-editor * {
+		transition: none !important;
 	}
 }

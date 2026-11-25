@@ -215,7 +215,11 @@ export function CanvasDots( { positions, offset, onGo } ) {
 		return null;
 	}
 	return (
-		<div className="glidepress-slider-editor__dots">
+		<div
+			className="glidepress-slider-editor__dots"
+			role="group"
+			aria-label={ __( 'Slide positions', 'glidepress-slider' ) }
+		>
 			{ Array.from( { length: positions }, ( _, i ) => (
 				<button
 					key={ i }
@@ -307,7 +311,11 @@ export function CanvasPause() {
  */
 export function CanvasThumbs( { track, offset, onGo } ) {
 	return (
-		<div className="glidepress-slider-editor__thumbs">
+		<div
+			className="glidepress-slider-editor__thumbs"
+			role="group"
+			aria-label={ __( 'Slide thumbnails', 'glidepress-slider' ) }
+		>
 			{ track.map( ( block, i ) => {
 				const url = thumbnailOf( block );
 				return (

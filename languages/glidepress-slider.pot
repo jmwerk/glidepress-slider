@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-25T18:15:23+00:00\n"
+"POT-Creation-Date: 2026-11-25T18:16:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
@@ -184,6 +184,7 @@ msgid "Pause slideshow"
 msgstr ""
 
 #: includes/Plugin.php:208
+#: src/blocks/slider/canvas.js:317
 msgid "Slide thumbnails"
 msgstr ""
 
@@ -544,7 +545,7 @@ msgid "What screen readers announce. Left empty, it is the post title or the sli
 msgstr ""
 
 #: src/blocks/slide/edit.js:398
-#: src/blocks/slider/canvas.js:420
+#: src/blocks/slider/canvas.js:428
 #: src/blocks/slider/edit.js:153
 msgid "Slide"
 msgstr ""
@@ -652,7 +653,7 @@ msgstr ""
 #. translators: 1: slide number, 2: number of slides
 #. translators: 1: slide on screen, 2: number of slides
 #: src/blocks/slide/navigator.js:56
-#: src/blocks/slider/canvas.js:383
+#: src/blocks/slider/canvas.js:391
 #, js-format
 msgid "Slide %1$d of %2$d"
 msgstr ""
@@ -661,42 +662,46 @@ msgstr ""
 msgid "Slider settings"
 msgstr ""
 
+#: src/blocks/slider/canvas.js:221
+msgid "Slide positions"
+msgstr ""
+
 #. translators: %d: slide number
-#: src/blocks/slider/canvas.js:226
-#: src/blocks/slider/canvas.js:320
+#: src/blocks/slider/canvas.js:230
+#: src/blocks/slider/canvas.js:328
 #, js-format
 msgid "Show slide %d"
 msgstr ""
 
 #. translators: %d: number of slides
-#: src/blocks/slider/canvas.js:368
+#: src/blocks/slider/canvas.js:376
 #, js-format
 msgid "%d slides"
 msgstr ""
 
 #. translators: 1: first slide on screen, 2: last slide on screen, 3: number of slides
-#: src/blocks/slider/canvas.js:376
+#: src/blocks/slider/canvas.js:384
 #, js-format
 msgid "Slides %1$d–%2$d of %3$d"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:396
+#: src/blocks/slider/canvas.js:404
 msgid "Show earlier slides"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:404
+#: src/blocks/slider/canvas.js:412
 msgid "Show later slides"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:427
+#: src/blocks/slider/canvas.js:435
 msgid "Add content that stays put over every slide"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:433
+#: src/blocks/slider/canvas.js:441
 msgid "Fixed content"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:443
+#: src/blocks/slider/canvas.js:451
 msgid "Show all slides"
 msgstr ""
 
