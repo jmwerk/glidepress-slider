@@ -474,3 +474,12 @@
 		max-block-size: 240px;
 	}
 }
+
+// The slide link popover's extra fields, padded to line up with LinkControl's own.
+.glidepress-slide-link__option {
+	padding: 16px 16px 0;
+
+	&:last-child {
+		padding-block-end: 16px;
+	}
+}

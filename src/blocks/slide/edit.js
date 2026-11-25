@@ -222,7 +222,6 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		Desktop: hideOnDesktop,
 	};
 	const hiddenEverywhere = hideOnMobile && hideOnTablet && hideOnDesktop;
-	const hiddenSomewhere = hideOnMobile || hideOnTablet || hideOnDesktop;
 
 	const blockProps = useBlockProps( {
 		className: [
@@ -314,24 +313,51 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 					onClose={ () => setIsEditingLink( false ) }
 					focusOnMount="firstElement"
 				>
-					<LinkControl
-						value={ { url: linkUrl, opensInNewTab: linkOpensInNewTab } }
-						onChange={ ( { url = '', opensInNewTab = false } ) =>
-							setAttributes( {
-								linkUrl: url,
-								linkOpensInNewTab: opensInNewTab,
-							} )
-						}
-						onRemove={ () => {
-							setAttributes( { linkUrl: '', linkOpensInNewTab: false } );
-							setIsEditingLink( false );
-						} }
-					/>
+					{ isQueryTemplate && (
+						<div className="glidepress-slide-link__option">
+							<ToggleControl
+								__nextHasNoMarginBottom
+								label={ __( 'Link each slide to its post', 'glidepress-slider' ) }
+								checked={ linkToPost }
+								onChange={ ( val ) => setAttributes( { linkToPost: val } ) }
+							/>
+						</div>
+					) }
+					{ ! ( isQueryTemplate && linkToPost ) && (
+						<LinkControl
+							value={ { url: linkUrl, opensInNewTab: linkOpensInNewTab } }
+							onChange={ ( { url = '', opensInNewTab = false } ) =>
+								setAttributes( {
+									linkUrl: url,
+									linkOpensInNewTab: opensInNewTab,
+								} )
+							}
+							onRemove={ () => {
+								setAttributes( { linkUrl: '', linkOpensInNewTab: false } );
+								setIsEditingLink( false );
+							} }
+						/>
+					) }
+					{ isLinked && (
+						<div className="glidepress-slide-link__option">
+							<TextControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __( 'Link name', 'glidepress-slider' ) }
+								help={ __(
+									'What screen readers announce. Left empty, it is the post title or the slide’s first heading.',
+									'glidepress-slider',
+								) }
+								value={ linkLabel }
+								onChange={ ( val ) => setAttributes( { linkLabel: val } ) }
+							/>
+						</div>
+					) }
 				</Popover>
 			) }
 			<InspectorControls>
 				<PanelBody
-					title={ __( 'Slide size & spacing', 'glidepress-slider' ) }
+					title={ __( 'Slide', 'glidepress-slider' ) }
 					initialOpen
 				>
 					<ToggleGroupControl
@@ -410,76 +436,6 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 							) }
 						</p>
 					) }
-				</PanelBody>
-				<PanelBody
-					title={ __( 'Link', 'glidepress-slider' ) }
-					initialOpen={ isLinked }
-				>
-					{ isQueryTemplate && (
-						<ToggleControl
-							__nextHasNoMarginBottom
-							label={ __( 'Link each slide to its post', 'glidepress-slider' ) }
-							checked={ linkToPost }
-							onChange={ ( val ) => setAttributes( { linkToPost: val } ) }
-						/>
-					) }
-					<p className="components-base-control__help">
-						{ __(
-							'The whole slide opens the link; links and buttons inside it still work. Set the address with the toolbar’s link button.',
-							'glidepress-slider',
-						) }
-					</p>
-					{ isLinked && (
-						<TextControl
-							__nextHasNoMarginBottom
-							__next40pxDefaultSize
-							label={ __( 'Link name', 'glidepress-slider' ) }
-							help={ __(
-								'What screen readers announce for the link. Left empty, it is the post title or the slide’s first heading.',
-								'glidepress-slider',
-							) }
-							value={ linkLabel }
-							onChange={ ( val ) => setAttributes( { linkLabel: val } ) }
-						/>
-					) }
-				</PanelBody>
-				<PanelBody
-					title={ __( 'Shape dividers', 'glidepress-slider' ) }
-					initialOpen={ !! ( dividerTop || dividerBottom ) }
-				>
-					<ShapePicker
-						label={ __( 'Top', 'glidepress-slider' ) }
-						value={ dividerTop }
-						onChange={ ( val ) => setAttributes( { dividerTop: val } ) }
-					/>
-					<ShapePicker
-						label={ __( 'Bottom', 'glidepress-slider' ) }
-						value={ dividerBottom }
-						onChange={ ( val ) => setAttributes( { dividerBottom: val } ) }
-					/>
-					{ ( dividerTop || dividerBottom ) && (
-						<BaseControl
-							__nextHasNoMarginBottom
-							id="glidepress-slide-divider-color"
-							label={ __( 'Divider color', 'glidepress-slider' ) }
-							help={ __(
-								'Usually the colour of what sits above or below the slider. Left unset, it is the theme’s base colour.',
-								'glidepress-slider',
-							) }
-						>
-							<ColorPalette
-								value={ dividerColor }
-								onChange={ ( val ) =>
-									setAttributes( { dividerColor: val ?? '' } )
-								}
-							/>
-						</BaseControl>
-					) }
-				</PanelBody>
-				<PanelBody
-					title={ __( 'Visibility', 'glidepress-slider' ) }
-					initialOpen={ hiddenSomewhere }
-				>
 					<ShowOn
 						label={ __( 'Show on', 'glidepress-slider' ) }
 						devices={ DEVICES }
@@ -513,6 +469,41 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 							} )
 						}
 					/>
+				</PanelBody>
+			</InspectorControls>
+			<InspectorControls group="styles">
+				<PanelBody
+					title={ __( 'Shape dividers', 'glidepress-slider' ) }
+					initialOpen={ !! ( dividerTop || dividerBottom ) }
+				>
+					<ShapePicker
+						label={ __( 'Top', 'glidepress-slider' ) }
+						value={ dividerTop }
+						onChange={ ( val ) => setAttributes( { dividerTop: val } ) }
+					/>
+					<ShapePicker
+						label={ __( 'Bottom', 'glidepress-slider' ) }
+						value={ dividerBottom }
+						onChange={ ( val ) => setAttributes( { dividerBottom: val } ) }
+					/>
+					{ ( dividerTop || dividerBottom ) && (
+						<BaseControl
+							__nextHasNoMarginBottom
+							id="glidepress-slide-divider-color"
+							label={ __( 'Divider color', 'glidepress-slider' ) }
+							help={ __(
+								'Usually the colour of what sits above or below the slider. Left unset, it is the theme’s base colour.',
+								'glidepress-slider',
+							) }
+						>
+							<ColorPalette
+								value={ dividerColor }
+								onChange={ ( val ) =>
+									setAttributes( { dividerColor: val ?? '' } )
+								}
+							/>
+						</BaseControl>
+					) }
 				</PanelBody>
 			</InspectorControls>
 			<div { ...innerBlocksProps }>

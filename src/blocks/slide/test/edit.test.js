@@ -1,0 +1,138 @@
+/**
+ * The slide sidebar: one Slide panel in Settings, dividers in Styles, the link
+ * and its options in the toolbar popover.
+ */
+/* eslint-disable-next-line import/no-extraneous-dependencies -- see the slider's edit test. */
+import { act } from 'react';
+import { createRoot } from '@wordpress/element';
+
+import Edit from '../edit';
+
+jest.mock( '@wordpress/block-editor', () => ( {
+	BlockControls: ( { children } ) => <div data-toolbar>{ children }</div>,
+	InspectorControls: ( { children, group = 'settings' } ) => (
+		<div data-inspector-group={ group }>{ children }</div>
+	),
+	ColorPalette: () => <div />,
+	store: 'core/block-editor',
+	useBlockProps: ( props ) => props,
+	useInnerBlocksProps: ( props ) => ( { ...props, children: null } ),
+	__experimentalBlockAlignmentMatrixControl: () => <div />,
+	__experimentalBlockPatternsList: () => <div />,
+	__experimentalLinkControl: () => <div data-link-control />,
+} ) );
+
+jest.mock( '@wordpress/data', () => {
+	const actual = jest.requireActual( '@wordpress/data' );
+	const select = () => ( {
+		getMedia: () => null,
+		getDeviceType: () => 'Desktop',
+		getBlocks: () => [ {} ],
+		getBlockParentsByBlockName: ( _id, name ) =>
+			name === 'glidepress/query' && global.isQueryTemplate ? [ 'q' ] : [],
+		getBlockTypes: () => [],
+	} );
+	return new Proxy( actual, {
+		get: ( target, prop ) => {
+			if ( prop === 'useSelect' ) {
+				return ( fn ) => fn( select );
+			}
+			if ( prop === 'useDispatch' ) {
+				return () => ( { __unstableMarkNextChangeAsNotPersistent: jest.fn() } );
+			}
+			return target[ prop ];
+		},
+	} );
+} );
+
+global.IS_REACT_ACT_ENVIRONMENT = true;
+global.ResizeObserver = class {
+	observe() {}
+	unobserve() {}
+	disconnect() {}
+};
+
+const ATTRIBUTES = {
+	slideHeight: '',
+	matchBackgroundHeight: false,
+	contentPosition: '',
+	linkUrl: '',
+	linkOpensInNewTab: false,
+	linkLabel: '',
+	linkToPost: false,
+	hideOnMobile: false,
+	hideOnTablet: false,
+	hideOnDesktop: false,
+};
+
+let container;
+let root;
+let setAttributes;
+
+const render = ( attributes ) =>
+	act( () =>
+		root.render(
+			<Edit
+				attributes={ { ...ATTRIBUTES, ...attributes } }
+				setAttributes={ setAttributes }
+				clientId="slide"
+			/>,
+		),
+	);
+
+beforeEach( () => {
+	setAttributes = jest.fn();
+	container = document.createElement( 'div' );
+	document.body.appendChild( container );
+	root = createRoot( container );
+} );
+
+afterEach( () => {
+	act( () => root.unmount() );
+	container.remove();
+	delete global.isQueryTemplate;
+} );
+
+const panelTitles = ( group ) =>
+	[
+		...container.querySelectorAll(
+			`[data-inspector-group="${ group }"] .components-panel__body-title`,
+		),
+	].map( ( el ) => el.textContent );
+
+describe( 'slide sidebar', () => {
+	it( 'has one Slide panel in Settings and the dividers in Styles', () => {
+		render();
+
+		expect( panelTitles( 'settings' ) ).toEqual( [ 'Slide' ] );
+		expect( panelTitles( 'styles' ) ).toEqual( [ 'Shape dividers' ] );
+		expect( container.textContent ).toContain( 'Hide this slide' );
+	} );
+
+	it( 'keeps the link options in the toolbar popover', async () => {
+		global.isQueryTemplate = true;
+		render( { linkUrl: 'https://example.test' } );
+		expect( container.textContent ).not.toContain( 'Link name' );
+
+		// Async: the Popover positions itself a tick later.
+		await act( async () =>
+			container.querySelector( '[aria-label="Link the slide"]' ).click(),
+		);
+
+		expect( document.body.textContent ).toContain( 'Link each slide to its post' );
+		expect( document.body.textContent ).toContain( 'Link name' );
+		expect( document.querySelector( '[data-link-control]' ) ).not.toBeNull();
+	} );
+
+	it( 'drops the address field while each slide links to its post', async () => {
+		global.isQueryTemplate = true;
+		render( { linkToPost: true } );
+
+		// Async: the Popover positions itself a tick later.
+		await act( async () =>
+			container.querySelector( '[aria-label="Link the slide"]' ).click(),
+		);
+
+		expect( document.querySelector( '[data-link-control]' ) ).toBeNull();
+	} );
+} );

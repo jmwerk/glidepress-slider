@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-25T16:16:29+00:00\n"
+"POT-Creation-Date: 2026-11-25T16:18:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
@@ -417,7 +417,7 @@ msgid "Fixed headline…"
 msgstr ""
 
 #: src/blocks/overlay/edit.js:34
-#: src/blocks/slide/edit.js:290
+#: src/blocks/slide/edit.js:304
 msgid "Change content position"
 msgstr ""
 
@@ -496,143 +496,133 @@ msgstr ""
 msgid "Slide content…"
 msgstr ""
 
-#: src/blocks/slide/edit.js:174
+#: src/blocks/slide/edit.js:189
 msgid "Height follows the slide’s content."
 msgstr ""
 
-#: src/blocks/slide/edit.js:179
+#: src/blocks/slide/edit.js:194
 msgid "Any CSS unit — 100vh fills the screen."
 msgstr ""
 
-#: src/blocks/slide/edit.js:184
+#: src/blocks/slide/edit.js:199
 msgid "The slide adopts the background image’s aspect ratio so the whole image is visible."
 msgstr ""
 
-#: src/blocks/slide/edit.js:189
+#: src/blocks/slide/edit.js:204
 msgid "Set a background image first (Styles → Background)."
 msgstr ""
 
-#: src/blocks/slide/edit.js:195
+#: src/blocks/slide/edit.js:210
 msgid "Blocks stack from the top with their usual spacing."
 msgstr ""
 
-#: src/blocks/slide/edit.js:200
+#: src/blocks/slide/edit.js:215
 msgid "First block pinned to the very top, last to the very bottom, equal gaps between."
 msgstr ""
 
-#: src/blocks/slide/edit.js:205
+#: src/blocks/slide/edit.js:220
 msgid "Equal gaps above, between and below the blocks."
 msgstr ""
 
-#: src/blocks/slide/edit.js:305
+#: src/blocks/slide/edit.js:319
 msgid "Link the slide"
 msgstr ""
 
-#: src/blocks/slide/edit.js:334
-msgid "Slide size & spacing"
+#: src/blocks/slide/edit.js:335
+msgid "Link each slide to its post"
 msgstr ""
 
-#: src/blocks/slide/edit.js:340
+#: src/blocks/slide/edit.js:361
+msgid "Link name"
+msgstr ""
+
+#: src/blocks/slide/edit.js:362
+msgid "What screen readers announce. Left empty, it is the post title or the slide’s first heading."
+msgstr ""
+
+#: src/blocks/slide/edit.js:375
+#: src/blocks/slider/canvas.js:228
+#: src/blocks/slider/edit.js:141
+msgid "Slide"
+msgstr ""
+
+#: src/blocks/slide/edit.js:381
 msgid "Height"
 msgstr ""
 
-#: src/blocks/slide/edit.js:346
+#: src/blocks/slide/edit.js:387
 #: src/blocks/slider/controls.js:117
 msgid "Auto"
 msgstr ""
 
-#: src/blocks/slide/edit.js:350
+#: src/blocks/slide/edit.js:391
 msgid "Fixed"
 msgstr ""
 
-#: src/blocks/slide/edit.js:354
+#: src/blocks/slide/edit.js:395
 msgid "Match image"
 msgstr ""
 
-#: src/blocks/slide/edit.js:360
+#: src/blocks/slide/edit.js:401
 msgid "Slide height"
 msgstr ""
 
-#: src/blocks/slide/edit.js:377
+#: src/blocks/slide/edit.js:418
 msgid "Vertical spacing"
 msgstr ""
 
-#: src/blocks/slide/edit.js:391
+#: src/blocks/slide/edit.js:432
 #: src/blocks/slider/edit.js:506
 #: src/blocks/slider/edit.js:518
 msgid "Normal"
 msgstr ""
 
-#: src/blocks/slide/edit.js:395
+#: src/blocks/slide/edit.js:436
 msgid "Between"
 msgstr ""
 
-#: src/blocks/slide/edit.js:399
+#: src/blocks/slide/edit.js:440
 msgid "Evenly"
 msgstr ""
 
-#: src/blocks/slide/edit.js:407
+#: src/blocks/slide/edit.js:448
 msgid "This overrides the vertical half of the content position; the horizontal half still applies."
 msgstr ""
 
-#: src/blocks/slide/edit.js:415
-msgid "Link"
-msgstr ""
-
-#: src/blocks/slide/edit.js:421
-msgid "Link each slide to its post"
-msgstr ""
-
-#: src/blocks/slide/edit.js:427
-msgid "The whole slide opens the link; links and buttons inside it still work. Set the address with the toolbar’s link button."
-msgstr ""
-
-#: src/blocks/slide/edit.js:436
-msgid "Link name"
-msgstr ""
-
-#: src/blocks/slide/edit.js:437
-msgid "What screen readers announce for the link. Left empty, it is the post title or the slide’s first heading."
-msgstr ""
-
-#: src/blocks/slide/edit.js:447
-msgid "Shape dividers"
-msgstr ""
-
-#: src/blocks/slide/edit.js:451
-msgid "Top"
-msgstr ""
-
-#: src/blocks/slide/edit.js:456
-msgid "Bottom"
-msgstr ""
-
-#: src/blocks/slide/edit.js:464
-msgid "Divider color"
-msgstr ""
-
-#: src/blocks/slide/edit.js:465
-msgid "Usually the colour of what sits above or below the slider. Left unset, it is the theme’s base colour."
-msgstr ""
-
-#: src/blocks/slide/edit.js:480
-msgid "Visibility"
-msgstr ""
-
-#: src/blocks/slide/edit.js:484
+#: src/blocks/slide/edit.js:455
 msgid "Show on"
 msgstr ""
 
-#: src/blocks/slide/edit.js:492
+#: src/blocks/slide/edit.js:463
 msgid "Mobile is below 768px, tablet 768px to 1023px, desktop 1024px and up."
 msgstr ""
 
-#: src/blocks/slide/edit.js:502
+#: src/blocks/slide/edit.js:473
 msgid "Hide this slide"
 msgstr ""
 
-#: src/blocks/slide/edit.js:503
+#: src/blocks/slide/edit.js:474
 msgid "It stays here, dimmed, so you can bring it back; visitors do not see it."
+msgstr ""
+
+#: src/blocks/slide/edit.js:491
+msgid "Shape dividers"
+msgstr ""
+
+#: src/blocks/slide/edit.js:495
+msgid "Top"
+msgstr ""
+
+#: src/blocks/slide/edit.js:500
+msgid "Bottom"
+msgstr ""
+
+#: src/blocks/slide/edit.js:508
+msgid "Divider color"
+msgstr ""
+
+#: src/blocks/slide/edit.js:509
+msgid "Usually the colour of what sits above or below the slider. Left unset, it is the theme’s base colour."
 msgstr ""
 
 #. translators: %d: slide number
@@ -657,11 +647,6 @@ msgstr ""
 #: src/blocks/slider/canvas.js:211
 #, js-format
 msgid "Slide %1$d of %2$d"
-msgstr ""
-
-#: src/blocks/slider/canvas.js:228
-#: src/blocks/slider/edit.js:141
-msgid "Slide"
 msgstr ""
 
 #: src/blocks/slider/canvas.js:235
