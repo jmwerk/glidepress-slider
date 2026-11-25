@@ -96,7 +96,7 @@ const { loadCoreBlock } = require( '../src/blocks/test/support/core-blocks.js' )
  * transforms; this script only has to render.
  */
 function register() {
-	for ( const block of [ 'paragraph', 'heading', 'buttons', 'button' ] ) {
+	for ( const block of [ 'paragraph', 'heading', 'image', 'buttons', 'button' ] ) {
 		const { metadata, settings } = loadCoreBlock( block );
 		registerBlockType( metadata, settings );
 	}

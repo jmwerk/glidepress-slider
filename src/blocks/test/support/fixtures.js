@@ -312,6 +312,20 @@ export const FIXTURES = [
 	},
 
 	{
+		name: 'image-lightbox',
+		heading: 'Expand on click',
+		notes: 'Core’s image lightbox, inside a looping slider: each image opens itself, not a moved copy.',
+		attributes: { ariaLabel: 'Image lightbox', loop: true },
+		slides: [ 1, 2, 3 ].map( ( n ) => ( {
+			title: `Lightbox ${ n }`,
+			image: {
+				url: BACKDROP_IMAGE_URL,
+				alt: `Lightbox image ${ n }`,
+				lightbox: { enabled: true },
+			},
+		} ) ),
+	},
+	{
 		name: 'fixed-overlay',
 		heading: 'Fixed content',
 		notes: 'A headline and button stay put, bottom left, while the slides change beneath them.',

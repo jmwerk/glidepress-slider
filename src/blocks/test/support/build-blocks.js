@@ -78,6 +78,8 @@ function buildSlide( slide, index, backgroundFor ) {
 		createBlock( 'core/paragraph', {
 			content: slide.text ?? DEFAULT_TEXT,
 		} ),
+		// `image`: a core/image block's attributes, such as an expand-on-click one.
+		...( slide.image ? [ createBlock( 'core/image', slide.image ) ] : [] ),
 	];
 
 	// Nesting is limited to one level by the slide block's allowedBlocks gate,
