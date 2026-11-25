@@ -1,6 +1,7 @@
 /**
  * The slide sidebar: one Slide panel in Settings, dividers in Styles, the link
- * and its options in the toolbar popover.
+ * and its options in the toolbar popover, and Match image chosen for a slide's
+ * first background image, never for one it opened with.
  */
 /* eslint-disable-next-line import/no-extraneous-dependencies -- see the slider's edit test. */
 import { act } from 'react';
@@ -64,6 +65,7 @@ const ATTRIBUTES = {
 	hideOnTablet: false,
 	hideOnDesktop: false,
 };
+const withImage = { style: { background: { backgroundImage: { url: 'https://example.test/a.jpg' } } } };
 
 let container;
 let root;
@@ -134,5 +136,28 @@ describe( 'slide sidebar', () => {
 		);
 
 		expect( document.querySelector( '[data-link-control]' ) ).toBeNull();
+	} );
+} );
+
+describe( 'first background image', () => {
+	it( 'sizes the slide to it', () => {
+		render();
+		render( withImage );
+
+		expect( setAttributes ).toHaveBeenCalledWith( { matchBackgroundHeight: true } );
+	} );
+
+	it( 'leaves a slide that opened with one alone', () => {
+		render( withImage );
+		render( withImage );
+
+		expect( setAttributes ).not.toHaveBeenCalledWith( { matchBackgroundHeight: true } );
+	} );
+
+	it( 'keeps a fixed height', () => {
+		render( { slideHeight: '480px' } );
+		render( { ...withImage, slideHeight: '480px' } );
+
+		expect( setAttributes ).not.toHaveBeenCalledWith( { matchBackgroundHeight: true } );
 	} );
 } );

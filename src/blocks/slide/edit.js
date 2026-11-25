@@ -17,8 +17,8 @@ import {
 	ToolbarButton,
 } from '@wordpress/components';
 import { store as coreStore } from '@wordpress/core-data';
-import { useSelect } from '@wordpress/data';
-import { useEffect, useState } from '@wordpress/element';
+import { useDispatch, useSelect } from '@wordpress/data';
+import { useEffect, useRef, useState } from '@wordpress/element';
 
 import { getContentPositionClassName } from './content-position';
 import ShowOn from '../slider/show-on';
@@ -132,6 +132,21 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		backgroundAspectRatio,
 		setAttributes,
 	] );
+
+	// A slide's first background image sizes it, unless a height is already set.
+	// Only an image added now counts: a slide that opens with one keeps its
+	// saved height mode, so opening a post never changes it.
+	const hadImage = useRef( !! imageUrl );
+	const { __unstableMarkNextChangeAsNotPersistent: markNotPersistent } =
+		useDispatch( blockEditorStore ) ?? {};
+	useEffect( () => {
+		if ( imageUrl && ! hadImage.current && ! slideHeight && ! matchBackgroundHeight ) {
+			// Part of the same undo step as the image itself.
+			markNotPersistent?.();
+			setAttributes( { matchBackgroundHeight: true } );
+		}
+		hadImage.current = !! imageUrl;
+	}, [ imageUrl ] ); // eslint-disable-line react-hooks/exhaustive-deps
 
 	const matchesBackground =
 		matchBackgroundHeight && !! backgroundAspectRatio && !! imageUrl;
