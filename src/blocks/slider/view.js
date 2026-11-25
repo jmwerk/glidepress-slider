@@ -352,12 +352,29 @@ function initSlider( sliderEl ) {
 	// What features.js loaded for this slider; filled in before the first build.
 	let features = {};
 
+	// A third-party feature's `setup` runs on every build. It is handed this
+	// slider's options for it and the undo list, and cannot take the slider down.
+	const setupExtensions = ( swiper ) => {
+		for ( const [ name, extension ] of Object.entries( features.extensions ?? {} ) ) {
+			try {
+				extension.setup?.( swiper, {
+					sliderEl,
+					options: userConfig.extensions?.[ name ] ?? null,
+					cleanups,
+				} );
+			} catch ( error ) {
+				window.console?.error?.( `GlidePress Slider: "${ name }" failed`, error );
+			}
+		}
+	};
+
 	// Ours, not Swiper's: a marquee's autoplay is marquee.js, so Swiper gets neither.
 	const {
 		thumbnails: _thumbnails,
 		marquee: _marquee,
 		hashNavigation: _hashNavigation,
 		shuffle: _shuffle,
+		extensions: _extensions,
 		...swiperParams
 	} = userConfig;
 	if ( userConfig.marquee ) {
@@ -470,6 +487,7 @@ function initSlider( sliderEl ) {
 
 		features.setupThumbnails?.( swiper, sliderEl );
 		features.setupHashNavigation?.( swiper, sliderEl );
+		setupExtensions( swiper );
 		setupMediaPausing( swiper, sliderEl );
 		loadNearbyImages( swiper );
 

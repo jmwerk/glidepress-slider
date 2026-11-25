@@ -271,6 +271,26 @@ describe( 'sanitizeSwiperConfig', () => {
 			expect( toLength( undefined ) ).toBe( '' );
 		} );
 
+		it( 'passes namespaced extension options through as fresh plain data', () => {
+			const raw = JSON.parse(
+				'{"extensions":{"acme/zoom":{"scale":1.2,"__proto__":{"polluted":true},' +
+					'"list":[1,"a",{"constructor":1,"ok":true}]},"Bad Name":{"x":1},"acme/flag":true}}',
+			);
+			const { extensions } = sanitizeSwiperConfig( raw );
+
+			expect( extensions ).toEqual( {
+				'acme/zoom': { scale: 1.2, list: [ 1, 'a', { ok: true } ] },
+				'acme/flag': true,
+			} );
+			expect( Object.getPrototypeOf( extensions[ 'acme/zoom' ] ) ).toBe(
+				Object.prototype,
+			);
+			expect( {}.polluted ).toBeUndefined();
+			expect( sanitizeSwiperConfig( { extensions: [] } ) ).not.toHaveProperty(
+				'extensions',
+			);
+		} );
+
 		it( 'keeps random order only when it is switched on', () => {
 			expect( sanitizeSwiperConfig( { shuffle: true } ).shuffle ).toBe( true );
 			expect( sanitizeSwiperConfig( { shuffle: 'true' } ) ).not.toHaveProperty( 'shuffle' );

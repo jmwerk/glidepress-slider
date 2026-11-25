@@ -393,6 +393,57 @@ describe( 'deferred initialisation', () => {
 	} );
 } );
 
+describe( 'third-party features', () => {
+	afterEach( () => {
+		delete window.glidepressSliderFeatureUrls;
+		delete window.glidepressSliderFeatures;
+		document.head.innerHTML = '';
+	} );
+
+	it( 'sets each one up with its options, and survives one that throws', async () => {
+		const setup = jest.fn();
+		window.glidepressSliderFeatureUrls = {
+			'acme/zoom': '/acme/zoom.js',
+			'acme/bad': '/acme/bad.js',
+		};
+		const el = renderSlider( {
+			config: JSON.stringify( {
+				effect: 'slide',
+				extensions: { 'acme/zoom': { scale: 2 }, 'acme/bad': {} },
+			} ),
+		} );
+		const error = jest.spyOn( console, 'error' ).mockImplementation( () => {} );
+
+		initSliders();
+		window.glidepressSliderFeatures = {
+			'acme/zoom': { setup },
+			'acme/bad': {
+				setup() {
+					throw new Error( 'boom' );
+				},
+			},
+		};
+		document.head
+			.querySelectorAll( 'script' )
+			.forEach( ( script ) => script.dispatchEvent( new window.Event( 'load' ) ) );
+		await new Promise( ( resolve ) => setTimeout( resolve ) );
+
+		expect( instances ).toHaveLength( 1 );
+		// Ours, not Swiper's.
+		expect( instances[ 0 ].params ).not.toHaveProperty( 'extensions' );
+		expect( setup ).toHaveBeenCalledWith(
+			instances[ 0 ],
+			expect.objectContaining( { sliderEl: el, options: { scale: 2 } } ),
+		);
+		expect( error ).toHaveBeenCalledWith(
+			expect.stringContaining( 'acme/bad' ),
+			expect.any( Error ),
+		);
+		expect( el.dataset.glidepressSliderReady ).toBe( 'true' );
+		error.mockRestore();
+	} );
+} );
+
 describe( 'ready event', () => {
 	let events;
 	const record = ( event ) => events.push( event );

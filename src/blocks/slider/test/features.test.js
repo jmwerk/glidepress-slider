@@ -14,6 +14,8 @@ beforeEach( () => {
 	window.glidepressSliderFeatureUrls = {
 		effects: '/f/effects.js?ver=1',
 		thumbnails: '/f/thumbnails.js?ver=2',
+		'acme/zoom': '/f/acme/zoom.js?ver=3',
+		'acme/broken': '/f/acme/broken.js?ver=4',
 	};
 	delete window.glidepressSliderFeatures;
 } );
@@ -49,6 +51,12 @@ describe( 'featuresFor', () => {
 			} ),
 		).toEqual( [ 'effects', 'thumbnails', 'marquee', 'hash' ] );
 	} );
+
+	it( 'adds a third-party feature only when PHP printed its URL', () => {
+		expect(
+			featuresFor( { extensions: { 'acme/zoom': {}, 'acme/missing': {} } } ),
+		).toEqual( [ 'acme/zoom' ] );
+	} );
 } );
 
 describe( 'loadFeatures', () => {
@@ -61,6 +69,25 @@ describe( 'loadFeatures', () => {
 		await expect( loaded ).resolves.toEqual( {
 			EFFECT_MODULES: { fade: 'Fade' },
 			setupThumbnails: 'setup',
+			extensions: {},
+		} );
+	} );
+
+	it( 'keeps third-party exports apart, and survives one failing', async () => {
+		const loaded = loadFeatures( [ 'effects', 'acme/zoom', 'acme/broken' ] );
+
+		runScript( 'effects', { EFFECT_MODULES: {} } );
+		// Trying to stand in for a built-in gets it nowhere.
+		runScript( 'acme/zoom', { setup: 'zoom', setupThumbnails: 'hijack' } );
+		document.head
+			.querySelector( 'script[src*="broken"]' )
+			.dispatchEvent( new window.Event( 'error' ) );
+
+		const features = await loaded;
+
+		expect( features.setupThumbnails ).toBeUndefined();
+		expect( features.extensions ).toEqual( {
+			'acme/zoom': { setup: 'zoom', setupThumbnails: 'hijack' },
 		} );
 	} );
 

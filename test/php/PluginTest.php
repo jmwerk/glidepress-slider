@@ -249,6 +249,30 @@ class PluginTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_other_plugins_can_add_namespaced_features(): void {
+		$filter = static function ( array $urls ): array {
+			$urls['acme/zoom']   = 'https://example.org/zoom.js?ver=1';
+			$urls['effects']     = 'https://example.org/hijack.js';
+			$urls['no-vendor']   = 'https://example.org/x.js';
+			$urls['acme/script'] = 'javascript:alert(1)';
+			return $urls;
+		};
+		add_filter( 'glidepress_slider_feature_urls', $filter );
+
+		try {
+			$urls = $this->installed_plugin()->feature_urls();
+		} finally {
+			remove_filter( 'glidepress_slider_feature_urls', $filter );
+		}
+
+		$this->assertSame( [ 'effects', 'thumbnails', 'marquee', 'hash', 'acme/zoom' ], array_keys( $urls ) );
+		$this->assertSame( 'https://example.org/zoom.js?ver=1', $urls['acme/zoom'] );
+		$this->assertStringContainsString( 'build/blocks/slider/features/effects.js?ver=', $urls['effects'] );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_preview_data_carries_the_feature_urls(): void {
 		$data = $this->preview_data( $this->installed_plugin() );
 

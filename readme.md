@@ -218,12 +218,54 @@ add_filter( 'glidepress_slider_config', function ( array $config, array $block )
 ```
 
 The frontend still rebuilds the config from its allowlist of the options the block
-offers, so anything else a filter adds is dropped rather than handed to Swiper.
+offers, so anything else a filter adds is dropped rather than handed to Swiper — with
+one exception, `extensions`, below.
 
 The same pass translates the English the saved markup carries — the arrow labels,
 the default slider name and the `aria-roledescription` values — so assistive
 technology hears them in the site's language before the script runs, and when it
 never does.
+
+### Adding a feature
+
+Another plugin can ship a feature the way the built-in effects and thumbnails load:
+a script fetched only for the sliders that use it. Register its URL under a
+`vendor/name` key, and give a slider options for it under the same key in
+`extensions`:
+
+```php
+add_filter( 'glidepress_slider_feature_urls', function ( array $urls ) {
+	$urls['acme/ken-burns'] = plugins_url( 'ken-burns.js', __FILE__ ) . '?ver=1.0.0';
+	return $urls;
+} );
+
+add_filter( 'glidepress_slider_config', function ( array $config, array $block ) {
+	if ( 'Hero' === ( $block['attrs']['ariaLabel'] ?? '' ) ) {
+		$config['extensions']['acme/ken-burns'] = [ 'zoom' => 1.15 ];
+	}
+	return $config;
+}, 10, 2 );
+```
+
+The script leaves a `setup` function under its key; it runs on every build with the
+instance, the block root, its options and the slider's undo list:
+
+```js
+( window.glidepressSliderFeatures ??= {} )[ 'acme/ken-burns' ] = {
+	setup( swiper, { sliderEl, options, cleanups } ) {
+		const onChange = () => { /* … options.zoom … */ };
+		swiper.on( 'slideChange', onChange );
+		// Anything outside the instance (window, document) goes on `cleanups`.
+	},
+};
+```
+
+The options arrive as plain JSON — strings, numbers, booleans, arrays and objects,
+copied fresh, keys like `__proto__` dropped — since they travel in post content like
+the rest of the config. A built-in feature's name cannot be taken over, a script that
+fails to load costs only its own feature, and an error thrown in `setup` is logged
+rather than taking the slider down.
+
 ## Upgrading from 1.x
 
 1.x registered its blocks as `jw/slider` and `jw/slide`. 2.0 renames them to
