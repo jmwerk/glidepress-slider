@@ -79,6 +79,47 @@ test.describe( 'arrows', () => {
 		await expect.poll( () => activeIndex( el ) ).toBe( 0 );
 	} );
 
+	test( 'stay clickable on a slider shorter than the pagination row', async ( {
+		page,
+	} ) => {
+		// The overlaid pagination row spans the slider's full width; on a short
+		// slider it reaches up over the vertically centred arrows, and its
+		// empty stretches used to swallow their clicks.
+		const el = slider( page, 'Defaults' );
+		await el.evaluate( ( node ) => {
+			for ( const slide of node.querySelectorAll( '.swiper-slide' ) ) {
+				slide.style.height = '40px';
+				slide.style.minHeight = '0';
+				slide.style.padding = '0';
+				slide.style.overflow = 'hidden';
+			}
+			node.querySelector( ':scope > .swiper' ).swiper.update();
+		} );
+
+		// Guards the premise: the row really does overlap the arrow.
+		const overlaps = await el.evaluate( ( node ) => {
+			const arrow = node
+				.querySelector( ':scope > .glidepress-slider__next' )
+				.getBoundingClientRect();
+			const row = node
+				.querySelector( ':scope > .glidepress-slider__pagination' )
+				.getBoundingClientRect();
+
+			return arrow.bottom > row.top && arrow.top < row.bottom;
+		} );
+		expect( overlaps ).toBe( true );
+
+		await el.locator( '.glidepress-slider__next' ).click( { timeout: 5000 } );
+		await expect.poll( () => activeIndex( el ) ).toBe( 1 );
+
+		// And the bullets still take their own clicks.
+		await el
+			.locator( '.glidepress-slider__pagination .swiper-pagination-bullet' )
+			.nth( 2 )
+			.click( { timeout: 5000 } );
+		await expect.poll( () => activeIndex( el ) ).toBe( 2 );
+	} );
+
 	test( 'step one slide at a time on the tightest looping peek', async ( {
 		page,
 	} ) => {

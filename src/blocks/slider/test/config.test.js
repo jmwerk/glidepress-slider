@@ -164,6 +164,55 @@ describe( 'sanitizeSwiperConfig', () => {
 		} );
 	} );
 
+	describe( 'marquee', () => {
+		it( 'forces a looping, undraggable row with a pause button', () => {
+			const config = sanitizeSwiperConfig( {
+				marquee: { speed: 3000 },
+				loop: false,
+				autoplay: { delay: 9000, showPauseButton: false },
+			} );
+
+			expect( config.marquee ).toEqual( { speed: 3000 } );
+			expect( config.loop ).toBe( true );
+			expect( config.allowTouchMove ).toBe( false );
+			expect( config.autoplay ).toMatchObject( {
+				delay: 0,
+				pauseOnMouseEnter: true,
+				showPauseButton: true,
+			} );
+		} );
+
+		it( 'clamps the speed', () => {
+			expect(
+				sanitizeSwiperConfig( { marquee: { speed: 5 } } ).marquee.speed,
+			).toBe( 1000 );
+			expect(
+				sanitizeSwiperConfig( { marquee: { speed: 'fast' } } ).marquee.speed,
+			).toBe( 4000 );
+		} );
+
+		it( 'is ignored for a non-slide effect or a non-object value', () => {
+			expect(
+				'marquee' in sanitizeSwiperConfig( { effect: 'fade', marquee: {} } ),
+			).toBe( false );
+			expect( 'marquee' in sanitizeSwiperConfig( { marquee: true } ) ).toBe(
+				false,
+			);
+		} );
+	} );
+
+	describe( 'thumbnails', () => {
+		it( 'passes through only as a real true', () => {
+			expect( sanitizeSwiperConfig( { thumbnails: true } ).thumbnails ).toBe(
+				true,
+			);
+			expect( 'thumbnails' in sanitizeSwiperConfig( {} ) ).toBe( false );
+			expect(
+				'thumbnails' in sanitizeSwiperConfig( { thumbnails: { a: 1 } } ),
+			).toBe( false );
+		} );
+	} );
+
 	describe( 'loopAdditionalSlides', () => {
 		it( 'is absent without loop', () => {
 			const config = sanitizeSwiperConfig( {

@@ -2,12 +2,7 @@
 // Navigation/pagination are styled entirely with custom CSS below.
 @import 'swiper/css';
 
-// Each effect module ships its own required CSS (perspective, opacity
-// transitions, stacking). Without these the fade/flip/creative effects
-// fall back to an abrupt cut.
-@import 'swiper/css/effect-fade';
-@import 'swiper/css/effect-flip';
-@import 'swiper/css/effect-creative';
+// The fade/flip/creative effects' CSS is effects.scss, loaded only where a slider uses one.
 
 // Sliders saved by 1.x keep their old markup until the post is re-saved.
 // The frontend script adds the 2.0 classes on init; this just holds the
@@ -58,7 +53,7 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 	&__prev,
 	&__next {
 		position: absolute;
-		top: 50%;
+		top: calc(50% - var(--gp-thumbs-room) / 2);
 		transform: translateY(-50%);
 		z-index: 10;
 		display: inline-flex;
@@ -134,6 +129,8 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 	// bare declaration trailing the arrow rules above (the mixed-decl warning).
 	& {
 		--gp-arrow-clearance: calc(var(--arrow-size, 44px) + 24px);
+		// Reset on every root so a nested slider never inherits its parent's strip room.
+		--gp-thumbs-room: 0px;
 	}
 
 	// Inset: the slides stay full width — a background colour or image still
@@ -188,7 +185,7 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 
 	&__pagination {
 		position: absolute;
-		bottom: 12px;
+		bottom: calc(12px + var(--gp-thumbs-room));
 		inset-inline: 0;
 		z-index: 10;
 		display: flex;
@@ -196,8 +193,14 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		flex-wrap: wrap;
 		gap: 6px;
 		padding: 0 8px;
+		// The row spans the full width, and on a short slider it reaches up over
+		// the vertically centred arrows: its empty stretches must not swallow
+		// their clicks. Only the bullets take pointer input; the fraction and
+		// progress bar are display-only.
+		pointer-events: none;
 
 		.swiper-pagination-bullet {
+			pointer-events: auto;
 			display: block;
 			width: var(--pagination-size, 8px);
 			height: var(--pagination-size, 8px);
@@ -243,7 +246,7 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		// relying on specificity (the two selectors tie).
 		&.swiper-pagination-progressbar {
 			position: absolute;
-			bottom: 0;
+			bottom: var(--gp-thumbs-room);
 			inset-inline: 0;
 			display: block;
 			height: 4px;
@@ -278,7 +281,7 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 	// sits bottom-right so it clears the centred pagination row.
 	&__autoplay-toggle {
 		position: absolute;
-		bottom: 12px;
+		bottom: calc(12px + var(--gp-thumbs-room));
 		inset-inline-end: 12px;
 		z-index: 10;
 		display: inline-flex;
@@ -339,6 +342,40 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		> .glidepress-slider__autoplay-toggle {
 			inset-inline-end: calc(var(--gp-arrow-clearance) + 12px);
 		}
+	}
+
+	// ─── Arrows above the toggle ──────────────────────────────────────────────
+
+	// Overlay and Inset leave the next arrow and the toggle in the same column, the arrow centred
+	// and the toggle at the bottom, so a short slider stacks one on the other. Cap the arrows'
+	// centre to keep 8px above the toggle; with room to spare it stays at 50%. Both arrows move,
+	// so the pair stays level. Gutter needs none of this: its toggle sits inside the viewport.
+	&:has(> .glidepress-slider__autoplay-toggle):not(&--arrows-gutter) {
+		> .glidepress-slider__prev,
+		> .glidepress-slider__next {
+			top: clamp(
+				calc(var(--arrow-size, 44px) / 2 + 12px),
+				calc(50% - var(--gp-thumbs-room) / 2),
+				calc(100% - 1.5 * var(--arrow-size, 44px) - 20px - var(--gp-thumbs-room))
+			);
+		}
+	}
+
+	// ─── Thumbnails ───────────────────────────────────────────────────────────
+
+	// The strip's room is reserved from first paint, as bottom padding, so the page does not shift
+	// when view.js adds it. The overlay controls above offset by the same room to stay on the slides.
+	// The strip's own rules live in thumbnails.scss, loaded only for a slider that uses them.
+	&--thumbnails {
+		--gp-thumbs-room: calc(var(--thumb-size, 64px) + 20px);
+		padding-bottom: var(--gp-thumbs-room);
+	}
+
+	// ─── Marquee ──────────────────────────────────────────────────────────────
+
+	// A constant speed: marquee.js chains one transition per slide, and easing would pulse at each.
+	&--marquee > .swiper > .swiper-wrapper {
+		transition-timing-function: linear;
 	}
 
 	// ─── Overflow / peek ──────────────────────────────────────────────────────
@@ -427,27 +464,6 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 			> :only-child {
 				height: 100%;
 			}
-		}
-	}
-
-	// ─── Effect: fade ─────────────────────────────────────────────────────────
-
-	&--fade {
-		#{$slides} {
-			pointer-events: none;
-
-			&-active {
-				pointer-events: auto;
-			}
-		}
-	}
-
-	// ─── Effects requiring 3D ─────────────────────────────────────────────────
-
-	&--flip,
-	&--creative {
-		#{$slides} {
-			backface-visibility: hidden;
 		}
 	}
 

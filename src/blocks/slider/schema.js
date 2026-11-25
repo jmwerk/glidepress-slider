@@ -37,6 +37,9 @@ export const RANGES = {
 	arrowSize: { min: 24, max: 80, default: 44 },
 	arrowBorderRadius: { min: 0, max: 50, default: 50 },
 	paginationSize: { min: 4, max: 24, default: 8 },
+	thumbnailSize: { min: 32, max: 120, default: 64 },
+	// Milliseconds each slide takes to glide past in marquee mode.
+	marqueeSpeed: { min: 1000, max: 20000, step: 500, default: 4000 },
 };
 
 /**

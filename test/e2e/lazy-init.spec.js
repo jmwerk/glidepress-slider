@@ -57,4 +57,36 @@ test.describe( 'lazy initialisation', () => {
 		await expect.poll( () => isReady( el ) ).toBe( true );
 		await expect( viewport ).toHaveClass( /swiper-initialized/ );
 	} );
+
+	test( 'announces a deferred build with the live Swiper instance', async ( {
+		page,
+	} ) => {
+		// Registered before any page script, as a theme's own script would be.
+		await page.addInitScript( () => {
+			window.readyLabels = [];
+			document.addEventListener( 'glidepress-slider:ready', ( event ) => {
+				const viewport = event.target.querySelector( ':scope > .swiper' );
+				window.readyLabels.push( {
+					label: event.target.getAttribute( 'aria-label' ),
+					live: event.detail.swiper === viewport.swiper,
+					rebuilt: event.detail.rebuilt,
+				} );
+			} );
+		} );
+		await page.goto( KITCHEN_SINK, { waitUntil: 'load' } );
+
+		const el = slider( page, 'Equal height' );
+		const heard = () =>
+			page.evaluate( () =>
+				window.readyLabels.filter( ( entry ) => entry.label === 'Equal height' ),
+			);
+
+		expect( await heard() ).toEqual( [] );
+
+		await el.scrollIntoViewIfNeeded();
+
+		await expect
+			.poll( heard )
+			.toEqual( [ { label: 'Equal height', live: true, rebuilt: false } ] );
+	} );
 } );

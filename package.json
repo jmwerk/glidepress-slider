@@ -35,12 +35,19 @@
   },
   "_sizeBudget": "Gzipped byte ceilings for the compiled assets, checked by `npm run size`. Paths are relative to build/. Seeded ~10% above the sizes at the time of writing. Raising one is a deliberate, reviewable edit — make it in the same change that grows the asset.",
   "sizeBudget": {
-    "blocks/slider/view.js": 37500,
-    "blocks/slider/index.js": 9750,
+    "blocks/slider/view.js": 37000,
+    "blocks/slider/index.js": 10250,
     "blocks/slider/style-index.css": 2650,
+    "blocks/slider/thumbnails.css": 450,
+    "blocks/slider/effects.css": 360,
+    "blocks/slider/features/effects.js": 2900,
+    "blocks/slider/features/thumbnails.js": 2200,
+    "blocks/slider/features/marquee.js": 900,
     "blocks/slider/index.css": 890,
     "blocks/slide/index.js": 2675,
     "blocks/slide/style-index.css": 645,
+    "blocks/query/index.js": 2300,
+    "blocks/query/index.css": 210,
     "blocks/legacy/index.js": 4550
   },
   "devDependencies": {

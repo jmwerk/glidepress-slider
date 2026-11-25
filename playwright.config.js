@@ -2,12 +2,13 @@
  * Playwright configuration for the end-to-end suite.
  *
  * These specs drive the "Slider Kitchen Sink" page that `wp-env start` seeds.
- * Almost all of them drive its *frontend* and need no session at all; the one
- * exception is editor-preview.spec.js, which logs in because the live preview
- * only exists inside the editor. Still plain @playwright/test rather than
- * WordPress's own e2e-test-utils-playwright package: one spec doing its own
- * three-line login is a smaller dependency than the whole editor fixture suite,
- * and the rest of the specs would carry it for nothing. Editor-side behaviour
+ * Almost all of them drive its *frontend* and need no session at all; the
+ * editor specs (editor-preview, editor-ux, query) reuse one admin session that
+ * `globalSetup` logs in for before anything runs — see support/global-setup.js
+ * for why they must not each log in. Still plain @playwright/test rather than
+ * WordPress's own e2e-test-utils-playwright package: a one-off login is a
+ * smaller dependency than the whole editor fixture suite, and the rest of the
+ * specs would carry it for nothing. Editor-side behaviour
  * otherwise stays covered by the block validity tests in src/blocks/test/.
  *
  * The suite exists because the things that actually broke in 2.5.1, 2.6.0 and
@@ -22,6 +23,7 @@ const BASE_URL = process.env.WP_BASE_URL ?? 'http://localhost:8888';
 
 module.exports = defineConfig( {
 	testDir: './test/e2e',
+	globalSetup: require.resolve( './test/e2e/support/global-setup.js' ),
 	// Sliders animate, resize and rebuild on breakpoint changes; a little
 	// headroom beats a flaky suite.
 	timeout: 45_000,

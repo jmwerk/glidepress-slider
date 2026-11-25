@@ -16,13 +16,15 @@
 const SLIDE_COLORS = [ '#1e3a8a', '#9d174d', '#065f46', '#7c2d12', '#3730a3' ];
 
 /**
- * A 1600×900 placeholder, inlined rather than fetched from a real host: the
- * plugin makes no external requests, and an unreachable URL (`example.com`
- * previously) left a broken-image icon on the kitchen-sink page for anyone
- * viewing it in a real browser, even though the tests never load it.
+ * A 1600×900 placeholder served from this checkout, so the plugin still makes no
+ * external requests. Not a data: URI, as it once was: kses strips one from an
+ * inline background, so the kitchen sink rendered no image at all. Assumes wp-env
+ * mounts the checkout as `glidepress-slider`; under another folder name it 404s.
  */
 const BACKDROP_IMAGE_URL =
-	'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjkwMCI+PHJlY3Qgd2lkdGg9IjE2MDAiIGhlaWdodD0iOTAwIiBmaWxsPSIjMzM0MTU1Ii8+PC9zdmc+';
+	'/wp-content/plugins/glidepress-slider/test/fixtures/backdrop.svg';
+
+const THUMB_IMAGE_URL = '/wp-includes/images/w-logo-blue.png';
 
 /**
  * The nine values the toolbar's alignment matrix can produce, in reading order.
@@ -270,6 +272,47 @@ export const FIXTURES = [
 			autoplayShowPauseButton: false,
 		},
 		slides: slides( 3 ),
+	},
+
+	// ─── Thumbnails ───────────────────────────────────────────────────────────
+	// A file WordPress ships, so thumbnails can be told apart from the 16:9 backdrop.
+	{
+		name: 'thumbnails',
+		heading: 'Thumbnail navigation',
+		notes: 'A looping slider with its thumbnail strip: background slides show their image, plain ones their number.',
+		attributes: {
+			ariaLabel: 'Thumbnails',
+			loop: true,
+			thumbnails: true,
+			thumbnailSize: 56,
+		},
+		slides: [
+			{
+				title: 'Thumb 1',
+				backgroundImage: { url: THUMB_IMAGE_URL, id: 42, source: 'file' },
+			},
+			{ title: 'Thumb 2' },
+			{
+				title: 'Thumb 3',
+				backgroundImage: { url: THUMB_IMAGE_URL, id: 42, source: 'file' },
+			},
+			{ title: 'Thumb 4' },
+		],
+	},
+
+	// ─── Marquee ──────────────────────────────────────────────────────────────
+	{
+		name: 'marquee',
+		heading: 'Marquee',
+		notes: 'A continuous logo-strip glide, three slides at a time on desktop. Arrows and pagination stay off even though both attributes are on.',
+		attributes: {
+			ariaLabel: 'Marquee',
+			marquee: true,
+			marqueeSpeed: 2000,
+			slidesPerViewTablet: 2,
+			slidesPerViewDesktop: 3,
+		},
+		slides: slides( 5, 'Logo' ),
 	},
 
 	// ─── Responsive ───────────────────────────────────────────────────────────

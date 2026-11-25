@@ -10,17 +10,25 @@ A responsive, accessible Swiper-powered slider block for the WordPress Block Edi
 
 ## Overview
 
-GlidePress Slider adds two blocks — **GlidePress Slider** and **GlidePress Slide** —
-built on [Swiper](https://swiperjs.com/). Both are static blocks: the markup and the
-Swiper configuration are stored in post content, and a small view script initialises
-them on the frontend. There is no server-side rendering, no database options, and no
-admin screens.
+GlidePress Slider adds three blocks — **GlidePress Slider**, **GlidePress Slide** and
+**GlidePress Query Slides** — built on [Swiper](https://swiperjs.com/). The slider and
+slide are static blocks: the markup and the Swiper configuration are stored in post
+content, and a small view script initialises them on the frontend. Query Slides is
+dynamic, rendering its template slide once per post on each request. There are no
+database options and no admin screens.
 
 ## Features
 
 - Multiple transition effects: slide, fade, flip and creative
 - Per-breakpoint slides-per-view and spacing (mobile / tablet / desktop)
 - Configurable arrows and pagination, with colour, size and placement controls
+- Marquee mode: a continuous, linear glide for logo strips, with a pause button that
+  stops it on the spot, and no motion at all for visitors who prefer reduced motion
+- Video-aware slides: video, audio and YouTube/Vimeo embeds pause when their slide
+  leaves, autoplay holds while one plays, and scrubbing a video never swipes the
+  slide; muted background video pauses off screen and resumes on return
+- Optional thumbnail strip under the slider, built from each slide's image or
+  background, keyboard-accessible and marking the current slide
 - Autoplay with loop support and pause-on-hover; it also pauses while the slider
   is scrolled off screen, and `prefers-reduced-motion` both stops autoplay and
   collapses manual slide transitions to a near-instant jump
@@ -29,7 +37,12 @@ admin screens.
 - Equal-height slides and an overflow/peek mode
 - Per-slide height, content position and vertical spacing controls
 - Nested sliders that initialise and navigate independently of their parent
-- Five starter block patterns: hero, testimonials, logo strip, showcase, cards
+- Slides built from posts: a Query Slides block repeats one designed slide for each
+  post of a type, filtered by category, ordered by date or title
+- Five starter block patterns: hero, testimonials, logo strip, showcase, cards,
+  also offered from a freshly inserted slider's toolbar ("Start from a pattern")
+- Arrow and pagination styling in the block's Styles tab, each setting resettable
+  to its default; the Responsive panel follows the editor's device preview
 - Assets load only on pages that actually contain a slider
 - A slider far enough down the page defers building Swiper until it scrolls to
   within 200px of the viewport, so Core Web Vitals metrics like LCP and TBT are
@@ -98,6 +111,28 @@ npm run build
 2. Add **GlidePress Slide** blocks inside it; each slide accepts arbitrary inner blocks.
 3. Configure behaviour and styling in the block sidebar.
 
+### Slides from posts
+
+Add a **GlidePress Query Slides** block inside a slider, alongside or instead of
+ordinary slides. It holds one slide — by default a featured image, title and excerpt
+— which repeats for every post the query finds, with the core post blocks inside it
+reading that post. The block's sidebar sets the post type, the number of posts (up to
+20), the order, an offset, a category filter, and whether to leave out the post the
+slider is on. Only published posts of publicly viewable types are queried.
+
+To go further than the sidebar, filter the WP_Query arguments:
+
+```php
+add_filter( 'glidepress_slider_query_args', function ( array $args, array $attributes ) {
+	$args['meta_key'] = 'featured';
+	$args['meta_value'] = '1';
+	return $args;
+}, 10, 2 );
+```
+
+The editor's live preview serializes the block as stored, so it shows the template
+slide once rather than one per post; the published page shows them all.
+
 ### Content rendered after load
 
 The view script scans the document once it is ready. Themes and plugins that render
@@ -126,6 +161,69 @@ Swiper's classes and inline styles gone, the author's own styles back, and any s
 the current breakpoint hides returned to the DOM — so a later refresh builds it again
 from the same markup.
 
+### Preloading the opening image
+
+The first slider on a page usually sits at the top of it, and its first slide's
+background image is then the page's largest paint. Block supports render that
+image as an inline `background-image`, which the browser only discovers once
+styles are computed, so the plugin puts a `<link rel="preload" fetchpriority="high">`
+for it directly before the slider's markup. Only the first slider rendered in the
+request is considered, and a slide hidden on some devices gets a `media` query so
+those devices skip the download.
+
+To swap in a smaller image, or to opt out:
+
+```php
+add_filter( 'glidepress_slider_preload_image', function ( $url, $slider ) {
+	return is_front_page() ? $url : ''; // '' preloads nothing.
+}, 10, 2 );
+```
+
+### Reaching the Swiper instance
+
+A slider builds Swiper only once it comes within 200px of the viewport, so there is
+no fixed moment at which its instance exists. Each slider dispatches
+`glidepress-slider:ready` from its block root when it does, with the instance in
+`detail.swiper`. The event bubbles, so one listener on the document hears every
+slider; nested sliders fire their own, so tell them apart by `event.target`.
+
+```js
+document.addEventListener( 'glidepress-slider:ready', ( event ) => {
+	const { swiper, rebuilt } = event.detail;
+	swiper.on( 'slideChange', () => {
+		// e.g. analytics
+	} );
+} );
+```
+
+A slider with slides hidden on some devices rebuilds its instance when the viewport
+crosses a breakpoint, and then fires again with the replacement and `rebuilt: true`,
+so anything attached to the old instance needs attaching again. A script that loads
+after a slider has already built can find the instance as `.swiper.swiper` inside any
+block root carrying `data-glidepress-slider-ready`.
+
+### Server-side config filter
+
+Each slider's Swiper options travel in its saved markup. `glidepress_slider_config`
+lets PHP change them per request — a slower autoplay on one template, no loop on
+another — without re-saving the post:
+
+```php
+add_filter( 'glidepress_slider_config', function ( array $config, array $block ) {
+	if ( is_front_page() && isset( $config['autoplay'] ) ) {
+		$config['autoplay']['delay'] = 8000;
+	}
+	return $config;
+}, 10, 2 );
+```
+
+The frontend still rebuilds the config from its allowlist of the options the block
+offers, so anything else a filter adds is dropped rather than handed to Swiper.
+
+The same pass translates the English the saved markup carries — the arrow labels,
+the default slider name and the `aria-roledescription` values — so assistive
+technology hears them in the site's language before the script runs, and when it
+never does.
 ## Upgrading from 1.x
 
 1.x registered its blocks as `jw/slider` and `jw/slide`. 2.0 renames them to
@@ -302,12 +400,16 @@ packaged plugin via `.distignore`.
 
 ```
 glidepress-slider.php      Plugin header, constants, bootstrap
-includes/Plugin.php        Block registration, script translations, admin notices
+includes/Plugin.php        Block registration, translations, frontend strings, admin notices
 src/blocks/slider/         Slider block: edit, save, view script, styles
   config.js                Shared validation used by both save and view
 src/blocks/slide/          Slide block
+src/blocks/query/          Query Slides block (dynamic; rendered by QuerySlides.php)
 src/blocks/legacy/         1.x compatibility: block aliases, deprecations, transforms
 includes/Patterns.php      Block pattern registration (titles, descriptions)
+includes/Preload.php       Preload link for the first slider's opening background
+includes/Render.php        Per-request pass over rendered sliders: strings, config filter
+includes/QuerySlides.php   Query Slides rendering: one template slide per post
 patterns/                  Generated pattern markup — see `npm run patterns`
 src/blocks/test/           Block validity tests
   support/fixtures.js      Every slider configuration, as data

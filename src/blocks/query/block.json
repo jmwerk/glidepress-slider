@@ -1,0 +1,55 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "glidepress/query",
+	"version": "2.12.1",
+	"title": "GlidePress Query Slides",
+	"category": "media",
+	"icon": "admin-post",
+	"description": "Slides built from posts: the slide inside repeats once for each post the query finds.",
+	"keywords": [ "query", "posts", "loop", "latest" ],
+	"parent": [ "glidepress/slider" ],
+	"textdomain": "glidepress-slider",
+	"attributes": {
+		"postType": {
+			"type": "string",
+			"default": "post"
+		},
+		"perPage": {
+			"type": "number",
+			"default": 6
+		},
+		"offset": {
+			"type": "number",
+			"default": 0
+		},
+		"orderBy": {
+			"type": "string",
+			"default": "date",
+			"enum": [ "date", "title" ]
+		},
+		"order": {
+			"type": "string",
+			"default": "desc",
+			"enum": [ "asc", "desc" ]
+		},
+		"categories": {
+			"type": "array",
+			"default": [],
+			"items": {
+				"type": "integer"
+			}
+		},
+		"excludeCurrent": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"usesContext": [ "postId" ],
+	"supports": {
+		"html": false,
+		"reusable": false
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css"
+}

@@ -4,8 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-GlidePress Slider is a WordPress plugin shipping two Gutenberg blocks — `glidepress/slider` and
-`glidepress/slide` — on top of Swiper.js v14. It has no admin screens, no stored options and makes
+GlidePress Slider is a WordPress plugin shipping three Gutenberg blocks — `glidepress/slider`,
+`glidepress/slide` and the dynamic `glidepress/query` — on top of Swiper.js v14. It has no admin screens, no stored options and makes
 no external requests: a slider's entire configuration travels inside post content. It is
 distributed privately via Composer and GitHub Releases, not WordPress.org.
 
@@ -85,6 +85,34 @@ The decisions, as pure functions over numbers — `loop.js` (loop-buffer clampin
 stay fed), `peek.js` (gutter/breakout measurement), `autoplay-state.js` (pause/resume state machine
 over reduced-motion, hover, explicit pause and being scrolled off screen), `device.js` (mobile/tablet/desktop tiers and their
 media queries), `dom.js` (scoping, so a nested slider never grabs its parent's elements).
+`marquee.js` drives marquee mode in place of Swiper's autoplay, which can only stop between
+slides: it chains linear one-slide transitions and freezes the track mid-slide on stop, so the
+pause button stops it on the spot (WCAG 2.2.2). It has `swiper.autoplay`'s `start`/`stop` shape
+and is handed to `setupAutoplayControl`, so every autoplay hold applies to it unchanged.
+`media.js` pauses video, audio and YouTube/Vimeo embeds in slides that leave the screen and
+reports playback to `autoplay-state.js` as one more hold, like keyboard focus. A cross-origin
+embed reports nothing, so clicking into one counts as playing it until its slide leaves; YouTube
+only obeys the pause command with `enablejsapi=1`, which `Render.php` adds to its iframes.
+`thumbnails.js` builds the optional thumbnail strip from the rendered slides at build time, so it
+covers Query Slides and responsive rebuilds; the root reserves its room as bottom padding
+(`--gp-thumbs-room`), which every overlay control offsets by. The strip's own styles are a separate
+handle (`Plugin::THUMBNAILS_STYLE`, from `thumbnails.scss`) enqueued only when such a slider renders:
+`style-index.css` sits close to WordPress's 20,000-byte inline-style budget (`styles_inline_size_limit`),
+and past it every page with a slider pays a render-blocking request.
+
+**Opt-in features load on demand.** The fade/flip/creative effects (`effects.js`), the
+thumbnail strip and marquee mode are not in `view.js`: each is its own webpack entry under
+`build/blocks/slider/features/`, built as a plain script that leaves its exports on
+`window.glidepressSliderFeatures[name]`. `features.js` decides from the sanitised config which
+ones a slider needs and adds their `<script>`s just before it builds; a slider needing none builds
+synchronously. URLs come from `Plugin::feature_urls()` (printed inline as
+`window.glidepressSliderFeatureUrls`, and passed to the editor preview), each versioned by its own
+`.asset.php`. Not webpack's `import()`: its chunk runtime costs `view.js` about what the split
+saves. Media handling stays in `view.js`, because media can arrive after the build. Their CSS
+follows the same rule: `effects.scss` and `thumbnails.scss` are separate handles
+(`Plugin::OPTIONAL_STYLES`) enqueued per slider, and they load *after* the main sheet, so a Swiper
+rule that ties ours on specificity now wins. Restate the clip in the optional sheet, as
+`effects.scss` does for flip.
 
 The wiring that feeds those Swiper's numbers and writes the answers back — `overflow-runtime.js`
 (the whole overflow/peek presentation: the breakout properties and the observer keeping them in
@@ -96,6 +124,10 @@ of the instance and only while the slider is genuinely visible).
 Neither is pure, but both take a Swiper instance rather than reaching for one, so a plain object
 carrying the handful of layout numbers they read tests them in jsdom — which lays nothing out and
 could not otherwise produce a peek at all.
+
+Each build, and each responsive rebuild, dispatches a bubbling `glidepress-slider:ready` from the
+block root with `{ swiper, rebuilt }` in `detail`. It is the public hook for third-party code,
+since deferral leaves no fixed moment at which the instance exists.
 
 Sliders are torn down as well as built: themes swap content in and out via the
 `glidepress-slider:refresh` / `:destroy` events. Anything registered outside the block —
@@ -111,6 +143,21 @@ the bundled `languages/`, shows an admin notice when `build/` is missing, and fi
 `Patterns.php` registers the `glidepress` category and five patterns. Both classes take their
 plugin directory as an optional constructor argument purely so tests can reach the
 "assets are missing" branches.
+`Preload.php` prepends a high-priority `<link rel="preload">` for the first slide's background
+image of the first slider in the request (filterable via `glidepress_slider_preload_image`). It
+claims that slider in `render_block_data`, which runs outer-first in document order, because the
+render filter reaches a nested slider before its parent.
+`Render.php` filters `render_block_glidepress/slider` with `WP_HTML_Tag_Processor`: it translates
+the English that `save.js` bakes in (arrow labels, the default name, both `aria-roledescription`s)
+and runs `data-swiper-config` through `glidepress_slider_config`. It is the place for output
+changes that should not cost a deprecation. A slider it leaves alone must come back byte-identical
+(an English site, no filter), and `RenderTest` asserts exactly that.
+`QuerySlides.php` makes `glidepress/query` dynamic (via `block_type_metadata_settings`, with
+`skip_inner_blocks`) and renders its template slide once per post the way core's Post Template
+does: a `core/null` copy rendered with `dynamic` off and `postId`/`postType` injected through
+`render_block_context`. That is what leaves no wrapper, so the slides land directly in
+`.swiper-wrapper` where `view.js` counts them. Every query attribute is validated there (viewable
+post types only), mirroring the bounds in `src/blocks/query/limits.js`.
 
 ### Legacy support (`src/blocks/legacy/`)
 
@@ -144,7 +191,7 @@ an asset legitimately grows, raise its `sizeBudget` entry in `package.json` in t
 since the release zip is installed without a build step.
 
 **Translations are keyed to `build/`, not `src/`.** WordPress finds a script's translations by
-hashing the path of the *registered* script (`build/blocks/slider/view.js`), while `make-pot`
+hashing the path of the *registered* script (`build/blocks/slider/index.js`), while `make-pot`
 extracts the strings from `src/`. `bin/i18n-map.json` maps one to the other, and `npm run makejson`
 is useless without it — the JSON comes out named after a path WordPress never requests, and
 `wp_set_script_translations` finds nothing at all. Adding a file that calls `__()` means adding it
@@ -152,6 +199,14 @@ to that map, pointing at the bundle it compiles into. `npm run i18n` (a CI job) 
 and the `.pot` being current. It compares translatable strings rather than diffing the file, because
 a `.pot` records the line each string sits on and those move constantly — the check stays quiet for
 a refactor that only shifts references, so a failure always means a real string changed.
+
+**The view script never imports `@wordpress/i18n`.** A dependency of a deferred script prints
+render-blocking in the head, so `wp-i18n` would put two blocking requests (it and `wp-hooks`) on
+every page with a slider. Its strings are translated in `Plugin::view_strings()`, printed inline
+before `view.js` as `window.glidepressSliderStrings`, and read through `strings.js`, which holds
+the English fallbacks; the editor preview passes the same strings into its iframe. A new
+frontend string goes in both places. Never `wp_set_script_translations()` the view handle: it
+adds `wp-i18n` back as a dependency.
 
 ## Testing notes
 
@@ -162,6 +217,10 @@ a refactor that only shifts references, so a failure always means a real string 
   `rtl.spec.js` is the only spec that mutates shared server state — it switches the site language
   for its file's duration — so it is the only one that has to run alone; CI fans the rest out with
   `--workers` and `--fully-parallel` on the command line and runs `rtl.spec.js` by itself afterward.
+- **Editor specs never log in themselves.** `test/e2e/support/global-setup.js` logs in once and
+  saves the session to `.playwright/admin.json`; open admin pages with
+  `browser.newPage( { storageState: ADMIN_STATE } )`. Concurrent logins race on WordPress's
+  `session_tokens` user meta and can drop one session, bouncing a spec to the login screen.
 - **`waitForSlidersReady` (`test/e2e/support/helpers.js`) primes every top-level slider into view
   before polling for the ready flag**, because `view.js` now defers building Swiper until a slider
   is near the viewport and the kitchen sink is far taller than one screenful — without the primer

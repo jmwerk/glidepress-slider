@@ -145,6 +145,22 @@
 		"paginationSize": {
 			"type": "number",
 			"default": 8
+		},
+		"thumbnails": {
+			"type": "boolean",
+			"default": false
+		},
+		"thumbnailSize": {
+			"type": "number",
+			"default": 64
+		},
+		"marquee": {
+			"type": "boolean",
+			"default": false
+		},
+		"marqueeSpeed": {
+			"type": "number",
+			"default": 4000
 		}
 	},
 	"supports": {

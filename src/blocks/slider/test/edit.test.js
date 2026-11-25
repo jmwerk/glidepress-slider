@@ -12,11 +12,13 @@
 import { act } from 'react';
 import { createRoot } from '@wordpress/element';
 
-import Edit from '../edit';
+import Edit, { isUntouchedSlider } from '../edit';
 
 jest.mock( '@wordpress/block-editor', () => ( {
 	BlockControls: ( { children } ) => <div>{ children }</div>,
-	InspectorControls: ( { children } ) => <div>{ children }</div>,
+	InspectorControls: ( { children, group = 'settings' } ) => (
+		<div data-inspector-group={ group }>{ children }</div>
+	),
 	InnerBlocks: () => <div />,
 	useBlockProps: ( props ) => props,
 	ColorPalette: ( { 'aria-label': label } ) => (
@@ -31,12 +33,17 @@ jest.mock( '@wordpress/data', () => {
 	const useSelect = ( fn ) =>
 		fn( () => ( {
 			getBlockCount: () => 3,
-			getDeviceType: () => 'Desktop',
+			getDeviceType: () => global.previewDevice ?? 'Desktop',
 		} ) );
+	const useDispatch = () => ( { replaceBlocks: jest.fn() } );
 
 	return new Proxy( actual, {
-		get: ( target, prop ) =>
-			prop === 'useSelect' ? useSelect : target[ prop ],
+		get: ( target, prop ) => {
+			if ( prop === 'useSelect' ) {
+				return useSelect;
+			}
+			return prop === 'useDispatch' ? useDispatch : target[ prop ];
+		},
 	} );
 } );
 
@@ -84,6 +91,7 @@ const LABELS = [
 	'Effect',
 	'Duration (ms)',
 	'Enable autoplay',
+	'Continuous scroll (marquee)',
 	'Delay (ms)',
 	'Pause on hover',
 	'Show pause button',
@@ -91,6 +99,7 @@ const LABELS = [
 	'Show pagination',
 	'Keyboard navigation',
 	'Drag and swipe',
+	'Show thumbnails',
 	'Size (px)',
 	'Border radius (%)',
 	'Icon color',
@@ -123,7 +132,7 @@ function setup( overrides = {} ) {
 	document.body.appendChild( container );
 	root = createRoot( container );
 
-	act( () => {
+	const render = () =>
 		root.render(
 			<Edit
 				attributes={ { ...ATTRIBUTES, ...overrides } }
@@ -131,7 +140,9 @@ function setup( overrides = {} ) {
 				clientId="abc"
 			/>,
 		);
-	} );
+	setAttributes.rerender = () => act( render );
+
+	act( render );
 
 	// A collapsed PanelBody does not render its children, so every panel has to
 	// be opened before any of its controls exist in the DOM.
@@ -149,6 +160,7 @@ function setup( overrides = {} ) {
 afterEach( () => {
 	act( () => root.unmount() );
 	container.remove();
+	delete global.previewDevice;
 } );
 
 // The visible half of a HintLabel: the label text sits directly in the span,
@@ -244,5 +256,131 @@ describe( 'Edit inspector', () => {
 
 		// Desktop is the seeded tier: 3 per view, so the group caps at 3.
 		expect( numbers ).toContain( '3' );
+	} );
+
+	it( 'puts the appearance panels in the Styles tab and the rest in Settings', () => {
+		setup();
+		const groupOf = ( label ) =>
+			[ ...container.querySelectorAll( '.glidepress-hint' ) ]
+				.find( ( el ) => el.firstChild?.textContent?.trim() === label )
+				?.closest( '[data-inspector-group]' )
+				?.dataset.inspectorGroup;
+
+		expect( groupOf( 'Icon color' ) ).toBe( 'styles' );
+		expect( groupOf( 'Dot size (px)' ) ).toBe( 'styles' );
+		expect( groupOf( 'Loop' ) ).toBe( 'settings' );
+		expect( groupOf( 'Slides per view' ) ).toBe( 'settings' );
+	} );
+
+	it( 'resets a style panel to the block.json defaults', async () => {
+		const setAttributes = setup( { arrowSize: 60, arrowColor: '#ff0000' } );
+
+		// Async: the menu's Popover positions itself a tick later, and that
+		// update has to land inside this test, not the next one.
+		await act( async () => {
+			document
+				.querySelector( 'button[aria-label="Arrows options"]' )
+				.click();
+		} );
+		const resetAll = [ ...document.querySelectorAll( '[role="menuitem"]' ) ].find(
+			( item ) => item.textContent.trim() === 'Reset all',
+		);
+		expect( resetAll ).toBeDefined();
+		await act( async () => resetAll.click() );
+
+		expect( setAttributes ).toHaveBeenCalledWith( {
+			arrowPlacement: 'inset',
+			arrowSize: 44,
+			arrowBorderRadius: 50,
+			arrowColor: '#ffffff',
+			arrowBackground: 'rgba(0,0,0,0.5)',
+		} );
+	} );
+
+	it( 'follows the editor device preview into the Responsive panel', () => {
+		const help = () =>
+			[ ...container.querySelectorAll( '.components-base-control__help' ) ]
+				.map( ( el ) => el.textContent )
+				.find( ( text ) => text.startsWith( 'Applies' ) );
+
+		const rerender = setup().rerender;
+		expect( help() ).toBe( 'Applies at 1024px and up.' );
+
+		global.previewDevice = 'Mobile';
+		rerender();
+
+		expect( help() ).toBe( 'Applies below 768px.' );
+	} );
+} );
+
+describe( 'Edit inspector in marquee mode', () => {
+	it( 'swaps the stepping controls for the marquee speed', () => {
+		setup( { marquee: true, marqueeSpeed: 4000 } );
+		const labels = hintLabels();
+
+		expect( labels ).toContain( 'Time per slide (ms)' );
+		expect( labels ).toContain( 'Pause on hover' );
+		expect( labels ).not.toContain( 'Delay (ms)' );
+		expect( labels ).not.toContain( 'Show pause button' );
+		// The arrow and pagination style panels go with the controls they style.
+		expect( labels ).not.toContain( 'Icon color' );
+		expect( labels ).not.toContain( 'Active dot color' );
+	} );
+
+	it( 'is a slide-effect option', () => {
+		setup( { effect: 'fade', marquee: true } );
+		const labels = hintLabels();
+
+		expect( labels ).not.toContain( 'Time per slide (ms)' );
+		expect( labels ).toContain( 'Icon color' );
+	} );
+} );
+
+describe( 'isUntouchedSlider', () => {
+	const block = ( name, attributes = {}, innerBlocks = [] ) => ( {
+		name,
+		attributes,
+		innerBlocks,
+	} );
+	const freshSlide = () =>
+		block( 'glidepress/slide', {}, [
+			block( 'core/image' ),
+			block( 'core/paragraph', { placeholder: 'Slide content…' } ),
+		] );
+
+	it( 'is true for the slides inserting a slider creates', () => {
+		expect(
+			isUntouchedSlider( [ freshSlide(), freshSlide(), freshSlide() ] ),
+		).toBe( true );
+	} );
+
+	it.each( [
+		[
+			'an image',
+			block( 'glidepress/slide', {}, [
+				block( 'core/image', { url: 'https://example.test/a.jpg' } ),
+			] ),
+		],
+		[
+			'text',
+			block( 'glidepress/slide', {}, [
+				block( 'core/paragraph', { content: 'Hello' } ),
+			] ),
+		],
+		[
+			'another block',
+			block( 'glidepress/slide', {}, [ block( 'core/heading' ) ] ),
+		],
+		[
+			'a slide background',
+			block( 'glidepress/slide', { style: { color: { background: '#000' } } } ),
+		],
+		[ 'a Query Slides block', block( 'glidepress/query' ) ],
+	] )( 'is false once there is %s', ( _label, changed ) => {
+		expect( isUntouchedSlider( [ freshSlide(), changed ] ) ).toBe( false );
+	} );
+
+	it( 'is false for an empty slider', () => {
+		expect( isUntouchedSlider( [] ) ).toBe( false );
 	} );
 } );

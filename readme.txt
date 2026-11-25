@@ -12,8 +12,8 @@ A responsive, accessible Swiper-powered slider block for the WordPress Block Edi
 
 == Description ==
 
-GlidePress Slider adds two blocks — GlidePress Slider and GlidePress Slide — built on
-the Swiper library. Slides accept arbitrary inner blocks, so you can build image
+GlidePress Slider adds three blocks — GlidePress Slider, GlidePress Slide and
+GlidePress Query Slides — built on the Swiper library. Slides accept arbitrary inner blocks, so you can build image
 carousels, testimonial rotators or full-width hero sliders with the blocks you already
 use.
 
@@ -25,6 +25,9 @@ Features:
 * Slide, fade, flip and creative transition effects
 * Per-breakpoint slides-per-view and spacing (mobile, tablet, desktop)
 * Configurable arrows and pagination with colour, size and placement controls
+* Marquee mode: a continuous glide for logo strips that pauses on the spot
+* Video-aware slides: media pauses when its slide leaves, and autoplay holds while it plays
+* Optional thumbnail navigation built from each slide's image or background
 * Autoplay and loop, pausing on hover, while scrolled off screen, and when the
   visitor prefers reduced motion
 * Keyboard navigation and screen-reader announcements
@@ -32,7 +35,10 @@ Features:
 * Equal-height slides and an overflow/peek mode
 * Per-slide height, content position and vertical spacing controls
 * Nested sliders that initialise and navigate independently of their parent
-* Five starter block patterns: hero, testimonials, logo strip, showcase and cards
+* Slides built from posts: one designed slide repeated for each post a query finds
+* Five starter block patterns: hero, testimonials, logo strip, showcase and cards,
+  also offered from a freshly inserted slider's toolbar
+* Arrow and pagination styling in the Styles tab, each setting resettable
 * Sliders far down the page defer building Swiper until they scroll near the
   viewport, keeping Core Web Vitals metrics off a slider a visitor has not
   reached yet

@@ -56,9 +56,9 @@ const REBUILD_DELAY = 300;
  * untouched.
  *
  * The runtime is deliberately *not* included here. It is appended after load
- * instead — see `startRuntime()` — because it needs `wp.i18n` to exist in the
- * frame before it evaluates, and a `<script>` written into the source has no
- * point at which that could have been arranged.
+ * instead — see `startRuntime()` — because its translated strings have to be on
+ * the frame's window before it evaluates, and a `<script>` written into the
+ * source has no point at which that could have been arranged.
  *
  * @param {string} markup Serialised block markup.
  * @param {Object} assets Frontend asset descriptor.
@@ -103,21 +103,25 @@ export function buildPreviewDocument( markup, assets ) {
 /**
  * Evaluate the frontend runtime inside the frame.
  *
- * `view.js` is built against `wp-i18n` as an external, which compiles to a
- * `window.wp.i18n` lookup — and the `window` it resolves that against is the
- * frame's, which has no `wp` on it. Lending it the editor's own instance is
- * both what makes the script run at all and what makes the pause button and
- * ARIA labels come out translated, in the same locale the editor is in.
+ * On the frontend `view.js` reads its translated strings from an inline script
+ * PHP prints ahead of it (see strings.js). The frame gets no such script, so
+ * the same strings, published with the other preview assets, are set on its
+ * window first — otherwise the pause button and ARIA labels would come out in
+ * English whatever locale the editor is in.
  *
- * @param {Window} frameWindow The preview frame's window.
- * @param {string} src         URL of the built view script.
+ * @param {Window} frameWindow     The preview frame's window.
+ * @param {Object} assets          Frontend asset descriptor.
+ * @param {string} assets.view     URL of the built view script.
+ * @param {Object} assets.strings  The runtime's translated strings.
+ * @param {Object} assets.features URL of each opt-in feature script view.js may load.
  */
-function startRuntime( frameWindow, src ) {
+function startRuntime( frameWindow, { view: src, strings, features } ) {
 	if ( ! src ) {
 		return;
 	}
 
-	frameWindow.wp = { ...frameWindow.wp, i18n: window.wp?.i18n };
+	frameWindow.glidepressSliderStrings = strings;
+	frameWindow.glidepressSliderFeatureUrls = features;
 
 	const script = frameWindow.document.createElement( 'script' );
 	script.src = src;
@@ -256,7 +260,7 @@ export default function SliderPreview( { clientId } ) {
 
 			doc.documentElement.dataset.glidepressPreviewStarted = 'true';
 
-			startRuntime( frame.contentWindow, assets.view );
+			startRuntime( frame.contentWindow, assets );
 			stopTracking = trackFrameHeight( frame );
 		};
 
@@ -267,9 +271,9 @@ export default function SliderPreview( { clientId } ) {
 			frame.removeEventListener( 'load', startWhenReady );
 			stopTracking();
 		};
-		// `assets.view` is a constant for the life of the page; `source` is
-		// what actually re-runs this.
-	}, [ source, assets.view ] );
+		// `assets` is a constant for the life of the page; `source` is what
+		// actually re-runs this.
+	}, [ source, assets ] );
 
 	if ( ! assets.view ) {
 		return (

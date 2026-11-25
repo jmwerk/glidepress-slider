@@ -5,14 +5,10 @@
  * (declared via `viewScript` in block.json).
  */
 
-import { __, sprintf } from '@wordpress/i18n';
 import Swiper from 'swiper';
 import {
 	A11y,
 	Autoplay,
-	EffectCreative,
-	EffectFade,
-	EffectFlip,
 	Keyboard,
 	Navigation,
 	Pagination,
@@ -30,6 +26,9 @@ import {
 	trackPeekBreakout,
 	widenPeekLookahead,
 } from './overflow-runtime';
+import { text } from './strings';
+import { featuresFor, loadFeatures } from './features';
+import { setupMediaPausing, watchMediaPlayback } from './media';
 
 const INITIALISED = 'glidepressSliderReady';
 
@@ -215,6 +214,28 @@ function deferUntilNearViewport( sliderEl, cleanups, start ) {
 	cleanups.push( () => observer.disconnect() );
 }
 
+/**
+ * Hand a newly built Swiper instance to whatever else on the page wants it.
+ *
+ * Building is deferred until a slider nears the viewport, so third-party code
+ * has no fixed moment at which `.swiper.swiper` exists — this is that moment.
+ * Fired again with the replacement whenever a responsive rebuild swaps the
+ * instance, and bubbling, so one listener on the document hears every slider
+ * (nested ones included: check `event.target`).
+ *
+ * @param {HTMLElement}             sliderEl
+ * @param {import('swiper').Swiper} swiper
+ * @param {boolean}                 rebuilt  Whether it replaces an earlier one.
+ */
+function announceReady( sliderEl, swiper, rebuilt ) {
+	sliderEl.dispatchEvent(
+		new window.CustomEvent( 'glidepress-slider:ready', {
+			bubbles: true,
+			detail: { swiper, rebuilt },
+		} ),
+	);
+}
+
 function initSlider( sliderEl ) {
 	// A slider already waiting on its own observer is in `teardowns` before
 	// Swiper ever exists (see the end of this function) — this catches a
@@ -293,17 +314,11 @@ function initSlider( sliderEl ) {
 	// The saved markup carries English fallbacks for the no-JS case; replace
 	// them with strings in the visitor's locale now that we can.
 	if ( prevEl ) {
-		prevEl.setAttribute(
-			'aria-label',
-			__( 'Previous slide', 'glidepress-slider' ),
-		);
+		prevEl.setAttribute( 'aria-label', text( 'previous' ) );
 	}
 
 	if ( nextEl ) {
-		nextEl.setAttribute(
-			'aria-label',
-			__( 'Next slide', 'glidepress-slider' ),
-		);
+		nextEl.setAttribute( 'aria-label', text( 'next' ) );
 	}
 
 	// Pre-2.0 markup hid the pagination from assistive tech while leaving its
@@ -316,10 +331,7 @@ function initSlider( sliderEl ) {
 		: null;
 
 	if ( ! sliderEl.getAttribute( 'aria-label' ) ) {
-		sliderEl.setAttribute(
-			'aria-label',
-			__( 'Slider', 'glidepress-slider' ),
-		);
+		sliderEl.setAttribute( 'aria-label', text( 'slider' ) );
 	}
 
 	const modules = [ A11y, Keyboard ];
@@ -329,47 +341,43 @@ function initSlider( sliderEl ) {
 	if ( paginationEl ) {
 		modules.push( Pagination );
 	}
-	if ( userConfig.autoplay ) {
+	if ( userConfig.autoplay && ! userConfig.marquee ) {
 		modules.push( Autoplay );
 	}
 
-	const effectModules = {
-		fade: EffectFade,
-		flip: EffectFlip,
-		creative: EffectCreative,
-	};
-	if ( effectModules[ userConfig.effect ] ) {
-		modules.push( effectModules[ userConfig.effect ] );
+	// What features.js loaded for this slider; filled in before the first build.
+	let features = {};
+
+	// Ours, not Swiper's: a marquee's autoplay is marquee.js, so Swiper gets neither.
+	const {
+		thumbnails: _thumbnails,
+		marquee: _marquee,
+		...swiperParams
+	} = userConfig;
+	if ( userConfig.marquee ) {
+		delete swiperParams.autoplay;
 	}
 
 	/** @type {import('swiper').SwiperOptions} */
 	const config = {
-		...userConfig,
+		...swiperParams,
 		modules,
 		...( isNested && { nested: true } ),
+		// Dragging a video's scrubber or volume would otherwise swipe the slide away.
+		noSwipingSelector: 'video[controls], audio[controls]',
 		a11y: {
 			enabled: true,
-			prevSlideMessage: __( 'Previous slide', 'glidepress-slider' ),
-			nextSlideMessage: __( 'Next slide', 'glidepress-slider' ),
+			prevSlideMessage: text( 'previous' ),
+			nextSlideMessage: text( 'next' ),
 			// Announced into Swiper's live region when a keyboard visitor
 			// activates an arrow at either end of a slider that does not loop.
 			// Left unset they are announced in English however the site reads.
-			firstSlideMessage: __(
-				'This is the first slide',
-				'glidepress-slider',
-			),
-			lastSlideMessage: __(
-				'This is the last slide',
-				'glidepress-slider',
-			),
+			firstSlideMessage: text( 'first' ),
+			lastSlideMessage: text( 'last' ),
 			// Kept as the fallback for a bullet this file did not render:
 			// renderBullet below names its own, and Swiper stands down as
 			// soon as that option is set.
-			paginationBulletMessage: sprintf(
-				/* translators: %s: slide number. */
-				__( 'Go to slide %s', 'glidepress-slider' ),
-				'{{index}}',
-			),
+			paginationBulletMessage: text( 'goTo', '{{index}}' ),
 		},
 		...( prevEl &&
 			nextEl && {
@@ -395,11 +403,7 @@ function initSlider( sliderEl ) {
 						bullet.className = className;
 						bullet.setAttribute(
 							'aria-label',
-							sprintf(
-								/* translators: %s: slide number. */
-								__( 'Go to slide %s', 'glidepress-slider' ),
-								index + 1,
-							),
+							text( 'goTo', index + 1 ),
 						);
 
 						return bullet.outerHTML;
@@ -458,6 +462,9 @@ function initSlider( sliderEl ) {
 			observeOverflowHeight( swiper );
 		}
 
+		features.setupThumbnails?.( swiper, sliderEl );
+		setupMediaPausing( swiper, sliderEl );
+
 		if ( userConfig.autoplay ) {
 			autoplaySync = setupAutoplayControl(
 				swiper,
@@ -465,6 +472,13 @@ function initSlider( sliderEl ) {
 				pauseOnHover,
 				pauseButton,
 				reducedMotion,
+				{
+					runner: features.createMarqueeRunner?.(
+						swiper,
+						userConfig.marquee.speed,
+					),
+					watchMedia: watchMediaPlayback,
+				},
 			);
 		}
 
@@ -547,7 +561,7 @@ function initSlider( sliderEl ) {
 
 	// Everything from here on is what `deferUntilNearViewport` holds off:
 	// building the Swiper instance and everything wired to it.
-	const start = () => {
+	const build = () => {
 		let swiper = create();
 		sliderEl.dataset[ INITIALISED ] = 'true';
 
@@ -602,6 +616,7 @@ function initSlider( sliderEl ) {
 				swiper.destroy( true, true );
 				applyVisibility();
 				swiper = create();
+				announceReady( sliderEl, swiper, true );
 			};
 
 			for ( const query of Object.values( DEVICE_QUERIES ) ) {
@@ -613,6 +628,39 @@ function initSlider( sliderEl ) {
 				);
 			}
 		}
+
+		// Last, so a listener sees the slider fully wired.
+		announceReady( sliderEl, swiper, false );
+	};
+
+	// Waits only for the features this slider uses; one that needs none builds at once.
+	const start = () => {
+		const needed = featuresFor( userConfig );
+
+		if ( needed.length === 0 ) {
+			build();
+			return;
+		}
+
+		let removed = false;
+		cleanups.push( () => {
+			removed = true;
+		} );
+
+		const finish = ( loaded ) => {
+			if ( removed ) {
+				return;
+			}
+			features = loaded;
+			const effect = loaded.EFFECT_MODULES?.[ userConfig.effect ];
+			if ( effect ) {
+				modules.push( effect );
+			}
+			build();
+		};
+
+		// A chunk that fails to load leaves the slider working without that feature.
+		loadFeatures( needed ).then( finish, () => finish( {} ) );
 	};
 
 	deferUntilNearViewport( sliderEl, cleanups, start );
