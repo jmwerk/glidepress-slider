@@ -145,8 +145,16 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 	// is treated, not only the two at the viewport edges, since any slide can
 	// scroll to an edge. Arrows keep their default overlay position. A slide
 	// given its own visible border (also serialised inline) opts out.
+	// --gp-slide-bleed tells what the slide draws edge to edge (its background
+	// image, link and dividers) to reach out under that border; 0 resets it for
+	// a nested slider's slides.
+	#{$slides} {
+		--gp-slide-bleed: 0px;
+	}
+
 	&--arrows-inset {
 		#{$slides} {
+			--gp-slide-bleed: var(--gp-arrow-clearance);
 			border-inline: var(--gp-arrow-clearance) solid transparent;
 		}
 	}

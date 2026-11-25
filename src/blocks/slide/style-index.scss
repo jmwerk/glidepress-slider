@@ -177,11 +177,13 @@ $alignments: left start, center center, right end;
 .glidepress-slide--bg-image {
 	isolation: isolate;
 
+	// Out under an inset-arrow slider's transparent border, as a CSS background paints.
 	> .glidepress-slide__bg {
 		position: absolute;
-		inset: 0;
+		inset: 0 calc(-1 * var(--gp-slide-bleed, 0px));
 		z-index: -1;
-		width: 100%;
+		// Replaced elements keep their own width between insets, so it is spelled out.
+		width: calc(100% + 2 * var(--gp-slide-bleed, 0px));
 		max-width: none;
 		height: 100%;
 		margin: 0;
@@ -196,7 +198,7 @@ $alignments: left start, center center, right end;
 	// Margin-free, like the background image: flow layout's sibling gap would shift it.
 	> .glidepress-slide__link {
 		position: absolute;
-		inset: 0;
+		inset: 0 calc(-1 * var(--gp-slide-bleed, 0px));
 		z-index: 1;
 		margin: 0;
 

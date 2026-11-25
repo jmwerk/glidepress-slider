@@ -364,7 +364,8 @@ class Slides {
 	 * Block supports paint it as a CSS `background-image`, a single URL the
 	 * browser has to fetch whole whatever the screen. A library image covering
 	 * the slide is drawn the same way by an `<img>` with `object-fit: cover`,
-	 * which brings `srcset`. A tiled, contained or fixed one stays CSS.
+	 * which brings `srcset`. A tiled, contained or fixed one stays CSS, as does
+	 * one under a border of the slide's own, which the image would paint over.
 	 *
 	 * @param array $attrs Slide attributes.
 	 * @return array{id: int, position: string}|null Null to leave it as CSS.
@@ -382,6 +383,7 @@ class Slides {
 			$id <= 0 ||
 			'cover' !== ( $background['backgroundSize'] ?? 'cover' ) ||
 			'fixed' === ( $background['backgroundAttachment'] ?? '' ) ||
+			! empty( $attrs['style']['border'] ) ||
 			! wp_attachment_is_image( $id )
 		) {
 			return null;

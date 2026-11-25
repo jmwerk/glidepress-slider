@@ -282,10 +282,11 @@ class SlidesTest extends WP_UnitTestCase {
 		$contained = $this->background_slide( $this->library_image(), [ 'style' => [ 'background' => [ 'backgroundSize' => 'contain' ] ] ] );
 		$external  = '<!-- wp:glidepress/slide {"style":{"background":{"backgroundImage":{"url":"https://example.org/x.jpg"}}}} -->'
 			. '<div class="wp-block-glidepress-slide swiper-slide"></div><!-- /wp:glidepress/slide -->';
-		$html      = do_blocks( $this->slider( [], $contained . $external ) );
+		$bordered  = $this->background_slide( $this->library_image(), [ 'style' => [ 'border' => [ 'width' => '4px' ] ] ] );
+		$html      = do_blocks( $this->slider( [], $contained . $external . $bordered ) );
 
 		$this->assertSame( [], $this->images( $html, 'src' ) );
-		$this->assertSame( 2, substr_count( $html, 'background-image' ) );
+		$this->assertSame( 3, substr_count( $html, 'background-image' ) );
 	}
 
 	/**
