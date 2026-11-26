@@ -1,0 +1,46 @@
+/**
+ * The settings that only make sense together, kept together. Each rule looks at
+ * what an author just changed and adds whatever else that change implies, so an
+ * impossible combination is never saved in the first place.
+ *
+ * This only ever runs on a change an author makes. Running it when a post opens
+ * would rewrite content nobody touched.
+ */
+import { TIERS } from './slider-type';
+
+/**
+ * A change, plus what it implies.
+ *
+ * @param {Object} change     Attributes being set.
+ * @param {Object} attributes Attributes before the change.
+ * @return {Object} The change with its consequences merged in.
+ */
+export function correct( change, attributes ) {
+	const next = { ...attributes, ...change };
+	const extra = {};
+
+	// Every effect but slide shows exactly one slide at a time, and only slide can scroll.
+	if ( 'effect' in change && next.effect !== 'slide' ) {
+		extra.marquee = false;
+		TIERS.forEach( ( tier ) => {
+			extra[ `slidesPerView${ tier }` ] = 1;
+			extra[ `slidesPerGroup${ tier }` ] = 1;
+		} );
+	}
+
+	// A step bigger than a screenful jumps over slides nobody has seen.
+	TIERS.forEach( ( tier ) => {
+		const perView = Number( { ...next, ...extra }[ `slidesPerView${ tier }` ] ) || 1;
+		const group = `slidesPerGroup${ tier }`;
+		if ( Number( next[ group ] ) > perView ) {
+			extra[ group ] = perView;
+		}
+	} );
+
+	// Moving content needs a way to stop it (WCAG 2.2.2).
+	if ( change.autoplay === true && next.autoplayShowPauseButton === false ) {
+		extra.autoplayShowPauseButton = true;
+	}
+
+	return { ...change, ...extra };
+}

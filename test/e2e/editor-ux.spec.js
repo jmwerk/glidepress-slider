@@ -86,7 +86,7 @@ test.describe( 'editor UX', () => {
 		await page.getByRole( 'tab', { name: 'Styles' } ).click();
 		await expect(
 			sidebar.locator( '.components-tools-panel-header h2' ),
-		).toContainText( [ 'Arrows', 'Pagination' ] );
+		).toContainText( [ 'Arrows', 'Position indicator' ] );
 		await expect(
 			sidebar.getByRole( 'button', { name: 'Arrows options' } ),
 		).toBeVisible();
@@ -94,10 +94,12 @@ test.describe( 'editor UX', () => {
 
 	test( 'a fresh slider can start from a pattern', async () => {
 		const toggle = page.getByRole( 'button', { name: 'Start from a pattern' } );
-		await expect( toggle ).toBeVisible();
+		await expect( toggle.first() ).toBeVisible();
 
-		await toggle.click();
-		await page.getByRole( 'menuitem', { name: 'Card carousel' } ).click();
+		await toggle.first().click();
+		const chooser = page.getByRole( 'dialog', { name: 'Start from a pattern' } );
+		await chooser.getByRole( 'option', { name: 'Card carousel' } ).click();
+		await expect( chooser ).toHaveCount( 0 );
 
 		const [ slider ] = await sliders();
 		expect( slider.isValid ).toBe( true );
@@ -109,6 +111,93 @@ test.describe( 'editor UX', () => {
 			window.wp.data.dispatch( 'core/block-editor' ).selectBlock( clientId ),
 		slider.clientId );
 		await expect( toggle ).toHaveCount( 0 );
+	} );
+
+	test( 'the inserter offers a ticker that names itself', async () => {
+		const ticker = await page.evaluate( () => {
+			const { select } = window.wp.data;
+			const variation = select( 'core/blocks' )
+				.getBlockVariations( 'glidepress/slider', 'inserter' )
+				.find( ( { name } ) => name === 'ticker' );
+			const block = window.wp.blocks.createBlock(
+				'glidepress/slider',
+				variation.attributes,
+				window.wp.blocks.createBlocksFromInnerBlocksTemplate( [
+					[ 'glidepress/slide' ],
+					[ 'glidepress/slide' ],
+				] ),
+			);
+			return {
+				active: select( 'core/blocks' ).getActiveBlockVariation(
+					'glidepress/slider',
+					block.attributes,
+				)?.title,
+				valid: window.wp.blocks
+					.parse( window.wp.blocks.serialize( block ) )
+					.every( ( parsed ) => parsed.isValid ),
+			};
+		} );
+
+		expect( ticker ).toEqual( { active: 'Ticker', valid: true } );
+	} );
+
+	test( 'every slide layout adds a valid slide', async () => {
+		await page.evaluate( () => {
+			const { createBlock } = window.wp.blocks;
+			const editor = window.wp.data.dispatch( 'core/block-editor' );
+			const slider = createBlock( 'glidepress/slider', {}, [
+				createBlock( 'glidepress/slide', {}, [
+					createBlock( 'core/paragraph', { content: 'First' } ),
+				] ),
+			] );
+			editor.resetBlocks( [ slider ] );
+			editor.selectBlock( slider.clientId );
+		} );
+		const sidebar = page.locator( '.interface-complementary-area' );
+		if ( ! ( await sidebar.isVisible().catch( () => false ) ) ) {
+			await page.getByRole( 'button', { name: 'Settings', exact: true } ).first().click();
+		}
+		await sidebar.getByRole( 'tab', { name: 'Settings' } ).click().catch( () => {} );
+		const layouts = [ 'Image and text', 'Heading, text and button', 'Quote', 'Text only' ];
+		for ( const layout of layouts ) {
+			// Reselecting the slider closes the panel again.
+			const menu = sidebar.getByRole( 'button', { name: 'Add a slide with a layout' } );
+			if ( ! ( await menu.isVisible().catch( () => false ) ) ) {
+				await sidebar.getByRole( 'button', { name: /^Slides \(/ } ).click();
+			}
+			await menu.click();
+			await page.getByRole( 'menuitem', { name: layout } ).click();
+			// Adding selects the new slide; come back to the slider for the next.
+			await page.evaluate( () => {
+				const store = window.wp.data.select( 'core/block-editor' );
+				window.wp.data
+					.dispatch( 'core/block-editor' )
+					.selectBlock( store.getBlocks()[ 0 ].clientId );
+			} );
+		}
+
+		const result = await page.evaluate( () => {
+			const [ slider ] = window.wp.data.select( 'core/block-editor' ).getBlocks();
+			const reparsed = window.wp.blocks.parse( window.wp.blocks.serialize( slider ) );
+			const flat = ( blocks ) => blocks.flatMap( ( b ) => [ b, ...flat( b.innerBlocks ) ] );
+			return {
+				slides: slider.innerBlocks.length,
+				names: slider.innerBlocks.map( ( slide ) =>
+					slide.innerBlocks.map( ( inner ) => inner.name ).join( '+' ),
+				),
+				valid: flat( reparsed ).every( ( b ) => b.isValid ),
+			};
+		} );
+
+		expect( result.slides ).toBe( 5 );
+		expect( result.names ).toEqual(
+			expect.arrayContaining( [
+				'core/heading+core/paragraph+core/buttons',
+				'core/quote',
+				'core/paragraph',
+			] ),
+		);
+		expect( result.valid ).toBe( true );
 	} );
 
 	test( 'images picked in the Media Library become slides', async () => {

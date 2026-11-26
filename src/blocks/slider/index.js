@@ -9,6 +9,7 @@ import metadata from './block.json';
 import { coversMatch, sliderFromCovers } from './cover';
 import Edit from './edit';
 import Save from './save';
+import { VARIATIONS } from './variations';
 
 /**
  * core/image attributes worth carrying across a conversion: the image itself
@@ -138,6 +139,7 @@ registerBlockType( metadata.name, {
 	save: Save,
 	deprecated,
 	example: EXAMPLE,
+	variations: VARIATIONS,
 	transforms: {
 		from: [
 			{

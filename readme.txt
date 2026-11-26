@@ -27,6 +27,17 @@ Features:
 
 * Slide, fade, flip and creative transition effects
 * Per-breakpoint slides-per-view and spacing (mobile, tablet, desktop)
+* A sidebar that asks what kind of slider you want (Single, Carousel or Ticker)
+  and then shows only the settings it uses, one value for every device until you
+  set them per device
+* A Slides panel listing every slide to pick, drag into order, duplicate or remove
+* Light and dark control colours in one click
+* Starting layouts for new slides, and copy/paste of slider settings
+* An editor canvas that shows arrows, indicator, pause button and thumbnails as
+  they will publish
+* A Slider check that flags problems such as a missing pause button or an image
+  without alternative text, with a one-click fix
+* Inserter variations for a hero slider, carousel, ticker and post slider
 * Configurable arrows and pagination with colour, size and placement controls
 * Marquee mode: a continuous glide for logo strips that pauses on the spot
 * Video-aware slides: media pauses when its slide leaves, and autoplay holds while it plays
@@ -53,7 +64,7 @@ Features:
 * Nested sliders that initialise and navigate independently of their parent
 * Slides built from posts: one designed slide repeated for each post a query finds
 * Five starter block patterns: hero, testimonials, logo strip, showcase and cards,
-  also offered from a freshly inserted slider's toolbar
+  also offered with live previews from a freshly inserted slider
 * Arrow and pagination styling in the Styles tab, each setting resettable
 * Sliders far down the page defer building Swiper until they scroll near the
   viewport, keeping Core Web Vitals metrics off a slider a visitor has not

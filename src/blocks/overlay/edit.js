@@ -3,10 +3,9 @@ import {
 	BlockControls,
 	useBlockProps,
 	useInnerBlocksProps,
-	/* eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- no stable equivalent; core/cover uses this same control. */
-	__experimentalBlockAlignmentMatrixControl as BlockAlignmentMatrixControl,
 } from '@wordpress/block-editor';
 
+import { BlockAlignmentMatrixControl } from '../slider/wp';
 import { getOverlayPositionClassName } from './position';
 
 const TEMPLATE = [
