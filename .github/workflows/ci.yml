@@ -317,7 +317,11 @@ jobs:
             echo "### Changes since ${LAST:-the first commit}"
             git log --no-merges --format='- %s' "${LAST:+$LAST..}HEAD"
           } > notes.md
-          gh release delete dev-build --cleanup-tag --yes 2>/dev/null || true
+          # Delete the previous build only when there is one, and let a failed delete
+          # fail the step with its own error rather than the create's "already exists".
+          if gh release view dev-build >/dev/null 2>&1; then
+            gh release delete dev-build --cleanup-tag --yes
+          fi
           gh release create dev-build "$ZIP" \
             --prerelease --latest=false \
             --target "$GITHUB_SHA" \
