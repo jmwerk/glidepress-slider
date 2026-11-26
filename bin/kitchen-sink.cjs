@@ -45,7 +45,7 @@ const { JSDOM, VirtualConsole } = require( 'jsdom' );
 
 // The editor packages ship stylesheets jsdom's CSS parser chokes on. Nothing
 // here renders, so the warnings are pure noise on stderr — and this script's
-// output is piped into wp-cli by bin/seed-kitchen-sink.sh.
+// output is piped into wp-cli by bin/seed-kitchen-sink.mjs.
 const virtualConsole = new VirtualConsole();
 
 const { window: domWindow } = new JSDOM( '', {
