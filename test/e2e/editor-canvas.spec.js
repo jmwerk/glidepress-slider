@@ -170,7 +170,8 @@ test.describe( 'editor canvas', () => {
 			slider().getByRole( 'button', { name: 'Start from a pattern' } ),
 		).toBeVisible();
 
-		await slider().click();
+		// A corner, not the centre: the centre is the "Start from a pattern" button.
+		await slider().click( { position: { x: 4, y: 4 } } );
 		await empty.click();
 		await expect( position() ).toHaveText( 'Slide 1 of 3' );
 	} );

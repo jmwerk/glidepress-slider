@@ -18,7 +18,7 @@ test.describe( 'editor integrity', () => {
 	test( 'opening and selecting every block leaves the post unchanged', async ( {
 		browser,
 	} ) => {
-		test.setTimeout( 120_000 );
+		test.setTimeout( 240_000 );
 		const page = await browser.newPage( {
 			storageState: ADMIN_STATE,
 			viewport: { width: 1400, height: 1000 },
@@ -60,17 +60,16 @@ test.describe( 'editor integrity', () => {
 			} );
 			expect( ids.length ).toBeGreaterThan( 0 );
 
-			for ( const clientId of ids ) {
-				await page.evaluate(
-					( target ) =>
-						window.wp.data
-							.dispatch( 'core/block-editor' )
-							.selectBlock( target ),
-					clientId,
-				);
-				// Lets the inspector mount and any effect it runs settle.
-				await page.waitForTimeout( 50 );
-			}
+			// One round trip for the whole sweep: a call per block outran CI's timeout.
+			await page.evaluate( async ( targets ) => {
+				const frame = () => new Promise( ( done ) => window.requestAnimationFrame( done ) );
+				for ( const target of targets ) {
+					window.wp.data.dispatch( 'core/block-editor' ).selectBlock( target );
+					// Two frames let the inspector mount and any effect it runs settle.
+					await frame();
+					await frame();
+				}
+			}, ids );
 			await page.waitForTimeout( 1000 );
 
 			const state = await page.evaluate( () => {
