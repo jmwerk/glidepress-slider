@@ -90,7 +90,8 @@ test.describe( 'editor integrity', () => {
 
 			expect( state.invalid ).toBe( 0 );
 			expect( state.dirty ).toBe( false );
-			expect( state.content ).toBe( raw );
+			// serialize() never ends on a newline, which a seeded post can store.
+			expect( state.content ).toBe( raw.trimEnd() );
 		} finally {
 			await page.close();
 		}
