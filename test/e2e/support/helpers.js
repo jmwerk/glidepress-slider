@@ -9,7 +9,7 @@
 
 const { expect } = require( '@playwright/test' );
 
-/** The page `wp-env start` seeds via bin/seed-kitchen-sink.sh. */
+/** The page `wp-env start` seeds via bin/seed-kitchen-sink.mjs. */
 const KITCHEN_SINK = '/slider-kitchen-sink/';
 
 /**
