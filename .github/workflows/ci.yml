@@ -87,6 +87,20 @@ jobs:
           coverage: none
           tools: wp-cli
 
+      # setup-php's wp-cli download fails now and then ("Could not setup wp-cli")
+      # without failing its own step, which then fails the check below. Fetch the
+      # phar ourselves, with retries, whenever wp is still missing.
+      - name: Make sure WP-CLI is installed
+        run: |
+          if command -v wp >/dev/null 2>&1; then
+            exit 0
+          fi
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors \
+            -o "$RUNNER_TEMP/wp-cli.phar" \
+            https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          sudo install -m 0755 "$RUNNER_TEMP/wp-cli.phar" /usr/local/bin/wp
+          wp --info
+
       # Compares the translatable strings, not the file: a POT records the line
       # each string was found on, and those move on almost every commit. See the
       # header of the script for what it does and does not consider drift.
