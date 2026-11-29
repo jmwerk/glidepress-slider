@@ -55,7 +55,7 @@
     "@wordpress/element": "8.4.0",
     "@wordpress/env": "^12.2.0",
     "@wordpress/i18n": "^6.25.0",
-    "@wordpress/scripts": "^34.1.0",
+    "@wordpress/scripts": "^37.2.0",
     "eslint-import-resolver-typescript": "^4.4.5",
     "jsdom": "^30.0.1",
     "stylelint": "^17.14.1",
