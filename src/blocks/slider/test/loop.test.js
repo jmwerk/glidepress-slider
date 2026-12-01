@@ -7,6 +7,7 @@ import {
 	canFillBothGutters,
 	clampLoopBuffer,
 	hasEmptyGutter,
+	leadingShortfall,
 	peekLookahead,
 } from '../loop';
 
@@ -132,6 +133,27 @@ describe( 'canFillBothGutters', () => {
 		expect(
 			canFillBothGutters( { slideCount: 2, slidesPerView: 'auto' } ),
 		).toBe( true );
+	} );
+} );
+
+describe( 'leadingShortfall', () => {
+	const base = { slideCount: 3, slidesPerView: 1, slidesPerGroup: 1, buffer: 0 };
+
+	it( 'counts the slides the leading wrap still lacks', () => {
+		expect( leadingShortfall( { ...base, activeIndex: 1 } ) ).toBe( 1 );
+		expect( leadingShortfall( { ...base, activeIndex: 0, slideCount: 5 } ) ).toBe( 2 );
+	} );
+
+	it( 'is zero once the active slide has a wrap-around block behind it', () => {
+		expect( leadingShortfall( { ...base, activeIndex: 2, slideCount: 5 } ) ).toBe( 0 );
+	} );
+
+	it( 'never pushes the active slide past the end of the run', () => {
+		expect( leadingShortfall( { ...base, activeIndex: 0, slideCount: 2 } ) ).toBe( 0 );
+	} );
+
+	it( 'leaves auto-sized slides to Swiper', () => {
+		expect( leadingShortfall( { ...base, activeIndex: 0, slidesPerView: 'auto' } ) ).toBe( 0 );
 	} );
 } );
 

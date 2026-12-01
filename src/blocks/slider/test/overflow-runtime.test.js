@@ -84,12 +84,23 @@ function createSwiper( { slideCount = 3, params = {}, state = {} } = {} ) {
 	) }</div></div>`;
 
 	const slides = [ ...document.querySelectorAll( '.swiper-slide' ) ];
+	slides.forEach( ( slide, index ) => ( slide.dataset.at = String( index ) ) );
+	const slidesEl = document.querySelector( '.swiper-wrapper' );
 
-	return {
+	const swiper = {
 		destroyed: false,
 		animating: false,
 		activeIndex: 0,
 		slides,
+		slidesEl,
+		// What Swiper's own loopFix calls after moving slides around.
+		recalcSlides: jest.fn( () => {
+			swiper.slides = [ ...slidesEl.children ];
+		} ),
+		updateSlidesOffset: jest.fn(),
+		slideTo: jest.fn( ( index ) => {
+			swiper.activeIndex = index;
+		} ),
 		params: {
 			loop: true,
 			slidesPerView: 1,
@@ -108,6 +119,8 @@ function createSwiper( { slideCount = 3, params = {}, state = {} } = {} ) {
 		handlers,
 		...state,
 	};
+
+	return swiper;
 }
 
 /**
@@ -180,6 +193,36 @@ describe( 'widenPeekLookahead', () => {
 
 		expect( duringCall ).toBe( 1 );
 		expect( swiper.params.loopAdditionalSlides ).toBe( 0 );
+	} );
+
+	it( 'wraps in what a capped loopFix left short of the leading lookahead', () => {
+		// Swiper 14.4 caps the widened block on a tight loop and prepends nothing:
+		// three slides, the middle one active, heading back to the first.
+		const swiper = createSwiper( { slideCount: 3, state: { activeIndex: 1 } } );
+
+		widenPeekLookahead( swiper );
+		swiper.loopFix( { direction: 'prev' } );
+
+		// The last slide now waits before the first, and the active one is re-seated
+		// by the same step, silently, so nothing on screen moved.
+		expect( swiper.slides.map( ( slide ) => slide.dataset.at ) ).toEqual( [ '2', '0', '1' ] );
+		expect( swiper.slideTo ).toHaveBeenCalledWith( 2, 0, false, true );
+		expect( swiper.recalcSlides ).toHaveBeenCalled();
+	} );
+
+	it( 'adds nothing where loopFix already wrapped enough', () => {
+		// As Swiper before 14.4 did: the widened block was honoured in full.
+		const swiper = createSwiper( { slideCount: 5, state: { activeIndex: 1 } } );
+		const original = swiper.loopFix;
+		original.mockImplementation( () => {
+			swiper.activeIndex = 2;
+		} );
+
+		widenPeekLookahead( swiper );
+		swiper.loopFix( { direction: 'prev' } );
+
+		expect( swiper.slideTo ).not.toHaveBeenCalled();
+		expect( swiper.slides.map( ( slide ) => slide.dataset.at ) ).toEqual( [ '0', '1', '2', '3', '4' ] );
 	} );
 
 	it( 'leaves a call alone when there is nothing to widen', () => {
