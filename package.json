@@ -13,7 +13,7 @@
     "build": "wp-scripts build",
     "env": "wp-env",
     "format": "wp-scripts format",
-    "lint:css": "wp-scripts lint-style",
+    "lint:css": "stylelint \"**/*.{css,pcss,scss}\"",
     "lint:js": "wp-scripts lint-js",
     "i18n": "node bin/check-i18n.mjs",
     "makejson": "wp i18n make-json languages --no-purge --use-map=bin/i18n-map.json",
@@ -71,8 +71,8 @@
     "jsdom": "^30.0.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "stylelint": "^17.14.1",
-    "stylelint-config-recommended-scss": "^17.0.1"
+    "stylelint": "^18.1.0",
+    "stylelint-config-recommended-scss": "^18.0.0"
   },
   "_overrides": "@wordpress/element: the WordPress packages each nest their own copy, and separate instances break identity checks across package boundaries (RawHTML stops being recognised, so core blocks serialize with a stray wrapper div). react and react-dom are direct devDependencies because every @wordpress package now lists them only as peers, and .npmrc's legacy-peer-deps means npm never installs peers on its own. shell-quote and websocket-driver: two critical advisories reaching us through webpack-dev-server inside @wordpress/scripts. Both are leaf utilities, both have patched releases, and the dev server never ships — but pinning them keeps `npm audit` honest instead of trained to ignore a permanent failure.",
   "overrides": {
