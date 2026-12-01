@@ -19,9 +19,11 @@ export function correct( change, attributes ) {
 	const next = { ...attributes, ...change };
 	const extra = {};
 
-	// Every effect but slide shows exactly one slide at a time, and only slide can scroll.
+	// Every effect but slide shows exactly one slide at a time, and only slide can scroll
+	// or peek: the other effects stack their slides in one place, so there is no edge to show.
 	if ( 'effect' in change && next.effect !== 'slide' ) {
 		extra.marquee = false;
+		extra.overflow = false;
 		TIERS.forEach( ( tier ) => {
 			extra[ `slidesPerView${ tier }` ] = 1;
 			extra[ `slidesPerGroup${ tier }` ] = 1;

@@ -79,11 +79,18 @@ describe( 'attributesForType', () => {
 } );
 
 describe( 'correct', () => {
-	it( 'pins a non-slide effect to one slide at a time', () => {
-		const from = { ...DEFAULTS, slidesPerViewDesktop: 3, slidesPerGroupDesktop: 2, marquee: true };
+	it( 'pins a non-slide effect to one slide at a time, without peeking edges', () => {
+		const from = {
+			...DEFAULTS,
+			slidesPerViewDesktop: 3,
+			slidesPerGroupDesktop: 2,
+			marquee: true,
+			overflow: true,
+		};
 		expect( correct( { effect: 'fade' }, from ) ).toEqual( {
 			effect: 'fade',
 			marquee: false,
+			overflow: false,
 			slidesPerViewMobile: 1,
 			slidesPerViewTablet: 1,
 			slidesPerViewDesktop: 1,

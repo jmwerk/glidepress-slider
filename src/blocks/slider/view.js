@@ -270,9 +270,15 @@ function initSlider( sliderEl ) {
 		return;
 	}
 
-	const isOverflow = sliderEl.classList.contains(
-		'glidepress-slider--overflow',
-	);
+	// Fade, flip and creative stack their slides in one place, so they have no edges
+	// to peek at; Render.php drops the class too, this covers markup it never saw.
+	const isOverflow =
+		sliderEl.classList.contains( 'glidepress-slider--overflow' ) &&
+		toEffect( parsed?.effect ) === 'slide';
+
+	if ( ! isOverflow ) {
+		sliderEl.classList.remove( 'glidepress-slider--overflow' );
+	}
 
 	// The peek presentation keys off Swiper's per-slide offsets, which it only
 	// keeps up to date with `watchSlidesProgress` on. Derive it from the class

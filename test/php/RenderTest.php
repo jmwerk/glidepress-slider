@@ -167,6 +167,25 @@ class RenderTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_takes_the_peek_off_an_effect_that_stacks_its_slides(): void {
+		$peeking = function ( string $effect ): string {
+			return str_replace(
+				'glidepress-slider--slide"',
+				'glidepress-slider--' . $effect . ' glidepress-slider--overflow"',
+				$this->slider( [], 'Image Slider', '', '{"effect":"' . $effect . '","slidesPerView":1}' )
+			);
+		};
+
+		foreach ( [ 'fade', 'flip', 'creative' ] as $effect ) {
+			$this->assertStringNotContainsString( 'glidepress-slider--overflow', do_blocks( $peeking( $effect ) ), $effect );
+		}
+
+		$this->assertStringContainsString( 'glidepress-slider--overflow', do_blocks( $peeking( 'slide' ) ) );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_bounds_the_layout_and_inherits_missing_tiers(): void {
 		$this->assertSame(
 			[

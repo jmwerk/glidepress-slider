@@ -58,6 +58,7 @@ class Render {
 		$this->translate_root_label( $processor, $block['attrs'] ?? [] );
 		$this->replace_if_english( $processor, 'aria-roledescription', 'carousel', _x( 'carousel', 'aria-roledescription', 'glidepress-slider' ) );
 		$config = $this->filter_config( $processor, $block );
+		$this->drop_stacked_peek( $processor, $config );
 		$this->add_layout_vars( $processor, $config );
 		$shuffle = ! empty( $config['shuffle'] );
 
@@ -273,6 +274,22 @@ class Render {
 		$processor->set_attribute( 'data-swiper-config', $json );
 
 		return $filtered;
+	}
+
+	/**
+	 * Take the peeking edges off a slider whose effect stacks its slides.
+	 *
+	 * Fade, flip and creative lay every slide in one place, so the peek only
+	 * narrows the slide, and its breakout pushes the active one off to the side.
+	 * The editor stopped saving the pair; this mends sliders saved before it did.
+	 *
+	 * @param \WP_HTML_Tag_Processor $processor Positioned on the root.
+	 * @param array                  $config    The config the slider renders with.
+	 */
+	private function drop_stacked_peek( \WP_HTML_Tag_Processor $processor, array $config ): void {
+		if ( in_array( $config['effect'] ?? 'slide', [ 'fade', 'flip', 'creative' ], true ) ) {
+			$processor->remove_class( 'glidepress-slider--overflow' );
+		}
 	}
 
 	/**
