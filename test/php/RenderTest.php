@@ -213,6 +213,66 @@ class RenderTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The same table is in config.test.js: the layout painted first must be the one Swiper builds.
+	 *
+	 * @return array<string, array{0: array, 1: array}>
+	 */
+	public function provide_configs_read_as_the_browser_reads_them(): array {
+		return [
+			'a fraction and no breakpoints' => [
+				[
+					'slidesPerView' => 2.5,
+					'spaceBetween'  => 20,
+				],
+				[ [ 2, 20 ], [ 2, 20 ], [ 2, 20 ] ],
+			],
+			'lengths and booleans'          => [
+				[
+					'slidesPerView' => '3px',
+					'spaceBetween'  => '12.7',
+					'breakpoints'   => [
+						'1024' => [
+							'slidesPerView' => true,
+							'spaceBetween'  => true,
+						],
+					],
+				],
+				[ [ 3, 12 ], [ 3, 12 ], [ 1, 0 ] ],
+			],
+			'a missing desktop tier'        => [
+				[
+					'slidesPerView' => 1,
+					'breakpoints'   => [
+						'768' => [
+							'slidesPerView' => 2,
+							'spaceBetween'  => 30,
+						],
+					],
+				],
+				[ [ 1, 0 ], [ 2, 30 ], [ 2, 30 ] ],
+			],
+		];
+	}
+
+	/**
+	 * @dataProvider provide_configs_read_as_the_browser_reads_them
+	 *
+	 * @param array $config   Decoded config.
+	 * @param array $expected Per view and space for each tier.
+	 * @return void
+	 */
+	public function test_reads_the_layout_as_the_browser_does( array $config, array $expected ): void {
+		$tiers = array_map(
+			static function ( array $tier ): array {
+				return [ $tier['perView'], $tier['space'] ];
+			},
+			array_values( Render::layout( $config ) )
+		);
+
+		$this->assertSame( $expected, $tiers );
+	}
+
+	/**
 	 * @return void
 	 */
 	public function test_leaves_the_layout_alone_for_one_slide_at_a_time(): void {

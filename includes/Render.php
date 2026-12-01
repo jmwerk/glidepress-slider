@@ -335,10 +335,22 @@ class Render {
 	 */
 	public static function layout( array $config ): array {
 		$sliding = 'slide' === ( $config['effect'] ?? 'slide' );
-		$read    = static function ( $source ) use ( $sliding ): array {
+		// Whole numbers read as config.js reads them (a leading number, as parseFloat finds one).
+		$number = static function ( $value, int $fallback ): int {
+			if ( is_int( $value ) || is_float( $value ) ) {
+				return is_finite( (float) $value ) ? (int) floor( $value ) : $fallback;
+			}
+
+			if ( is_string( $value ) && preg_match( '/^\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i', $value, $match ) ) {
+				return (int) floor( (float) $match[0] );
+			}
+
+			return $fallback;
+		};
+		$read    = static function ( $source ) use ( $sliding, $number ): array {
 			$source   = is_array( $source ) ? $source : [];
-			$per_view = is_numeric( $source['slidesPerView'] ?? null ) ? (int) $source['slidesPerView'] : 1;
-			$space    = is_numeric( $source['spaceBetween'] ?? null ) ? (int) $source['spaceBetween'] : 0;
+			$per_view = $number( $source['slidesPerView'] ?? null, 1 );
+			$space    = $number( $source['spaceBetween'] ?? null, 0 );
 
 			return [
 				'perView' => $sliding ? max( 1, min( 6, $per_view ) ) : 1,
