@@ -89,8 +89,9 @@ class Plugin {
 	public function init(): void {
 		add_action( 'init', [ $this, 'register_blocks' ] );
 		add_action( 'init', [ $this, 'register_optional_styles' ] );
-		add_filter( 'render_block_glidepress/slider', [ $this, 'enqueue_optional_styles' ], 10, 2 );
-		add_filter( 'render_block_jw/slider', [ $this, 'enqueue_optional_styles' ], 10, 2 );
+		// After Render (10), so a glidepress_slider_config filter's choices count.
+		add_filter( 'render_block_glidepress/slider', [ $this, 'enqueue_optional_styles' ], 15, 2 );
+		add_filter( 'render_block_jw/slider', [ $this, 'enqueue_optional_styles' ], 15, 2 );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_legacy_support' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_preview_data' ] );
 		add_action( 'wp_enqueue_scripts', [ $this, 'localize_view_script' ] );
@@ -163,15 +164,22 @@ class Plugin {
 	 * What they style is only built or applied after view.js's deferred run, and a deferred
 	 * script waits for the stylesheets ahead of it, so a sheet printed late still lands first.
 	 *
+	 * Read from the rendered config, which is what view.js builds from: the
+	 * `glidepress_slider_config` filter can turn a feature on that no attribute names.
+	 *
 	 * @param string $block_content Rendered slider markup, returned untouched.
 	 * @param array  $block         Parsed block: `glidepress/slider`, or 1.x `jw/slider`.
 	 * @return string The markup.
 	 */
 	public function enqueue_optional_styles( string $block_content, array $block ): string {
 		$attrs  = $block['attrs'] ?? [];
-		$effect = $attrs['effect'] ?? $attrs['transitionEffect'] ?? 'slide';
+		$config = self::rendered_config( $block_content );
+		$effect = [] === $config
+			? ( $attrs['effect'] ?? $attrs['transitionEffect'] ?? 'slide' )
+			: ( $config['effect'] ?? 'slide' );
+		$thumbs = [] === $config ? ! empty( $attrs['thumbnails'] ) : ! empty( $config['thumbnails'] );
 
-		if ( ! empty( $attrs['thumbnails'] ) ) {
+		if ( $thumbs ) {
 			wp_enqueue_style( self::THUMBNAILS_STYLE );
 		}
 
@@ -180,6 +188,25 @@ class Plugin {
 		}
 
 		return $block_content;
+	}
+
+	/**
+	 * The config a rendered slider hands view.js, decoded.
+	 *
+	 * @param string $html Rendered slider markup.
+	 * @return array The config; empty when there is none to read.
+	 */
+	private static function rendered_config( string $html ): array {
+		$processor = new \WP_HTML_Tag_Processor( $html );
+
+		if ( ! $processor->next_tag() ) {
+			return [];
+		}
+
+		$raw    = $processor->get_attribute( 'data-swiper-config' ) ?? $processor->get_attribute( 'data-config' );
+		$config = is_string( $raw ) ? json_decode( $raw, true ) : null;
+
+		return is_array( $config ) ? $config : [];
 	}
 
 	/**
