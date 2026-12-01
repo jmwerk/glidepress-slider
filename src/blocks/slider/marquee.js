@@ -47,7 +47,11 @@ export function createMarqueeRunner( swiper, speed ) {
 		if ( remaining < 1 ) {
 			const ms = Math.max( 1, Math.round( speed * remaining ) );
 			remaining = 1;
-			swiper.slideTo( swiper.activeIndex, ms );
+			// Already on a slide (moved by a key or thumbnail while stopped): Swiper does
+			// nothing and fires no transitionEnd, which would leave the marquee stalled.
+			if ( swiper.slideTo( swiper.activeIndex, ms ) === false ) {
+				swiper.slideNext( speed );
+			}
 		} else {
 			swiper.slideNext( speed );
 		}
