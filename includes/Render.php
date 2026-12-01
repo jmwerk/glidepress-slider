@@ -63,7 +63,7 @@ class Render {
 		$shuffle = ! empty( $config['shuffle'] );
 
 		if ( $shuffle ) {
-			$processor->set_attribute( 'data-gp-shuffle', (string) self::layout( $config )['m']['perView'] );
+			$processor->set_attribute( 'data-gp-shuffle', implode( ',', array_column( self::layout( $config ), 'perView' ) ) );
 		}
 
 		$labels = [
@@ -100,7 +100,8 @@ class Render {
 	 * pages too — a shuffle done here in PHP would be frozen into the cache.
 	 * The slides that open the slider now are made eager (Slides.php left every
 	 * slide of it lazy, not knowing which would come first); `data-gp-shuffle`
-	 * says how many show on a phone. An optimiser that defers inline scripts
+	 * says how many show on a phone, tablet and desktop, and the script picks by
+	 * the same media queries as device.js. An optimiser that defers inline scripts
 	 * moves it away from its slider, so it then takes every slider still
 	 * waiting. view.js shuffles a slider this never reached. No ampersand
 	 * anywhere: the content filters would turn one into an entity.
@@ -113,7 +114,8 @@ class Render {
 			. 'if(!l.length)l=d.querySelectorAll("[data-gp-shuffle]:not([data-gp-shuffled])");'
 			. '[].forEach.call(l,function(s){if(s.hasAttribute("data-gp-shuffled"))return;'
 			. 'var w=s.querySelector(":scope>.swiper>.swiper-wrapper"),a=w?[].slice.call(w.querySelectorAll(":scope>.swiper-slide")):[],'
-			. 'n=+s.getAttribute("data-gp-shuffle")||1,i,j,t;'
+			. 'q=s.getAttribute("data-gp-shuffle").split(","),v=d.defaultView,'
+			. 'n=+q[v.matchMedia("(min-width: 1024px)").matches?2:v.matchMedia("(min-width: 768px)").matches?1:0]||+q[0]||1,i,j,t;'
 			. 'for(i=a.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t}'
 			. 'a.forEach(function(e,k){if(k<n)[].forEach.call(e.querySelectorAll("img[loading=lazy]"),function(m){'
 			. 'm.sizes=m.sizes.replace(/^auto,\\s*/,"");m.loading="eager"});w.appendChild(e)});'

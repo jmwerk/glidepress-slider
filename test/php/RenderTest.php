@@ -501,10 +501,11 @@ class RenderTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_shuffles_a_random_order_slider_as_the_page_parses(): void {
-		$config = '{"effect":"slide","slidesPerView":2,"shuffle":true}';
+		$config = '{"effect":"slide","slidesPerView":1,"shuffle":true,"breakpoints":{"768":{"slidesPerView":2},"1024":{"slidesPerView":3}}}';
 		$html   = do_blocks( $this->slider( [ 'randomOrder' => true ], 'Image Slider', '', $config ) );
 
-		$this->assertSame( [ '2' ], $this->attributes( $html, 'glidepress-slider', 'data-gp-shuffle' ) );
+		// How many open the slider on each tier, so the script makes the right ones eager.
+		$this->assertSame( [ '1,2,3' ], $this->attributes( $html, 'glidepress-slider', 'data-gp-shuffle' ) );
 		$this->assertMatchesRegularExpression( '#</div><script[^>]*>\s*\(function\(d\)\{.*</script>\\s*$#s', $html );
 		// The content filters would turn an ampersand into an entity, breaking the script.
 		$this->assertStringNotContainsString( '&', (string) strstr( $html, '<script' ) );
