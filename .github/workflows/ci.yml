@@ -14,6 +14,11 @@ on:
         type: boolean
         default: false
 
+# Pinned: make-pot's output decides whether the i18n check passes, and WP-CLI 3.0
+# extracts translator comments differently from 2.x. Move it on together with the POT.
+env:
+  WP_CLI_VERSION: '2.12.0'
+
 jobs:
   lint-js:
     name: Lint JS
@@ -85,19 +90,19 @@ jobs:
         with:
           php-version: '8.3'
           coverage: none
-          tools: wp-cli
+          tools: wp-cli:${{ env.WP_CLI_VERSION }}
 
       # setup-php's wp-cli download fails now and then ("Could not setup wp-cli")
       # without failing its own step, which then fails the check below. Fetch the
-      # phar ourselves, with retries, whenever wp is still missing.
+      # pinned phar ourselves, with retries, whenever that version is still missing.
       - name: Make sure WP-CLI is installed
         run: |
-          if command -v wp >/dev/null 2>&1; then
+          if [ "$(wp cli version 2>/dev/null)" = "WP-CLI $WP_CLI_VERSION" ]; then
             exit 0
           fi
           curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors \
             -o "$RUNNER_TEMP/wp-cli.phar" \
-            https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+            "https://github.com/wp-cli/wp-cli/releases/download/v$WP_CLI_VERSION/wp-cli-$WP_CLI_VERSION.phar"
           sudo install -m 0755 "$RUNNER_TEMP/wp-cli.phar" /usr/local/bin/wp
           wp --info
 
@@ -300,7 +305,7 @@ jobs:
         with:
           php-version: '8.3'
           coverage: none
-          tools: wp-cli
+          tools: wp-cli:${{ env.WP_CLI_VERSION }}
       - run: npm ci
 
       # Stamped in the runner's copy only: dev's committed version stays the last
