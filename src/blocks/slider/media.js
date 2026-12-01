@@ -238,6 +238,14 @@ export function watchMediaPlayback( swiper, sliderEl, onChange ) {
 		report();
 	};
 
+	// A responsive rebuild replaces this watcher while a video may already be playing.
+	for ( const el of sliderEl.querySelectorAll( 'video, audio' ) ) {
+		if ( counts( el ) && ! el.paused && ! el.ended ) {
+			playing.add( el );
+		}
+	}
+	report();
+
 	sliderEl.addEventListener( 'play', onPlay, true );
 	for ( const type of [ 'pause', 'ended', 'emptied' ] ) {
 		sliderEl.addEventListener( type, onStop, true );

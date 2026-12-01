@@ -8,11 +8,17 @@
  * @param {import('swiper').Swiper} swiper
  * @param {HTMLElement}             sliderEl
  * @param {Object}                  [options]
- * @param {() => boolean}           [options.moving] Whether something other than
- *                                                   Swiper's autoplay (a marquee)
- *                                                   is turning the slides.
+ * @param {() => boolean}           [options.moving]          Whether something other than
+ *                                                            Swiper's autoplay (a marquee)
+ *                                                            is turning the slides.
+ * @param {boolean}                 [options.openFromAddress] Open the slide the address
+ *                                                            names now; off for a rebuild.
  */
-export function setupHashNavigation( swiper, sliderEl, { moving } = {} ) {
+export function setupHashNavigation(
+	swiper,
+	sliderEl,
+	{ moving, openFromAddress = true } = {},
+) {
 	const win = sliderEl.ownerDocument.defaultView;
 
 	const open = () => {
@@ -51,7 +57,9 @@ export function setupHashNavigation( swiper, sliderEl, { moving } = {} ) {
 		}
 	};
 
-	open();
+	if ( openFromAddress ) {
+		open();
+	}
 	win.addEventListener( 'hashchange', open );
 	swiper.on( 'slideChange', remember );
 	swiper.on( 'destroy', () => win.removeEventListener( 'hashchange', open ) );

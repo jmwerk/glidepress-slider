@@ -87,6 +87,15 @@ describe( 'setupHashNavigation', () => {
 		expect( window.location.hash ).toBe( '#hero-2' );
 	} );
 
+	it( 'leaves the slide alone when rebuilt, whatever the address says', () => {
+		window.history.replaceState( null, '', '#hero-2' );
+		const { swiper, sliderEl } = fakeSwiper( [ 'hero-1', 'hero-2' ] );
+
+		setupHashNavigation( swiper, sliderEl, { openFromAddress: false } );
+
+		expect( swiper.slideToLoop ).not.toHaveBeenCalled();
+	} );
+
 	it( 'leaves the address alone while a marquee turns the slides', () => {
 		const { swiper, sliderEl } = fakeSwiper( [ 'hero-1', 'hero-2', 'hero-3' ] );
 		let moving = true;

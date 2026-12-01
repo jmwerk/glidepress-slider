@@ -125,10 +125,14 @@ function isKeyboardFocus( el ) {
  * @param {HTMLButtonElement|null}            pauseButton
  * @param {MediaQueryList}                    reducedMotion
  * @param {Object}                            [options]
- * @param {{start: Function, stop: Function}} [options.runner]     Moves the slides in place
- *                                                                 of `swiper.autoplay` (marquee).
- * @param {Function}                          [options.watchMedia] media.js's watchMediaPlayback,
- *                                                                 when the slider holds media.
+ * @param {{start: Function, stop: Function}} [options.runner]         Moves the slides in place
+ *                                                                     of `swiper.autoplay` (marquee).
+ * @param {Function}                          [options.watchMedia]     media.js's watchMediaPlayback,
+ *                                                                     when the slider holds media.
+ * @param {boolean}                           [options.paused]         Whether the visitor paused it
+ *                                                                     before a rebuild.
+ * @param {(paused: boolean) => void}         [options.onPausedChange] Told each time the
+ *                                                                     visitor pauses or plays.
  * @return {() => void} The sync function, to re-run when reduced motion changes.
  */
 export function setupAutoplayControl(
@@ -137,9 +141,11 @@ export function setupAutoplayControl(
 	pauseOnHover,
 	pauseButton,
 	reducedMotion,
-	{ runner, watchMedia } = {},
+	{ runner, watchMedia, paused = false, onPausedChange } = {},
 ) {
 	const state = createAutoplayState();
+	// A responsive rebuild replaces this state; the visitor's pause must outlive it (WCAG 2.2.2).
+	state.setPaused( paused );
 	// What actually moves the slides: Swiper's autoplay, or a marquee's runner.
 	const player = runner || swiper.autoplay;
 	state.setReducedMotion( reducedMotion.matches );
@@ -239,6 +245,7 @@ export function setupAutoplayControl(
 	if ( pauseButton ) {
 		onClick = () => {
 			state.togglePaused();
+			onPausedChange?.( state.isPaused() );
 			sync();
 		};
 		pauseButton.addEventListener( 'click', onClick );

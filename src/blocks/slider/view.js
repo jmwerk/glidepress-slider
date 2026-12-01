@@ -460,6 +460,9 @@ function initSlider( sliderEl ) {
 	// can re-sync autoplay against the current instance.
 	let autoplaySync;
 
+	// The visitor's pause button choice, which a responsive rebuild must not undo.
+	let userPaused = false;
+
 	// The peek buffer costs slides the loop needs to wrap with, so it has to
 	// give way when the slide count is tight — see loop.js for the bounds.
 	// Clamped per breakpoint because each has its own slidesPerView: mobile at
@@ -477,7 +480,10 @@ function initSlider( sliderEl ) {
 		applyLoopBuffer( config, requestedLoopBuffer, slideCount );
 	};
 
-	const create = () => {
+	/**
+	 * @param {boolean} [rebuilt] Whether this replaces an instance the visitor was using.
+	 */
+	const create = ( rebuilt = false ) => {
 		clampLoopBuffer();
 
 		const swiper = new Swiper( swiperEl, config );
@@ -503,6 +509,8 @@ function initSlider( sliderEl ) {
 		features.setupThumbnails?.( swiper, sliderEl );
 		features.setupHashNavigation?.( swiper, sliderEl, {
 			moving: () => Boolean( runner?.running ),
+			// A rebuild keeps the visitor's slide; the address may name an older one.
+			openFromAddress: ! rebuilt,
 		} );
 		setupExtensions( swiper );
 		setupMediaPausing( swiper, sliderEl );
@@ -521,7 +529,14 @@ function initSlider( sliderEl ) {
 				pauseButton,
 				// The author's opt-in: the preference turns its changes into fades instead.
 				userConfig.autoplay.reducedMotion ? { matches: false } : reducedMotion,
-				{ runner, watchMedia: watchMediaPlayback },
+				{
+					runner,
+					watchMedia: watchMediaPlayback,
+					paused: userPaused,
+					onPausedChange: ( paused ) => {
+						userPaused = paused;
+					},
+				},
 			);
 		}
 
@@ -593,6 +608,22 @@ function initSlider( sliderEl ) {
 	if ( hasResponsiveHidden ) {
 		applyVisibility();
 	}
+
+	/**
+	 * Where a rebuild reopens: the slide the visitor was on or, where this device
+	 * hides it, the next one it shows (else the last).
+	 *
+	 * @param {HTMLElement|undefined} current The slide active before the rebuild.
+	 * @return {number} Its index among the slides now shown, in saved order.
+	 */
+	const reopenAt = ( current ) => {
+		const shown = allSlides.filter( ( slide ) => slide.parentNode === wrapperEl );
+		const next = allSlides
+			.slice( Math.max( 0, allSlides.indexOf( current ) ) )
+			.find( ( slide ) => slide.parentNode === wrapperEl );
+
+		return next ? shown.indexOf( next ) : Math.max( 0, shown.length - 1 );
+	};
 
 	// The peek gutters reach past the block to the screen edges, so the room out
 	// there has to be measured before Swiper sizes its slides to the viewport it
@@ -670,9 +701,11 @@ function initSlider( sliderEl ) {
 		// tear the instance down and rebuild it from the refiltered DOM.
 		if ( hasResponsiveHidden ) {
 			const rebuild = () => {
+				const current = swiper.slides[ swiper.activeIndex ];
 				swiper.destroy( true, true );
 				applyVisibility();
-				swiper = create();
+				config.initialSlide = reopenAt( current );
+				swiper = create( true );
 				announceReady( sliderEl, swiper, true );
 			};
 

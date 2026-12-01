@@ -79,6 +79,15 @@ export function createAutoplayState() {
 			}
 		},
 
+		// The visitor's own pause, carried over to a rebuilt instance's fresh state.
+		isPaused() {
+			return userPaused;
+		},
+
+		setPaused( value ) {
+			userPaused = Boolean( value );
+		},
+
 		shouldRun() {
 			return (
 				! reducedMotion &&
