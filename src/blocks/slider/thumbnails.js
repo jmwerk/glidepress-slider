@@ -74,6 +74,10 @@ export function setupThumbnails( swiper, sliderEl ) {
 	strip.setAttribute( 'role', 'group' );
 	strip.setAttribute( 'aria-label', text( 'thumbnails' ) );
 
+	// The thumbnail last pressed. Swiper settles a multi-up slider on the start of a
+	// group, or on the last place it can scroll to, so the active slide may not be it.
+	let chosen = null;
+
 	const size =
 		window
 			.getComputedStyle( sliderEl )
@@ -104,19 +108,34 @@ export function setupThumbnails( swiper, sliderEl ) {
 		}
 
 		button.addEventListener( 'click', () => {
+			chosen = index;
 			if ( swiper.params.loop ) {
 				swiper.slideToLoop( index );
 			} else {
 				swiper.slideTo( index );
 			}
+			// Already in view: Swiper may not move, and then no slideChange follows.
+			sync();
 		} );
 
 		strip.append( button );
 		return button;
 	} );
 
-	const sync = () => {
-		const active = swiper.realIndex ?? swiper.activeIndex;
+	function sync() {
+		const first = swiper.realIndex ?? swiper.activeIndex;
+		const perView = Math.ceil( Number( swiper.params.slidesPerView ) ) || 1;
+		const offset = ( index ) =>
+			swiper.params.loop
+				? ( index - first + buttons.length ) % buttons.length
+				: index - first;
+		const onScreen = ( index ) => offset( index ) >= 0 && offset( index ) < perView;
+
+		if ( chosen !== null && ! onScreen( chosen ) ) {
+			chosen = null;
+		}
+
+		const active = chosen ?? first;
 
 		buttons.forEach( ( button, index ) => {
 			if ( index === active ) {
@@ -138,7 +157,7 @@ export function setupThumbnails( swiper, sliderEl ) {
 				strip.scrollBy( { left: rect.right - box.right } );
 			}
 		}
-	};
+	}
 
 	sliderEl.append( strip );
 	sync();

@@ -127,6 +127,29 @@ describe( 'setupThumbnails', () => {
 		expect( swiper.slideTo ).toHaveBeenCalledWith( 1 );
 	} );
 
+	it( 'marks the thumbnail pressed while its slide is in view, not the group start', () => {
+		const { sliderEl, slides } = build( '<div class="swiper-slide"></div>'.repeat( 6 ) );
+		const swiper = fakeSwiper( slides );
+		swiper.params.slidesPerView = 3;
+		// Three to a screen: Swiper can scroll no further than slide 4.
+		swiper.slideTo.mockImplementation( ( index ) => {
+			swiper.activeIndex = Math.min( index, 3 );
+			swiper.realIndex = swiper.activeIndex;
+			swiper.emit( 'slideChange' );
+		} );
+		const buttons = [ ...setupThumbnails( swiper, sliderEl ).querySelectorAll( 'button' ) ];
+		const current = () => buttons.findIndex( ( b ) => b.hasAttribute( 'aria-current' ) );
+
+		buttons[ 5 ].click();
+		expect( current() ).toBe( 5 );
+
+		// Moving it out of view hands the mark back to the slide Swiper is on.
+		swiper.activeIndex = 0;
+		swiper.realIndex = 0;
+		swiper.emit( 'slideChange' );
+		expect( current() ).toBe( 0 );
+	} );
+
 	it( 'leaves with its Swiper instance', () => {
 		const { sliderEl, slides } = build( '<div class="swiper-slide"></div>' );
 		const swiper = fakeSwiper( slides );
