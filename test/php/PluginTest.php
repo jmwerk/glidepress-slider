@@ -756,6 +756,52 @@ class PluginTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_the_optional_styles_follow_the_filtered_config(): void {
+		remove_all_filters( 'render_block_glidepress/slider' );
+		( new \GlidePressSlider\Render() )->init();
+		$plugin = $this->installed_plugin();
+		$plugin->register_optional_styles();
+		add_filter( 'render_block_glidepress/slider', [ $plugin, 'enqueue_optional_styles' ], 15, 2 );
+
+		$slider  = static function ( array $attrs, string $config ): string {
+			return sprintf( '<!-- wp:glidepress/slider %s -->', wp_json_encode( (object) $attrs ) )
+				. '<div class="wp-block-glidepress-slider glidepress-slider" data-swiper-config="' . esc_attr( $config ) . '"></div>'
+				. '<!-- /wp:glidepress/slider -->';
+		};
+		$turn_on = static function ( array $config ): array {
+			return array_merge(
+				$config,
+				[
+					'thumbnails' => true,
+					'effect'     => 'fade',
+				]
+			);
+		};
+
+		add_filter( 'glidepress_slider_config', $turn_on );
+		do_blocks( $slider( [], '{"effect":"slide"}' ) );
+		remove_filter( 'glidepress_slider_config', $turn_on );
+
+		$this->assertTrue( wp_style_is( Plugin::THUMBNAILS_STYLE, 'enqueued' ) );
+		$this->assertTrue( wp_style_is( Plugin::EFFECTS_STYLE, 'enqueued' ) );
+		wp_dequeue_style( Plugin::THUMBNAILS_STYLE );
+		wp_dequeue_style( Plugin::EFFECTS_STYLE );
+
+		// And one the filter turns off loads nothing for it.
+		$turn_off = static function ( array $config ): array {
+			unset( $config['thumbnails'] );
+			return $config;
+		};
+		add_filter( 'glidepress_slider_config', $turn_off );
+		do_blocks( $slider( [ 'thumbnails' => true ], '{"effect":"slide","thumbnails":true}' ) );
+		remove_filter( 'glidepress_slider_config', $turn_off );
+
+		$this->assertFalse( wp_style_is( Plugin::THUMBNAILS_STYLE, 'enqueued' ) );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_the_effects_style_loads_only_for_a_non_slide_effect(): void {
 		$plugin = $this->installed_plugin();
 		$plugin->register_optional_styles();

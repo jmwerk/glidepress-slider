@@ -62,6 +62,8 @@ export function attributesForType( type, attributes ) {
 	return {
 		effect: 'slide',
 		marquee: type === TICKER,
+		// A ticker glides a slide at a time, and hides the control that would show otherwise.
+		...( type === TICKER && tiered( 'slidesPerGroup', [ 1, 1, 1 ] ) ),
 		...( ! isRow &&
 			tiered( 'slidesPerView', type === TICKER ? [ 2, 4, 5 ] : [ 1, 2, 3 ] ) ),
 	};

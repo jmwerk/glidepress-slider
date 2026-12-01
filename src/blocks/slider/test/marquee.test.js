@@ -109,6 +109,21 @@ describe( 'createMarqueeRunner', () => {
 		expect( swiper.slideNext ).toHaveBeenLastCalledWith( 4000 );
 	} );
 
+	it( 'carries on when the track was moved onto a slide while stopped', () => {
+		const swiper = fakeSwiper();
+		const runner = createMarqueeRunner( swiper, 4000 );
+		runner.start();
+		trackAt( 'matrix(1, 0, 0, 1, -275, 0)' );
+		runner.stop();
+
+		// An arrow key lands the track on a slide, so finishing the old one is a no-op.
+		swiper.slideTo.mockReturnValueOnce( false );
+		runner.start();
+
+		expect( swiper.slideNext ).toHaveBeenLastCalledWith( 4000 );
+		expect( swiper.slideNext ).toHaveBeenCalledTimes( 2 );
+	} );
+
 	it( 'reads the track the other way round in RTL', () => {
 		const swiper = fakeSwiper( { rtl: true } );
 		swiper.translate = 300;

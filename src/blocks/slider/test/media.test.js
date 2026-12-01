@@ -185,6 +185,18 @@ describe( 'setupMediaPausing', () => {
 } );
 
 describe( 'watchMediaPlayback', () => {
+	it( 'counts a video already playing when it starts, as after a rebuild', () => {
+		const { sliderEl, slides } = build( [ '<video></video>' ] );
+		const video = playable( sliderEl.querySelector( 'video' ), { paused: false } );
+		const onChange = jest.fn();
+
+		watchMediaPlayback( fakeSwiper( slides ), sliderEl, onChange );
+		expect( onChange ).toHaveBeenLastCalledWith( true );
+
+		video.dispatchEvent( new window.Event( 'pause' ) );
+		expect( onChange ).toHaveBeenLastCalledWith( false );
+	} );
+
 	it( 'reports a visitor’s video playing, then stopping', () => {
 		const { sliderEl, slides } = build( [ '<video></video>' ] );
 		const video = sliderEl.querySelector( 'video' );

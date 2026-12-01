@@ -408,6 +408,28 @@ describe( 'pause on keyboard focus', () => {
 		expect( swiper.autoplay.start ).not.toHaveBeenCalled();
 	} );
 
+	it( 'keeps a visitor’s pause across a rebuild, and reports each press', () => {
+		const sliderEl = renderBlock();
+		const button = createPauseButton( sliderEl );
+		const onPausedChange = jest.fn();
+		const swiper = createSwiper();
+
+		setupAutoplayControl( swiper, sliderEl, false, button, { matches: false }, {
+			paused: true,
+			onPausedChange,
+		} );
+
+		expect( swiper.autoplay.start ).not.toHaveBeenCalled();
+		expect( button.getAttribute( 'aria-label' ) ).toBe( 'Play slideshow' );
+
+		button.click();
+		expect( onPausedChange ).toHaveBeenLastCalledWith( false );
+		expect( swiper.autoplay.start ).toHaveBeenCalled();
+
+		button.click();
+		expect( onPausedChange ).toHaveBeenLastCalledWith( true );
+	} );
+
 	it( 'starts stopped when rebuilt with focus already inside', () => {
 		// A responsive rebuild fires no focusin for focus that never moved.
 		const sliderEl = renderBlock();

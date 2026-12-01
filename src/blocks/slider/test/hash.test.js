@@ -86,4 +86,87 @@ describe( 'setupHashNavigation', () => {
 		swiper.emit( 'slideChange' );
 		expect( window.location.hash ).toBe( '#hero-2' );
 	} );
+
+	it( 'leaves the slide alone when rebuilt, whatever the address says', () => {
+		window.history.replaceState( null, '', '#hero-2' );
+		const { swiper, sliderEl } = fakeSwiper( [ 'hero-1', 'hero-2' ] );
+
+		setupHashNavigation( swiper, sliderEl, { openFromAddress: false } );
+
+		expect( swiper.slideToLoop ).not.toHaveBeenCalled();
+	} );
+
+	it( 'leaves the address alone while a marquee turns the slides', () => {
+		const { swiper, sliderEl } = fakeSwiper( [ 'hero-1', 'hero-2', 'hero-3' ] );
+		let moving = true;
+		// A marquee has no swiper.autoplay at all: it runs on its own.
+		setupHashNavigation( swiper, sliderEl, { moving: () => moving } );
+
+		swiper.activeIndex = 1;
+		swiper.emit( 'slideChange' );
+		expect( window.location.hash ).toBe( '' );
+
+		moving = false;
+		swiper.activeIndex = 2;
+		swiper.emit( 'slideChange' );
+		expect( window.location.hash ).toBe( '#hero-3' );
+	} );
+} );
+
+describe( 'slide links into a nested slider', () => {
+	function swiperFor( swiperEl ) {
+		const handlers = {};
+		const slides = [ ...swiperEl.querySelectorAll( ':scope > .swiper-wrapper > .swiper-slide' ) ];
+		const swiper = {
+			slides,
+			activeIndex: 0,
+			realIndex: 0,
+			on( event, fn ) {
+				( handlers[ event ] ??= [] ).push( fn );
+			},
+			slideToLoop: jest.fn( ( index ) => {
+				swiper.activeIndex = index;
+				swiper.realIndex = index;
+			} ),
+		};
+		swiperEl.swiper = swiper;
+		return swiper;
+	}
+
+	function nesting() {
+		document.body.innerHTML = `
+			<div class="glidepress-slider" id="outer-root"><div class="swiper"><div class="swiper-wrapper">
+				<div class="swiper-slide" id="outer-1"></div>
+				<div class="swiper-slide" id="outer-2">
+					<div class="glidepress-slider" id="inner-root"><div class="swiper"><div class="swiper-wrapper">
+						<div class="swiper-slide" id="inner-1"></div>
+						<div class="swiper-slide" id="inner-2"></div>
+					</div></div></div>
+				</div>
+			</div></div></div>`;
+		const [ outerSwiperEl, innerSwiperEl ] = document.querySelectorAll( '.swiper' );
+		const inner = swiperFor( innerSwiperEl );
+		const outer = swiperFor( outerSwiperEl );
+		return { outer, inner, innerEl: document.getElementById( 'inner-root' ), outerEl: document.getElementById( 'outer-root' ) };
+	}
+
+	it( 'brings the outer slider round to the slide holding the inner one', () => {
+		const { outer, inner, innerEl } = nesting();
+		window.history.replaceState( null, '', '#inner-2' );
+
+		// Only the inner slider has slide links on.
+		setupHashNavigation( inner, innerEl );
+
+		expect( inner.slideToLoop ).toHaveBeenCalledWith( 1, 0 );
+		expect( outer.slideToLoop ).toHaveBeenCalledWith( 1, 0 );
+	} );
+
+	it( 'lets an outer slider with links on open the slide holding the target', () => {
+		const { outer, outerEl } = nesting();
+		window.history.replaceState( null, '', '#inner-2' );
+
+		setupHashNavigation( outer, outerEl );
+
+		expect( outer.slideToLoop ).toHaveBeenCalledWith( 1, 0 );
+	} );
 } );

@@ -167,6 +167,25 @@ class RenderTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_takes_the_peek_off_an_effect_that_stacks_its_slides(): void {
+		$peeking = function ( string $effect ): string {
+			return str_replace(
+				'glidepress-slider--slide"',
+				'glidepress-slider--' . $effect . ' glidepress-slider--overflow"',
+				$this->slider( [], 'Image Slider', '', '{"effect":"' . $effect . '","slidesPerView":1}' )
+			);
+		};
+
+		foreach ( [ 'fade', 'flip', 'creative' ] as $effect ) {
+			$this->assertStringNotContainsString( 'glidepress-slider--overflow', do_blocks( $peeking( $effect ) ), $effect );
+		}
+
+		$this->assertStringContainsString( 'glidepress-slider--overflow', do_blocks( $peeking( 'slide' ) ) );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_bounds_the_layout_and_inherits_missing_tiers(): void {
 		$this->assertSame(
 			[
@@ -191,6 +210,66 @@ class RenderTest extends WP_UnitTestCase {
 				]
 			)
 		);
+	}
+
+	/**
+	 * The same table is in config.test.js: the layout painted first must be the one Swiper builds.
+	 *
+	 * @return array<string, array{0: array, 1: array}>
+	 */
+	public function provide_configs_read_as_the_browser_reads_them(): array {
+		return [
+			'a fraction and no breakpoints' => [
+				[
+					'slidesPerView' => 2.5,
+					'spaceBetween'  => 20,
+				],
+				[ [ 2, 20 ], [ 2, 20 ], [ 2, 20 ] ],
+			],
+			'lengths and booleans'          => [
+				[
+					'slidesPerView' => '3px',
+					'spaceBetween'  => '12.7',
+					'breakpoints'   => [
+						'1024' => [
+							'slidesPerView' => true,
+							'spaceBetween'  => true,
+						],
+					],
+				],
+				[ [ 3, 12 ], [ 3, 12 ], [ 1, 0 ] ],
+			],
+			'a missing desktop tier'        => [
+				[
+					'slidesPerView' => 1,
+					'breakpoints'   => [
+						'768' => [
+							'slidesPerView' => 2,
+							'spaceBetween'  => 30,
+						],
+					],
+				],
+				[ [ 1, 0 ], [ 2, 30 ], [ 2, 30 ] ],
+			],
+		];
+	}
+
+	/**
+	 * @dataProvider provide_configs_read_as_the_browser_reads_them
+	 *
+	 * @param array $config   Decoded config.
+	 * @param array $expected Per view and space for each tier.
+	 * @return void
+	 */
+	public function test_reads_the_layout_as_the_browser_does( array $config, array $expected ): void {
+		$tiers = array_map(
+			static function ( array $tier ): array {
+				return [ $tier['perView'], $tier['space'] ];
+			},
+			array_values( Render::layout( $config ) )
+		);
+
+		$this->assertSame( $expected, $tiers );
 	}
 
 	/**
@@ -422,10 +501,11 @@ class RenderTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_shuffles_a_random_order_slider_as_the_page_parses(): void {
-		$config = '{"effect":"slide","slidesPerView":2,"shuffle":true}';
+		$config = '{"effect":"slide","slidesPerView":1,"shuffle":true,"breakpoints":{"768":{"slidesPerView":2},"1024":{"slidesPerView":3}}}';
 		$html   = do_blocks( $this->slider( [ 'randomOrder' => true ], 'Image Slider', '', $config ) );
 
-		$this->assertSame( [ '2' ], $this->attributes( $html, 'glidepress-slider', 'data-gp-shuffle' ) );
+		// How many open the slider on each tier, so the script makes the right ones eager.
+		$this->assertSame( [ '1,2,3' ], $this->attributes( $html, 'glidepress-slider', 'data-gp-shuffle' ) );
 		$this->assertMatchesRegularExpression( '#</div><script[^>]*>\s*\(function\(d\)\{.*</script>\\s*$#s', $html );
 		// The content filters would turn an ampersand into an entity, breaking the script.
 		$this->assertStringNotContainsString( '&', (string) strstr( $html, '<script' ) );

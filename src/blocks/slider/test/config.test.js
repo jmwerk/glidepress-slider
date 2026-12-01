@@ -183,6 +183,24 @@ describe( 'sanitizeSwiperConfig', () => {
 			} );
 		} );
 
+		it( 'steps one slide at a time whatever group was saved', () => {
+			const config = sanitizeSwiperConfig( {
+				marquee: { speed: 3000 },
+				slidesPerView: 3,
+				slidesPerGroup: 3,
+				breakpoints: {
+					768: { slidesPerView: 3, slidesPerGroup: 3 },
+					1024: { slidesPerView: 4, slidesPerGroup: 2 },
+				},
+			} );
+
+			expect( config.slidesPerGroup ).toBe( 1 );
+			expect( config.breakpoints[ 768 ].slidesPerGroup ).toBe( 1 );
+			expect( config.breakpoints[ 1024 ].slidesPerGroup ).toBe( 1 );
+			// The row itself is kept.
+			expect( config.breakpoints[ 1024 ].slidesPerView ).toBe( 4 );
+		} );
+
 		it( 'clamps the speed', () => {
 			expect(
 				sanitizeSwiperConfig( { marquee: { speed: 5 } } ).marquee.speed,
@@ -415,6 +433,34 @@ describe( 'sanitizeSwiperConfig', () => {
 				'768',
 				'1024',
 			] );
+		} );
+
+		// The same table is in RenderTest: the layout PHP paints first must be the one Swiper builds.
+		it.each( [
+			[
+				'a fraction and no breakpoints',
+				{ slidesPerView: 2.5, spaceBetween: 20 },
+				[ [ 2, 20 ], [ 2, 20 ], [ 2, 20 ] ],
+			],
+			[
+				'lengths and booleans',
+				{
+					slidesPerView: '3px',
+					spaceBetween: '12.7',
+					breakpoints: { 1024: { slidesPerView: true, spaceBetween: true } },
+				},
+				[ [ 3, 12 ], [ 3, 12 ], [ 1, 0 ] ],
+			],
+			[
+				'a missing desktop tier',
+				{ slidesPerView: 1, breakpoints: { 768: { slidesPerView: 2, spaceBetween: 30 } } },
+				[ [ 1, 0 ], [ 2, 30 ], [ 2, 30 ] ],
+			],
+		] )( 'reads %s as Render::layout() does', ( _, raw, expected ) => {
+			const config = sanitizeSwiperConfig( raw );
+			const tiers = [ config, config.breakpoints[ 768 ], config.breakpoints[ 1024 ] ];
+
+			expect( tiers.map( ( t ) => [ t.slidesPerView, t.spaceBetween ] ) ).toEqual( expected );
 		} );
 
 		it( 'survives a non-object breakpoints value', () => {

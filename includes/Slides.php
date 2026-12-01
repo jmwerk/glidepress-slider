@@ -76,6 +76,13 @@ class Slides {
 	private $seen_first = false;
 
 	/**
+	 * Slide-link prefixes handed out this request, each with the slider it went to.
+	 *
+	 * @var array<string, string>
+	 */
+	private $link_owners = [];
+
+	/**
 	 * Attach WordPress hooks.
 	 */
 	public function init(): void {
@@ -107,7 +114,7 @@ class Slides {
 				'first'   => ! $this->seen_first && empty( $attrs['randomOrder'] ),
 				'random'  => ! empty( $attrs['randomOrder'] ),
 				'count'   => 0,
-				'link'    => self::link_prefix( $attrs, (string) ( $parsed_block['innerHTML'] ?? '' ) ),
+				'link'    => $this->unique_link( $parsed_block ),
 			];
 			$this->seen_first = true;
 
@@ -354,6 +361,52 @@ class Slides {
 	}
 
 	/**
+	 * A slide-link prefix no other slider in this request has.
+	 *
+	 * Two sliders named alike would otherwise number their slides into the same
+	 * ids, and a link would open both. Keyed to the slider's content, so one
+	 * rendered twice in a request (an excerpt, an SEO description) keeps its ids.
+	 * An author's own anchor stands as written.
+	 *
+	 * @param array $slider The parsed slider block.
+	 * @return string The prefix; '' for a slider without slide links.
+	 */
+	private function unique_link( array $slider ): string {
+		$html = (string) ( $slider['innerHTML'] ?? '' );
+		$base = self::link_prefix( $slider['attrs'] ?? [], $html );
+
+		if ( '' === $base ) {
+			return '';
+		}
+
+		// innerHTML leaves the slides out, and two sliders' wrappers are often identical.
+		$owner  = md5( $html . wp_json_encode( $slider['innerBlocks'] ?? [] ) );
+		$prefix = $base;
+
+		if ( '' === self::anchor_of( $html ) ) {
+			for ( $n = 2; isset( $this->link_owners[ $prefix ] ) && $this->link_owners[ $prefix ] !== $owner; $n++ ) {
+				$prefix = $base . '-' . $n;
+			}
+		}
+
+		$this->link_owners[ $prefix ] = $owner;
+
+		return $prefix;
+	}
+
+	/**
+	 * The slider's HTML anchor, read from its saved root.
+	 *
+	 * @param string $html The slider's saved markup.
+	 * @return string The anchor as a slug; '' without one.
+	 */
+	private static function anchor_of( string $html ): string {
+		$processor = new \WP_HTML_Tag_Processor( $html );
+
+		return $processor->next_tag() ? sanitize_title( (string) $processor->get_attribute( 'id' ) ) : '';
+	}
+
+	/**
 	 * What a linkable slider's slide ids start with.
 	 *
 	 * The anchor is read from the saved markup: like every static block's, it
@@ -368,8 +421,7 @@ class Slides {
 			return '';
 		}
 
-		$processor = new \WP_HTML_Tag_Processor( $html );
-		$anchor    = $processor->next_tag() ? sanitize_title( (string) $processor->get_attribute( 'id' ) ) : '';
+		$anchor = self::anchor_of( $html );
 
 		if ( '' !== $anchor ) {
 			return $anchor;

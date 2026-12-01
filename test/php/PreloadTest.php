@@ -165,6 +165,22 @@ class PreloadTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_skips_a_shuffled_slider_whose_opening_slide_is_unknown(): void {
+		$slider = str_replace(
+			'<!-- wp:glidepress/slider -->',
+			'<!-- wp:glidepress/slider {"randomOrder":true} -->',
+			$this->slider( $this->slide( $this->with_background( 'https://example.org/one.jpg' ) ) )
+		);
+
+		// It still claims the slot: a slider further down is unlikely to be above the fold.
+		$html = do_blocks( $slider . $this->slider( $this->slide( $this->with_background( 'https://example.org/two.jpg' ) ) ) );
+
+		$this->assertSame( [], $this->preloads( $html ) );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_a_first_slider_without_a_background_claims_the_slot_anyway(): void {
 		// The slider below it is unlikely to be above the fold.
 		$html = do_blocks(

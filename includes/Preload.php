@@ -122,6 +122,11 @@ class Preload {
 	 * @return string The `<link>`, or '' when there is nothing to preload.
 	 */
 	private function build_link( array $slider ): string {
+		// Random order opens on any slide, so the saved first one is only a guess.
+		if ( ! empty( $slider['attrs']['randomOrder'] ) ) {
+			return '';
+		}
+
 		$slide = $slider['innerBlocks'][0] ?? null;
 
 		if ( ! is_array( $slide ) || 'glidepress/slide' !== ( $slide['blockName'] ?? null ) ) {

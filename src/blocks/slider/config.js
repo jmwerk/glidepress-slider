@@ -156,22 +156,34 @@ export function sanitizeSwiperConfig( raw ) {
 	const effect = toEffect( raw.effect );
 	const isSlideEffect = effect === 'slide';
 
+	// Whole slides, read as Render.php reads them for the layout it paints before
+	// Swiper builds; a fraction here would reflow the slider once it does.
 	const slidesPerView = ( value ) =>
-		isSlideEffect ? toNumber( value, clampArgs( 'slidesPerView' ) ) : 1;
+		isSlideEffect
+			? Math.floor( toNumber( value, clampArgs( 'slidesPerView' ) ) )
+			: 1;
 	const spaceBetween = ( value ) =>
-		toNumber( value, clampArgs( 'spaceBetween' ) );
+		Math.floor( toNumber( value, clampArgs( 'spaceBetween' ) ) );
 	// Advancing by more than a viewport would step over slides the visitor
 	// never sees, so the group is capped at that breakpoint's slides per view
 	// — which also pins it to 1 for the single-slide effects.
 	const slidesPerGroup = ( value, perView ) =>
-		Math.min( perView, toNumber( value, clampArgs( 'slidesPerGroup' ) ) );
+		Math.min(
+			perView,
+			Math.floor( toNumber( value, clampArgs( 'slidesPerGroup' ) ) ),
+		);
 
+	// A tier without a breakpoint of its own takes the narrower one's, as Swiper
+	// and Render.php do; save.js always writes both, so only a filter omits one.
 	const breakpoints = {};
+	let narrower = raw;
 	for ( const width of [ 768, 1024 ] ) {
-		const source =
+		const own =
 			raw.breakpoints && typeof raw.breakpoints === 'object'
 				? raw.breakpoints[ width ]
 				: undefined;
+		const source = own ?? narrower;
+		narrower = source;
 
 		const perView = slidesPerView( source?.slidesPerView );
 
@@ -261,6 +273,11 @@ export function sanitizeSwiperConfig( raw ) {
 		};
 		config.loop = true;
 		config.allowTouchMove = false;
+		// marquee.js glides one slide per `speed`; a bigger step would multiply the pace.
+		config.slidesPerGroup = 1;
+		Object.values( config.breakpoints ).forEach( ( tier ) => {
+			tier.slidesPerGroup = 1;
+		} );
 		config.autoplay = {
 			delay: 0,
 			disableOnInteraction: false,

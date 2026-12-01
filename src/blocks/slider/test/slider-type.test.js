@@ -69,6 +69,16 @@ describe( 'attributesForType', () => {
 		);
 	} );
 
+	it( 'drops a row’s step size when it becomes a ticker', () => {
+		const from = { ...DEFAULTS, slidesPerViewDesktop: 3, slidesPerGroupDesktop: 3 };
+		expect( attributesForType( TICKER, from ) ).toMatchObject( {
+			slidesPerGroupMobile: 1,
+			slidesPerGroupTablet: 1,
+			slidesPerGroupDesktop: 1,
+		} );
+		expect( attributesForType( MULTIPLE, from ) ).not.toHaveProperty( 'slidesPerGroupDesktop' );
+	} );
+
 	it( 'gives a single slider a row to start from', () => {
 		expect( attributesForType( MULTIPLE, DEFAULTS ) ).toMatchObject( {
 			slidesPerViewMobile: 1,
@@ -79,11 +89,18 @@ describe( 'attributesForType', () => {
 } );
 
 describe( 'correct', () => {
-	it( 'pins a non-slide effect to one slide at a time', () => {
-		const from = { ...DEFAULTS, slidesPerViewDesktop: 3, slidesPerGroupDesktop: 2, marquee: true };
+	it( 'pins a non-slide effect to one slide at a time, without peeking edges', () => {
+		const from = {
+			...DEFAULTS,
+			slidesPerViewDesktop: 3,
+			slidesPerGroupDesktop: 2,
+			marquee: true,
+			overflow: true,
+		};
 		expect( correct( { effect: 'fade' }, from ) ).toEqual( {
 			effect: 'fade',
 			marquee: false,
+			overflow: false,
 			slidesPerViewMobile: 1,
 			slidesPerViewTablet: 1,
 			slidesPerViewDesktop: 1,

@@ -666,6 +666,19 @@ export const FIXTURES = [
 		],
 	},
 
+	{
+		name: 'slide-responsive-autoplay',
+		heading: 'Slide options: responsive visibility with autoplay',
+		notes: 'Autoplay with a slide hidden on mobile, so crossing 768px rebuilds it: a visitor’s pause and current slide must both survive.',
+		attributes: { ariaLabel: 'Responsive autoplay', autoplay: true, autoplayDelay: 3000 },
+		slides: [
+			{ title: 'Autoplay 1' },
+			{ title: 'Autoplay 2', hideOnMobile: true },
+			{ title: 'Autoplay 3' },
+			{ title: 'Autoplay 4' },
+		],
+	},
+
 	// ─── Nesting ──────────────────────────────────────────────────────────────
 	{
 		name: 'nested-slider',

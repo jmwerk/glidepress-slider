@@ -32,6 +32,7 @@ import { playEmbed, setupMediaPausing, watchMediaPlayback } from './media';
 import { loadNearbyImages } from './nearby';
 import { fadeThrough } from './reduced-motion';
 import { liftOverlays } from './overlay';
+import { assignKeyboard, shareKeyboard } from './keyboard-owner';
 import { shuffleSlides } from './shuffle';
 
 const INITIALISED = 'glidepressSliderReady';
@@ -269,9 +270,15 @@ function initSlider( sliderEl ) {
 		return;
 	}
 
-	const isOverflow = sliderEl.classList.contains(
-		'glidepress-slider--overflow',
-	);
+	// Fade, flip and creative stack their slides in one place, so they have no edges
+	// to peek at; Render.php drops the class too, this covers markup it never saw.
+	const isOverflow =
+		sliderEl.classList.contains( 'glidepress-slider--overflow' ) &&
+		toEffect( parsed?.effect ) === 'slide';
+
+	if ( ! isOverflow ) {
+		sliderEl.classList.remove( 'glidepress-slider--overflow' );
+	}
 
 	// The peek presentation keys off Swiper's per-slide offsets, which it only
 	// keeps up to date with `watchSlidesProgress` on. Derive it from the class
@@ -453,6 +460,9 @@ function initSlider( sliderEl ) {
 	// can re-sync autoplay against the current instance.
 	let autoplaySync;
 
+	// The visitor's pause button choice, which a responsive rebuild must not undo.
+	let userPaused = false;
+
 	// The peek buffer costs slides the loop needs to wrap with, so it has to
 	// give way when the slide count is tight — see loop.js for the bounds.
 	// Clamped per breakpoint because each has its own slidesPerView: mobile at
@@ -470,13 +480,19 @@ function initSlider( sliderEl ) {
 		applyLoopBuffer( config, requestedLoopBuffer, slideCount );
 	};
 
-	const create = () => {
+	/**
+	 * @param {boolean} [rebuilt] Whether this replaces an instance the visitor was using.
+	 */
+	const create = ( rebuilt = false ) => {
 		clampLoopBuffer();
 
 		const swiper = new Swiper( swiperEl, config );
 
 		if ( isNested && userConfig.keyboard?.enabled ) {
 			gateKeyboardOnFocus( swiper, sliderEl );
+		} else if ( userConfig.keyboard?.enabled ) {
+			// A new instance starts with its keys on, whoever owns them.
+			assignKeyboard();
 		}
 
 		if ( isOverflow ) {
@@ -485,8 +501,17 @@ function initSlider( sliderEl ) {
 			observeOverflowHeight( swiper );
 		}
 
+		// A marquee moves the slides itself, in place of Swiper's autoplay.
+		const runner = userConfig.marquee
+			? features.createMarqueeRunner?.( swiper, userConfig.marquee.speed )
+			: undefined;
+
 		features.setupThumbnails?.( swiper, sliderEl );
-		features.setupHashNavigation?.( swiper, sliderEl );
+		features.setupHashNavigation?.( swiper, sliderEl, {
+			moving: () => Boolean( runner?.running ),
+			// A rebuild keeps the visitor's slide; the address may name an older one.
+			openFromAddress: ! rebuilt,
+		} );
 		setupExtensions( swiper );
 		setupMediaPausing( swiper, sliderEl );
 		loadNearbyImages( swiper );
@@ -505,11 +530,12 @@ function initSlider( sliderEl ) {
 				// The author's opt-in: the preference turns its changes into fades instead.
 				userConfig.autoplay.reducedMotion ? { matches: false } : reducedMotion,
 				{
-					runner: features.createMarqueeRunner?.(
-						swiper,
-						userConfig.marquee.speed,
-					),
+					runner,
 					watchMedia: watchMediaPlayback,
+					paused: userPaused,
+					onPausedChange: ( paused ) => {
+						userPaused = paused;
+					},
 				},
 			);
 		}
@@ -583,6 +609,22 @@ function initSlider( sliderEl ) {
 		applyVisibility();
 	}
 
+	/**
+	 * Where a rebuild reopens: the slide the visitor was on or, where this device
+	 * hides it, the next one it shows (else the last).
+	 *
+	 * @param {HTMLElement|undefined} current The slide active before the rebuild.
+	 * @return {number} Its index among the slides now shown, in saved order.
+	 */
+	const reopenAt = ( current ) => {
+		const shown = allSlides.filter( ( slide ) => slide.parentNode === wrapperEl );
+		const next = allSlides
+			.slice( Math.max( 0, allSlides.indexOf( current ) ) )
+			.find( ( slide ) => slide.parentNode === wrapperEl );
+
+		return next ? shown.indexOf( next ) : Math.max( 0, shown.length - 1 );
+	};
+
 	// The peek gutters reach past the block to the screen edges, so the room out
 	// there has to be measured before Swiper sizes its slides to the viewport it
 	// widens. Not for a nested slider: it would break out into a parent slide
@@ -621,6 +663,10 @@ function initSlider( sliderEl ) {
 			pauseButton?.remove();
 		} );
 
+		if ( ! isNested && userConfig.keyboard?.enabled ) {
+			cleanups.push( shareKeyboard( sliderEl ) );
+		}
+
 		if ( hasBreakoutPeek ) {
 			cleanups.push(
 				trackPeekBreakout( sliderEl, () => {
@@ -655,9 +701,11 @@ function initSlider( sliderEl ) {
 		// tear the instance down and rebuild it from the refiltered DOM.
 		if ( hasResponsiveHidden ) {
 			const rebuild = () => {
+				const current = swiper.slides[ swiper.activeIndex ];
 				swiper.destroy( true, true );
 				applyVisibility();
-				swiper = create();
+				config.initialSlide = reopenAt( current );
+				swiper = create( true );
 				announceReady( sliderEl, swiper, true );
 			};
 
@@ -756,6 +804,9 @@ function gateKeyboardOnFocus( swiper, sliderEl ) {
 		if ( outer?.params?.keyboard?.enabled ) {
 			outer.keyboard?.enable();
 		}
+
+		// The outer slider may not be the one that owns the keys between top-level sliders.
+		assignKeyboard();
 	};
 
 	// Seeded from where the focus actually is, not from a fixed starting state:

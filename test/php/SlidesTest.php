@@ -340,6 +340,48 @@ class SlidesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Slide ids in rendered markup, in document order.
+	 *
+	 * @param string $html Rendered markup.
+	 * @return array<int, string|null> Ids.
+	 */
+	private function slide_ids( string $html ): array {
+		$ids  = [];
+		$tags = new WP_HTML_Tag_Processor( $html );
+
+		while ( $tags->next_tag( [ 'class_name' => 'swiper-slide' ] ) ) {
+			$ids[] = $tags->get_attribute( 'id' );
+		}
+
+		return $ids;
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_gives_sliders_named_alike_their_own_slide_links(): void {
+		$first  = $this->slider( [ 'hashNavigation' => true ], $this->slide( 'a' ) . $this->slide( 'b' ) );
+		$second = $this->slider( [ 'hashNavigation' => true ], $this->slide( 'c' ) . $this->slide( 'd' ) );
+
+		$this->assertSame(
+			[ 'image-slider-1', 'image-slider-2', 'image-slider-2-1', 'image-slider-2-2' ],
+			$this->slide_ids( do_blocks( $first . $second ) )
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_keeps_a_sliders_slide_links_when_it_renders_twice(): void {
+		$slider = $this->slider( [ 'hashNavigation' => true ], $this->slide( 'a' ) );
+
+		do_blocks( $slider );
+
+		// A second pass over the same content, as an excerpt or SEO plugin makes.
+		$this->assertSame( [ 'image-slider-1' ], $this->slide_ids( do_blocks( $slider ) ) );
+	}
+
+	/**
 	 * Serialized slide markup with attributes.
 	 *
 	 * @param array  $attrs Slide attributes.
