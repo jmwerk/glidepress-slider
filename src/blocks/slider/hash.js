@@ -4,6 +4,48 @@
  * "Link to each slide" on, whose slides Slides.php has given ids.
  */
 
+// dom.js's SELECTOR, restated: importing it costs this small bundle webpack's module runtime.
+const SELECTOR = '.glidepress-slider, .jw-slider';
+
+/**
+ * Bring a slide round to the front of its slider, if it is not there already.
+ *
+ * @param {import('swiper').Swiper} swiper
+ * @param {HTMLElement}             slide  One of `swiper`'s own slides.
+ */
+function show( swiper, slide ) {
+	// A looping slider reorders its slides; Swiper keeps each one's place.
+	const index = Number(
+		slide.dataset.swiperSlideIndex ?? [ ...swiper.slides ].indexOf( slide ),
+	);
+
+	if ( index !== swiper.realIndex ) {
+		swiper.slideToLoop( index, 0 );
+	}
+}
+
+/**
+ * Bring every slider around this one to the slide that holds it, so a link to a
+ * nested slider's slide is not left hidden in a slide of its parent that is off screen.
+ *
+ * @param {HTMLElement} sliderEl
+ */
+function revealIn( sliderEl ) {
+	for (
+		let inner = sliderEl, outer = inner.parentElement?.closest( SELECTOR );
+		outer;
+		inner = outer, outer = inner.parentElement?.closest( SELECTOR )
+	) {
+		// view.js gives 1.x markup this structure too before it builds.
+		const outerSwiper = outer.querySelector( ':scope > .swiper' )?.swiper;
+		const slide = inner.parentElement.closest( '.swiper-slide' );
+
+		if ( outerSwiper && ! outerSwiper.destroyed && slide ) {
+			show( outerSwiper, slide );
+		}
+	}
+}
+
 /**
  * @param {import('swiper').Swiper} swiper
  * @param {HTMLElement}             sliderEl
@@ -29,20 +71,17 @@ export function setupHashNavigation(
 			return;
 		}
 
-		const target = id && [ ...swiper.slides ].find( ( slide ) => slide.id === id );
+		const named = id && sliderEl.ownerDocument.getElementById( id );
+		// One of this slider's slides, or the one holding a nested slider's slide.
+		const target =
+			named && [ ...swiper.slides ].find( ( slide ) => slide.contains( named ) );
 
 		if ( ! target ) {
 			return;
 		}
 
-		// A looping slider reorders its slides; Swiper keeps each one's place.
-		const index = Number(
-			target.dataset.swiperSlideIndex ?? [ ...swiper.slides ].indexOf( target ),
-		);
-
-		if ( index !== swiper.realIndex ) {
-			swiper.slideToLoop( index, 0 );
-		}
+		show( swiper, target );
+		revealIn( sliderEl );
 	};
 
 	// Replaced rather than pushed, so the back button leaves the page as usual,

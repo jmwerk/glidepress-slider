@@ -112,3 +112,61 @@ describe( 'setupHashNavigation', () => {
 		expect( window.location.hash ).toBe( '#hero-3' );
 	} );
 } );
+
+describe( 'slide links into a nested slider', () => {
+	function swiperFor( swiperEl ) {
+		const handlers = {};
+		const slides = [ ...swiperEl.querySelectorAll( ':scope > .swiper-wrapper > .swiper-slide' ) ];
+		const swiper = {
+			slides,
+			activeIndex: 0,
+			realIndex: 0,
+			on( event, fn ) {
+				( handlers[ event ] ??= [] ).push( fn );
+			},
+			slideToLoop: jest.fn( ( index ) => {
+				swiper.activeIndex = index;
+				swiper.realIndex = index;
+			} ),
+		};
+		swiperEl.swiper = swiper;
+		return swiper;
+	}
+
+	function nesting() {
+		document.body.innerHTML = `
+			<div class="glidepress-slider" id="outer-root"><div class="swiper"><div class="swiper-wrapper">
+				<div class="swiper-slide" id="outer-1"></div>
+				<div class="swiper-slide" id="outer-2">
+					<div class="glidepress-slider" id="inner-root"><div class="swiper"><div class="swiper-wrapper">
+						<div class="swiper-slide" id="inner-1"></div>
+						<div class="swiper-slide" id="inner-2"></div>
+					</div></div></div>
+				</div>
+			</div></div></div>`;
+		const [ outerSwiperEl, innerSwiperEl ] = document.querySelectorAll( '.swiper' );
+		const inner = swiperFor( innerSwiperEl );
+		const outer = swiperFor( outerSwiperEl );
+		return { outer, inner, innerEl: document.getElementById( 'inner-root' ), outerEl: document.getElementById( 'outer-root' ) };
+	}
+
+	it( 'brings the outer slider round to the slide holding the inner one', () => {
+		const { outer, inner, innerEl } = nesting();
+		window.history.replaceState( null, '', '#inner-2' );
+
+		// Only the inner slider has slide links on.
+		setupHashNavigation( inner, innerEl );
+
+		expect( inner.slideToLoop ).toHaveBeenCalledWith( 1, 0 );
+		expect( outer.slideToLoop ).toHaveBeenCalledWith( 1, 0 );
+	} );
+
+	it( 'lets an outer slider with links on open the slide holding the target', () => {
+		const { outer, outerEl } = nesting();
+		window.history.replaceState( null, '', '#inner-2' );
+
+		setupHashNavigation( outer, outerEl );
+
+		expect( outer.slideToLoop ).toHaveBeenCalledWith( 1, 0 );
+	} );
+} );
