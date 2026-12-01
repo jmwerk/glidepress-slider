@@ -3,7 +3,6 @@
  * and its options in the toolbar popover, and Match image chosen for a slide's
  * first background image, never for one it opened with.
  */
-/* eslint-disable-next-line import/no-extraneous-dependencies -- see the slider's edit test. */
 import { act } from 'react';
 import { createRoot } from '@wordpress/element';
 
@@ -82,7 +81,7 @@ let root;
 let setAttributes;
 
 const render = ( attributes ) =>
-	act( () =>
+	act( async () =>
 		root.render(
 			<Edit
 				attributes={ { ...ATTRIBUTES, ...attributes } }
@@ -92,15 +91,15 @@ const render = ( attributes ) =>
 		),
 	);
 
-beforeEach( () => {
+beforeEach( async () => {
 	setAttributes = jest.fn();
 	container = document.createElement( 'div' );
 	document.body.appendChild( container );
 	root = createRoot( container );
 } );
 
-afterEach( () => {
-	act( () => root.unmount() );
+afterEach( async () => {
+	await act( async () => root.unmount() );
 	container.remove();
 	delete global.isQueryTemplate;
 	delete global.inSlider;
@@ -120,8 +119,8 @@ const panelTitles = ( group ) =>
 	].map( ( el ) => el.textContent );
 
 describe( 'slide sidebar', () => {
-	it( 'has one Slide panel in Settings and the dividers in Styles', () => {
-		render();
+	it( 'has one Slide panel in Settings and the dividers in Styles', async () => {
+		await render();
 
 		expect( panelTitles( 'settings' ) ).toEqual( [ 'Slide' ] );
 		expect( panelTitles( 'styles' ) ).toEqual( [ 'Shape dividers' ] );
@@ -130,7 +129,7 @@ describe( 'slide sidebar', () => {
 
 	it( 'keeps the link options in the toolbar popover', async () => {
 		global.isQueryTemplate = true;
-		render( { linkUrl: 'https://example.test' } );
+		await render( { linkUrl: 'https://example.test' } );
 		expect( container.textContent ).not.toContain( 'Link name' );
 
 		// Async: the Popover positions itself a tick later.
@@ -145,7 +144,7 @@ describe( 'slide sidebar', () => {
 
 	it( 'drops the address field while each slide links to its post', async () => {
 		global.isQueryTemplate = true;
-		render( { linkToPost: true } );
+		await render( { linkToPost: true } );
 
 		// Async: the Popover positions itself a tick later.
 		await act( async () =>
@@ -157,72 +156,72 @@ describe( 'slide sidebar', () => {
 } );
 
 describe( 'first background image', () => {
-	it( 'sizes the slide to it', () => {
-		render();
-		render( withImage );
+	it( 'sizes the slide to it', async () => {
+		await render();
+		await render( withImage );
 
 		expect( setAttributes ).toHaveBeenCalledWith( { matchBackgroundHeight: true } );
 	} );
 
-	it( 'leaves a slide that opened with one alone', () => {
-		render( withImage );
-		render( withImage );
+	it( 'leaves a slide that opened with one alone', async () => {
+		await render( withImage );
+		await render( withImage );
 
 		expect( setAttributes ).not.toHaveBeenCalledWith( { matchBackgroundHeight: true } );
 	} );
 
-	it( 'keeps a fixed height', () => {
-		render( { slideHeight: '480px' } );
-		render( { ...withImage, slideHeight: '480px' } );
+	it( 'keeps a fixed height', async () => {
+		await render( { slideHeight: '480px' } );
+		await render( { ...withImage, slideHeight: '480px' } );
 
 		expect( setAttributes ).not.toHaveBeenCalledWith( { matchBackgroundHeight: true } );
 	} );
 } );
 
 describe( 'slide navigator', () => {
-	it( 'says where the slide is, past fixed content', () => {
+	it( 'says where the slide is, past fixed content', async () => {
 		global.inSlider = true;
-		render();
+		await render();
 
 		expect( container.textContent ).toContain( 'Slide 2 of 3' );
 	} );
 
-	it( 'steps to the slides either side and back to the slider', () => {
+	it( 'steps to the slides either side and back to the slider', async () => {
 		global.inSlider = true;
 		global.selectBlock = jest.fn();
-		render();
+		await render();
 
-		act( () => button( 'Previous slide' ).click() );
-		act( () => button( 'Next slide' ).click() );
-		act( () => button( 'Slider settings' ).click() );
+		await act( async () => button( 'Previous slide' ).click() );
+		await act( async () => button( 'Next slide' ).click() );
+		await act( async () => button( 'Slider settings' ).click() );
 
 		expect( global.selectBlock.mock.calls ).toEqual( [ [ 'a' ], [ 'c' ], [ 'slider' ] ] );
 	} );
 
-	it( 'stays out of a Query Slides template', () => {
-		render();
+	it( 'stays out of a Query Slides template', async () => {
+		await render();
 
 		expect( container.textContent ).not.toContain( 'Slider settings' );
 	} );
 } );
 
 describe( 'background image', () => {
-	it( 'offers to choose one', () => {
-		render();
+	it( 'offers to choose one', async () => {
+		await render();
 
 		expect( button( 'Choose image' ) ).toBeDefined();
 		expect( button( 'Remove' ) ).toBeUndefined();
 	} );
 
-	it( 'removes it, keeping the rest of the style', () => {
-		render( {
+	it( 'removes it, keeping the rest of the style', async () => {
+		await render( {
 			style: {
 				color: { text: '#fff' },
 				background: { backgroundImage: { url: 'a.jpg' } },
 			},
 		} );
 
-		act( () => button( 'Remove' ).click() );
+		await act( async () => button( 'Remove' ).click() );
 
 		expect( setAttributes ).toHaveBeenLastCalledWith( {
 			style: { color: { text: '#fff' } },

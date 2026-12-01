@@ -6,9 +6,6 @@
  * writing the attribute it names. Each one passes against the hand-written
  * version too, so it characterises the sidebar rather than the mapper.
  */
-/* eslint-disable-next-line import/no-extraneous-dependencies --
-   `act` has no @wordpress/element re-export; react itself comes in with
-   @wordpress/scripts, which is what renders these controls in the first place. */
 import { act } from 'react';
 import { createRoot } from '@wordpress/element';
 
@@ -151,7 +148,7 @@ global.ResizeObserver = class {
 let container;
 let root;
 
-function setup( overrides = {} ) {
+async function setup( overrides = {} ) {
 	const setAttributes = jest.fn();
 	container = document.createElement( 'div' );
 	document.body.appendChild( container );
@@ -165,13 +162,13 @@ function setup( overrides = {} ) {
 				clientId="abc"
 			/>,
 		);
-	setAttributes.rerender = () => act( render );
+	setAttributes.rerender = () => act( async () => render() );
 
-	act( render );
+	await act( async () => render() );
 
 	// A collapsed PanelBody does not render its children, so every panel has to
 	// be opened before any of its controls exist in the DOM.
-	act( () => {
+	await act( async () => {
 		container
 			.querySelectorAll(
 				'.components-panel__body-toggle[aria-expanded="false"]',
@@ -182,8 +179,8 @@ function setup( overrides = {} ) {
 	return setAttributes;
 }
 
-afterEach( () => {
-	act( () => root.unmount() );
+afterEach( async () => {
+	await act( async () => root.unmount() );
 	container.remove();
 	delete global.previewDevice;
 	delete global.setDeviceType;
@@ -211,8 +208,8 @@ const panelOf = ( label ) =>
 		?.textContent?.trim();
 
 describe( 'Edit inspector', () => {
-	it( 'renders every control label exactly once, bar the two Placements', () => {
-		setup();
+	it( 'renders every control label exactly once, bar the two Placements', async () => {
+		await setup();
 		const labels = hintLabels();
 
 		LABELS.forEach( ( label ) => {
@@ -222,8 +219,8 @@ describe( 'Edit inspector', () => {
 		expect( labels ).toHaveLength( LABELS.length + 2 );
 	} );
 
-	it( 'groups the settings into Layout, Motion, Controls and More settings', () => {
-		setup();
+	it( 'groups the settings into Layout, Motion, Controls and More settings', async () => {
+		await setup();
 
 		expect( panelOf( 'Slides on screen' ) ).toBe( 'Layout' );
 		expect( panelOf( 'Transition speed' ) ).toBe( 'Motion' );
@@ -231,12 +228,12 @@ describe( 'Edit inspector', () => {
 		expect( panelOf( 'Loop' ) ).toBe( 'More settings' );
 	} );
 
-	it( 'opens on the slider type, with only Layout expanded', () => {
+	it( 'opens on the slider type, with only Layout expanded', async () => {
 		const setAttributes = jest.fn();
 		container = document.createElement( 'div' );
 		document.body.appendChild( container );
 		root = createRoot( container );
-		act( () =>
+		await act( async () =>
 			root.render(
 				<Edit
 					attributes={ ATTRIBUTES }
@@ -264,8 +261,8 @@ describe( 'Edit inspector', () => {
 		).toBeLessThanOrEqual( 8 );
 	} );
 
-	it( 'shows a single slider only what one slide at a time uses', () => {
-		setup( {
+	it( 'shows a single slider only what one slide at a time uses', async () => {
+		await setup( {
 			slidesPerViewTablet: 1,
 			slidesPerViewDesktop: 1,
 			slidesPerGroupDesktop: 1,
@@ -277,8 +274,8 @@ describe( 'Edit inspector', () => {
 		expect( labels ).not.toContain( 'Slides to move at a time' );
 	} );
 
-	it( 'hides the slide-only settings under another effect instead of greying them', () => {
-		setup( { effect: 'fade' } );
+	it( 'hides the slide-only settings under another effect instead of greying them', async () => {
+		await setup( { effect: 'fade' } );
 		const labels = hintLabels();
 
 		expect( labels ).not.toContain( 'Show edges of the next slides' );
@@ -289,14 +286,14 @@ describe( 'Edit inspector', () => {
 		).toHaveLength( 0 );
 	} );
 
-	it( 'keeps a setting the type does not use visible while it is on', () => {
-		setup( { effect: 'fade', overflow: true } );
+	it( 'keeps a setting the type does not use visible while it is on', async () => {
+		await setup( { effect: 'fade', overflow: true } );
 
 		expect( hintLabels() ).toContain( 'Show edges of the next slides' );
 	} );
 
-	it( 'hides the autoplay detail controls when autoplay is off', () => {
-		setup( { autoplay: false } );
+	it( 'hides the autoplay detail controls when autoplay is off', async () => {
+		await setup( { autoplay: false } );
 		const labels = hintLabels();
 
 		expect( labels ).toContain( 'Play automatically' );
@@ -305,24 +302,24 @@ describe( 'Edit inspector', () => {
 		expect( labels ).not.toContain( 'Show pause button' );
 	} );
 
-	it( 'drops pagination placement for the progress bar and dot size off dots', () => {
-		setup( { paginationType: 'progressbar' } );
+	it( 'drops pagination placement for the progress bar and dot size off dots', async () => {
+		await setup( { paginationType: 'progressbar' } );
 		const labels = hintLabels();
 
 		expect( labels.filter( ( l ) => l === 'Placement' ) ).toHaveLength( 1 );
 		expect( labels ).not.toContain( 'Dot size (px)' );
 	} );
 
-	it( 'hides whole style panels when arrows and the indicator are off', () => {
-		setup( { arrows: false, pagination: false } );
+	it( 'hides whole style panels when arrows and the indicator are off', async () => {
+		await setup( { arrows: false, pagination: false } );
 		const labels = hintLabels();
 
 		expect( labels ).not.toContain( 'Arrow color' );
 		expect( labels ).not.toContain( 'Current slide color' );
 	} );
 
-	it( 'writes the attribute its descriptor names', () => {
-		const setAttributes = setup();
+	it( 'writes the attribute its descriptor names', async () => {
+		const setAttributes = await setup();
 		const loop = [ ...container.querySelectorAll( 'input[type=checkbox]' ) ]
 			.map( ( input ) => ( {
 				input,
@@ -334,19 +331,19 @@ describe( 'Edit inspector', () => {
 			.find( ( entry ) => entry.label === 'Loop' );
 
 		expect( loop ).toBeDefined();
-		act( () => {
+		await act( async () => {
 			loop.input.click();
 		} );
 		expect( setAttributes ).toHaveBeenCalledWith( { loop: true } );
 	} );
 
-	it( 'turns the pause button back on with autoplay', () => {
-		const setAttributes = setup( { autoplay: false, autoplayShowPauseButton: false } );
+	it( 'turns the pause button back on with autoplay', async () => {
+		const setAttributes = await setup( { autoplay: false, autoplayShowPauseButton: false } );
 		const toggle = [ ...container.querySelectorAll( '.components-toggle-control' ) ]
 			.find( ( el ) => el.textContent.includes( 'Play automatically' ) )
 			.querySelector( 'input' );
 
-		act( () => toggle.click() );
+		await act( async () => toggle.click() );
 
 		expect( setAttributes ).toHaveBeenCalledWith( {
 			autoplay: true,
@@ -354,8 +351,8 @@ describe( 'Edit inspector', () => {
 		} );
 	} );
 
-	it( 'puts the appearance panels in the Styles tab and the rest in Settings', () => {
-		setup();
+	it( 'puts the appearance panels in the Styles tab and the rest in Settings', async () => {
+		await setup();
 		const groupOf = ( label ) =>
 			[ ...container.querySelectorAll( '.glidepress-hint' ) ]
 				.find( ( el ) => el.firstChild?.textContent?.trim() === label )
@@ -369,7 +366,7 @@ describe( 'Edit inspector', () => {
 	} );
 
 	it( 'resets a style panel to the block.json defaults', async () => {
-		const setAttributes = setup( { arrowSize: 60, arrowColor: '#ff0000' } );
+		const setAttributes = await setup( { arrowSize: 60, arrowColor: '#ff0000' } );
 
 		// Async: the menu's Popover positions itself a tick later, and that
 		// update has to land inside this test, not the next one.
@@ -393,44 +390,44 @@ describe( 'Edit inspector', () => {
 		} );
 	} );
 
-	it( 'colours the arrows and indicator together', () => {
-		const setAttributes = setup();
+	it( 'colours the arrows and indicator together', async () => {
+		const setAttributes = await setup();
 		const light = [ ...container.querySelectorAll( '[data-inspector-group="styles"] button' ) ].find(
 			( button ) => button.textContent === 'Light',
 		);
 
-		act( () => light.click() );
+		await act( async () => light.click() );
 
 		expect( setAttributes ).toHaveBeenCalledWith(
 			expect.objectContaining( { arrowColor: '#111111', paginationColor: '#ffffff' } ),
 		);
 	} );
 
-	it( 'applies an arrow style preset', () => {
-		const setAttributes = setup();
+	it( 'applies an arrow style preset', async () => {
+		const setAttributes = await setup();
 		expect( radio( 'Circle' )?.getAttribute( 'aria-checked' ) ).toBe( 'true' );
 
-		act( () => radio( 'Square' ).click() );
+		await act( async () => radio( 'Square' ).click() );
 
 		expect( setAttributes ).toHaveBeenCalledWith( { arrowBorderRadius: 0 } );
 	} );
 } );
 
 describe( 'Edit slider type', () => {
-	it( 'turns a carousel into a ticker', () => {
-		const setAttributes = setup();
+	it( 'turns a carousel into a ticker', async () => {
+		const setAttributes = await setup();
 
-		act( () => radio( 'Ticker' ).click() );
+		await act( async () => radio( 'Ticker' ).click() );
 
 		expect( setAttributes ).toHaveBeenCalledWith(
 			expect.objectContaining( { effect: 'slide', marquee: true } ),
 		);
 	} );
 
-	it( 'turns it back into one slide at a time', () => {
-		const setAttributes = setup();
+	it( 'turns it back into one slide at a time', async () => {
+		const setAttributes = await setup();
 
-		act( () => radio( 'Single' ).click() );
+		await act( async () => radio( 'Single' ).click() );
 
 		expect( setAttributes ).toHaveBeenCalledWith(
 			expect.objectContaining( {
@@ -440,8 +437,8 @@ describe( 'Edit slider type', () => {
 		);
 	} );
 
-	it( 'shows a ticker its speed and none of the stepping controls', () => {
-		setup( { marquee: true, marqueeSpeed: 4000 } );
+	it( 'shows a ticker its speed and none of the stepping controls', async () => {
+		await setup( { marquee: true, marqueeSpeed: 4000 } );
 		const labels = hintLabels();
 
 		expect( labels ).toContain( 'Speed' );
@@ -460,8 +457,8 @@ describe( 'Edit slider type', () => {
 		].forEach( ( label ) => expect( labels ).not.toContain( label ) );
 	} );
 
-	it( 'is a slide-effect option', () => {
-		setup( { effect: 'fade', marquee: true } );
+	it( 'is a slide-effect option', async () => {
+		await setup( { effect: 'fade', marquee: true } );
 		const labels = hintLabels();
 
 		expect( labels ).not.toContain( 'Speed' );
@@ -470,15 +467,15 @@ describe( 'Edit slider type', () => {
 } );
 
 describe( 'Edit timings', () => {
-	it( 'shows a stored speed as its preset', () => {
-		setup( { speed: 600 } );
+	it( 'shows a stored speed as its preset', async () => {
+		await setup( { speed: 600 } );
 
 		expect( radio( 'Slow' )?.getAttribute( 'aria-checked' ) ).toBe( 'true' );
 		expect( container.querySelector( '[aria-label="Transition speed in seconds"]' ) ).toBeNull();
 	} );
 
-	it( 'opens any other stored speed on Custom, in seconds', () => {
-		setup( { speed: 450 } );
+	it( 'opens any other stored speed on Custom, in seconds', async () => {
+		await setup( { speed: 450 } );
 
 		expect( radio( 'Custom' )?.getAttribute( 'aria-checked' ) ).toBe( 'true' );
 		const range = [ ...container.querySelectorAll( 'input[type=number]' ) ].find(
@@ -487,16 +484,16 @@ describe( 'Edit timings', () => {
 		expect( range ).toBeDefined();
 	} );
 
-	it( 'writes a preset in milliseconds', () => {
-		const setAttributes = setup();
+	it( 'writes a preset in milliseconds', async () => {
+		const setAttributes = await setup();
 
-		act( () => radio( 'Fast' ).click() );
+		await act( async () => radio( 'Fast' ).click() );
 
 		expect( setAttributes ).toHaveBeenCalledWith( { speed: 200 } );
 	} );
 
-	it( 'shows the autoplay delay in seconds', () => {
-		setup( { autoplayDelay: 2500 } );
+	it( 'shows the autoplay delay in seconds', async () => {
+		await setup( { autoplayDelay: 2500 } );
 
 		expect(
 			[ ...container.querySelectorAll( 'input[type=number]' ) ].some(
@@ -514,26 +511,26 @@ describe( 'Edit device rows', () => {
 				label,
 		);
 
-	it( 'shows every device side by side', () => {
-		setup();
+	it( 'shows every device side by side', async () => {
+		await setup();
 
 		expect( field( 'Slides on screen (Mobile)' )?.value ).toBe( '1' );
 		expect( field( 'Slides on screen (Tablet)' )?.value ).toBe( '2' );
 		expect( field( 'Slides on screen (Desktop)' )?.value ).toBe( '3' );
 	} );
 
-	it( 'caps the step on each device at that device’s slides on screen', () => {
-		setup();
+	it( 'caps the step on each device at that device’s slides on screen', async () => {
+		await setup();
 
 		expect( field( 'Slides to move at a time (Tablet)' )?.getAttribute( 'max' ) ).toBe( '2' );
 		expect( field( 'Slides to move at a time (Desktop)' )?.getAttribute( 'max' ) ).toBe( '3' );
 	} );
 
-	it( 'previews a device from its name', () => {
+	it( 'previews a device from its name', async () => {
 		global.setDeviceType = jest.fn();
-		setup();
+		await setup();
 
-		act( () =>
+		await act( async () =>
 			container
 				.querySelector( '[aria-label="Preview on Tablet (768px to 1023px)"]' )
 				.click(),
@@ -542,9 +539,9 @@ describe( 'Edit device rows', () => {
 		expect( global.setDeviceType ).toHaveBeenCalledWith( 'Tablet' );
 	} );
 
-	it( 'marks the device being previewed', () => {
+	it( 'marks the device being previewed', async () => {
 		global.previewDevice = 'Mobile';
-		setup();
+		await setup();
 
 		const previewed = [ ...container.querySelectorAll( '.glidepress-device-row__cell.is-previewed' ) ];
 		expect( previewed.length ).toBeGreaterThan( 0 );
@@ -553,11 +550,11 @@ describe( 'Edit device rows', () => {
 		);
 	} );
 
-	it( 'falls back to its own state where there is no preview device', () => {
+	it( 'falls back to its own state where there is no preview device', async () => {
 		global.noPreviewDevice = true;
-		setup();
+		await setup();
 
-		act( () =>
+		await act( async () =>
 			container
 				.querySelector( '[aria-label="Preview on Mobile (below 768px)"]' )
 				.click(),
@@ -569,8 +566,8 @@ describe( 'Edit device rows', () => {
 		).toContain( 'Mobile' );
 	} );
 
-	it( 'shows one field while every device shares a value', () => {
-		const setAttributes = setup( {
+	it( 'shows one field while every device shares a value', async () => {
+		const setAttributes = await setup( {
 			spaceBetweenMobile: 24,
 			spaceBetweenTablet: 24,
 			spaceBetweenDesktop: 24,
@@ -580,7 +577,7 @@ describe( 'Edit device rows', () => {
 		const shared = field( 'Space between (px)' );
 		expect( shared?.value ).toBe( '24' );
 
-		act( () => {
+		await act( async () => {
 			const setter = Object.getOwnPropertyDescriptor(
 				window.HTMLInputElement.prototype,
 				'value',
@@ -596,8 +593,8 @@ describe( 'Edit device rows', () => {
 		} );
 	} );
 
-	it( 'splits a shared value per device on request', () => {
-		setup( {
+	it( 'splits a shared value per device on request', async () => {
+		await setup( {
 			spaceBetweenMobile: 24,
 			spaceBetweenTablet: 24,
 			spaceBetweenDesktop: 24,
@@ -608,20 +605,20 @@ describe( 'Edit device rows', () => {
 				button.closest( '.glidepress-device-row' ).textContent.includes( 'Space between' ),
 		);
 
-		act( () => split.click() );
+		await act( async () => split.click() );
 
 		expect( field( 'Space between (px) (Tablet)' )?.value ).toBe( '24' );
 	} );
 
-	it( 'joins differing devices on the previewed device’s value', () => {
-		const setAttributes = setup();
+	it( 'joins differing devices on the previewed device’s value', async () => {
+		const setAttributes = await setup();
 		const join = [ ...container.querySelectorAll( 'button' ) ].find(
 			( button ) =>
 				button.textContent === 'Same on every device' &&
 				button.closest( '.glidepress-device-row' ).textContent.includes( 'Space between' ),
 		);
 
-		act( () => join.click() );
+		await act( async () => join.click() );
 
 		expect( setAttributes ).toHaveBeenCalledWith( {
 			spaceBetweenMobile: 40,
@@ -630,14 +627,14 @@ describe( 'Edit device rows', () => {
 		} );
 	} );
 
-	it( 'shows a saved height no unit control can show as text', () => {
-		setup( { minHeightDesktop: 'calc(50vh + 2rem)' } );
+	it( 'shows a saved height no unit control can show as text', async () => {
+		await setup( { minHeightDesktop: 'calc(50vh + 2rem)' } );
 
 		expect( field( 'Minimum height (Desktop)' )?.value ).toBe( 'calc(50vh + 2rem)' );
 	} );
 
-	it( 'shows arrows and the indicator per device as rows of device buttons', () => {
-		const setAttributes = setup( { hideArrowsTablet: true } );
+	it( 'shows arrows and the indicator per device as rows of device buttons', async () => {
+		const setAttributes = await setup( { hideArrowsTablet: true } );
 		const row = ( label ) =>
 			[ ...container.querySelectorAll( '[role="group"]' ) ].find(
 				( el ) => el.getAttribute( 'aria-label' ) === label,
@@ -657,7 +654,7 @@ describe( 'Edit device rows', () => {
 			[ 'Desktop', 'true' ],
 		] );
 
-		act( () => arrowsRow.querySelector( '[aria-label="Tablet"]' ).click() );
+		await act( async () => arrowsRow.querySelector( '[aria-label="Tablet"]' ).click() );
 		expect( setAttributes ).toHaveBeenCalledWith( { hideArrowsTablet: false } );
 	} );
 } );
@@ -677,61 +674,61 @@ describe( 'Edit slider check', () => {
 		],
 	} );
 
-	it( 'asks for a second slide', () => {
+	it( 'asks for a second slide', async () => {
 		global.innerBlocks = [ slide( 'One' ) ];
-		setup();
+		await setup();
 
 		expect( container.querySelector( '.glidepress-slider-check' )?.textContent ).toContain(
 			'Add another slide',
 		);
 	} );
 
-	it( 'says nothing when all is well', () => {
+	it( 'says nothing when all is well', async () => {
 		global.innerBlocks = [ slide( 'One' ), slide( 'Two' ) ];
-		setup();
+		await setup();
 
 		expect( container.querySelector( '.glidepress-slider-check' ) ).toBeNull();
 	} );
 
-	it( 'fixes a missing pause button in one click', () => {
+	it( 'fixes a missing pause button in one click', async () => {
 		global.innerBlocks = [ slide( 'One' ), slide( 'Two' ) ];
-		const setAttributes = setup( { autoplayShowPauseButton: false } );
+		const setAttributes = await setup( { autoplayShowPauseButton: false } );
 		const fix = [ ...container.querySelectorAll( '.glidepress-slider-check button' ) ].find(
 			( button ) => button.textContent === 'Show pause button',
 		);
 
-		act( () => fix.click() );
+		await act( async () => fix.click() );
 
 		expect( setAttributes ).toHaveBeenCalledWith( { autoplayShowPauseButton: true } );
 	} );
 
-	it( 'slows autoplay too fast to read in one click', () => {
+	it( 'slows autoplay too fast to read in one click', async () => {
 		global.innerBlocks = [ slide( 'One' ), slide( 'Two' ) ];
-		const setAttributes = setup( { autoplayDelay: 1500 } );
+		const setAttributes = await setup( { autoplayDelay: 1500 } );
 		const fix = [ ...container.querySelectorAll( '.glidepress-slider-check button' ) ].find(
 			( button ) => button.textContent === 'Use 5 seconds',
 		);
 
-		act( () => fix.click() );
+		await act( async () => fix.click() );
 
 		expect( setAttributes ).toHaveBeenCalledWith( { autoplayDelay: 5000 } );
 	} );
 } );
 
 describe( 'first-run tip', () => {
-	afterEach( () => {
+	afterEach( async () => {
 		delete global.showTip;
 		delete global.setPreference;
 	} );
 
-	it( 'shows until dismissed, then remembers it for the user', () => {
+	it( 'shows until dismissed, then remembers it for the user', async () => {
 		global.showTip = true;
 		global.setPreference = jest.fn();
-		setup();
+		await setup();
 		const tip = container.querySelector( '.glidepress-first-run' );
 		expect( tip?.textContent ).toContain( 'Three steps to a slider' );
 
-		act( () => tip.querySelector( 'button' ).click() );
+		await act( async () => tip.querySelector( 'button' ).click() );
 
 		expect( global.setPreference ).toHaveBeenCalledWith(
 			'glidepress-slider',
@@ -740,15 +737,15 @@ describe( 'first-run tip', () => {
 		);
 	} );
 
-	it( 'stays away once dismissed', () => {
+	it( 'stays away once dismissed', async () => {
 		global.setPreference = jest.fn();
-		setup();
+		await setup();
 		expect( container.querySelector( '.glidepress-first-run' ) ).toBeNull();
 	} );
 } );
 
 describe( 'copy and paste settings', () => {
-	afterEach( () => {
+	afterEach( async () => {
 		delete global.copiedSettings;
 		delete global.setPreference;
 	} );
@@ -757,12 +754,12 @@ describe( 'copy and paste settings', () => {
 			( button ) => button.textContent === text,
 		);
 
-	it( 'copies every setting but the name into the user’s preferences', () => {
+	it( 'copies every setting but the name into the user’s preferences', async () => {
 		global.setPreference = jest.fn();
-		setup( { arrows: false } );
+		await setup( { arrows: false } );
 
 		expect( item( 'Paste slider settings' ).getAttribute( 'aria-disabled' ) ).toBe( 'true' );
-		act( () => item( 'Copy slider settings' ).click() );
+		await act( async () => item( 'Copy slider settings' ).click() );
 
 		const [ [ scope, key, copied ] ] = global.setPreference.mock.calls;
 		expect( [ scope, key ] ).toEqual( [ 'glidepress-slider', 'copiedSettings' ] );
@@ -770,28 +767,28 @@ describe( 'copy and paste settings', () => {
 		expect( copied ).not.toHaveProperty( 'ariaLabel' );
 	} );
 
-	it( 'pastes only settings it knows', () => {
+	it( 'pastes only settings it knows', async () => {
 		global.setPreference = jest.fn();
 		global.copiedSettings = { arrows: false, ariaLabel: 'Other', bogus: 1 };
-		const setAttributes = setup();
+		const setAttributes = await setup();
 
-		act( () => item( 'Paste slider settings' ).click() );
+		await act( async () => item( 'Paste slider settings' ).click() );
 
 		expect( setAttributes ).toHaveBeenCalledWith( { arrows: false } );
 	} );
 } );
 
 describe( 'Reset all settings', () => {
-	it( 'resets on a second click, keeping the name', () => {
-		const setAttributes = setup( { arrows: false } );
+	it( 'resets on a second click, keeping the name', async () => {
+		const setAttributes = await setup( { arrows: false } );
 		const reset = () =>
 			[ ...container.querySelectorAll( '.glidepress-reset-settings button' ) ][ 0 ];
 
-		act( () => reset().click() );
+		await act( async () => reset().click() );
 		expect( setAttributes ).not.toHaveBeenCalled();
 		expect( reset().textContent ).toBe( 'Click again to reset' );
 
-		act( () => reset().click() );
+		await act( async () => reset().click() );
 		const [ [ written ] ] = setAttributes.mock.calls;
 		expect( written.arrows ).toBe( true );
 		expect( written ).not.toHaveProperty( 'ariaLabel' );
@@ -812,7 +809,7 @@ describe( 'Edit extension points', () => {
 		advanced: 'More settings',
 	};
 
-	afterEach( () => {
+	afterEach( async () => {
 		Object.keys( PANELS ).forEach( ( name ) =>
 			removeAllFilters( `glidepress-slider.inspector.${ name }` ),
 		);
@@ -821,12 +818,12 @@ describe( 'Edit extension points', () => {
 
 	it.each( Object.entries( PANELS ) )(
 		'renders the %s slot in %s',
-		( name, title ) => {
+		async ( name, title ) => {
 			addFilter( `glidepress-slider.inspector.${ name }`, 'test/extra', ( items, props ) => [
 				...items,
 				<p key="x" data-extra>{ props.device }</p>,
 			] );
-			setup();
+			await setup();
 
 			const extra = container.querySelector( '[data-extra]' );
 			expect( extra?.textContent ).toBe( 'Desktop' );
@@ -838,16 +835,16 @@ describe( 'Edit extension points', () => {
 		},
 	);
 
-	it( 'shows a panel only an extension fills', () => {
+	it( 'shows a panel only an extension fills', async () => {
 		addFilter( 'glidepress-slider.inspector.navigation', 'test/extra', () => [
 			<p key="x" data-extra>extra</p>,
 		] );
-		setup( { marquee: true, thumbnails: false, arrows: false, pagination: false } );
+		await setup( { marquee: true, thumbnails: false, arrows: false, pagination: false } );
 
 		expect( container.querySelector( '[data-extra]' ) ).not.toBeNull();
 	} );
 
-	it( 'extends a select and keeps a saved value it lacks', () => {
+	it( 'extends a select and keeps a saved value it lacks', async () => {
 		const { slotOptions } = require( '../edit' );
 		addFilter( 'glidepress-slider.options.effect', 'test/cube', ( options ) => [
 			...options,
@@ -872,26 +869,26 @@ describe( 'Edit canvas', () => {
 		innerBlocks,
 	} );
 
-	it( 'offers the media placeholder while the slider is untouched', () => {
+	it( 'offers the media placeholder while the slider is untouched', async () => {
 		global.innerBlocks = [
 			block( 'glidepress/slide', {}, [ block( 'core/image' ) ] ),
 		];
-		setup();
+		await setup();
 
 		expect( container.querySelector( '[data-media-placeholder]' ) ).not.toBeNull();
 		expect( container.textContent ).toContain( 'Start with empty slides' );
 	} );
 
-	it( 'pages through the slides and reports where it is', () => {
+	it( 'pages through the slides and reports where it is', async () => {
 		global.innerBlocks = Array.from( { length: 5 }, () =>
 			block( 'glidepress/slide', { style: { color: { background: '#000' } } } ),
 		);
-		setup( { slidesPerViewDesktop: 2 } );
+		await setup( { slidesPerViewDesktop: 2 } );
 		const position = () =>
 			container.querySelector( '.glidepress-slider-editor__position' ).textContent;
 
 		expect( position() ).toBe( 'Slides 1–2 of 5' );
-		act( () => container.querySelector( '[aria-label="Next slide"]' ).click() );
+		await act( async () => container.querySelector( '[aria-label="Next slide"]' ).click() );
 		expect( position() ).toBe( 'Slides 2–3 of 5' );
 		// Four positions for five slides two at a time.
 		expect( container.querySelectorAll( '.glidepress-slider-editor__dot' ) ).toHaveLength( 4 );
@@ -904,26 +901,26 @@ describe( 'Edit canvas', () => {
 			);
 		const has = ( selector ) => container.querySelector( selector ) !== null;
 
-		it( 'draws no arrows or dots the slider does not publish, and pages from the bar', () => {
+		it( 'draws no arrows or dots the slider does not publish, and pages from the bar', async () => {
 			global.innerBlocks = slides();
-			setup( { arrows: false, pagination: false } );
+			await setup( { arrows: false, pagination: false } );
 
 			expect( has( '.glidepress-slider-editor__arrow' ) ).toBe( false );
 			expect( has( '.glidepress-slider-editor__pagination' ) ).toBe( false );
 			expect( has( '[aria-label="Show later slides"]' ) ).toBe( true );
 		} );
 
-		it( 'hides them on the device being previewed', () => {
+		it( 'hides them on the device being previewed', async () => {
 			global.innerBlocks = slides();
-			setup( { hideArrowsDesktop: true, hidePaginationDesktop: true } );
+			await setup( { hideArrowsDesktop: true, hidePaginationDesktop: true } );
 
 			expect( has( '.glidepress-slider-editor__arrow' ) ).toBe( false );
 			expect( has( '.glidepress-slider-editor__pagination' ) ).toBe( false );
 		} );
 
-		it( 'draws the indicator style and placement', () => {
+		it( 'draws the indicator style and placement', async () => {
 			global.innerBlocks = slides();
-			setup( { paginationType: 'fraction', paginationPlacement: 'below' } );
+			await setup( { paginationType: 'fraction', paginationPlacement: 'below' } );
 
 			const fraction = container.querySelector(
 				'.glidepress-slider-editor > .glidepress-slider-editor__pagination--fraction',
@@ -931,43 +928,43 @@ describe( 'Edit canvas', () => {
 			expect( fraction?.textContent ).toBe( '1 / 2' );
 		} );
 
-		it( 'draws a progress bar inside the slides', () => {
+		it( 'draws a progress bar inside the slides', async () => {
 			global.innerBlocks = slides();
-			setup( { paginationType: 'progressbar', paginationPlacement: 'below' } );
+			await setup( { paginationType: 'progressbar', paginationPlacement: 'below' } );
 
 			expect(
 				has( '.glidepress-slider-editor__stage > .glidepress-slider-editor__pagination--progressbar' ),
 			).toBe( true );
 		} );
 
-		it( 'draws the pause button with autoplay, and always for a ticker', () => {
+		it( 'draws the pause button with autoplay, and always for a ticker', async () => {
 			global.innerBlocks = slides();
-			setup( { autoplay: false } );
+			await setup( { autoplay: false } );
 			expect( has( '.glidepress-slider-editor__pause' ) ).toBe( false );
-			act( () => root.unmount() );
+			await act( async () => root.unmount() );
 			container.remove();
 
-			setup( { autoplay: true } );
+			await setup( { autoplay: true } );
 			expect( has( '.glidepress-slider-editor__pause' ) ).toBe( true );
-			act( () => root.unmount() );
+			await act( async () => root.unmount() );
 			container.remove();
 
-			setup( { autoplay: false, marquee: true } );
+			await setup( { autoplay: false, marquee: true } );
 			expect( has( '.glidepress-slider-editor__pause' ) ).toBe( true );
 			expect( has( '.glidepress-slider-editor__arrow' ) ).toBe( false );
 		} );
 
-		it( 'names the dot and thumbnail rows for screen readers', () => {
+		it( 'names the dot and thumbnail rows for screen readers', async () => {
 			global.innerBlocks = slides();
-			setup( { thumbnails: true } );
+			await setup( { thumbnails: true } );
 
 			expect( container.querySelector( '[role="group"][aria-label="Slide positions"]' ) ).not.toBeNull();
 			expect( container.querySelector( '[role="group"][aria-label="Slide thumbnails"]' ) ).not.toBeNull();
 		} );
 
-		it( 'draws thumbnails, peek and the minimum height', () => {
+		it( 'draws thumbnails, peek and the minimum height', async () => {
 			global.innerBlocks = slides();
-			setup( { thumbnails: true, overflow: true, minHeightMobile: '300px' } );
+			await setup( { thumbnails: true, overflow: true, minHeightMobile: '300px' } );
 
 			expect( container.querySelectorAll( '.glidepress-slider-editor__thumb' ) ).toHaveLength( 4 );
 			const frame = container.querySelector( '.glidepress-slider-editor' );
@@ -978,12 +975,12 @@ describe( 'Edit canvas', () => {
 		} );
 	} );
 
-	it( 'sets one content position on every slide, Query Slides template included', () => {
+	it( 'sets one content position on every slide, Query Slides template included', async () => {
 		global.innerBlocks = [
 			block( 'glidepress/slide', { contentPosition: 'top left', style: {} } ),
 			block( 'glidepress/query', {}, [ block( 'glidepress/slide' ) ] ),
 		];
-		setup();
+		await setup();
 
 		expect(
 			container.querySelector( '[data-matrix="Content position of every slide"]' ),
@@ -1003,7 +1000,7 @@ describe( 'isUntouchedSlider', () => {
 			block( 'core/paragraph', { placeholder: 'Slide content…' } ),
 		] );
 
-	it( 'is true for the slides inserting a slider creates', () => {
+	it( 'is true for the slides inserting a slider creates', async () => {
 		expect(
 			isUntouchedSlider( [ freshSlide(), freshSlide(), freshSlide() ] ),
 		).toBe( true );
@@ -1035,7 +1032,7 @@ describe( 'isUntouchedSlider', () => {
 		expect( isUntouchedSlider( [ freshSlide(), changed ] ) ).toBe( false );
 	} );
 
-	it( 'is false for an empty slider', () => {
+	it( 'is false for an empty slider', async () => {
 		expect( isUntouchedSlider( [] ) ).toBe( false );
 	} );
 } );
