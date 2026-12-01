@@ -69,6 +69,26 @@ describe( 'sliderChecks', () => {
 		expect( check.message ).toContain( '5' );
 	} );
 
+	it( 'warns that a loop has too few slides to wrap', () => {
+		const three = {
+			loop: true,
+			slidesPerViewDesktop: 3,
+			slidesPerGroupDesktop: 3,
+		};
+		const track = ( n ) => Array.from( { length: n }, filled );
+
+		const [ check ] = sliderChecks( { ...DEFAULTS, ...three }, track( 5 ) );
+		expect( check ).toMatchObject( { id: 'loop-short', action: 'add-slide' } );
+		expect( check.message ).toContain( '6' );
+
+		expect( ids( three, track( 6 ) ) ).toEqual( [] );
+		expect( ids( { ...three, loop: false }, track( 5 ) ) ).toEqual( [] );
+		// One slide at a time needs only two.
+		expect( ids( { loop: true }, track( 2 ) ) ).toEqual( [] );
+		// A ticker has its own check.
+		expect( ids( { ...three, marquee: true }, track( 5 ) ) ).not.toContain( 'loop-short' );
+	} );
+
 	it( 'points at the first empty slide', () => {
 		const empty = block( 'glidepress/slide', {}, [
 			block( 'core/image' ),

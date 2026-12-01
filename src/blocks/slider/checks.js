@@ -131,6 +131,38 @@ export function sliderChecks( attributes, track, editing = null ) {
 		}
 	}
 
+	// Swiper will not loop with fewer slides than a screenful plus one step: it stops at the end.
+	if ( attributes.loop && ! isTicker && ! hasQuery ) {
+		const sliding = ( attributes.effect ?? 'slide' ) === 'slide';
+		const needed = Math.max(
+			...TIERS.map( ( tier ) => {
+				const perView = sliding
+					? Number( attributes[ `slidesPerView${ tier }` ] ) || 1
+					: 1;
+				const group = Math.min(
+					perView,
+					Number( attributes[ `slidesPerGroup${ tier }` ] ) || 1,
+				);
+				return perView + group;
+			} ),
+		);
+		if ( slides.length >= 2 && slides.length < needed ) {
+			checks.push( {
+				id: 'loop-short',
+				status: 'warning',
+				message: sprintf(
+					/* translators: %d: number of slides looping needs */
+					__(
+						'Looping needs at least %d slides at this many on screen, so the slides stop at the end instead. Add slides, or show fewer at a time.',
+						'glidepress-slider',
+					),
+					needed,
+				),
+				action: 'add-slide',
+			} );
+		}
+	}
+
 	const empty = slides.filter(
 		( slide ) => slide.clientId !== editing && isEmptySlide( slide ),
 	);

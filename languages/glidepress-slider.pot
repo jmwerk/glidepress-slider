@@ -9,16 +9,16 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-25T18:16:10+00:00\n"
+"POT-Creation-Date: 2026-12-01T18:11:34+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
 
 #. Plugin Name of the plugin
 #: glidepress-slider.php
-#: src/blocks/slider/edit.js:1578
-#: src/blocks/slider/edit.js:1587
-#: src/blocks/slider/edit.js:1826
+#: src/blocks/slider/edit.js:1579
+#: src/blocks/slider/edit.js:1588
+#: src/blocks/slider/edit.js:1827
 msgid "GlidePress Slider"
 msgstr ""
 
@@ -143,21 +143,21 @@ msgid "GlidePress"
 msgstr ""
 
 #: includes/Plugin.php:199
-#: includes/Render.php:69
+#: includes/Render.php:70
 #: src/blocks/slide/navigator.js:48
 #: src/blocks/slider/canvas.js:185
 msgid "Previous slide"
 msgstr ""
 
 #: includes/Plugin.php:200
-#: includes/Render.php:70
+#: includes/Render.php:71
 #: src/blocks/slide/navigator.js:64
 #: src/blocks/slider/canvas.js:194
 msgid "Next slide"
 msgstr ""
 
 #: includes/Plugin.php:201
-#: includes/Render.php:226
+#: includes/Render.php:227
 msgid "Slider"
 msgstr ""
 
@@ -199,27 +199,27 @@ msgctxt "aria-roledescription"
 msgid "carousel"
 msgstr ""
 
-#: includes/Render.php:72
+#: includes/Render.php:73
 msgctxt "aria-roledescription"
 msgid "slide"
 msgstr ""
 
 #. translators: %s: the video's title.
-#: includes/Render.php:177
+#: includes/Render.php:178
 msgid "Play video"
 msgstr ""
 
 #. translators: %s: the video's title.
-#: includes/Render.php:177
+#: includes/Render.php:178
 #, php-format
 msgid "Play video: %s"
 msgstr ""
 
-#: includes/Render.php:224
+#: includes/Render.php:225
 msgid "Image Slider"
 msgstr ""
 
-#: includes/Slides.php:310
+#: includes/Slides.php:317
 msgid "Open slide"
 msgstr ""
 
@@ -705,26 +705,32 @@ msgstr ""
 msgid "Show all slides"
 msgstr ""
 
-#: src/blocks/slider/checks.js:76
+#: src/blocks/slider/checks.js:77
 msgid "Slides that move by themselves need a pause button, so visitors can stop them."
 msgstr ""
 
-#: src/blocks/slider/checks.js:89
+#: src/blocks/slider/checks.js:90
 msgid "Slides change too fast to read. Give each one at least 3 seconds."
 msgstr ""
 
-#: src/blocks/slider/checks.js:101
+#: src/blocks/slider/checks.js:102
 msgid "Add another slide so there is something to move to."
 msgstr ""
 
 #. translators: %d: number of slides a ticker needs
-#: src/blocks/slider/checks.js:122
+#: src/blocks/slider/checks.js:123
 #, js-format
 msgid "A ticker needs more slides than fit on screen at once. Add slides until there are at least %d, or show fewer at a time."
 msgstr ""
 
+#. translators: %d: number of slides looping needs
+#: src/blocks/slider/checks.js:155
+#, js-format
+msgid "Looping needs at least %d slides at this many on screen, so the slides stop at the end instead. Add slides, or show fewer at a time."
+msgstr ""
+
 #. translators: %d: number of empty slides
-#: src/blocks/slider/checks.js:140
+#: src/blocks/slider/checks.js:175
 #, js-format
 msgid "%d slide is empty."
 msgid_plural "%d slides are empty."
@@ -732,7 +738,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of images
-#: src/blocks/slider/checks.js:160
+#: src/blocks/slider/checks.js:195
 #, js-format
 msgid "%d image has no alternative text for screen readers."
 msgid_plural "%d images have no alternative text for screen readers."
@@ -1159,88 +1165,88 @@ msgstr ""
 msgid "Indicator on"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1384
+#: src/blocks/slider/edit.js:1385
 msgid "Layout"
 msgstr ""
 
 #. translators: %d: number of slides
-#: src/blocks/slider/edit.js:1407
+#: src/blocks/slider/edit.js:1408
 #, js-format
 msgid "Slides (%d)"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1443
+#: src/blocks/slider/edit.js:1444
 msgid "Motion"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1449
+#: src/blocks/slider/edit.js:1450
 msgid "Controls"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1455
+#: src/blocks/slider/edit.js:1456
 msgid "More settings"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1579
+#: src/blocks/slider/edit.js:1580
 msgid "Uploading…"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1588
+#: src/blocks/slider/edit.js:1589
 msgid "Drop images here or choose them: each one becomes a slide. Or start with empty slides and add any blocks to them."
 msgstr ""
 
-#: src/blocks/slider/edit.js:1608
-#: src/blocks/slider/edit.js:1703
-#: src/blocks/slider/edit.js:1713
+#: src/blocks/slider/edit.js:1609
+#: src/blocks/slider/edit.js:1704
+#: src/blocks/slider/edit.js:1714
 msgid "Start from a pattern"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1616
+#: src/blocks/slider/edit.js:1617
 msgid "Start with empty slides"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1635
+#: src/blocks/slider/edit.js:1636
 msgid "Copy slider settings"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1644
+#: src/blocks/slider/edit.js:1645
 msgid "Paste slider settings"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1654
+#: src/blocks/slider/edit.js:1655
 msgid "Content position of every slide"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1673
+#: src/blocks/slider/edit.js:1674
 msgid "Show this slider as it will appear and behave on the published page. Editing is paused while it runs."
 msgstr ""
 
-#: src/blocks/slider/edit.js:1678
-#: src/blocks/slider/edit.js:1810
+#: src/blocks/slider/edit.js:1679
+#: src/blocks/slider/edit.js:1811
 msgid "Live preview"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1689
+#: src/blocks/slider/edit.js:1690
 msgid "Add slides from images"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1722
+#: src/blocks/slider/edit.js:1723
 msgid "Slider patterns"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1745
+#: src/blocks/slider/edit.js:1746
 msgid "Quick style"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1756
+#: src/blocks/slider/edit.js:1757
 msgid "Arrows"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1781
+#: src/blocks/slider/edit.js:1782
 msgid "Position indicator"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1817
+#: src/blocks/slider/edit.js:1818
 msgid "Resume editing"
 msgstr ""
 
