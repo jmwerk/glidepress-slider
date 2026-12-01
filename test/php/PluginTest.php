@@ -763,13 +763,19 @@ class PluginTest extends WP_UnitTestCase {
 		$plugin->register_optional_styles();
 		add_filter( 'render_block_glidepress/slider', [ $plugin, 'enqueue_optional_styles' ], 15, 2 );
 
-		$slider = static function ( array $attrs, string $config ): string {
+		$slider  = static function ( array $attrs, string $config ): string {
 			return sprintf( '<!-- wp:glidepress/slider %s -->', wp_json_encode( (object) $attrs ) )
 				. '<div class="wp-block-glidepress-slider glidepress-slider" data-swiper-config="' . esc_attr( $config ) . '"></div>'
 				. '<!-- /wp:glidepress/slider -->';
 		};
 		$turn_on = static function ( array $config ): array {
-			return array_merge( $config, [ 'thumbnails' => true, 'effect' => 'fade' ] );
+			return array_merge(
+				$config,
+				[
+					'thumbnails' => true,
+					'effect'     => 'fade',
+				]
+			);
 		};
 
 		add_filter( 'glidepress_slider_config', $turn_on );

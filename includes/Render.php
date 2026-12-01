@@ -349,7 +349,7 @@ class Render {
 
 			return $fallback;
 		};
-		$read    = static function ( $source ) use ( $sliding, $number ): array {
+		$read   = static function ( $source ) use ( $sliding, $number ): array {
 			$source   = is_array( $source ) ? $source : [];
 			$per_view = $number( $source['slidesPerView'] ?? null, 1 );
 			$space    = $number( $source['spaceBetween'] ?? null, 0 );
