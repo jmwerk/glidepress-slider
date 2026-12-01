@@ -273,6 +273,11 @@ export function sanitizeSwiperConfig( raw ) {
 		};
 		config.loop = true;
 		config.allowTouchMove = false;
+		// marquee.js glides one slide per `speed`; a bigger step would multiply the pace.
+		config.slidesPerGroup = 1;
+		Object.values( config.breakpoints ).forEach( ( tier ) => {
+			tier.slidesPerGroup = 1;
+		} );
 		config.autoplay = {
 			delay: 0,
 			disableOnInteraction: false,

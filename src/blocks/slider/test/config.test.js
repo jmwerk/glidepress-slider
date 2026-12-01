@@ -183,6 +183,24 @@ describe( 'sanitizeSwiperConfig', () => {
 			} );
 		} );
 
+		it( 'steps one slide at a time whatever group was saved', () => {
+			const config = sanitizeSwiperConfig( {
+				marquee: { speed: 3000 },
+				slidesPerView: 3,
+				slidesPerGroup: 3,
+				breakpoints: {
+					768: { slidesPerView: 3, slidesPerGroup: 3 },
+					1024: { slidesPerView: 4, slidesPerGroup: 2 },
+				},
+			} );
+
+			expect( config.slidesPerGroup ).toBe( 1 );
+			expect( config.breakpoints[ 768 ].slidesPerGroup ).toBe( 1 );
+			expect( config.breakpoints[ 1024 ].slidesPerGroup ).toBe( 1 );
+			// The row itself is kept.
+			expect( config.breakpoints[ 1024 ].slidesPerView ).toBe( 4 );
+		} );
+
 		it( 'clamps the speed', () => {
 			expect(
 				sanitizeSwiperConfig( { marquee: { speed: 5 } } ).marquee.speed,

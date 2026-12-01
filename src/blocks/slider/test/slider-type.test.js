@@ -69,6 +69,16 @@ describe( 'attributesForType', () => {
 		);
 	} );
 
+	it( 'drops a row’s step size when it becomes a ticker', () => {
+		const from = { ...DEFAULTS, slidesPerViewDesktop: 3, slidesPerGroupDesktop: 3 };
+		expect( attributesForType( TICKER, from ) ).toMatchObject( {
+			slidesPerGroupMobile: 1,
+			slidesPerGroupTablet: 1,
+			slidesPerGroupDesktop: 1,
+		} );
+		expect( attributesForType( MULTIPLE, from ) ).not.toHaveProperty( 'slidesPerGroupDesktop' );
+	} );
+
 	it( 'gives a single slider a row to start from', () => {
 		expect( attributesForType( MULTIPLE, DEFAULTS ) ).toMatchObject( {
 			slidesPerViewMobile: 1,
