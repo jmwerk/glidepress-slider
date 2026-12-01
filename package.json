@@ -31,16 +31,16 @@
     "test:php": "wp-env run wordpress --config=.wp-env.test.json --env-cwd=wp-content/plugins/glidepress-slider vendor/bin/phpunit"
   },
   "dependencies": {
-    "swiper": "^14.1.0"
+    "swiper": "^14.4.0"
   },
   "_sizeBudget": "Gzipped byte ceilings for the compiled assets, checked by `npm run size`. Paths are relative to build/. Seeded ~10% above the sizes at the time of writing. Raising one is a deliberate, reviewable edit — make it in the same change that grows the asset.",
   "sizeBudget": {
-    "blocks/slider/view.js": 39000,
+    "blocks/slider/view.js": 40000,
     "blocks/slider/index.js": 22300,
     "blocks/slider/style-index.css": 3000,
     "blocks/slider/thumbnails.css": 450,
     "blocks/slider/effects.css": 360,
-    "blocks/slider/features/effects.js": 2900,
+    "blocks/slider/features/effects.js": 3000,
     "blocks/slider/features/thumbnails.js": 2200,
     "blocks/slider/features/marquee.js": 900,
     "blocks/slider/features/hash.js": 1300,
