@@ -86,4 +86,20 @@ describe( 'setupHashNavigation', () => {
 		swiper.emit( 'slideChange' );
 		expect( window.location.hash ).toBe( '#hero-2' );
 	} );
+
+	it( 'leaves the address alone while a marquee turns the slides', () => {
+		const { swiper, sliderEl } = fakeSwiper( [ 'hero-1', 'hero-2', 'hero-3' ] );
+		let moving = true;
+		// A marquee has no swiper.autoplay at all: it runs on its own.
+		setupHashNavigation( swiper, sliderEl, { moving: () => moving } );
+
+		swiper.activeIndex = 1;
+		swiper.emit( 'slideChange' );
+		expect( window.location.hash ).toBe( '' );
+
+		moving = false;
+		swiper.activeIndex = 2;
+		swiper.emit( 'slideChange' );
+		expect( window.location.hash ).toBe( '#hero-3' );
+	} );
 } );

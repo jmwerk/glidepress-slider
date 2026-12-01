@@ -489,8 +489,15 @@ function initSlider( sliderEl ) {
 			observeOverflowHeight( swiper );
 		}
 
+		// A marquee moves the slides itself, in place of Swiper's autoplay.
+		const runner = userConfig.marquee
+			? features.createMarqueeRunner?.( swiper, userConfig.marquee.speed )
+			: undefined;
+
 		features.setupThumbnails?.( swiper, sliderEl );
-		features.setupHashNavigation?.( swiper, sliderEl );
+		features.setupHashNavigation?.( swiper, sliderEl, {
+			moving: () => Boolean( runner?.running ),
+		} );
 		setupExtensions( swiper );
 		setupMediaPausing( swiper, sliderEl );
 		loadNearbyImages( swiper );
@@ -508,13 +515,7 @@ function initSlider( sliderEl ) {
 				pauseButton,
 				// The author's opt-in: the preference turns its changes into fades instead.
 				userConfig.autoplay.reducedMotion ? { matches: false } : reducedMotion,
-				{
-					runner: features.createMarqueeRunner?.(
-						swiper,
-						userConfig.marquee.speed,
-					),
-					watchMedia: watchMediaPlayback,
-				},
+				{ runner, watchMedia: watchMediaPlayback },
 			);
 		}
 

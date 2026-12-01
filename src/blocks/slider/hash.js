@@ -7,8 +7,12 @@
 /**
  * @param {import('swiper').Swiper} swiper
  * @param {HTMLElement}             sliderEl
+ * @param {Object}                  [options]
+ * @param {() => boolean}           [options.moving] Whether something other than
+ *                                                   Swiper's autoplay (a marquee)
+ *                                                   is turning the slides.
  */
-export function setupHashNavigation( swiper, sliderEl ) {
+export function setupHashNavigation( swiper, sliderEl, { moving } = {} ) {
 	const win = sliderEl.ownerDocument.defaultView;
 
 	const open = () => {
@@ -39,7 +43,8 @@ export function setupHashNavigation( swiper, sliderEl ) {
 	// and left alone while autoplay is turning the slides on its own.
 	const remember = () => {
 		const id = swiper.slides[ swiper.activeIndex ]?.id;
-		const autoplaying = swiper.autoplay?.running && ! swiper.autoplay?.paused;
+		const autoplaying =
+			moving?.() || ( swiper.autoplay?.running && ! swiper.autoplay?.paused );
 
 		if ( id && ! autoplaying && win.location.hash !== `#${ id }` ) {
 			win.history.replaceState( win.history.state, '', `#${ id }` );
