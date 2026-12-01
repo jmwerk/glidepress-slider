@@ -32,6 +32,7 @@ import { playEmbed, setupMediaPausing, watchMediaPlayback } from './media';
 import { loadNearbyImages } from './nearby';
 import { fadeThrough } from './reduced-motion';
 import { liftOverlays } from './overlay';
+import { assignKeyboard, shareKeyboard } from './keyboard-owner';
 import { shuffleSlides } from './shuffle';
 
 const INITIALISED = 'glidepressSliderReady';
@@ -477,6 +478,9 @@ function initSlider( sliderEl ) {
 
 		if ( isNested && userConfig.keyboard?.enabled ) {
 			gateKeyboardOnFocus( swiper, sliderEl );
+		} else if ( userConfig.keyboard?.enabled ) {
+			// A new instance starts with its keys on, whoever owns them.
+			assignKeyboard();
 		}
 
 		if ( isOverflow ) {
@@ -621,6 +625,10 @@ function initSlider( sliderEl ) {
 			pauseButton?.remove();
 		} );
 
+		if ( ! isNested && userConfig.keyboard?.enabled ) {
+			cleanups.push( shareKeyboard( sliderEl ) );
+		}
+
 		if ( hasBreakoutPeek ) {
 			cleanups.push(
 				trackPeekBreakout( sliderEl, () => {
@@ -756,6 +764,9 @@ function gateKeyboardOnFocus( swiper, sliderEl ) {
 		if ( outer?.params?.keyboard?.enabled ) {
 			outer.keyboard?.enable();
 		}
+
+		// The outer slider may not be the one that owns the keys between top-level sliders.
+		assignKeyboard();
 	};
 
 	// Seeded from where the focus actually is, not from a fixed starting state:

@@ -113,7 +113,9 @@ Smaller runtime helpers: `nearby.js` makes the images of the slides either side 
 ones eager on every change; `reduced-motion.js` turns slide changes into a fade for reduced-motion
 visitors; `shuffle.js` is the fallback for Random order, whose real shuffle is the inline
 pre-paint script `Render.php` prints after the slider (a PHP shuffle would be frozen into the page
-cache); `overlay.js` lifts `glidepress/overlay` out of the moving track before Swiper builds.
+cache); `overlay.js` lifts `glidepress/overlay` out of the moving track before Swiper builds;
+`keyboard-owner.js` gives the arrow keys to one top-level slider at a time (the focused one,
+else the one most on screen), since Swiper's document-wide listener would move them all.
 
 **Opt-in features load on demand.** The fade/flip/creative effects (`effects.js`), the
 thumbnail strip and marquee mode are not in `view.js`: each is its own webpack entry under
