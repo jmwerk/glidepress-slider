@@ -38,22 +38,44 @@ export function createMarqueeRunner( swiper, speed ) {
 	let running = false;
 	// Share of the current slide still to travel; below 1 after a mid-slide stop.
 	let remaining = 1;
+	// Inside our own slideTo/slideNext call. Their loopFix re-seats the track with an
+	// instant slideTo, which fires transitionEnd at once: answering that would start
+	// another step inside this one, and each nested step adds a slide to the same
+	// transition, so the marquee ran faster with every wrap (2×, then 5×, with peek on).
+	let stepping = false;
+	let endedWhileStepping = false;
 
 	const advance = () => {
+		if ( stepping ) {
+			endedWhileStepping = true;
+			return;
+		}
+
 		if ( ! running || swiper.destroyed ) {
 			return;
 		}
 
-		if ( remaining < 1 ) {
-			const ms = Math.max( 1, Math.round( speed * remaining ) );
-			remaining = 1;
-			// Already on a slide (moved by a key or thumbnail while stopped): Swiper does
-			// nothing and fires no transitionEnd, which would leave the marquee stalled.
-			if ( swiper.slideTo( swiper.activeIndex, ms ) === false ) {
+		stepping = true;
+		endedWhileStepping = false;
+		try {
+			if ( remaining < 1 ) {
+				const ms = Math.max( 1, Math.round( speed * remaining ) );
+				remaining = 1;
+				// Already on a slide (moved by a key or thumbnail while stopped): Swiper does
+				// nothing and fires no transitionEnd, which would leave the marquee stalled.
+				if ( swiper.slideTo( swiper.activeIndex, ms ) === false ) {
+					swiper.slideNext( speed );
+				}
+			} else {
 				swiper.slideNext( speed );
 			}
-		} else {
-			swiper.slideNext( speed );
+		} finally {
+			stepping = false;
+		}
+
+		// The step finished on the spot, so the end we set aside was its only one.
+		if ( endedWhileStepping && ! swiper.animating ) {
+			swiper.wrapperEl.ownerDocument.defaultView.requestAnimationFrame( advance );
 		}
 	};
 

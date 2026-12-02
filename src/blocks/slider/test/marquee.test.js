@@ -75,6 +75,42 @@ describe( 'createMarqueeRunner', () => {
 		expect( swiper.slideNext ).toHaveBeenCalledTimes( 2 );
 	} );
 
+	it( 'takes one step per transition even when loopFix fires transitionEnd mid-step', () => {
+		// Swiper's loopFix re-seats the track with an instant slideTo inside slideNext,
+		// which emits transitionEnd before the real transition has even started.
+		const swiper = fakeSwiper();
+		swiper.slideNext.mockImplementation( function() {
+			this.emit( 'transitionEnd' );
+			this.animating = true;
+		} );
+		const runner = createMarqueeRunner( swiper, 4000 );
+
+		runner.start();
+		expect( swiper.slideNext ).toHaveBeenCalledTimes( 1 );
+
+		// The real end of that transition starts exactly one more.
+		swiper.animating = false;
+		swiper.emit( 'transitionEnd' );
+		expect( swiper.slideNext ).toHaveBeenCalledTimes( 2 );
+	} );
+
+	it( 'carries on next frame when a step finishes on the spot', () => {
+		const frames = [];
+		jest.spyOn( window, 'requestAnimationFrame' ).mockImplementation( ( cb ) => frames.push( cb ) );
+		const swiper = fakeSwiper();
+		// Ends at once, with no transition left running: its only transitionEnd is mid-step.
+		swiper.slideNext.mockImplementationOnce( function() {
+			this.emit( 'transitionEnd' );
+		} );
+		const runner = createMarqueeRunner( swiper, 4000 );
+
+		runner.start();
+		expect( swiper.slideNext ).toHaveBeenCalledTimes( 1 );
+
+		frames.shift()();
+		expect( swiper.slideNext ).toHaveBeenCalledTimes( 2 );
+	} );
+
 	it( 'freezes the track where it is when stopped mid-slide', () => {
 		const swiper = fakeSwiper();
 		const runner = createMarqueeRunner( swiper, 4000 );
