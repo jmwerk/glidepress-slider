@@ -999,6 +999,7 @@ msgstr ""
 #: src/blocks/slider/edit.js:534
 msgid "Custom sets how long each slide takes to glide past."
 msgstr ""
+
 #: src/blocks/slider/edit.js:543
 msgid "Reverse direction"
 msgstr ""
@@ -1006,7 +1007,6 @@ msgstr ""
 #: src/blocks/slider/edit.js:544
 msgid "Glides the slides the other way."
 msgstr ""
-
 
 #: src/blocks/slider/edit.js:543
 msgid "Play automatically"

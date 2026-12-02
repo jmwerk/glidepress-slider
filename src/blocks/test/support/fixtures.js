@@ -417,20 +417,6 @@ export const FIXTURES = [
 		},
 		slides: slides( 5, 'Logo' ),
 	},
-	{
-		name: 'marquee-reverse-peek',
-		heading: 'Marquee: reversed, one slide with edges',
-		notes: 'Glides right, one slide on screen with the next ones showing at the edges, all at full strength. No pause button.',
-		attributes: {
-			ariaLabel: 'Marquee reversed',
-			marquee: true,
-			marqueeSpeed: 3000,
-			marqueeReverse: true,
-			overflow: true,
-			autoplayShowPauseButton: false,
-		},
-		slides: slides( 5, 'Logo' ),
-	},
 
 	// ─── Responsive ───────────────────────────────────────────────────────────
 	{
@@ -777,5 +763,21 @@ export const FIXTURES = [
 			},
 			{ title: 'Second outer slide' },
 		],
+	},
+
+	// Last, so the screenshot cases above keep the page offsets their baselines were taken at.
+	{
+		name: 'marquee-reverse-peek',
+		heading: 'Marquee: reversed, one slide with edges',
+		notes: 'Glides right, one slide on screen with the next ones showing at the edges, all at full strength. No pause button.',
+		attributes: {
+			ariaLabel: 'Marquee reversed',
+			marquee: true,
+			marqueeSpeed: 3000,
+			marqueeReverse: true,
+			overflow: true,
+			autoplayShowPauseButton: false,
+		},
+		slides: slides( 5, 'Logo' ),
 	},
 ];
