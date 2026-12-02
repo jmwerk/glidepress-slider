@@ -498,7 +498,9 @@ function initSlider( sliderEl ) {
 		if ( isOverflow ) {
 			widenPeekLookahead( swiper );
 			fillPeekGutters( swiper );
-			observeOverflowHeight( swiper );
+			// A marquee's target slide runs a whole slide ahead of the eye, so set apart it
+			// would dim, shrink and disable the slide still in the middle.
+			observeOverflowHeight( swiper, { emphasis: ! userConfig.marquee } );
 		}
 
 		// A marquee moves the slides itself, in place of Swiper's autoplay.
