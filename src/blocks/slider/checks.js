@@ -70,7 +70,7 @@ export function sliderChecks( attributes, track, editing = null ) {
 	const hasQuery = track.some( ( block ) => block.name === QUERY );
 	const slides = track.filter( ( block ) => block.name === SLIDE );
 
-	if ( attributes.autoplay && ! isTicker && ! attributes.autoplayShowPauseButton ) {
+	if ( ( attributes.autoplay || isTicker ) && ! attributes.autoplayShowPauseButton ) {
 		checks.push( {
 			id: 'pause-button',
 			status: 'error',

@@ -51,13 +51,13 @@ describe( 'sliderChecks', () => {
 		).toEqual( [] );
 	} );
 
-	it( 'leaves a ticker’s pause button alone: it always has one', () => {
+	it( 'asks a ticker for its pause button too', () => {
 		expect(
 			ids(
-				{ marquee: true, autoplay: true, autoplayShowPauseButton: false },
+				{ marquee: true, autoplayShowPauseButton: false },
 				Array.from( { length: 6 }, filled ),
 			),
-		).toEqual( [] );
+		).toEqual( [ 'pause-button' ] );
 	} );
 
 	it( 'asks a ticker for more slides than fit on screen', () => {

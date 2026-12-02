@@ -564,8 +564,8 @@ const CONTROLS = {
 				'Lets visitors stop the slides moving. Needed for accessibility (WCAG 2.2.2).',
 				'glidepress-slider',
 			),
-			// A ticker always shows it, so there is nothing to choose.
-			showIf: whenAutoplay,
+			showIf: ( attributes ) =>
+				whenAutoplay( attributes ) || isTicker( attributes ),
 		},
 		{
 			attribute: 'autoplayReducedMotion',
@@ -1525,8 +1525,8 @@ export default function Edit( props ) {
 	const paginationBelow =
 		paginationPlacement === 'below' && paginationType !== 'progressbar';
 	const pauseShown =
-		isTicker( attributes ) ||
-		( attributes.autoplay && attributes.autoplayShowPauseButton );
+		( isTicker( attributes ) || attributes.autoplay ) &&
+		attributes.autoplayShowPauseButton;
 	const isPeeking = attributes.overflow && effect === 'slide';
 
 	const blockProps = useBlockProps( {
