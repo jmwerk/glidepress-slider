@@ -183,6 +183,15 @@ describe( 'sanitizeSwiperConfig', () => {
 			} );
 		} );
 
+		it( 'keeps reverse only when it is on', () => {
+			expect(
+				sanitizeSwiperConfig( { marquee: { speed: 3000, reverse: true } } ).marquee,
+			).toEqual( { speed: 3000, reverse: true } );
+			expect(
+				sanitizeSwiperConfig( { marquee: { speed: 3000, reverse: 'yes' } } ).marquee,
+			).toEqual( { speed: 3000 } );
+		} );
+
 		it( 'leaves the pause button off when the author turned it off', () => {
 			const config = sanitizeSwiperConfig( {
 				marquee: { speed: 3000 },

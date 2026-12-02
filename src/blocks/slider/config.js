@@ -270,6 +270,7 @@ export function sanitizeSwiperConfig( raw ) {
 	if ( effect === 'slide' && raw.marquee && typeof raw.marquee === 'object' ) {
 		config.marquee = {
 			speed: toNumber( raw.marquee.speed, clampArgs( 'marqueeSpeed' ) ),
+			...( toBool( raw.marquee.reverse ) && { reverse: true } ),
 		};
 		config.loop = true;
 		config.allowTouchMove = false;

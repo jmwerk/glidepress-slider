@@ -21,6 +21,9 @@ function fakeSwiper( { rtl = false } = {} ) {
 		slideNext: jest.fn( function() {
 			this.animating = true;
 		} ),
+		slidePrev: jest.fn( function() {
+			this.animating = true;
+		} ),
 		slideTo: jest.fn( function() {
 			this.animating = true;
 		} ),
@@ -73,6 +76,18 @@ describe( 'createMarqueeRunner', () => {
 
 		swiper.emit( 'transitionEnd' );
 		expect( swiper.slideNext ).toHaveBeenCalledTimes( 2 );
+	} );
+
+	it( 'glides a slide back at a time when reversed', () => {
+		const swiper = fakeSwiper();
+		const runner = createMarqueeRunner( swiper, 4000, { reverse: true } );
+
+		runner.start();
+		swiper.emit( 'transitionEnd' );
+
+		expect( swiper.slidePrev ).toHaveBeenCalledTimes( 2 );
+		expect( swiper.slidePrev ).toHaveBeenCalledWith( 4000 );
+		expect( swiper.slideNext ).not.toHaveBeenCalled();
 	} );
 
 	it( 'takes one step per transition even when loopFix fires transitionEnd mid-step', () => {

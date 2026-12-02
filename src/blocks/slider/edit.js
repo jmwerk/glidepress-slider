@@ -538,6 +538,13 @@ const CONTROLS = {
 			showIf: isTicker,
 		},
 		{
+			attribute: 'marqueeReverse',
+			type: 'toggle',
+			label: __( 'Reverse direction', 'glidepress-slider' ),
+			hint: __( 'Glides the slides the other way.', 'glidepress-slider' ),
+			showIf: isTicker,
+		},
+		{
 			attribute: 'autoplay',
 			type: 'toggle',
 			label: __( 'Play automatically', 'glidepress-slider' ),

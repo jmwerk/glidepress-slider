@@ -49,6 +49,7 @@ export default function Save( { attributes } ) {
 		thumbnailSize,
 		marquee,
 		marqueeSpeed,
+		marqueeReverse,
 		hashNavigation,
 		randomOrder,
 	} = attributes;
@@ -165,6 +166,7 @@ export default function Save( { attributes } ) {
 		...( isMarquee && {
 			marquee: {
 				speed: toNumber( marqueeSpeed, clampArgs( 'marqueeSpeed' ) ),
+				...( marqueeReverse && { reverse: true } ),
 			},
 		} ),
 	};

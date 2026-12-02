@@ -443,6 +443,7 @@ describe( 'Edit slider type', () => {
 
 		[
 			'Speed',
+			'Reverse direction',
 			'Pause on hover',
 			'Show pause button',
 			'Slides on screen',

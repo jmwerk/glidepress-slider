@@ -505,7 +505,7 @@ function initSlider( sliderEl ) {
 
 		// A marquee moves the slides itself, in place of Swiper's autoplay.
 		const runner = userConfig.marquee
-			? features.createMarqueeRunner?.( swiper, userConfig.marquee.speed )
+			? features.createMarqueeRunner?.( swiper, userConfig.marquee.speed, userConfig.marquee )
 			: undefined;
 
 		features.setupThumbnails?.( swiper, sliderEl );
