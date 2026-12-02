@@ -170,7 +170,7 @@ describe( 'sanitizeSwiperConfig', () => {
 			const config = sanitizeSwiperConfig( {
 				marquee: { speed: 3000 },
 				loop: false,
-				autoplay: { delay: 9000, showPauseButton: false },
+				autoplay: { delay: 9000 },
 			} );
 
 			expect( config.marquee ).toEqual( { speed: 3000 } );
@@ -181,6 +181,24 @@ describe( 'sanitizeSwiperConfig', () => {
 				pauseOnMouseEnter: true,
 				showPauseButton: true,
 			} );
+		} );
+
+		it( 'keeps reverse only when it is on', () => {
+			expect(
+				sanitizeSwiperConfig( { marquee: { speed: 3000, reverse: true } } ).marquee,
+			).toEqual( { speed: 3000, reverse: true } );
+			expect(
+				sanitizeSwiperConfig( { marquee: { speed: 3000, reverse: 'yes' } } ).marquee,
+			).toEqual( { speed: 3000 } );
+		} );
+
+		it( 'leaves the pause button off when the author turned it off', () => {
+			const config = sanitizeSwiperConfig( {
+				marquee: { speed: 3000 },
+				autoplay: { showPauseButton: false },
+			} );
+
+			expect( config.autoplay.showPauseButton ).toBe( false );
 		} );
 
 		it( 'steps one slide at a time whatever group was saved', () => {

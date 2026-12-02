@@ -441,13 +441,16 @@ describe( 'Edit slider type', () => {
 		await setup( { marquee: true, marqueeSpeed: 4000 } );
 		const labels = hintLabels();
 
-		expect( labels ).toContain( 'Speed' );
-		expect( labels ).toContain( 'Pause on hover' );
-		expect( labels ).toContain( 'Slides on screen' );
+		[
+			'Speed',
+			'Reverse direction',
+			'Pause on hover',
+			'Show pause button',
+			'Slides on screen',
+		].forEach( ( label ) => expect( labels ).toContain( label ) );
 		[
 			'Transition speed',
 			'Play automatically',
-			'Show pause button',
 			'Show arrows',
 			'Show position indicator',
 			'Loop',

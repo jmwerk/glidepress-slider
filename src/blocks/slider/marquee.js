@@ -31,10 +31,12 @@ export function translateX( transform ) {
 
 /**
  * @param {import('swiper').Swiper} swiper
- * @param {number}                  speed  Milliseconds per slide.
+ * @param {number}                  speed             Milliseconds per slide.
+ * @param {Object}                  [options]
+ * @param {boolean}                 [options.reverse] Glide the other way, a slide back at a time.
  * @return {{start: () => void, stop: () => void, running: boolean}} The runner.
  */
-export function createMarqueeRunner( swiper, speed ) {
+export function createMarqueeRunner( swiper, speed, { reverse = false } = {} ) {
 	let running = false;
 	// Share of the current slide still to travel; below 1 after a mid-slide stop.
 	let remaining = 1;
@@ -44,6 +46,9 @@ export function createMarqueeRunner( swiper, speed ) {
 	// transition, so the marquee ran faster with every wrap (2×, then 5×, with peek on).
 	let stepping = false;
 	let endedWhileStepping = false;
+
+	const glide = () =>
+		reverse ? swiper.slidePrev( speed ) : swiper.slideNext( speed );
 
 	const advance = () => {
 		if ( stepping ) {
@@ -64,10 +69,10 @@ export function createMarqueeRunner( swiper, speed ) {
 				// Already on a slide (moved by a key or thumbnail while stopped): Swiper does
 				// nothing and fires no transitionEnd, which would leave the marquee stalled.
 				if ( swiper.slideTo( swiper.activeIndex, ms ) === false ) {
-					swiper.slideNext( speed );
+					glide();
 				}
 			} else {
-				swiper.slideNext( speed );
+				glide();
 			}
 		} finally {
 			stepping = false;

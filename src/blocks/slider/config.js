@@ -265,11 +265,12 @@ export function sanitizeSwiperConfig( raw ) {
 	// (clamped) for wider peeks, and 0 is honoured as an opt-out. `view.js`
 	// clamps it again against the real slide count at init — Swiper refuses
 	// to loop at all when slides < slidesPerView + slidesPerGroup + this.
-	// Marquee: a looping, undraggable row that always offers a pause button (WCAG 2.2.2).
+	// Marquee: a looping, undraggable row, with a pause button unless the author turns it off.
 	// Driven by marquee.js rather than Swiper's autoplay, so `delay` plays no part.
 	if ( effect === 'slide' && raw.marquee && typeof raw.marquee === 'object' ) {
 		config.marquee = {
 			speed: toNumber( raw.marquee.speed, clampArgs( 'marqueeSpeed' ) ),
+			...( toBool( raw.marquee.reverse ) && { reverse: true } ),
 		};
 		config.loop = true;
 		config.allowTouchMove = false;
@@ -282,7 +283,7 @@ export function sanitizeSwiperConfig( raw ) {
 			delay: 0,
 			disableOnInteraction: false,
 			pauseOnMouseEnter: toBool( raw.autoplay?.pauseOnMouseEnter, true ),
-			showPauseButton: true,
+			showPauseButton: toBool( raw.autoplay?.showPauseButton, true ),
 		};
 	}
 

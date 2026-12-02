@@ -667,6 +667,19 @@ class PluginTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_preview_data_versions_the_built_files(): void {
+		// Unversioned, the browser serves the runtime and styles it cached before a rebuild.
+		$data = $this->preview_data( $this->installed_plugin() );
+
+		$this->assertMatchesRegularExpression( '/view\.js\?ver=\d+$/', $data['view'] ?? '' );
+
+		$block = $this->preview_style_hrefs( $data )[ $this->preview_style_position( $data, 'build/blocks/slider/style-index.css' ) ] ?? '';
+		$this->assertMatchesRegularExpression( '/style-index\.css\?ver=\d+$/', $block );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_preview_data_carries_the_view_strings(): void {
 		// The frame runs view.js without the frontend's inline strings.
 		$plugin = $this->installed_plugin();

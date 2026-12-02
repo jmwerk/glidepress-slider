@@ -375,8 +375,11 @@ export function applyOverflowScaling( swiper ) {
  * watch the slides rather than measuring once.
  *
  * @param {import('swiper').Swiper} swiper
+ * @param {Object}                  [options]
+ * @param {boolean}                 [options.emphasis=true] Scale and dim the peeked slides. A
+ *                                                          marquee has no current slide to set apart.
  */
-export function observeOverflowHeight( swiper ) {
+export function observeOverflowHeight( swiper, { emphasis = true } = {} ) {
 	let queued = false;
 
 	const sync = () => {
@@ -393,7 +396,9 @@ export function observeOverflowHeight( swiper ) {
 				return;
 			}
 
-			applyOverflowScaling( swiper );
+			if ( emphasis ) {
+				applyOverflowScaling( swiper );
+			}
 
 			// An in-view slide can grow after Swiper last measured it — a
 			// late iframe or image, or reflowed text — and Swiper only

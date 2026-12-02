@@ -375,6 +375,23 @@ class Plugin {
 	}
 
 	/**
+	 * The URL of a built file, versioned by when it was built.
+	 *
+	 * Unversioned, a browser goes on serving the copy it cached before a rebuild or an
+	 * update, and the preview shows the old runtime and styles.
+	 *
+	 * @param string $relative Path from the plugin directory; the file must exist.
+	 * @return string URL with a `ver` query argument.
+	 */
+	private function built_url( string $relative ): string {
+		return add_query_arg(
+			'ver',
+			(string) filemtime( $this->path . $relative ),
+			plugins_url( $relative, $this->file )
+		);
+	}
+
+	/**
 	 * Tell the editor where the frontend assets live.
 	 *
 	 * The Slider block's live preview renders the block's saved markup in an
@@ -419,7 +436,7 @@ class Plugin {
 			$relative = 'build/blocks/' . $block . '/style-index' . $suffix . '.css';
 
 			if ( is_readable( $this->path . $relative ) ) {
-				$styles[] = [ 'href' => plugins_url( $relative, $this->file ) ];
+				$styles[] = [ 'href' => $this->built_url( $relative ) ];
 			}
 		}
 
@@ -427,7 +444,7 @@ class Plugin {
 			$relative = is_rtl() ? str_replace( '.css', '-rtl.css', $css ) : $css;
 
 			if ( is_readable( $this->path . $relative ) ) {
-				$styles[] = [ 'href' => plugins_url( $relative, $this->file ) ];
+				$styles[] = [ 'href' => $this->built_url( $relative ) ];
 			}
 		}
 
@@ -439,7 +456,7 @@ class Plugin {
 			// build; the editor shows the same "run npm run build" story the
 			// admin notice does rather than an empty frame.
 			'view'     => is_readable( $this->path . $view )
-				? plugins_url( $view, $this->file )
+				? $this->built_url( $view )
 				: '',
 			// Slides can hold media referenced relatively; without a base the
 			// frame would resolve those against the admin screen it is on.

@@ -714,6 +714,20 @@ describe( 'observeOverflowHeight', () => {
 		expect( swiper.slides[ 0 ].style.opacity ).toBe( '0.7' );
 	} );
 
+	it( 'leaves every slide alike without emphasis, as a marquee asks', () => {
+		const swiper = createSwiper( { slideCount: 3, params: { autoHeight: true } } );
+		layOut( swiper, { slideSize: 100, size: 100, translate: -100 } );
+
+		observeOverflowHeight( swiper, { emphasis: false } );
+		runFrame();
+
+		swiper.slides.forEach( ( slide ) => {
+			expect( slide.style.opacity ).toBe( '' );
+			expect( slide.hasAttribute( 'inert' ) ).toBe( false );
+		} );
+		expect( swiper.updateAutoHeight ).toHaveBeenCalledWith( 0 );
+	} );
+
 	it( 'coalesces a burst of signals into one frame', () => {
 		// Scaling the peeked slides resizes them, which re-triggers the
 		// observer; without this the two would chase each other.

@@ -209,6 +209,10 @@
 		"marqueeSpeed": {
 			"type": "number",
 			"default": 4000
+		},
+		"marqueeReverse": {
+			"type": "boolean",
+			"default": false
 		}
 	},
 	"supports": {
