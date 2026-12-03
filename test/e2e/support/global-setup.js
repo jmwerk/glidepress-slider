@@ -21,12 +21,23 @@ async function globalSetup( config ) {
 	const browser = await chromium.launch();
 	const page = await browser.newPage( { baseURL } );
 
-	await page.goto( '/wp-login.php' );
-	await page.locator( '#user_login' ).fill( 'admin' );
-	await page.locator( '#user_pass' ).fill( 'password' );
-	await page.locator( '#wp-submit' ).click();
-	// The admin bar means the round trip finished and the cookie is set.
-	await page.locator( '#wpadminbar' ).waitFor();
+	// A site that has only just booted (CI) can take longer than one 30s wait to
+	// answer its first login, so allow more time and one retry before failing.
+	for ( let attempt = 1; ; attempt++ ) {
+		try {
+			await page.goto( '/wp-login.php', { timeout: 90_000 } );
+			await page.locator( '#user_login' ).fill( 'admin' );
+			await page.locator( '#user_pass' ).fill( 'password' );
+			await page.locator( '#wp-submit' ).click();
+			// The admin bar means the round trip finished and the cookie is set.
+			await page.locator( '#wpadminbar' ).waitFor( { timeout: 90_000 } );
+			break;
+		} catch ( error ) {
+			if ( attempt === 2 ) {
+				throw error;
+			}
+		}
+	}
 
 	await page.context().storageState( { path: ADMIN_STATE } );
 	await browser.close();
