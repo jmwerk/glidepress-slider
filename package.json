@@ -36,7 +36,7 @@
   "_sizeBudget": "Gzipped byte ceilings for the compiled assets, checked by `npm run size`. Paths are relative to build/. Seeded ~10% above the sizes at the time of writing. Raising one is a deliberate, reviewable edit — make it in the same change that grows the asset.",
   "sizeBudget": {
     "blocks/slider/view.js": 40000,
-    "blocks/slider/index.js": 22500,
+    "blocks/slider/index.js": 23000,
     "blocks/slider/style-index.css": 3000,
     "blocks/slider/thumbnails.css": 450,
     "blocks/slider/effects.css": 360,
@@ -44,6 +44,7 @@
     "blocks/slider/features/thumbnails.js": 2200,
     "blocks/slider/features/marquee.js": 900,
     "blocks/slider/features/hash.js": 1300,
+    "blocks/slider/features/track.js": 1500,
     "blocks/slider/index.css": 3100,
     "blocks/slide/index.js": 5700,
     "blocks/slide/style-index.css": 950,
@@ -56,6 +57,7 @@
   "devDependencies": {
     "@babel/register": "^8.0.1",
     "@playwright/test": "^1.62.1",
+    "@wordpress/api-fetch": "^8.2.0",
     "@wordpress/block-editor": "^20.1.0",
     "@wordpress/block-library": "^12.2.0",
     "@wordpress/blocks": "^17.2.0",

@@ -38,7 +38,7 @@ class Plugin {
 	/**
 	 * The frontend's opt-in feature scripts, which view.js loads only for a slider using one.
 	 */
-	private const FEATURES = [ 'effects', 'thumbnails', 'marquee', 'hash' ];
+	private const FEATURES = [ 'effects', 'thumbnails', 'marquee', 'hash', 'track' ];
 
 	/**
 	 * Each optional stylesheet by handle, relative to the plugin directory.
@@ -401,7 +401,8 @@ class Plugin {
 	 * browser — they depend on where the plugin is installed and on which theme
 	 * is active — so they are handed over from here.
 	 *
-	 * The list is ordered to match the cascade a visitor gets: the theme's own
+	 * The list is ordered to match the cascade a visitor gets: core's block
+	 * styles (slides hold any core block), the theme's own
 	 * stylesheet, then the global styles theme.json resolves to, then the block
 	 * styles, which load last on the frontend and win accordingly.
 	 */
@@ -414,6 +415,11 @@ class Plugin {
 		$handle = generate_block_asset_handle( 'glidepress/slider', 'editorScript' );
 
 		$styles = [];
+
+		// The whole library, not the `wp-block-library` handle: with per-block loading that
+		// handle is only common.css, and which blocks a slide holds changes with every edit.
+		$library  = 'css/dist/block-library/style' . ( is_rtl() ? '-rtl' : '' ) . wp_scripts_get_suffix() . '.css';
+		$styles[] = [ 'href' => add_query_arg( 'ver', get_bloginfo( 'version' ), includes_url( $library ) ) ];
 
 		$theme_stylesheet = get_stylesheet_uri();
 

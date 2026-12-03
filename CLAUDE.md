@@ -118,7 +118,10 @@ cache); `overlay.js` lifts `glidepress/overlay` out of the moving track before S
 else the one most on screen), since Swiper's document-wide listener would move them all.
 
 **Opt-in features load on demand.** The fade/flip/creative effects (`effects.js`), the
-thumbnail strip and marquee mode are not in `view.js`: each is its own webpack entry under
+thumbnail strip, marquee mode and `track.js` are not in `view.js`. `track.js` keeps a peeking
+loop's gutters fed on wide screens: it raises the loop buffer and repeats the slides, giving each
+copy its original's `data-swiper-slide-index` so pagination and labels count only real slides.
+Each is its own webpack entry under
 `build/blocks/slider/features/`, built as a plain script that leaves its exports on
 `window.glidepressSliderFeatures[name]`. `features.js` decides from the sanitised config which
 ones a slider needs and adds their `<script>`s just before it builds; a slider needing none builds
@@ -225,6 +228,11 @@ swaps iframes for poster buttons (the iframe kept in `<noscript>`, which `media.
 gives slide images loading/`sizes` hints, draws a library cover background as a srcset `<img>`,
 adds slide-link ids, the stretched whole-slide link and shape dividers — all at render time, so
 none costs a deprecation.
+`Preview.php` serves `POST glidepress/v1/preview` for the editor's Live preview: it runs the
+block's serialised markup through `do_blocks()` with the post as context, so the frame shows
+everything the render pass adds (dividers, slide links, Query Slides' posts, the config filter)
+without a JavaScript copy of it. Allowed to whoever can edit that post (outside a post,
+`edit_posts`), as core's block renderer is; a failed request falls back to the saved markup.
 `QuerySlides.php` makes `glidepress/query` dynamic (via `block_type_metadata_settings`, with
 `skip_inner_blocks`) and renders its template slide once per post the way core's Post Template
 does: a `core/null` copy rendered with `dynamic` off and `postId`/`postType` injected through

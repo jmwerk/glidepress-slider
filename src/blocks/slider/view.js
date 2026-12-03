@@ -514,6 +514,8 @@ function initSlider( sliderEl ) {
 			// A rebuild keeps the visitor's slide; the address may name an older one.
 			openFromAddress: ! rebuilt,
 		} );
+		// After the thumbnails, which would otherwise draw the copies it adds too.
+		features.fillTrack?.( swiper, { hide: Boolean( userConfig.marquee ) } );
 		setupExtensions( swiper );
 		setupMediaPausing( swiper, sliderEl );
 		loadNearbyImages( swiper );

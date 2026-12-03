@@ -5,7 +5,7 @@ const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
 // slider that uses it. Each assigns its exports to `window.glidepressSliderFeatures[name]`
 // rather than going through webpack's chunk loading, whose runtime in view.js would cost
 // about as much as the split saves.
-const FEATURES = [ 'effects', 'thumbnails', 'marquee', 'hash' ];
+const FEATURES = [ 'effects', 'thumbnails', 'marquee', 'hash', 'track' ];
 const featureEntries = Object.fromEntries(
 	FEATURES.map( ( name ) => [
 		`blocks/slider/features/${ name }`,

@@ -8,10 +8,12 @@
  * markup.
  *
  * This answers it by not using the canvas at all. The block is serialised
- * through the real `save.js`, dropped into a same-origin iframe alongside the
- * real frontend stylesheets, and handed to the real `view.js` — the published
- * bytes, the published CSS, the published runtime. Nothing here reimplements
- * any of it, so nothing here can drift from it.
+ * through the real `save.js`, rendered by the server as the published page
+ * renders it (`includes/Preview.php`: translations, the config filter, shape
+ * dividers, slide links, Query Slides' posts), dropped into a same-origin
+ * iframe alongside the real frontend stylesheets, and handed to the real
+ * `view.js` — the published markup, the published CSS, the published runtime.
+ * Nothing here reimplements any of it, so nothing here can drift from it.
  *
  * The iframe is what makes that safe rather than merely accurate. Swiper
  * rewrites the DOM it is given (loop clones, inline transforms, duplicated
@@ -20,6 +22,7 @@
  * Swiper saw them. Inside a frame, the runtime gets a document to itself.
  */
 
+import apiFetch from '@wordpress/api-fetch';
 import { __ } from '@wordpress/i18n';
 import { serialize } from '@wordpress/blocks';
 import { useSelect } from '@wordpress/data';
@@ -206,6 +209,13 @@ export default function SliderPreview( { clientId } ) {
 		[ clientId ],
 	);
 
+	// Outside a post (widgets, templates) the server checks edit_posts instead.
+	const postId = useSelect( ( select ) => {
+		const id = select( 'core/editor' )?.getCurrentPostId?.();
+
+		return Number.isInteger( id ) ? id : 0;
+	}, [] );
+
 	const [ settledMarkup, setSettledMarkup ] = useState( markup );
 
 	useEffect( () => {
@@ -217,8 +227,32 @@ export default function SliderPreview( { clientId } ) {
 		return () => clearTimeout( timer );
 	}, [ markup ] );
 
+	// The page as the server renders it. Until the first answer the frame stays
+	// blank; after that each answer replaces the last, so an edit never flashes
+	// an empty frame. A failed request falls back to the saved markup.
+	const [ html, setHtml ] = useState( null );
+
+	useEffect( () => {
+		const controller = new window.AbortController();
+
+		apiFetch( {
+			path: '/glidepress/v1/preview',
+			method: 'POST',
+			data: { markup: settledMarkup, postId },
+			signal: controller.signal,
+		} )
+			.then( ( response ) => setHtml( response?.html ?? settledMarkup ) )
+			.catch( ( error ) => {
+				if ( error?.name !== 'AbortError' ) {
+					setHtml( settledMarkup );
+				}
+			} );
+
+		return () => controller.abort();
+	}, [ settledMarkup, postId ] );
+
 	const assets = previewAssets();
-	const source = buildPreviewDocument( settledMarkup, assets );
+	const source = html === null ? null : buildPreviewDocument( html, assets );
 
 	// Runs on every rebuild: changing `srcDoc` reloads the frame, which throws
 	// away the previous document along with its runtime and its observer, so
@@ -234,7 +268,7 @@ export default function SliderPreview( { clientId } ) {
 	useEffect( () => {
 		const frame = frameRef.current;
 
-		if ( ! frame ) {
+		if ( ! frame || source === null ) {
 			return undefined;
 		}
 
@@ -291,7 +325,7 @@ export default function SliderPreview( { clientId } ) {
 			ref={ frameRef }
 			className="glidepress-slider-preview__frame"
 			title={ __( 'Slider live preview', 'glidepress-slider' ) }
-			srcDoc={ source }
+			srcDoc={ source ?? undefined }
 		/>
 	);
 }
