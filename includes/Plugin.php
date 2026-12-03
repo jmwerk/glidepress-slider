@@ -267,7 +267,7 @@ class Plugin {
 	 *
 	 * Other plugins add features of their own through `glidepress_slider_feature_urls`,
 	 * under `vendor/name` keys; view.js loads one for a slider whose config carries options
-	 * for it in `extensions` (see the readme). The built-in features cannot be replaced.
+	 * for it in `extensions` (see docs/developers/javascript.md). The built-in features cannot be replaced.
 	 *
 	 * @return array<string, string> URL by feature name; a feature not built is left out.
 	 */
