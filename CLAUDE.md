@@ -228,6 +228,11 @@ swaps iframes for poster buttons (the iframe kept in `<noscript>`, which `media.
 gives slide images loading/`sizes` hints, draws a library cover background as a srcset `<img>`,
 adds slide-link ids, the stretched whole-slide link and shape dividers — all at render time, so
 none costs a deprecation.
+`Preview.php` serves `POST glidepress/v1/preview` for the editor's Live preview: it runs the
+block's serialised markup through `do_blocks()` with the post as context, so the frame shows
+everything the render pass adds (dividers, slide links, Query Slides' posts, the config filter)
+without a JavaScript copy of it. Allowed to whoever can edit that post (outside a post,
+`edit_posts`), as core's block renderer is; a failed request falls back to the saved markup.
 `QuerySlides.php` makes `glidepress/query` dynamic (via `block_type_metadata_settings`, with
 `skip_inner_blocks`) and renders its template slide once per post the way core's Post Template
 does: a `core/null` copy rendered with `dynamic` off and `postId`/`postType` injected through
