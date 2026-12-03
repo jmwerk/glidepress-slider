@@ -11,6 +11,8 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { Button } from '@wordpress/components';
 
+import { TIERS, tierAttribute } from './slider-type';
+
 export const OVERLAY = 'glidepress/overlay';
 
 /** Chevrons, shared with the sidebar's arrow preview. */
@@ -59,11 +61,10 @@ export function thumbnailOf( block ) {
  * @return {string} A length, or '' for none.
  */
 export function minHeightFor( attributes, device ) {
-	const tiers = [ 'Mobile', 'Tablet', 'Desktop' ];
 	return (
-		tiers
-			.slice( 0, tiers.indexOf( device ) + 1 )
-			.map( ( tier ) => attributes[ `minHeight${ tier }` ] )
+		TIERS
+			.slice( 0, TIERS.indexOf( device ) + 1 )
+			.map( ( tier ) => attributes[ tierAttribute( 'minHeight', tier ) ] )
 			.filter( Boolean )
 			.pop() ?? ''
 	);

@@ -5,7 +5,7 @@
  */
 import { __, _n, sprintf } from '@wordpress/i18n';
 
-import { TICKER, TIERS, sliderTypeOf } from './slider-type';
+import { TICKER, TIERS, sliderTypeOf, tierAttribute } from './slider-type';
 
 const SLIDE = 'glidepress/slide';
 export const FASTEST_READABLE = 3000;
@@ -111,7 +111,7 @@ export function sliderChecks( attributes, track, editing = null ) {
 		const needed =
 			Math.max(
 				...TIERS.map(
-					( tier ) => Number( attributes[ `slidesPerView${ tier }` ] ) || 1,
+					( tier ) => Number( attributes[ tierAttribute( 'slidesPerView', tier ) ] ) || 1,
 				),
 			) + 1;
 		if ( slides.length >= 2 && slides.length < needed ) {
@@ -137,11 +137,11 @@ export function sliderChecks( attributes, track, editing = null ) {
 		const needed = Math.max(
 			...TIERS.map( ( tier ) => {
 				const perView = sliding
-					? Number( attributes[ `slidesPerView${ tier }` ] ) || 1
+					? Number( attributes[ tierAttribute( 'slidesPerView', tier ) ] ) || 1
 					: 1;
 				const group = Math.min(
 					perView,
-					Number( attributes[ `slidesPerGroup${ tier }` ] ) || 1,
+					Number( attributes[ tierAttribute( 'slidesPerGroup', tier ) ] ) || 1,
 				);
 				return perView + group;
 			} ),
