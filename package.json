@@ -31,28 +31,29 @@
     "test:php": "wp-env run wordpress --config=.wp-env.test.json --env-cwd=wp-content/plugins/glidepress-slider vendor/bin/phpunit"
   },
   "dependencies": {
-    "swiper": "^14.4.0"
+    "swiper": "~14.4.0"
   },
-  "_sizeBudget": "Gzipped byte ceilings for the compiled assets, checked by `npm run size`. Paths are relative to build/. Seeded ~10% above the sizes at the time of writing. Raising one is a deliberate, reviewable edit — make it in the same change that grows the asset.",
+  "_dependencies": "swiper is pinned to patch releases: track.js wraps Swiper's internal loopCreate, loopDestroy and getSlideIndexByData, which a minor release can change. Upgrade it deliberately; track.test.js and the wide-screen tests in layout.spec.js check them.",
+  "_sizeBudget": "Gzipped byte ceilings for the compiled assets, checked by `npm run size`. Paths are relative to build/. Kept ~10% above the current sizes (last reset after the Babel preset change). Raising one is a deliberate, reviewable edit — make it in the same change that grows the asset.",
   "sizeBudget": {
-    "blocks/slider/view.js": 40000,
-    "blocks/slider/index.js": 23000,
+    "blocks/slider/view.js": 39000,
+    "blocks/slider/index.js": 21000,
     "blocks/slider/style-index.css": 3000,
     "blocks/slider/thumbnails.css": 450,
-    "blocks/slider/effects.css": 360,
+    "blocks/slider/effects.css": 350,
     "blocks/slider/features/effects.js": 3000,
-    "blocks/slider/features/thumbnails.js": 2200,
+    "blocks/slider/features/thumbnails.js": 1450,
     "blocks/slider/features/marquee.js": 900,
-    "blocks/slider/features/hash.js": 1300,
+    "blocks/slider/features/hash.js": 850,
     "blocks/slider/features/track.js": 1500,
     "blocks/slider/index.css": 3100,
-    "blocks/slide/index.js": 5700,
+    "blocks/slide/index.js": 4800,
     "blocks/slide/style-index.css": 950,
-    "blocks/query/index.js": 2300,
-    "blocks/overlay/index.js": 700,
-    "blocks/overlay/style-index.css": 400,
-    "blocks/query/index.css": 210,
-    "blocks/legacy/index.js": 5300
+    "blocks/query/index.js": 1600,
+    "blocks/overlay/index.js": 650,
+    "blocks/overlay/style-index.css": 350,
+    "blocks/query/index.css": 200,
+    "blocks/legacy/index.js": 4550
   },
   "devDependencies": {
     "@babel/register": "^8.0.1",

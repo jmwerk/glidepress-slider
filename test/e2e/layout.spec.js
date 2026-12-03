@@ -550,3 +550,87 @@ test.describe( 'equal height', () => {
 		);
 	} );
 } );
+
+/**
+ * The widest stretch of the screen's width a slider leaves without a slide, in
+ * every frame for ~900ms, minus the gap it puts between slides on purpose.
+ *
+ * @param {import('@playwright/test').Locator} sliderEl
+ * @return {Promise<number>} The worst hole seen, in px.
+ */
+function widestHole( sliderEl ) {
+	return sliderEl.evaluate(
+		( node ) =>
+			new Promise( ( resolve ) => {
+				const swiper = node.querySelector( ':scope > .swiper' ).swiper;
+				const space = Number( swiper.params.spaceBetween ) || 0;
+				const started = performance.now();
+				let worst = 0;
+
+				const tick = () => {
+					const width = document.documentElement.clientWidth;
+					const origin = swiper.wrapperEl.getBoundingClientRect().left;
+					const spans = [ ...swiper.slides ]
+						// Layout boxes, not bounding rects: the peek emphasis scales the
+						// peeked slides down, which would read as a hole beside each.
+						.map( ( slide ) => [
+							origin + slide.offsetLeft,
+							origin + slide.offsetLeft + slide.offsetWidth,
+						] )
+						.map( ( [ left, right ] ) => [ Math.max( 0, left ), Math.min( width, right ) ] )
+						.filter( ( [ left, right ] ) => right > left )
+						.sort( ( a, b ) => a[ 0 ] - b[ 0 ] );
+
+					let reached = 0;
+					for ( const [ left, right ] of spans ) {
+						worst = Math.max( worst, left - reached - space );
+						reached = Math.max( reached, right );
+					}
+					worst = Math.max( worst, width - reached - space );
+
+					if ( performance.now() - started > 900 ) {
+						resolve( Math.round( worst ) );
+						return;
+					}
+					requestAnimationFrame( tick );
+				};
+
+				requestAnimationFrame( tick );
+			} ),
+	);
+}
+
+test.describe( 'wide screens', () => {
+	// A 4K screen: five slides on a 1280px-wide column, gutters out to the edges.
+	test.use( { viewport: { width: 3840, height: 1600 } } );
+
+	for ( const label of [ 'Peek loop', 'Peek loop tight', 'Peek loop pair' ] ) {
+		test( `"${ label }" fills the screen edge to edge while it loops`, async ( {
+			page,
+		} ) => {
+			// Swiper keeps only a few slides wrapped either side of its viewport,
+			// and five slides may not span the screen at all, so slides appeared
+			// and vanished inside the gutters with holes of up to 912px between
+			// them. track.js raises the buffer and repeats the slides; this also
+			// catches a Swiper release that changes the internals it relies on.
+			await gotoKitchenSink( page );
+
+			const el = slider( page, label );
+			await el.scrollIntoViewIfNeeded();
+			await page.waitForTimeout( 300 );
+
+			const count = await slides( el ).count();
+			const holes = [];
+
+			for ( const direction of [ 'next', 'prev' ] ) {
+				for ( let step = 0; step < count + 1; step++ ) {
+					const watching = widestHole( el );
+					await el.locator( `.glidepress-slider__${ direction }` ).click();
+					holes.push( await watching );
+				}
+			}
+
+			expect( Math.max( ...holes ) ).toBeLessThanOrEqual( 2 );
+		} );
+	}
+} );
