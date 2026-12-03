@@ -45,7 +45,7 @@
 		<exclude-pattern>/test/php/bootstrap.php</exclude-pattern>
 	</rule>
 
-	<config name="minimum_wp_version" value="6.5"/>
+	<config name="minimum_wp_version" value="6.6"/>
 	<config name="testVersion" value="7.4-"/>
 
 	<rule ref="WordPress.WP.I18n">

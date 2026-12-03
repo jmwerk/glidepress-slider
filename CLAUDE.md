@@ -337,7 +337,8 @@ adds `wp-i18n` back as a dependency.
 ## Conventions
 
 - PHP follows WordPress Coding Standards via `phpcs.xml`, with PSR-4 file naming under `includes/`
-  and short array syntax allowed. Target: PHP 7.4+, WordPress 6.5+.
+  and short array syntax allowed. Target: PHP 7.4+, WordPress 6.6+ (the build's JSX needs core's
+  `react-jsx-runtime` script, added in 6.6).
 - JS uses `@wordpress/eslint-plugin`'s `recommended-with-formatting` — ESLint owns formatting, not
   Prettier. `bin/` and `tools/` are Node-only and deliberately unlinted.
 - SCSS entries must be declared explicitly in `webpack.config.js`; block.json auto-discovery only

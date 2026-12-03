@@ -1,7 +1,7 @@
 === GlidePress Slider ===
 Contributors: jmwerk
 Tags: slider, carousel, block, swiper, gallery
-Requires at least: 6.5
+Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 2.12.1
