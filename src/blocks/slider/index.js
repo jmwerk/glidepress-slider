@@ -8,6 +8,7 @@ import './editor.scss';
 import metadata from './block.json';
 import { coversMatch, sliderFromCovers } from './cover';
 import Edit from './edit';
+import { ksesStripped } from './kses-stripped';
 import Save from './save';
 import { VARIATIONS } from './variations';
 
@@ -78,17 +79,33 @@ function sliderFromImages( imageAttributesList ) {
  * markup changed, only which value fills the gap when the attribute is absent —
  * so the current save doubles as the deprecated one.
  */
+const PRE_2_6_ATTRIBUTES = {
+	...metadata.attributes,
+	arrowPlacement: {
+		...metadata.attributes.arrowPlacement,
+		default: 'overlay',
+	},
+};
+
+/**
+ * The last two: the same saves as an author's kses pass used to leave them
+ * (see kses-stripped.js), for sliders saved before includes/Kses.php.
+ */
 const deprecated = [
 	{
-		attributes: {
-			...metadata.attributes,
-			arrowPlacement: {
-				...metadata.attributes.arrowPlacement,
-				default: 'overlay',
-			},
-		},
+		attributes: PRE_2_6_ATTRIBUTES,
 		supports: metadata.supports,
 		save: Save,
+	},
+	{
+		attributes: metadata.attributes,
+		supports: metadata.supports,
+		save: ksesStripped( Save ),
+	},
+	{
+		attributes: PRE_2_6_ATTRIBUTES,
+		supports: metadata.supports,
+		save: ksesStripped( Save ),
 	},
 ];
 
