@@ -123,6 +123,44 @@ class PreviewTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A slide carrying a script, as only a user with unfiltered_html could save it.
+	 */
+	private const SCRIPTED = '<!-- wp:glidepress/slide --><div class="wp-block-glidepress-slide swiper-slide"><p>One</p><script>alert(1)</script></div><!-- /wp:glidepress/slide -->';
+
+	/**
+	 * @return void
+	 */
+	public function test_strips_what_saving_would_for_users_without_unfiltered_html(): void {
+		$author = self::factory()->user->create( [ 'role' => 'author' ] );
+		wp_set_current_user( $author );
+
+		$html = $this->preview(
+			[
+				'markup' => self::SCRIPTED,
+				'postId' => self::factory()->post->create( [ 'post_author' => $author ] ),
+			]
+		)->get_data()['html'];
+
+		$this->assertStringNotContainsString( '<script', $html );
+		$this->assertStringContainsString( '<p>One</p>', $html );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_keeps_scripts_for_users_with_unfiltered_html(): void {
+		$admin = self::factory()->user->create( [ 'role' => 'administrator' ] );
+		wp_set_current_user( $admin );
+		if ( is_multisite() ) {
+			grant_super_admin( $admin );
+		}
+
+		$html = $this->preview( [ 'markup' => self::SCRIPTED ] )->get_data()['html'];
+
+		$this->assertStringContainsString( '<script>alert(1)</script>', $html );
+	}
+
+	/**
 	 * @return void
 	 */
 	public function test_refuses_visitors(): void {
