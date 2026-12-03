@@ -175,6 +175,10 @@ The [full changelog](https://jmwerk.github.io/glidepress-slider/changelog/) list
 
 == Upgrade Notice ==
 
+= 2.13.0 =
+Requires WordPress 6.6. Adds the type-first sidebar, Query Slides, fixed content, the
+ticker and thumbnails, and keeps sliders saved by authors and contributors intact.
+
 = 2.0.0 =
 Contains a critical security fix for the bundled Swiper library. The blocks have been
 renamed, but existing sliders keep working and can be converted from the editor.
