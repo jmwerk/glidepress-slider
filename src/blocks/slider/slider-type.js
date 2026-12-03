@@ -10,8 +10,29 @@ export const TICKER = 'ticker';
 
 export const TIERS = [ 'Mobile', 'Tablet', 'Desktop' ];
 
+/**
+ * A per-device attribute's name: `tierAttribute( 'slidesPerView', 'Tablet' )`.
+ *
+ * @param {string} base Attribute name without its tier.
+ * @param {string} tier One of TIERS.
+ * @return {string} The attribute name.
+ */
+export const tierAttribute = ( base, tier ) => `${ base }${ tier }`;
+
+/**
+ * A per-device attribute's value on one tier. A tier the editor does not know
+ * (a device type added later) reads Desktop's, as the widest layout.
+ *
+ * @param {Object} attributes Slider attributes.
+ * @param {string} base       Attribute name without its tier.
+ * @param {string} tier       Editor device type.
+ * @return {*} The value.
+ */
+export const onTier = ( attributes, base, tier ) =>
+	attributes[ tierAttribute( base, TIERS.includes( tier ) ? tier : 'Desktop' ) ];
+
 const perViewOf = ( attributes ) =>
-	TIERS.map( ( tier ) => Number( attributes[ `slidesPerView${ tier }` ] ) || 1 );
+	TIERS.map( ( tier ) => Number( attributes[ tierAttribute( 'slidesPerView', tier ) ] ) || 1 );
 
 /**
  * Which kind of slider a set of attributes describes.
@@ -36,7 +57,7 @@ export function sliderTypeOf( attributes ) {
 
 const tiered = ( prefix, values ) =>
 	Object.fromEntries(
-		TIERS.map( ( tier, i ) => [ `${ prefix }${ tier }`, values[ i ] ] ),
+		TIERS.map( ( tier, i ) => [ tierAttribute( prefix, tier ), values[ i ] ] ),
 	);
 
 /**

@@ -6,7 +6,7 @@
  * This only ever runs on a change an author makes. Running it when a post opens
  * would rewrite content nobody touched.
  */
-import { TIERS } from './slider-type';
+import { TIERS, tierAttribute } from './slider-type';
 
 /**
  * A change, plus what it implies.
@@ -25,15 +25,15 @@ export function correct( change, attributes ) {
 		extra.marquee = false;
 		extra.overflow = false;
 		TIERS.forEach( ( tier ) => {
-			extra[ `slidesPerView${ tier }` ] = 1;
-			extra[ `slidesPerGroup${ tier }` ] = 1;
+			extra[ tierAttribute( 'slidesPerView', tier ) ] = 1;
+			extra[ tierAttribute( 'slidesPerGroup', tier ) ] = 1;
 		} );
 	}
 
 	// A step bigger than a screenful jumps over slides nobody has seen.
 	TIERS.forEach( ( tier ) => {
-		const perView = Number( { ...next, ...extra }[ `slidesPerView${ tier }` ] ) || 1;
-		const group = `slidesPerGroup${ tier }`;
+		const perView = Number( { ...next, ...extra }[ tierAttribute( 'slidesPerView', tier ) ] ) || 1;
+		const group = tierAttribute( 'slidesPerGroup', tier );
 		if ( Number( next[ group ] ) > perView ) {
 			extra[ group ] = perView;
 		}

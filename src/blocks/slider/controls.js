@@ -10,7 +10,7 @@ import { useState } from '@wordpress/element';
 import { ARROW_STYLES } from './arrow-styles';
 import { toLength } from './config';
 import { DEVICE_ICONS } from './show-on';
-import { MULTIPLE, SINGLE, TICKER, TIERS } from './slider-type';
+import { MULTIPLE, SINGLE, TICKER, TIERS, tierAttribute } from './slider-type';
 import { CUSTOM, presetOf, secondsRange, toMs, toSeconds } from './units';
 import {
 	NumberControl,
@@ -160,7 +160,7 @@ export function DeviceRow( {
 	limits = () => ( {} ),
 } ) {
 	const [ wantsSplit, setWantsSplit ] = useState( false );
-	const nameOf = ( tier ) => `${ attribute }${ tier }`;
+	const nameOf = ( tier ) => tierAttribute( attribute, tier );
 	const values = TIERS.map( ( tier ) => attributes[ nameOf( tier ) ] );
 	const allSame = values.every( ( value ) => value === values[ 0 ] );
 	const isSplit = wantsSplit || ! allSame;

@@ -1,6 +1,8 @@
 {
 	"src/blocks/slider/edit.js": "build/blocks/slider/index.js",
 	"src/blocks/slider/preview.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/inspector.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/hooks.js": "build/blocks/slider/index.js",
 	"src/blocks/slide/edit.js": "build/blocks/slide/index.js",
 	"src/blocks/slide/dividers.js": "build/blocks/slide/index.js",
 	"src/blocks/slide/navigator.js": "build/blocks/slide/index.js",
