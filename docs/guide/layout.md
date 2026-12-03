@@ -1,0 +1,51 @@
+# Layout and devices
+
+## Three devices
+
+The slider has three sizes of screen, and many settings can differ between them:
+
+| Device | Screen width |
+| --- | --- |
+| Mobile | below 768px |
+| Tablet | 768px to 1023px |
+| Desktop | 1024px and up |
+
+A per-device setting shows one field while every device agrees. **Set per device**
+splits it into three; **Same on every device** joins them again. Clicking a device name
+switches the editor's preview to that device, so you see the layout you are changing.
+
+## Slides on screen and spacing
+
+In the **Layout** panel:
+
+- **Slides on screen**: 1 to 6 per device. A Carousel typically shows one on mobile
+  and three on desktop.
+- **Space between (px)**: 0 to 100, per device.
+- **Minimum height**: a floor for every slide, per device.
+
+**Slides to move at a time** (More settings) makes the arrows move a whole group,
+such as three cards, instead of one slide.
+
+## Show edges of the next slides
+
+**Show edges of the next slides** lets the neighbouring slides peek in at the sides,
+which tells visitors there is more to see. The edges reach to the edge of the screen,
+even on very wide displays, and a looping slider keeps them filled in both directions.
+Peeking is not available with the fade, flip and push-back transitions, which stack
+slides on top of each other.
+
+## Equal height slides
+
+By default each slide is as tall as its content, and the slider follows the slide on
+screen. **Equal height slides** (More settings) makes every slide as tall as the tallest
+one, which suits cards with buttons that should line up.
+
+## Width
+
+Use the block toolbar's alignment to make the slider **Wide** or **Full width**, like
+any other block.
+
+## Arrows and dots per device
+
+Arrows and the position indicator can be hidden on some devices: for example, no arrows
+on mobile, where visitors swipe. See [Arrows, indicator and thumbnails](controls-and-style.md).

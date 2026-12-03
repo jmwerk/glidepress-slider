@@ -199,7 +199,8 @@ are imported.
 
 Other plugins add sidebar controls through the `glidepress-slider.inspector.<panel>`
 filters and extend a select's choices through `glidepress-slider.options.<attribute>`
-(`slot()` / `slotOptions()` in `edit.js`; documented in `readme.md`). The 2.x panel
+(`slot()` / `slotOptions()` in `inspector.js`; documented in
+`docs/developers/editor-extensions.md`). The 2.x panel
 names (`general`, `transition`, `autoplay`, `navigation`, `responsive`) are public API
 and still render, each in the panel that took its settings over. `show-on.js` is
 shared with the slide bundle, so it holds no strings: a source file can map to only one

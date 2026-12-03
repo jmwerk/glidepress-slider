@@ -38,6 +38,8 @@ vendor
 
 readme.md
 CLAUDE.md
+CHANGELOG.md
+docs
 
 playwright.config.js
 test
