@@ -1,17 +1,33 @@
 name: Site
 
-# Builds the website from docs/, CHANGELOG.md and the plugin's own front end,
-# and deploys it to the glidepress-web Worker. Run by hand (Actions → Site →
-# Run workflow) until the site is ready to replace glidepress.jmwerk.com.
+# Builds the website from docs/, CHANGELOG.md and the plugin's own front end, and
+# publishes it to GitHub Pages, whenever any of those change on dev.
 on:
+  push:
+    branches: [dev]
+    paths:
+      - docs/**
+      - CHANGELOG.md
+      - site/**
+      - src/**
+      - bin/lib/**
+      - tools/brand/**
+      - package.json
+      - package-lock.json
+      - .github/workflows/site.yml
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# One deployment at a time; a newer push replaces a queued one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
-  deploy:
-    name: Build and deploy
+  build:
+    name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -20,12 +36,30 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - id: pages
+        uses: actions/configure-pages@v6
       - run: npm ci
       - run: npm run build
+      # Pages' own address, so links and the canonical URL follow it to a custom
+      # domain without a change here.
       - run: npm run site:build
-      - name: Deploy
-        working-directory: site
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: 1838853e7cdda0c96f6efd867351e7f8
-        run: npx --yes wrangler@4.170.0 deploy
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

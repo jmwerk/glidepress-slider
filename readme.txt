@@ -59,11 +59,11 @@ It then shows only the settings that kind uses.
 
 PHP filters for each slider's options and query, a ready event with the Swiper
 instance, events for content loaded later, and add-on features that load only
-where they are used. See the [developer reference](https://glidepress.jmwerk.com/docs/#extending-the-plugin).
+where they are used. See the [developer reference](https://jmwerk.github.io/glidepress-slider/docs/#extending-the-plugin).
 
 = Documentation =
 
-The [user guide](https://glidepress.jmwerk.com/docs/) covers everything step by
+The [user guide](https://jmwerk.github.io/glidepress-slider/docs/) covers everything step by
 step. The source is on [GitHub](https://github.com/jmwerk/glidepress-slider).
 
 == Installation ==
@@ -171,7 +171,7 @@ visitor's browser contact YouTube:
   slider a visitor has not reached yet. A browser without IntersectionObserver
   builds every slider immediately, as before.
 
-The [full changelog](https://glidepress.jmwerk.com/changelog/) lists every release.
+The [full changelog](https://jmwerk.github.io/glidepress-slider/changelog/) lists every release.
 
 == Upgrade Notice ==
 

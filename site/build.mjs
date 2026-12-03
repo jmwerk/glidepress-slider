@@ -21,7 +21,15 @@ import { Marked } from 'marked';
 const SITE = dirname( fileURLToPath( import.meta.url ) );
 const ROOT = resolve( SITE, '..' );
 const OUT = join( SITE, 'dist' );
-const ORIGIN = 'https://glidepress.jmwerk.com';
+const SERVE = process.argv.includes( '--serve' );
+// Where the site is published. GitHub Pages serves it under /glidepress-slider/ until
+// glidepress.jmwerk.com points at it; SITE_URL overrides (CI sets it from Pages itself).
+const SITE_URL = (
+	process.env.SITE_URL ||
+	( SERVE ? 'http://localhost:4321/' : 'https://jmwerk.github.io/glidepress-slider/' )
+).replace( /\/?$/, '/' );
+const BASE = new URL( SITE_URL ).pathname;
+const ORIGIN = SITE_URL.slice( 0, -1 );
 const WPORG = 'https://wordpress.org/plugins/glidepress-slider/';
 const PLAYGROUND =
 	'https://playground.wordpress.net/?plugin=glidepress-slider&url=%2Fwp-admin%2Fpost-new.php';
@@ -196,7 +204,7 @@ const SLIDER_HEAD = `<link rel="stylesheet" href="/assets/glidepress/slider.css"
 <link rel="stylesheet" href="/assets/glidepress/effects.css">
 <link rel="stylesheet" href="/assets/glidepress/thumbnails.css">
 <script>window.glidepressSliderFeatureUrls=${ JSON.stringify(
-	Object.fromEntries( FEATURES.map( ( name ) => [ name, `/assets/glidepress/features/${ name }.js` ] ) ),
+	Object.fromEntries( FEATURES.map( ( name ) => [ name, `${ BASE }assets/glidepress/features/${ name }.js` ] ) ),
 ) };</script>
 <script src="/assets/glidepress/view.js" defer></script>`;
 
@@ -281,10 +289,16 @@ function docsPage( { html, headings }, path, nav ) {
 </div>`;
 }
 
+/**
+ * Write a page, with its root-relative links moved under the site's base path.
+ *
+ * @param {string} path URL path from the site's root.
+ * @param {string} html The page.
+ */
 function write( path, html ) {
 	const file = join( OUT, path, path.endsWith( '.html' ) ? '' : 'index.html' );
 	mkdirSync( dirname( file ), { recursive: true } );
-	writeFileSync( file, html );
+	writeFileSync( file, html.replace( /\b(href|src)="\/(?!\/)/g, `$1="${ BASE }` ) );
 }
 
 function build() {
@@ -297,8 +311,6 @@ function build() {
 	// Static assets, the brand icon and the plugin's front end.
 	cpSync( join( SITE, 'src/assets' ), join( OUT, 'assets' ), { recursive: true } );
 	cpSync( join( ROOT, 'tools/brand/icon.svg' ), join( OUT, 'assets/icon.svg' ) );
-	// Cloudflare's response headers for the whole site: security policy and caching.
-	cpSync( join( SITE, 'src/_headers' ), join( OUT, '_headers' ) );
 	const plugin = join( OUT, 'assets/glidepress' );
 	mkdirSync( join( plugin, 'features' ), { recursive: true } );
 	for ( const [ from, to ] of [
@@ -378,7 +390,7 @@ function build() {
 const count = build();
 console.log( `Built ${ count } pages into ${ relative( ROOT, OUT ) }/` );
 
-if ( process.argv.includes( '--serve' ) ) {
+if ( SERVE ) {
 	const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain' };
 	createServer( ( request, response ) => {
 		const path = decodeURIComponent( new URL( request.url, 'http://localhost' ).pathname );
