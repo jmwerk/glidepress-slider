@@ -146,7 +146,8 @@ class QuerySlides {
 			$current = (int) ( $block->context['postId'] ?? ( is_singular() ? get_queried_object_id() : 0 ) );
 
 			if ( $current > 0 ) {
-				$args['post__not_in'] = [ $current ];
+				// One ID, at most 20 posts: dropping it later would shift offset and the filter's args.
+				$args['post__not_in'] = [ $current ]; // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
 			}
 		}
 
