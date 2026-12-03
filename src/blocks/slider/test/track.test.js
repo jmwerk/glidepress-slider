@@ -3,6 +3,8 @@
  * real elements: jsdom lays nothing out, so the widths are given.
  */
 
+import Swiper from 'swiper';
+
 import { fillTrack, trackNeeds } from '../track';
 
 function loopSwiper( { padding, count = 5, perView = 1, pagination = false } ) {
@@ -212,5 +214,20 @@ describe( 'fillTrack', () => {
 		swiper.emit( 'destroy' );
 
 		expect( swiper.slidesEl.children ).toHaveLength( 5 );
+	} );
+} );
+
+// track.js wraps or calls these Swiper internals; a release that renames one
+// would leave the copies unnumbered without any error. Pinned in package.json.
+describe( 'the Swiper internals track.js relies on', () => {
+	it.each( [
+		'loopCreate',
+		'loopDestroy',
+		'loopFix',
+		'getSlideIndexByData',
+		'recalcSlides',
+		'updateActiveIndex',
+	] )( '%s is still a Swiper method', ( name ) => {
+		expect( typeof Swiper.prototype[ name ] ).toBe( 'function' );
 	} );
 } );
