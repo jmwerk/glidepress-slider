@@ -1142,7 +1142,7 @@ export default function Edit( props ) {
 	};
 	const pasteSettings = () => {
 		// Only attributes this version knows, so an older copy cannot add strays.
-		setAttributes(
+		update(
 			Object.fromEntries(
 				Object.entries( copiedSettings ).filter(
 					( [ name ] ) => name in DEFAULTS && name !== 'ariaLabel',
@@ -1326,7 +1326,7 @@ export default function Edit( props ) {
 	const renderStyle = ( control ) =>
 		renderControl( control, context, stylePanelId );
 	const resetAll = ( controls ) => () =>
-		setAttributes(
+		update(
 			Object.fromEntries(
 				controls.map( ( { attribute } ) => [
 					attribute,
@@ -1337,7 +1337,7 @@ export default function Edit( props ) {
 
 	// Every setting back to its default; the slides and the slider's name stay.
 	const resetSettings = () =>
-		setAttributes(
+		update(
 			Object.fromEntries(
 				Object.entries( DEFAULTS ).filter( ( [ name ] ) => name !== 'ariaLabel' ),
 			),
