@@ -12,14 +12,11 @@
  * neither depends on nor disturbs the kitchen sink the other specs drive.
  */
 
-const { execFileSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
-
 const { test, expect } = require( '@playwright/test' );
 
 const { ADMIN_STATE } = require( './support/global-setup' );
 
-const { slider, slides } = require( './support/helpers' );
+const { slider, slides, wpCli } = require( './support/helpers' );
 
 /** view.js writes this once a slider is live. */
 const READY = 'data-glidepress-slider-ready';
@@ -34,16 +31,7 @@ const TITLES = [ 'Query post one', 'Query post two', 'Query post three' ];
  * @return {string} Its trimmed stdout.
  */
 function wp( args ) {
-	// Through node, not npx: Windows cannot spawn npx's .cmd shim without a shell.
-	const wpEnv = path.join(
-		path.dirname( require.resolve( '@wordpress/env/package.json' ) ),
-		'bin/wp-env',
-	);
-	return execFileSync(
-		process.execPath,
-		[ wpEnv, 'run', 'cli', '--', 'wp', ...args ],
-		{ encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'pipe' ] },
-	).trim();
+	return wpCli( args ).trim();
 }
 
 /**
