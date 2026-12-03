@@ -19,152 +19,78 @@ on:
 env:
   WP_CLI_VERSION: '2.12.0'
 
+# A new push to a pull request supersedes its running checks. Pushes to main
+# and dev queue instead, so every merge still gets its own verdict.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  lint-js:
-    name: Lint JS
+  # Every static check in one job: each was ~40s of setup for ~10s of work,
+  # and billing rounds every job up to a whole minute. Steps keep their names,
+  # so a failure still says which check broke.
+  checks:
+    name: Checks
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run lint:js
-
-  test-js:
-    name: Test JS
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm test
-
-  lint-css:
-    name: Lint CSS
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint:css
-
-  lint-php:
-    name: Lint PHP (phpcs)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
+      # Composer for phpcs; WP-CLI for make-pot in the i18n check.
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           coverage: none
-          tools: composer
+          tools: composer, wp-cli:${{ env.WP_CLI_VERSION }}
       - name: Cache Composer packages
         uses: actions/cache@v6
         with:
           path: vendor
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
       - run: composer install --prefer-dist --no-progress
-      - run: composer lint
+      - run: npm ci
 
-  i18n:
-    name: i18n (POT freshness)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-
-      # make-pot is WP-CLI's, so this job needs PHP; the check script itself is
-      # plain Node with no imports outside the standard library, which is why
-      # there is no `npm ci` here.
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          coverage: none
-          tools: wp-cli:${{ env.WP_CLI_VERSION }}
+      - name: Lint JS
+        run: npm run lint:js
+      - name: Lint CSS
+        if: ${{ !cancelled() }}
+        run: npm run lint:css
+      - name: Lint PHP (phpcs)
+        if: ${{ !cancelled() }}
+        run: composer lint
 
       # setup-php's wp-cli download fails now and then ("Could not setup wp-cli")
       # without failing its own step, which then fails the check below. Fetch the
       # pinned phar ourselves, with retries, whenever that version is still missing.
       - name: Make sure WP-CLI is installed
+        if: ${{ !cancelled() }}
         run: |
           if [ "$(wp cli version 2>/dev/null)" = "WP-CLI $WP_CLI_VERSION" ]; then
             exit 0
           fi
-          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors \
-            -o "$RUNNER_TEMP/wp-cli.phar" \
-            "https://github.com/wp-cli/wp-cli/releases/download/v$WP_CLI_VERSION/wp-cli-$WP_CLI_VERSION.phar"
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors             -o "$RUNNER_TEMP/wp-cli.phar"             "https://github.com/wp-cli/wp-cli/releases/download/v$WP_CLI_VERSION/wp-cli-$WP_CLI_VERSION.phar"
           sudo install -m 0755 "$RUNNER_TEMP/wp-cli.phar" /usr/local/bin/wp
           wp --info
 
       # Compares the translatable strings, not the file: a POT records the line
       # each string was found on, and those move on almost every commit. See the
       # header of the script for what it does and does not consider drift.
-      - run: npm run i18n
+      - name: i18n (POT freshness)
+        if: ${{ !cancelled() }}
+        run: npm run i18n
 
-  test-php:
-    name: Test PHP (PHPUnit)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          coverage: none
-          tools: composer
-      - name: Cache Composer packages
-        uses: actions/cache@v6
-        with:
-          path: vendor
-          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
-      - run: composer install --prefer-dist --no-progress
-      - run: npm ci
-
-      # These are integration tests against a real WordPress, and most of what
-      # they assert is the state a registered block leaves it in — so the
-      # blocks have to exist, which means build/ has to exist.
-      - run: npm run build
-      # Only the PHPUnit environment, declared by .wp-env.test.json. The
-      # development environment on 8888 is what the E2E job drives; this job
-      # never touches it, and starting it here would just be a slower boot.
-      - name: Start WordPress
-        run: npx wp-env start --config=.wp-env.test.json
-
-      # Runs PHPUnit inside that environment's container, where the WordPress
-      # test suite lives — wp-env ships it in every container and points
-      # WP_TESTS_DIR at it. The copy in vendor/ is deliberate: WordPress 7.0's
-      # test case needs PHPUnit 9, and the container ships 10.
-      - run: npm run test:php
-
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: npm run build
 
       # Fails the build if a compiled asset outgrows its budget in
       # package.json. view.js is the one that matters: it loads on every page
       # containing a slider, so its weight is paid by visitors.
       - name: Check asset size budget
+        if: ${{ !cancelled() }}
         run: npm run size
 
       - name: Summarise asset sizes
@@ -185,15 +111,47 @@ jobs:
           path: build/
           retention-days: 7
 
-  e2e:
-    name: E2E (Playwright)
+  test-js:
+    name: Test JS
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
+      - run: npm ci
+      - run: npm test
+
+  # Waits for Checks: a lint or i18n failure used to leave this 12-minute job
+  # running to completion for a verdict that was already red. PHPUnit runs here
+  # too, since its own job spent ~2.5 minutes booting WordPress for 2 seconds
+  # of tests, and this job has the images pulled already.
+  e2e:
+    name: E2E + PHPUnit
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      # PHPUnit runs from vendor/: WordPress 7.0's test case needs PHPUnit 9,
+      # and the container ships 10.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+      - run: composer install --prefer-dist --no-progress
       - run: npm ci
       - run: npx playwright install --with-deps chromium
 
@@ -222,8 +180,18 @@ jobs:
         run: npx playwright test --workers=2 --fully-parallel --grep-invert "RTL locale"
 
       - name: Run the RTL spec
-        if: ${{ ! inputs.update_snapshots }}
+        if: ${{ !cancelled() && ! inputs.update_snapshots }}
         run: npx playwright test test/e2e/rtl.spec.js --workers=1
+
+      # Its own environment (.wp-env.test.json, port 8889, separate database),
+      # so it cannot disturb the site the specs drive. Runs even when a spec
+      # failed, so one run reports both suites.
+      - name: Start the PHPUnit WordPress
+        if: ${{ !cancelled() && ! inputs.update_snapshots }}
+        run: npx wp-env start --config=.wp-env.test.json
+      - name: Test PHP (PHPUnit)
+        if: ${{ !cancelled() && ! inputs.update_snapshots }}
+        run: npm run test:php
 
       # Rewrites the `-chromium-linux.png` baselines from this run and uploads
       # them to be reviewed and committed by hand — nothing is pushed from CI,
@@ -261,6 +229,7 @@ jobs:
   audit:
     name: Audit dependencies
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -284,8 +253,9 @@ jobs:
   dev-build:
     name: Development build
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
-    needs: [lint-js, test-js, lint-css, lint-php, i18n, test-php, build, e2e, audit]
+    needs: [checks, test-js, e2e, audit]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     concurrency:

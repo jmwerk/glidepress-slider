@@ -15,6 +15,7 @@ jobs:
   release:
     name: Package & publish
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # Job-level so a step's `if` can see them; empty until the secrets exist.
     env:
       SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
