@@ -17,7 +17,7 @@
  * Usage: node bin/kitchen-sink.cjs  (prints post content to stdout)
  */
 
-// @wordpress/babel-preset-default, not the root .babelrc's plain preset-react:
+// @wordpress/babel-preset-default, not Babel's stock preset-react:
 // it points the JSX runtime at @wordpress/element. Under the stock preset, JSX
 // compiles to `React.createElement`, `save.js` never imports React, and the
 // resulting ReferenceError is swallowed by the block serializer — every slider
