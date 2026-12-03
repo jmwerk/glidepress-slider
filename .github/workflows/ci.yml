@@ -113,6 +113,9 @@ jobs:
 
   test-js:
     name: Test JS
+    # The pull request ran this before the merge; a push to dev only needs
+    # Checks and the package.
+    if: github.event_name != 'push' || github.ref != 'refs/heads/dev'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -131,6 +134,9 @@ jobs:
   e2e:
     name: E2E + PHPUnit
     needs: checks
+    # The pull request ran this before the merge; a push to dev only needs
+    # Checks and the package.
+    if: github.event_name != 'push' || github.ref != 'refs/heads/dev'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -245,15 +251,16 @@ jobs:
       - name: Audit dependencies
         run: npm run audit
 
-  # Every push to dev that passes everything above becomes a downloadable
-  # prerelease. One rolling release, replaced each time, so the newest build is
+  # Every push to dev that passes Checks and the audit becomes a downloadable
+  # prerelease; Test JS and E2E already passed on its pull request. One rolling
+  # release, replaced each time, so the newest build is
   # always the one under the dev-build tag (not "dev": that is the branch's name).
   # It is never published to the Composer repo, and its v-less tag cannot set
   # off release.yml.
   dev-build:
     name: Development build
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
-    needs: [checks, test-js, e2e, audit]
+    needs: [checks, audit]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
