@@ -34,6 +34,7 @@ no `load_plugin_textdomain()`.
 | `npm run i18n` | Check the `.pot` still covers every translatable string (needs WP-CLI) |
 | `npm run makepot` | Regenerate `languages/glidepress-slider.pot` |
 | `npm run makejson` | Build the per-script translation JSON from any `.po` in `languages/` |
+| `npm run site` | Build the website into `site/dist/` and serve it at localhost:4321 (needs `npm run build`) |
 | `npm run release -- patch\|minor\|major\|<x.y.z>` | Bump, changelog, commit, tag, push (tag triggers `release.yml`); `main` only |
 
 **Branches:** feature branches merge into `dev` by pull request; every green push to `dev`
@@ -52,6 +53,18 @@ environment, which is deprecated in `@wordpress/env` 11.12 along with `env` and 
 the development one runs the kitchen-sink seeding, because only the e2e suite needs that page;
 PHPUnit installs its own fixtures and would just pay for the seed. Each config gets its own
 containers and database, so a PHPUnit run cannot wipe the site the e2e suite is driving.
+
+## Docs and website
+
+User, developer and contributor docs live in `docs/` (index: `docs/README.md`), the full
+history in `CHANGELOG.md`; `readme.md` is only a landing page and `readme.txt` the
+WordPress.org listing. `site/build.mjs` renders `docs/` and `CHANGELOG.md` into a static
+site, and its live sliders are serialized by the real save components (`site/demos.cjs`,
+through `bin/lib/block-env.cjs`, which the kitchen sink shares) and run on `build/`'s
+front end, so the site can't drift from the plugin. A new docs page must be linked from
+`docs/README.md` to appear in the site's navigation. `site/wrangler.toml` deploys it as
+the `glidepress-web` Worker via the manual `site.yml` workflow; it has no custom domain
+until the old `glidepress-site` Worker (private Composer repo) is retired.
 
 ## Architecture
 
