@@ -12,7 +12,13 @@ const { createBlock, serialize } = require( '../bin/lib/block-env.cjs' );
 const heading = ( content, level = 2 ) => createBlock( 'core/heading', { content, level } );
 const text = ( content ) => createBlock( 'core/paragraph', { content } );
 const button = ( label, url ) =>
-	createBlock( 'core/buttons', {}, [ createBlock( 'core/button', { text: label, url } ) ] );
+	createBlock( 'core/buttons', {}, [
+		createBlock( 'core/button', {
+			text: label,
+			url,
+			style: { color: { background: '#ffffff', text: '#1e1b4b' } },
+		} ),
+	] );
 
 /**
  * @param {Object}   style     Slide `style` attribute.
@@ -29,7 +35,7 @@ const gradient = ( from, to ) => ( {
 } );
 
 const card = {
-	color: { background: '#ffffff', text: '#1e1b4b' },
+	color: { background: '#eef2ff', text: '#1e1b4b' },
 	spacing: { padding: { top: '1.75rem', right: '1.75rem', bottom: '1.75rem', left: '1.75rem' } },
 };
 
@@ -43,6 +49,7 @@ const demos = {
 			autoplayDelay: 6000,
 			loop: true,
 			arrowPlacement: 'overlay',
+			align: 'wide',
 			hideArrowsMobile: true,
 			paginationColor: '#ffffff',
 			paginationColorInactive: 'rgba(255,255,255,0.45)',
@@ -86,6 +93,7 @@ const demos = {
 			slidesPerViewTablet: 2,
 			slidesPerViewDesktop: 3,
 			equalHeight: true,
+			align: 'wide',
 			loop: true,
 			paginationPlacement: 'below',
 			arrowPlacement: 'gutter',
