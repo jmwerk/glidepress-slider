@@ -840,6 +840,16 @@ class PluginTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_preview_data_starts_with_core_block_styles(): void {
+		// Slides hold any core block; without these, a button or columns preview unstyled.
+		$data = $this->preview_data( $this->installed_plugin() );
+
+		$this->assertSame( 0, $this->preview_style_position( $data, 'css/dist/block-library/style' ) );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_preview_data_carries_the_optional_styles(): void {
 		$data = $this->preview_data( $this->installed_plugin() );
 
