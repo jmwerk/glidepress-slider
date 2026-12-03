@@ -5,6 +5,8 @@ shorter version of each entry.
 
 ## Unreleased
 
+## 2.13.0
+
 The first release for the WordPress.org plugin directory.
 
 **Added**
