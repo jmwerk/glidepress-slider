@@ -105,6 +105,52 @@ describe( 'pre-2.6.0 arrow placement', () => {
 	} );
 } );
 
+/**
+ * What kses left of a slider an author saved before includes/Kses.php: no
+ * arrow SVG, no aria-roledescription, no style declaration holding rgba().
+ * Checked once against real wp_filter_post_kses output for the whole kitchen
+ * sink; mimicked here so the case follows save.js instead of rotting.
+ *
+ * @param {string} markup Saved markup.
+ * @return {string} The markup as stored.
+ */
+function ksesStrip( markup ) {
+	return markup
+		.replace( /<svg[\s\S]*?<\/svg>/g, '' )
+		.replace( / aria-roledescription="[^"]*"/g, '' )
+		.replace( / style="([^"]*)"/g, ( whole, css ) => {
+			const kept = css
+				.split( ';' )
+				.filter( ( rule ) => ! /\b(?:rgba?|hsla?)\(/.test( rule ) );
+			return kept.length ? ` style="${ kept.join( ';' ) }"` : '';
+		} );
+}
+
+describe.each(
+	FIXTURES.map( ( candidate ) => [ candidate.name, candidate ] ),
+)( 'saved by an author before Kses.php: %s', ( name, candidate ) => {
+	const saved = () => serialize( buildSlider( candidate, slideBackground ) );
+
+	it( 'lost what kses strips', () => {
+		const stripped = ksesStrip( saved() );
+
+		expect( stripped ).not.toBe( saved() );
+		expect( stripped ).not.toContain( 'aria-roledescription' );
+		expect( stripped ).not.toMatch( /style="[^"]*rgba\(/ );
+	} );
+
+	it( 'parses valid, slides included, and re-saves in full', () => {
+		const [ parsed ] = parse( ksesStrip( saved() ) );
+
+		expect( parsed.isValid ).toBe( true );
+		expect(
+			parsed.innerBlocks.every( ( slide ) => slide.isValid ),
+		).toBe( true );
+		expect( console ).toHaveInformed();
+		expect( serialize( parsed ) ).toBe( saved() );
+	} );
+} );
+
 describe( '1.x legacy blocks', () => {
 	/**
 	 * Markup as GlidePress Slider 1.x wrote it.
