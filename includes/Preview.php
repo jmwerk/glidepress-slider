@@ -24,6 +24,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Only for someone who can edit the post the slider is in, as core's block
  * renderer requires: they can already save and preview the same markup.
+ * Without `unfiltered_html`, the markup gets the kses pass saving would give
+ * it: the frame shares the admin's origin, so it must not run a script that
+ * the post could never keep.
  */
 class Preview {
 
@@ -96,7 +99,13 @@ class Preview {
 			setup_postdata( $post );
 		}
 
-		$html = do_blocks( (string) $request['markup'] );
+		$markup = (string) $request['markup'];
+		// Saving would strip the same, so the preview must not run it.
+		if ( ! current_user_can( 'unfiltered_html' ) ) {
+			$markup = wp_kses_post( $markup );
+		}
+
+		$html = do_blocks( $markup );
 
 		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restoring the value saved above.
 		$post = $previous;

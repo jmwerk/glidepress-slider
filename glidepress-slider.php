@@ -32,6 +32,7 @@ require_once GLIDEPRESS_SLIDER_PATH . 'includes/Slides.php';
 require_once GLIDEPRESS_SLIDER_PATH . 'includes/Render.php';
 require_once GLIDEPRESS_SLIDER_PATH . 'includes/QuerySlides.php';
 require_once GLIDEPRESS_SLIDER_PATH . 'includes/Preview.php';
+require_once GLIDEPRESS_SLIDER_PATH . 'includes/Kses.php';
 
 add_action(
 	'plugins_loaded',
@@ -43,5 +44,6 @@ add_action(
 		( new GlidePressSlider\Render() )->init();
 		( new GlidePressSlider\QuerySlides() )->init();
 		( new GlidePressSlider\Preview() )->init();
+		( new GlidePressSlider\Kses() )->init();
 	}
 );

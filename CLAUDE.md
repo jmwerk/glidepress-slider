@@ -233,6 +233,13 @@ block's serialised markup through `do_blocks()` with the post as context, so the
 everything the render pass adds (dividers, slide links, Query Slides' posts, the config filter)
 without a JavaScript copy of it. Allowed to whoever can edit that post (outside a post,
 `edit_posts`), as core's block renderer is; a failed request falls back to the saved markup.
+For a user without `unfiltered_html` the markup first gets the kses pass saving would give it,
+since the frame shares the admin's origin.
+`Kses.php` keeps a saved slider byte-identical through that kses pass (`wp_filter_post_kses`):
+it allows the arrows' `<svg>`/`<path>`, `aria-roledescription` on `div`, and plain
+`rgb()`/`rgba()`/`hsl()`/`hsla()` values in inline styles. Without it every slider an author or
+contributor saves comes back invalid. New markup in `save.js` must survive that pass too;
+`KsesTest` checks it against every shipped pattern.
 `QuerySlides.php` makes `glidepress/query` dynamic (via `block_type_metadata_settings`, with
 `skip_inner_blocks`) and renders its template slide once per post the way core's Post Template
 does: a `core/null` copy rendered with `dynamic` off and `postId`/`postType` injected through
