@@ -19,10 +19,14 @@ import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const NAMESPACE_ID = "aa76fbd3fc1d46949e678aa4ff87512d";
+// Exact, because it runs holding the Cloudflare API token: an unpinned npx
+// fetches whatever is newest at release time. Not a devDependency, since it
+// brings a ~100 MB runtime binary that every CI npm ci would then download.
+const WRANGLER = "wrangler@4.170.0";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 function wrangler(args, { capture = false } = {}) {
-	return execFileSync("npx", ["--yes", "wrangler", ...args], {
+	return execFileSync("npx", ["--yes", WRANGLER, ...args], {
 		cwd: ROOT,
 		shell: process.platform === "win32",
 		stdio: capture ? ["ignore", "pipe", "inherit"] : "inherit",
