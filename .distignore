@@ -5,6 +5,7 @@
 .github
 .wordpress-org
 .gitignore
+.gitattributes
 .distignore
 .babelrc
 .npmrc

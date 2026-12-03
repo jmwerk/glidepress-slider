@@ -13,6 +13,7 @@
  */
 
 const { execFileSync } = require( 'node:child_process' );
+const path = require( 'node:path' );
 
 const { test, expect } = require( '@playwright/test' );
 
@@ -33,9 +34,14 @@ const TITLES = [ 'Query post one', 'Query post two', 'Query post three' ];
  * @return {string} Its trimmed stdout.
  */
 function wp( args ) {
+	// Through node, not npx: Windows cannot spawn npx's .cmd shim without a shell.
+	const wpEnv = path.join(
+		path.dirname( require.resolve( '@wordpress/env/package.json' ) ),
+		'bin/wp-env',
+	);
 	return execFileSync(
-		'npx',
-		[ 'wp-env', 'run', 'cli', '--', 'wp', ...args ],
+		process.execPath,
+		[ wpEnv, 'run', 'cli', '--', 'wp', ...args ],
 		{ encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'pipe' ] },
 	).trim();
 }
