@@ -2,7 +2,7 @@
 
 A responsive, accessible Swiper-powered slider block for the WordPress Block Editor.
 
-- **Requires WordPress:** 6.5+
+- **Requires WordPress:** 6.6+
 - **Requires PHP:** 7.4+
 - **Requires browsers:** Chrome/Edge 110+, Safari 16.4+ (iOS 16.4+), Firefox 110+
   — the Swiper 14 baseline, as of 2.11.0

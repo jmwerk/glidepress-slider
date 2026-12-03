@@ -1,6 +1,6 @@
 /**
  * Every experimental WordPress component the editor UI uses, re-exported under
- * its plain name. The plugin supports WordPress 6.5+, where none of these has a
+ * its plain name. The plugin supports WordPress 6.6+, where none of these has a
  * stable export yet; when one graduates, only this file changes.
  */
 import * as blockEditor from '@wordpress/block-editor';
