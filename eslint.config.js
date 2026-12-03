@@ -27,6 +27,8 @@ module.exports = [
 			// Written for Node rather than the browser, and never bundled.
 			'bin/**',
 			'tools/**',
+			// The website's build script and its output.
+			'site/**',
 			// Generated output.
 			'coverage/**',
 			'test-results/**',

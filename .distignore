@@ -40,6 +40,7 @@ readme.md
 CLAUDE.md
 CHANGELOG.md
 docs
+site
 
 playwright.config.js
 test
