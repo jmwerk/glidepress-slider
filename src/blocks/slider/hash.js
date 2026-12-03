@@ -87,7 +87,15 @@ export function setupHashNavigation(
 	// Replaced rather than pushed, so the back button leaves the page as usual,
 	// and left alone while autoplay is turning the slides on its own.
 	const remember = () => {
-		const id = swiper.slides[ swiper.activeIndex ]?.id;
+		const active = swiper.slides[ swiper.activeIndex ];
+		const index = active?.dataset.swiperSlideIndex;
+		// A copy of a slide (track.js) carries no id; the slide it copies does.
+		const id =
+			active?.id ||
+			( index !== undefined &&
+				[ ...swiper.slides ].find(
+					( slide ) => slide.id && slide.dataset.swiperSlideIndex === index,
+				)?.id );
 		const autoplaying =
 			moving?.() || ( swiper.autoplay?.running && ! swiper.autoplay?.paused );
 

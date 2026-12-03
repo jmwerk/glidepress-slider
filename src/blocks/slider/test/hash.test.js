@@ -87,6 +87,21 @@ describe( 'setupHashNavigation', () => {
 		expect( window.location.hash ).toBe( '#hero-2' );
 	} );
 
+	it( 'names the slide a copy on screen stands in for', () => {
+		const { swiper, sliderEl } = fakeSwiper( [ 'hero-1', 'hero-2' ] );
+		swiper.slides.forEach( ( slide, i ) => ( slide.dataset.swiperSlideIndex = i ) );
+		// A copy track.js added: no id, but its original's place.
+		const copy = swiper.slides[ 1 ].cloneNode();
+		copy.removeAttribute( 'id' );
+		swiper.slides.push( copy );
+		setupHashNavigation( swiper, sliderEl );
+
+		swiper.activeIndex = 2;
+		swiper.emit( 'slideChange' );
+
+		expect( window.location.hash ).toBe( '#hero-2' );
+	} );
+
 	it( 'leaves the slide alone when rebuilt, whatever the address says', () => {
 		window.history.replaceState( null, '', '#hero-2' );
 		const { swiper, sliderEl } = fakeSwiper( [ 'hero-1', 'hero-2' ] );
