@@ -64,9 +64,11 @@ WordPress.org listing. `site/build.mjs` renders `docs/` and `CHANGELOG.md` into 
 site, and its live sliders are serialized by the real save components (`site/demos.cjs`,
 through `bin/lib/block-env.cjs`, which the kitchen sink shares) and run on `build/`'s
 front end, so the site can't drift from the plugin. A new docs page must be linked from
-`docs/README.md` to appear in the site's navigation. `site/wrangler.toml` deploys it as
-the `glidepress-web` Worker via the manual `site.yml` workflow; it has no custom domain
-until the old `glidepress-site` Worker (private Composer repo) is retired.
+`docs/README.md` to appear in the site's navigation. `.github/workflows/site.yml` publishes
+it to GitHub Pages (https://jmwerk.github.io/glidepress-slider/) on every push to `dev` that
+touches it; every root-relative link is rewritten under the base path, set by `SITE_URL`.
+`glidepress.jmwerk.com` moves to Pages once the old `glidepress-site` Worker (private
+Composer repo) is retired.
 
 ## Architecture
 
