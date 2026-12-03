@@ -38,7 +38,7 @@ class Plugin {
 	/**
 	 * The frontend's opt-in feature scripts, which view.js loads only for a slider using one.
 	 */
-	private const FEATURES = [ 'effects', 'thumbnails', 'marquee', 'hash' ];
+	private const FEATURES = [ 'effects', 'thumbnails', 'marquee', 'hash', 'track' ];
 
 	/**
 	 * Each optional stylesheet by handle, relative to the plugin directory.

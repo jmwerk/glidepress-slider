@@ -44,6 +44,7 @@
     "blocks/slider/features/thumbnails.js": 2200,
     "blocks/slider/features/marquee.js": 900,
     "blocks/slider/features/hash.js": 1300,
+    "blocks/slider/features/track.js": 1500,
     "blocks/slider/index.css": 3100,
     "blocks/slide/index.js": 5700,
     "blocks/slide/style-index.css": 950,

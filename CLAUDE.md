@@ -118,7 +118,10 @@ cache); `overlay.js` lifts `glidepress/overlay` out of the moving track before S
 else the one most on screen), since Swiper's document-wide listener would move them all.
 
 **Opt-in features load on demand.** The fade/flip/creative effects (`effects.js`), the
-thumbnail strip and marquee mode are not in `view.js`: each is its own webpack entry under
+thumbnail strip, marquee mode and `track.js` are not in `view.js`. `track.js` keeps a peeking
+loop's gutters fed on wide screens: it raises the loop buffer and repeats the slides, giving each
+copy its original's `data-swiper-slide-index` so pagination and labels count only real slides.
+Each is its own webpack entry under
 `build/blocks/slider/features/`, built as a plain script that leaves its exports on
 `window.glidepressSliderFeatures[name]`. `features.js` decides from the sanitised config which
 ones a slider needs and adds their `<script>`s just before it builds; a slider needing none builds
