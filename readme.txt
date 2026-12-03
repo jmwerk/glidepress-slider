@@ -107,6 +107,13 @@ sliders that use them.
 No. Sliders built with 1.x keep working. To use the current settings, select an old
 slider and click **Convert to GlidePress Slider**.
 
+== Screenshots ==
+
+1. A Single slider on the published page, with its pause button.
+2. A Carousel showing three slides at a time on desktop.
+3. The sidebar asks what kind of slider it is, then shows only the settings that kind uses.
+4. The Slides panel: select, reorder, duplicate or remove any slide.
+
 == External services ==
 
 The plugin stores no data and contacts no service of its own. One feature can make a
