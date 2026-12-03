@@ -239,7 +239,8 @@ since the frame shares the admin's origin.
 it allows the arrows' `<svg>`/`<path>`, `aria-roledescription` on `div`, and plain
 `rgb()`/`rgba()`/`hsl()`/`hsla()` values in inline styles. Without it every slider an author or
 contributor saves comes back invalid. New markup in `save.js` must survive that pass too;
-`KsesTest` checks it against every shipped pattern. Sliders and slides saved by authors before it
+`KsesTest` checks it against every shipped pattern, and
+`author-save.spec.js` saves a slider through the editor as an author. Sliders and slides saved by authors before it
 existed parse through a deprecation (`kses-stripped.js`) whose save is the current one minus what
 kses removed; `compatibility.test.js` runs every fixture through it.
 `QuerySlides.php` makes `glidepress/query` dynamic (via `block_type_metadata_settings`, with
