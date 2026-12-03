@@ -97,6 +97,7 @@ import {
 	ToggleGroupControlOption,
 	ToolsPanel,
 	ToolsPanelItem,
+	useMarkNotPersistent,
 } from './wp';
 
 const ALLOWED_BLOCKS = [
@@ -1103,8 +1104,8 @@ export default function Edit( props ) {
 		moveBlocksToPosition,
 		duplicateBlocks,
 		removeBlock,
-		__unstableMarkNextChangeAsNotPersistent: markNotPersistent,
 	} = useDispatch( blockEditorStore );
+	const markNotPersistent = useMarkNotPersistent();
 	const { createErrorNotice, createSuccessNotice } =
 		useDispatch( 'core/notices' ) ?? {};
 
@@ -1203,7 +1204,7 @@ export default function Edit( props ) {
 				return;
 			}
 			if ( ! first ) {
-				markNotPersistent?.();
+				markNotPersistent();
 			}
 			if ( replace ) {
 				replaceInnerBlocks( clientId, [ slide ] );

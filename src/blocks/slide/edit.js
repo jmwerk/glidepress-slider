@@ -20,7 +20,7 @@ import {
 	ToolbarButton,
 } from '@wordpress/components';
 import { store as coreStore } from '@wordpress/core-data';
-import { useDispatch, useSelect } from '@wordpress/data';
+import { useSelect } from '@wordpress/data';
 import { useEffect, useRef, useState } from '@wordpress/element';
 
 import { getContentPositionClassName } from './content-position';
@@ -31,6 +31,7 @@ import {
 	ToggleGroupControl,
 	ToggleGroupControlOption,
 	UnitControl,
+	useMarkNotPersistent,
 } from '../slider/wp';
 import { Divider, ShapePicker } from './dividers';
 import SlideNavigator from './navigator';
@@ -142,12 +143,11 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 	// Only an image added now counts: a slide that opens with one keeps its
 	// saved height mode, so opening a post never changes it.
 	const hadImage = useRef( !! imageUrl );
-	const { __unstableMarkNextChangeAsNotPersistent: markNotPersistent } =
-		useDispatch( blockEditorStore ) ?? {};
+	const markNotPersistent = useMarkNotPersistent();
 	useEffect( () => {
 		if ( imageUrl && ! hadImage.current && ! slideHeight && ! matchBackgroundHeight ) {
 			// Part of the same undo step as the image itself.
-			markNotPersistent?.();
+			markNotPersistent();
 			setAttributes( { matchBackgroundHeight: true } );
 		}
 		hadImage.current = !! imageUrl;
