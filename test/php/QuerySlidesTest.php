@@ -1,0 +1,289 @@
+<?php
+/**
+ * Integration tests for the Query Slides block's server rendering.
+ *
+ * @package GlidePressSlider
+ */
+
+declare( strict_types=1 );
+
+use GlidePressSlider\QuerySlides;
+
+/**
+ * @covers \GlidePressSlider\QuerySlides
+ */
+class QuerySlidesTest extends WP_UnitTestCase {
+
+	/**
+	 * Serialized Query Slides block whose template slide shows the post title.
+	 *
+	 * @param array  $attrs       Query block attributes.
+	 * @param string $slide_attrs The template slide's attributes, as JSON.
+	 * @return string Block markup.
+	 */
+	private function query_block( array $attrs = [], string $slide_attrs = '' ): string {
+		return sprintf( '<!-- wp:glidepress/query %s -->', [] === $attrs ? '' : wp_json_encode( $attrs ) )
+			. '<!-- wp:glidepress/slide ' . $slide_attrs . ' --><div class="wp-block-glidepress-slide swiper-slide" aria-roledescription="slide">'
+			. '<!-- wp:post-title /-->'
+			. '</div><!-- /wp:glidepress/slide -->'
+			. '<!-- /wp:glidepress/query -->';
+	}
+
+	/**
+	 * A slider holding one static slide and a Query Slides block.
+	 *
+	 * @param array $attrs Query block attributes.
+	 * @return string Block markup.
+	 */
+	private function slider( array $attrs = [] ): string {
+		return '<!-- wp:glidepress/slider --><div class="wp-block-glidepress-slider glidepress-slider"><div class="swiper"><div class="swiper-wrapper">'
+			. '<!-- wp:glidepress/slide --><div class="wp-block-glidepress-slide swiper-slide" aria-roledescription="slide">Static</div><!-- /wp:glidepress/slide -->'
+			. $this->query_block( $attrs )
+			. '</div></div></div><!-- /wp:glidepress/slider -->';
+	}
+
+	/**
+	 * Text of each slide that is a direct child of the slider's track.
+	 *
+	 * The direct-child requirement is the point: view.js counts
+	 * `:scope > .swiper-wrapper > .swiper-slide`, so a wrapper element around
+	 * the generated slides would hide them from Swiper.
+	 *
+	 * @param string $html Rendered markup.
+	 * @return string[] Slide texts.
+	 */
+	private function track_slides( string $html ): array {
+		$document = new DOMDocument();
+		libxml_use_internal_errors( true );
+		$document->loadHTML( '<?xml encoding="utf-8"?><body>' . $html . '</body>' );
+		libxml_clear_errors();
+
+		$xpath = new DOMXPath( $document );
+		$texts = [];
+
+		foreach ( $xpath->query( '//div[contains(@class,"swiper-wrapper")]/div[contains(@class,"swiper-slide")]' ) as $slide ) {
+			$texts[] = trim( $slide->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM API.
+		}
+
+		return $texts;
+	}
+
+	/**
+	 * Create published posts with ascending dates.
+	 *
+	 * @param string[] $titles Titles, oldest first.
+	 * @param array    $extra  Further post fields.
+	 * @return int[] Post IDs, in the same order.
+	 */
+	private function posts( array $titles, array $extra = [] ): array {
+		$ids = [];
+
+		foreach ( $titles as $index => $title ) {
+			$ids[] = self::factory()->post->create(
+				array_merge(
+					[
+						'post_title' => $title,
+						'post_date'  => sprintf( '2026-01-%02d 10:00:00', $index + 1 ),
+					],
+					$extra
+				)
+			);
+		}
+
+		return $ids;
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_is_registered_as_a_dynamic_block_that_skips_its_template(): void {
+		$block = WP_Block_Type_Registry::get_instance()->get_registered( 'glidepress/query' );
+
+		$this->assertNotNull( $block );
+		$this->assertTrue( $block->is_dynamic() );
+		$this->assertTrue( $block->skip_inner_blocks );
+		$this->assertContains( 'glidepress/query', WP_Block_Type_Registry::get_instance()->get_registered( 'glidepress/slide' )->parent );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_repeats_the_template_slide_per_post_directly_in_the_track(): void {
+		$this->posts( [ 'Oldest', 'Middle', 'Newest' ] );
+
+		$html = do_blocks( $this->slider() );
+
+		$this->assertSame( [ 'Static', 'Newest', 'Middle', 'Oldest' ], $this->track_slides( $html ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_honours_count_offset_and_order(): void {
+		$this->posts( [ 'A', 'B', 'C', 'D' ] );
+
+		$html = do_blocks(
+			$this->slider(
+				[
+					'perPage' => 2,
+					'offset'  => 1,
+					'orderBy' => 'title',
+					'order'   => 'asc',
+				]
+			)
+		);
+
+		$this->assertSame( [ 'Static', 'B', 'C' ], $this->track_slides( $html ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_filters_by_category(): void {
+		$news = self::factory()->category->create( [ 'name' => 'News' ] );
+		$this->posts( [ 'Unfiled' ] );
+		$this->posts( [ 'Filed' ], [ 'post_category' => [ $news ] ] );
+
+		$html = do_blocks( $this->slider( [ 'categories' => [ $news ] ] ) );
+
+		$this->assertSame( [ 'Static', 'Filed' ], $this->track_slides( $html ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_excludes_the_post_it_is_shown_on(): void {
+		[ $first, $second ] = $this->posts( [ 'First', 'Second' ] );
+
+		$block = new WP_Block( parse_blocks( $this->query_block() )[0], [ 'postId' => $second ] );
+
+		$this->assertSame( [ $second ], ( new QuerySlides() )->query_args( [], $block )['post__not_in'] );
+
+		$kept = new WP_Block( parse_blocks( $this->query_block( [ 'excludeCurrent' => false ] ) )[0], [ 'postId' => $first ] );
+		$this->assertArrayNotHasKey( 'post__not_in', ( new QuerySlides() )->query_args( [ 'excludeCurrent' => false ], $kept ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_validates_what_post_content_supplies(): void {
+		register_post_type( 'gp_private', [ 'public' => false ] );
+		$block = new WP_Block( parse_blocks( $this->query_block() )[0] );
+		$query = new QuerySlides();
+
+		$args = $query->query_args(
+			[
+				'postType'   => 'gp_private',
+				'perPage'    => 500,
+				'offset'     => -3,
+				'orderBy'    => 'rand',
+				'order'      => 'sideways',
+				'categories' => [ '7', 'x', -2 ],
+			],
+			$block
+		);
+
+		// A private type would expose content visitors cannot otherwise reach.
+		$this->assertSame( 'post', $args['post_type'] );
+		$this->assertSame( 'publish', $args['post_status'] );
+		$this->assertSame( 20, $args['posts_per_page'] );
+		$this->assertSame( 0, $args['offset'] );
+		$this->assertSame( 'date', $args['orderby'] );
+		$this->assertSame( 'DESC', $args['order'] );
+		$this->assertSame( [ 7 ], $args['category__in'] );
+
+		$this->assertSame( 'post', $query->query_args( [ 'postType' => 'attachment' ], $block )['post_type'] );
+
+		unregister_post_type( 'gp_private' );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_ignores_categories_for_a_post_type_without_them(): void {
+		$block = new WP_Block( parse_blocks( $this->query_block() )[0] );
+
+		$args = ( new QuerySlides() )->query_args(
+			[
+				'postType'   => 'page',
+				'categories' => [ 3 ],
+			],
+			$block
+		);
+
+		$this->assertSame( 'page', $args['post_type'] );
+		$this->assertArrayNotHasKey( 'category__in', $args );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_links_each_slide_to_its_own_post(): void {
+		[ $first, $second ] = $this->posts( [ 'First', 'Second' ] );
+		$html               = do_blocks( $this->query_block( [], '{"linkToPost":true}' ) );
+		$links              = [];
+		$tags               = new WP_HTML_Tag_Processor( $html );
+
+		while ( $tags->next_tag( [ 'class_name' => 'glidepress-slide__link' ] ) ) {
+			$links[ $tags->get_attribute( 'aria-label' ) ] = $tags->get_attribute( 'href' );
+		}
+
+		$this->assertSame(
+			[
+				'Second' => get_permalink( $second ),
+				'First'  => get_permalink( $first ),
+			],
+			$links
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_adds_nothing_when_no_post_matches(): void {
+		$this->assertSame( [ 'Static' ], $this->track_slides( do_blocks( $this->slider() ) ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_leaves_only_published_posts_in(): void {
+		$this->posts( [ 'Live' ] );
+		$this->posts( [ 'Draft' ], [ 'post_status' => 'draft' ] );
+
+		$this->assertSame( [ 'Static', 'Live' ], $this->track_slides( do_blocks( $this->slider() ) ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_restores_the_global_post(): void {
+		$this->posts( [ 'Queried' ] );
+		$outer = self::factory()->post->create( [ 'post_title' => 'Outer' ] );
+
+		$GLOBALS['post'] = get_post( $outer );
+		setup_postdata( $GLOBALS['post'] );
+
+		do_blocks( $this->slider( [ 'excludeCurrent' => false ] ) );
+
+		$this->assertSame( $outer, get_the_ID() );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_the_query_args_filter_can_change_the_query(): void {
+		$this->posts( [ 'Kept', 'Dropped' ] );
+
+		add_filter(
+			'glidepress_slider_query_args',
+			static function ( array $args ): array {
+				$args['posts_per_page'] = 1;
+				$args['order']          = 'ASC';
+				return $args;
+			}
+		);
+
+		$this->assertSame( [ 'Static', 'Kept' ], $this->track_slides( do_blocks( $this->slider() ) ) );
+	}
+}

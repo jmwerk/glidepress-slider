@@ -39,6 +39,54 @@
 			"type": "boolean",
 			"default": true
 		},
+		"autoplayReducedMotion": {
+			"type": "boolean",
+			"default": false
+		},
+		"hideArrowsMobile": {
+			"type": "boolean",
+			"default": false
+		},
+		"hideArrowsTablet": {
+			"type": "boolean",
+			"default": false
+		},
+		"hideArrowsDesktop": {
+			"type": "boolean",
+			"default": false
+		},
+		"hidePaginationMobile": {
+			"type": "boolean",
+			"default": false
+		},
+		"hidePaginationTablet": {
+			"type": "boolean",
+			"default": false
+		},
+		"hidePaginationDesktop": {
+			"type": "boolean",
+			"default": false
+		},
+		"minHeightMobile": {
+			"type": "string",
+			"default": ""
+		},
+		"minHeightTablet": {
+			"type": "string",
+			"default": ""
+		},
+		"minHeightDesktop": {
+			"type": "string",
+			"default": ""
+		},
+		"randomOrder": {
+			"type": "boolean",
+			"default": false
+		},
+		"hashNavigation": {
+			"type": "boolean",
+			"default": false
+		},
 		"autoplayShowPauseButton": {
 			"type": "boolean",
 			"default": true
@@ -145,9 +193,30 @@
 		"paginationSize": {
 			"type": "number",
 			"default": 8
+		},
+		"thumbnails": {
+			"type": "boolean",
+			"default": false
+		},
+		"thumbnailSize": {
+			"type": "number",
+			"default": 64
+		},
+		"marquee": {
+			"type": "boolean",
+			"default": false
+		},
+		"marqueeSpeed": {
+			"type": "number",
+			"default": 4000
+		},
+		"marqueeReverse": {
+			"type": "boolean",
+			"default": false
 		}
 	},
 	"supports": {
+		"anchor": true,
 		"html": false,
 		"align": [ "wide", "full" ],
 		"color": {

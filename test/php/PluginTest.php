@@ -67,16 +67,16 @@ class PluginTest extends WP_UnitTestCase {
 			'Blocks are never registered.'
 		);
 		$this->assertNotFalse(
-			has_action( 'init', [ $plugin, 'load_textdomain' ] ),
-			'Translations are never loaded.'
-		);
-		$this->assertNotFalse(
 			has_action( 'enqueue_block_editor_assets', [ $plugin, 'enqueue_legacy_support' ] ),
 			'1.x content would show as unrecognised blocks.'
 		);
 		$this->assertNotFalse(
 			has_action( 'admin_notices', [ $plugin, 'render_missing_build_notice' ] ),
 			'An unbuilt checkout would fail silently.'
+		);
+		$this->assertNotFalse(
+			has_filter( 'render_block_glidepress/slider', [ $plugin, 'enqueue_optional_styles' ] ),
+			'Thumbnails and the fade/flip/creative effects would render unstyled.'
 		);
 	}
 
@@ -116,6 +116,8 @@ class PluginTest extends WP_UnitTestCase {
 
 		$this->assertTrue( $registry->is_registered( 'glidepress/slider' ) );
 		$this->assertTrue( $registry->is_registered( 'glidepress/slide' ) );
+		$this->assertTrue( $registry->is_registered( 'glidepress/query' ) );
+		$this->assertTrue( $registry->is_registered( 'glidepress/overlay' ) );
 	}
 
 	/**
@@ -141,20 +143,15 @@ class PluginTest extends WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
-	public function test_registration_points_every_block_script_at_the_bundled_translations(): void {
+	public function test_registration_points_every_editor_script_at_the_bundled_translations(): void {
 		$registry = WP_Block_Type_Registry::get_instance();
 		$scripts  = wp_scripts();
 		$checked  = 0;
 
-		foreach ( [ 'glidepress/slider', 'glidepress/slide' ] as $name ) {
+		foreach ( [ 'glidepress/slider', 'glidepress/slide', 'glidepress/overlay' ] as $name ) {
 			$block = $registry->get_registered( $name );
 
-			$handles = array_merge(
-				(array) $block->editor_script_handles,
-				(array) $block->view_script_handles
-			);
-
-			foreach ( $handles as $handle ) {
+			foreach ( (array) $block->editor_script_handles as $handle ) {
 				$dependency = $scripts->registered[ $handle ] ?? null;
 
 				$this->assertSame(
@@ -172,6 +169,166 @@ class PluginTest extends WP_UnitTestCase {
 		}
 
 		$this->assertGreaterThan( 0, $checked );
+	}
+
+	/**
+	 * The view script loads for every visitor, and a dependency on wp-i18n puts
+	 * it and wp-hooks render-blocking in the head. Setting translations on the
+	 * handle is enough to add that dependency back, so both are asserted.
+	 *
+	 * @return void
+	 */
+	public function test_the_view_script_does_not_pull_in_wp_i18n(): void {
+		$block = WP_Block_Type_Registry::get_instance()->get_registered( 'glidepress/slider' );
+
+		foreach ( (array) $block->view_script_handles as $handle ) {
+			$dependency = wp_scripts()->registered[ $handle ] ?? null;
+
+			$this->assertNotNull( $dependency );
+			$this->assertNotContains( 'wp-i18n', $dependency->deps );
+			$this->assertEmpty( $dependency->textdomain ?? null );
+		}
+	}
+
+	/**
+	 * The strings view.js reads from `window.glidepressSliderStrings`.
+	 *
+	 * @param  Plugin $plugin Plugin to run.
+	 * @return array Decoded strings, or [] if none were printed.
+	 */
+	private function view_strings_printed( Plugin $plugin ): array {
+		$handle = generate_block_asset_handle( 'glidepress/slider', 'viewScript' );
+
+		// Inline data accumulates across tests; see preview_data().
+		wp_scripts()->add_data( $handle, 'before', [] );
+
+		$plugin->localize_view_script();
+
+		$before = wp_scripts()->get_data( $handle, 'before' );
+		$script = implode( "\n", is_array( $before ) ? $before : [] );
+
+		if ( ! preg_match( '/^window\.glidepressSliderStrings = (\{.*\});$/m', $script, $match ) ) {
+			return [];
+		}
+
+		return json_decode( $match[1], true ) ?? [];
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_view_strings_are_printed_ahead_of_the_view_script(): void {
+		$this->assertSame(
+			[ 'previous', 'next', 'slider', 'first', 'last', 'goTo', 'play', 'pause', 'thumbnails' ],
+			array_keys( $this->view_strings_printed( $this->installed_plugin() ) )
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_feature_urls_are_printed_ahead_of_the_view_script(): void {
+		$handle = generate_block_asset_handle( 'glidepress/slider', 'viewScript' );
+		wp_scripts()->add_data( $handle, 'before', [] );
+
+		$this->installed_plugin()->localize_view_script();
+
+		$script = implode( "\n", (array) wp_scripts()->get_data( $handle, 'before' ) );
+		$this->assertMatchesRegularExpression( '/^window\.glidepressSliderFeatureUrls = (\{.*\});$/m', $script );
+		preg_match( '/^window\.glidepressSliderFeatureUrls = (\{.*\});$/m', $script, $match );
+		$urls = json_decode( $match[1], true );
+
+		$this->assertSame( [ 'effects', 'thumbnails', 'marquee', 'hash', 'track' ], array_keys( $urls ) );
+		$this->assertStringContainsString( 'build/blocks/slider/features/effects.js?ver=', $urls['effects'] );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_other_plugins_can_add_namespaced_features(): void {
+		$filter = static function ( array $urls ): array {
+			$urls['acme/zoom']   = 'https://example.org/zoom.js?ver=1';
+			$urls['effects']     = 'https://example.org/hijack.js';
+			$urls['no-vendor']   = 'https://example.org/x.js';
+			$urls['acme/script'] = 'javascript:alert(1)';
+			return $urls;
+		};
+		add_filter( 'glidepress_slider_feature_urls', $filter );
+
+		try {
+			$urls = $this->installed_plugin()->feature_urls();
+		} finally {
+			remove_filter( 'glidepress_slider_feature_urls', $filter );
+		}
+
+		$this->assertSame( [ 'effects', 'thumbnails', 'marquee', 'hash', 'track', 'acme/zoom' ], array_keys( $urls ) );
+		$this->assertSame( 'https://example.org/zoom.js?ver=1', $urls['acme/zoom'] );
+		$this->assertStringContainsString( 'build/blocks/slider/features/effects.js?ver=', $urls['effects'] );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_preview_data_carries_the_feature_urls(): void {
+		$data = $this->preview_data( $this->installed_plugin() );
+
+		$this->assertSame( [ 'effects', 'thumbnails', 'marquee', 'hash', 'track' ], array_keys( $data['features'] ?? [] ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_view_strings_are_translated(): void {
+		$filter = static function ( $translation, $text, $domain ) {
+			return 'glidepress-slider' === $domain && 'Pause slideshow' === $text
+				? 'Diaporama en pause'
+				: $translation;
+		};
+		add_filter( 'gettext', $filter, 10, 3 );
+
+		$strings = $this->view_strings_printed( $this->installed_plugin() );
+
+		remove_filter( 'gettext', $filter, 10 );
+
+		$this->assertSame( 'Diaporama en pause', $strings['pause'] ?? null );
+		// The placeholder survives for view.js to fill.
+		$this->assertStringContainsString( '%s', $strings['goTo'] ?? '' );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_the_view_strings_cannot_close_the_script_element(): void {
+		$filter = static function ( $translation, $text, $domain ) {
+			return 'glidepress-slider' === $domain && 'Slider' === $text
+				? '</script><script>alert(1)</script>'
+				: $translation;
+		};
+		add_filter( 'gettext', $filter, 10, 3 );
+
+		$handle = generate_block_asset_handle( 'glidepress/slider', 'viewScript' );
+		wp_scripts()->add_data( $handle, 'before', [] );
+		$this->installed_plugin()->localize_view_script();
+
+		remove_filter( 'gettext', $filter, 10 );
+
+		$this->assertStringNotContainsString(
+			'</script>',
+			implode( '', (array) wp_scripts()->get_data( $handle, 'before' ) )
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_init_prints_the_view_strings_on_the_frontend(): void {
+		$plugin = $this->installed_plugin();
+		$plugin->init();
+
+		$this->assertSame(
+			10,
+			has_action( 'wp_enqueue_scripts', [ $plugin, 'localize_view_script' ] )
+		);
 	}
 
 	/**
@@ -510,6 +667,29 @@ class PluginTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_preview_data_versions_the_built_files(): void {
+		// Unversioned, the browser serves the runtime and styles it cached before a rebuild.
+		$data = $this->preview_data( $this->installed_plugin() );
+
+		$this->assertMatchesRegularExpression( '/view\.js\?ver=\d+$/', $data['view'] ?? '' );
+
+		$block = $this->preview_style_hrefs( $data )[ $this->preview_style_position( $data, 'build/blocks/slider/style-index.css' ) ] ?? '';
+		$this->assertMatchesRegularExpression( '/style-index\.css\?ver=\d+$/', $block );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_preview_data_carries_the_view_strings(): void {
+		// The frame runs view.js without the frontend's inline strings.
+		$plugin = $this->installed_plugin();
+
+		$this->assertSame( $plugin->view_strings(), $this->preview_data( $plugin )['strings'] ?? null );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_preview_data_publishes_the_frontend_runtime_and_styles(): void {
 		$data = $this->preview_data( $this->installed_plugin() );
 
@@ -531,6 +711,155 @@ class PluginTest extends WP_UnitTestCase {
 		$this->assertGreaterThan(
 			-1,
 			$this->preview_style_position( $data, 'build/blocks/slide/style-index.css' )
+		);
+	}
+
+	/*
+	 * ---------------------------------------------------------------------
+	 * Thumbnail strip stylesheet
+	 * ---------------------------------------------------------------------
+	 */
+
+	/**
+	 * Serialized slider markup, rendered through the plugin's own filters.
+	 *
+	 * @param array $attrs Slider attributes.
+	 * @return void
+	 */
+	private function render_slider( array $attrs ): void {
+		do_blocks(
+			sprintf(
+				'<!-- wp:glidepress/slider %s --><div class="wp-block-glidepress-slider glidepress-slider"></div><!-- /wp:glidepress/slider -->',
+				wp_json_encode( (object) $attrs )
+			)
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_the_thumbnails_style_is_registered_with_its_rtl_build(): void {
+		$this->installed_plugin()->register_optional_styles();
+
+		$this->assertTrue( wp_style_is( Plugin::THUMBNAILS_STYLE, 'registered' ) );
+		$this->assertSame( 'replace', wp_styles()->get_data( Plugin::THUMBNAILS_STYLE, 'rtl' ) );
+		$this->assertStringContainsString(
+			'build/blocks/slider/thumbnails.css',
+			wp_styles()->registered[ Plugin::THUMBNAILS_STYLE ]->src
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_the_thumbnails_style_loads_only_for_a_slider_that_uses_it(): void {
+		$plugin = $this->installed_plugin();
+		$plugin->register_optional_styles();
+		add_filter( 'render_block_glidepress/slider', [ $plugin, 'enqueue_optional_styles' ], 10, 2 );
+
+		$this->render_slider( [] );
+		$this->assertFalse( wp_style_is( Plugin::THUMBNAILS_STYLE, 'enqueued' ) );
+
+		$this->render_slider( [ 'thumbnails' => true ] );
+		$this->assertTrue( wp_style_is( Plugin::THUMBNAILS_STYLE, 'enqueued' ) );
+
+		wp_dequeue_style( Plugin::THUMBNAILS_STYLE );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_the_optional_styles_follow_the_filtered_config(): void {
+		remove_all_filters( 'render_block_glidepress/slider' );
+		( new \GlidePressSlider\Render() )->init();
+		$plugin = $this->installed_plugin();
+		$plugin->register_optional_styles();
+		add_filter( 'render_block_glidepress/slider', [ $plugin, 'enqueue_optional_styles' ], 15, 2 );
+
+		$slider  = static function ( array $attrs, string $config ): string {
+			return sprintf( '<!-- wp:glidepress/slider %s -->', wp_json_encode( (object) $attrs ) )
+				. '<div class="wp-block-glidepress-slider glidepress-slider" data-swiper-config="' . esc_attr( $config ) . '"></div>'
+				. '<!-- /wp:glidepress/slider -->';
+		};
+		$turn_on = static function ( array $config ): array {
+			return array_merge(
+				$config,
+				[
+					'thumbnails' => true,
+					'effect'     => 'fade',
+				]
+			);
+		};
+
+		add_filter( 'glidepress_slider_config', $turn_on );
+		do_blocks( $slider( [], '{"effect":"slide"}' ) );
+		remove_filter( 'glidepress_slider_config', $turn_on );
+
+		$this->assertTrue( wp_style_is( Plugin::THUMBNAILS_STYLE, 'enqueued' ) );
+		$this->assertTrue( wp_style_is( Plugin::EFFECTS_STYLE, 'enqueued' ) );
+		wp_dequeue_style( Plugin::THUMBNAILS_STYLE );
+		wp_dequeue_style( Plugin::EFFECTS_STYLE );
+
+		// And one the filter turns off loads nothing for it.
+		$turn_off = static function ( array $config ): array {
+			unset( $config['thumbnails'] );
+			return $config;
+		};
+		add_filter( 'glidepress_slider_config', $turn_off );
+		do_blocks( $slider( [ 'thumbnails' => true ], '{"effect":"slide","thumbnails":true}' ) );
+		remove_filter( 'glidepress_slider_config', $turn_off );
+
+		$this->assertFalse( wp_style_is( Plugin::THUMBNAILS_STYLE, 'enqueued' ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_the_effects_style_loads_only_for_a_non_slide_effect(): void {
+		$plugin = $this->installed_plugin();
+		$plugin->register_optional_styles();
+		add_filter( 'render_block_glidepress/slider', [ $plugin, 'enqueue_optional_styles' ], 10, 2 );
+		add_filter( 'render_block_jw/slider', [ $plugin, 'enqueue_optional_styles' ], 10, 2 );
+
+		$this->assertTrue( wp_style_is( Plugin::EFFECTS_STYLE, 'registered' ) );
+
+		$this->render_slider( [] );
+		$this->render_slider( [ 'effect' => 'slide' ] );
+		$this->assertFalse( wp_style_is( Plugin::EFFECTS_STYLE, 'enqueued' ) );
+
+		$this->render_slider( [ 'effect' => 'fade' ] );
+		$this->assertTrue( wp_style_is( Plugin::EFFECTS_STYLE, 'enqueued' ) );
+		wp_dequeue_style( Plugin::EFFECTS_STYLE );
+
+		// A 1.x slider still saved as jw/slider names its effect differently.
+		do_blocks( '<!-- wp:jw/slider {"transitionEffect":"flip"} --><div></div><!-- /wp:jw/slider -->' );
+		$this->assertTrue( wp_style_is( Plugin::EFFECTS_STYLE, 'enqueued' ) );
+		wp_dequeue_style( Plugin::EFFECTS_STYLE );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_preview_data_starts_with_core_block_styles(): void {
+		// Slides hold any core block; without these, a button or columns preview unstyled.
+		$data = $this->preview_data( $this->installed_plugin() );
+
+		$this->assertSame( 0, $this->preview_style_position( $data, 'css/dist/block-library/style' ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_preview_data_carries_the_optional_styles(): void {
+		$data = $this->preview_data( $this->installed_plugin() );
+
+		$this->assertGreaterThan(
+			$this->preview_style_position( $data, 'build/blocks/slider/style-index.css' ),
+			$this->preview_style_position( $data, 'build/blocks/slider/thumbnails.css' )
+		);
+		$this->assertGreaterThan(
+			$this->preview_style_position( $data, 'build/blocks/slider/style-index.css' ),
+			$this->preview_style_position( $data, 'build/blocks/slider/effects.css' )
 		);
 	}
 
@@ -630,36 +959,5 @@ class PluginTest extends WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'subscriber' ] ) );
 
 		$this->assertSame( '', $this->capture_notice( new Plugin( $this->make_plugin_dir() ) ) );
-	}
-
-	/*
-	 * ---------------------------------------------------------------------
-	 * load_textdomain()
-	 * ---------------------------------------------------------------------
-	 */
-
-	/**
-	 * `load_plugin_textdomain()` resolves its third argument against
-	 * WP_PLUGIN_DIR, so the path has to be relative to that: an absolute one
-	 * produces a nonsense path and finds no translations, without complaining.
-	 *
-	 * The registry keeps that resolved path to itself, and it is the only place
-	 * the result is observable — WordPress 7.0 no longer fires `plugin_locale`
-	 * here, and this plugin ships no compiled .mo to detect by loading.
-	 *
-	 * @return void
-	 */
-	public function test_textdomain_resolves_to_the_plugins_own_languages_directory(): void {
-		$this->installed_plugin()->load_textdomain();
-
-		$custom_paths = new ReflectionProperty( WP_Textdomain_Registry::class, 'custom_paths' );
-		$custom_paths->setAccessible( true );
-
-		$paths = $custom_paths->getValue( $GLOBALS['wp_textdomain_registry'] );
-
-		$this->assertSame(
-			untrailingslashit( GLIDEPRESS_SLIDER_PATH . 'languages' ),
-			$paths['glidepress-slider'] ?? null
-		);
 	}
 }

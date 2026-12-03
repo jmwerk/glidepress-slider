@@ -3,10 +3,14 @@ import {
 	createBlocksFromInnerBlocksTemplate,
 	registerBlockType,
 } from '@wordpress/blocks';
+import { __ } from '@wordpress/i18n';
 import './editor.scss';
 import metadata from './block.json';
+import { coversMatch, sliderFromCovers } from './cover';
 import Edit from './edit';
+import { ksesStripped } from './kses-stripped';
 import Save from './save';
+import { VARIATIONS } from './variations';
 
 /**
  * core/image attributes worth carrying across a conversion: the image itself
@@ -75,24 +79,84 @@ function sliderFromImages( imageAttributesList ) {
  * markup changed, only which value fills the gap when the attribute is absent —
  * so the current save doubles as the deprecated one.
  */
+const PRE_2_6_ATTRIBUTES = {
+	...metadata.attributes,
+	arrowPlacement: {
+		...metadata.attributes.arrowPlacement,
+		default: 'overlay',
+	},
+};
+
+/**
+ * The last two: the same saves as an author's kses pass used to leave them
+ * (see kses-stripped.js), for sliders saved before includes/Kses.php.
+ */
 const deprecated = [
 	{
-		attributes: {
-			...metadata.attributes,
-			arrowPlacement: {
-				...metadata.attributes.arrowPlacement,
-				default: 'overlay',
-			},
-		},
+		attributes: PRE_2_6_ATTRIBUTES,
 		supports: metadata.supports,
 		save: Save,
 	},
+	{
+		attributes: metadata.attributes,
+		supports: metadata.supports,
+		save: ksesStripped( Save ),
+	},
+	{
+		attributes: PRE_2_6_ATTRIBUTES,
+		supports: metadata.supports,
+		save: ksesStripped( Save ),
+	},
 ];
+
+/**
+ * A finished-looking slide for the inserter's preview.
+ *
+ * @param {string} gradient Background.
+ * @param {string} heading  Heading text.
+ * @param {string} text     Paragraph text.
+ * @return {Object} Block description.
+ */
+const exampleSlide = ( gradient, heading, text ) => ( {
+	name: 'glidepress/slide',
+	attributes: {
+		style: { color: { gradient, text: '#ffffff' } },
+		slideHeight: '260px',
+		contentPosition: 'center center',
+	},
+	innerBlocks: [
+		{
+			name: 'core/heading',
+			attributes: { content: heading, textAlign: 'center' },
+		},
+		{
+			name: 'core/paragraph',
+			attributes: { content: text, align: 'center' },
+		},
+	],
+} );
+
+const EXAMPLE = {
+	innerBlocks: [
+		exampleSlide(
+			'linear-gradient(135deg, #2b1d6b 0%, #2f6fd6 100%)',
+			__( 'Glide into view', 'glidepress-slider' ),
+			__( 'Any blocks, on every slide.', 'glidepress-slider' ),
+		),
+		exampleSlide(
+			'linear-gradient(135deg, #0f5b52 0%, #3bb39f 100%)',
+			__( 'Second slide', 'glidepress-slider' ),
+			__( 'Swipe, arrows or autoplay.', 'glidepress-slider' ),
+		),
+	],
+};
 
 registerBlockType( metadata.name, {
 	edit: Edit,
 	save: Save,
 	deprecated,
+	example: EXAMPLE,
+	variations: VARIATIONS,
 	transforms: {
 		from: [
 			{
@@ -113,6 +177,13 @@ registerBlockType( metadata.name, {
 				isMultiBlock: true,
 				transform: ( attributesList ) =>
 					sliderFromImages( attributesList ),
+			},
+			{
+				type: 'block',
+				blocks: [ 'core/cover' ],
+				isMultiBlock: true,
+				isMatch: coversMatch,
+				transform: sliderFromCovers,
 			},
 		],
 		to: [

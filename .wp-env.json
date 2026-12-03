@@ -8,6 +8,6 @@
 		"SCRIPT_DEBUG": true
 	},
 	"lifecycleScripts": {
-		"afterStart": "bash bin/seed-kitchen-sink.sh"
+		"afterStart": "node bin/seed-kitchen-sink.mjs"
 	}
 }

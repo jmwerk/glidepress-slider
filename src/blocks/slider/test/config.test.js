@@ -6,6 +6,7 @@ import {
 	normalizeLegacyConfig,
 	sanitizeSwiperConfig,
 	toColor,
+	toLength,
 } from '../config';
 
 describe( 'sanitizeSwiperConfig', () => {
@@ -164,6 +165,91 @@ describe( 'sanitizeSwiperConfig', () => {
 		} );
 	} );
 
+	describe( 'marquee', () => {
+		it( 'forces a looping, undraggable row with a pause button', () => {
+			const config = sanitizeSwiperConfig( {
+				marquee: { speed: 3000 },
+				loop: false,
+				autoplay: { delay: 9000 },
+			} );
+
+			expect( config.marquee ).toEqual( { speed: 3000 } );
+			expect( config.loop ).toBe( true );
+			expect( config.allowTouchMove ).toBe( false );
+			expect( config.autoplay ).toMatchObject( {
+				delay: 0,
+				pauseOnMouseEnter: true,
+				showPauseButton: true,
+			} );
+		} );
+
+		it( 'keeps reverse only when it is on', () => {
+			expect(
+				sanitizeSwiperConfig( { marquee: { speed: 3000, reverse: true } } ).marquee,
+			).toEqual( { speed: 3000, reverse: true } );
+			expect(
+				sanitizeSwiperConfig( { marquee: { speed: 3000, reverse: 'yes' } } ).marquee,
+			).toEqual( { speed: 3000 } );
+		} );
+
+		it( 'leaves the pause button off when the author turned it off', () => {
+			const config = sanitizeSwiperConfig( {
+				marquee: { speed: 3000 },
+				autoplay: { showPauseButton: false },
+			} );
+
+			expect( config.autoplay.showPauseButton ).toBe( false );
+		} );
+
+		it( 'steps one slide at a time whatever group was saved', () => {
+			const config = sanitizeSwiperConfig( {
+				marquee: { speed: 3000 },
+				slidesPerView: 3,
+				slidesPerGroup: 3,
+				breakpoints: {
+					768: { slidesPerView: 3, slidesPerGroup: 3 },
+					1024: { slidesPerView: 4, slidesPerGroup: 2 },
+				},
+			} );
+
+			expect( config.slidesPerGroup ).toBe( 1 );
+			expect( config.breakpoints[ 768 ].slidesPerGroup ).toBe( 1 );
+			expect( config.breakpoints[ 1024 ].slidesPerGroup ).toBe( 1 );
+			// The row itself is kept.
+			expect( config.breakpoints[ 1024 ].slidesPerView ).toBe( 4 );
+		} );
+
+		it( 'clamps the speed', () => {
+			expect(
+				sanitizeSwiperConfig( { marquee: { speed: 5 } } ).marquee.speed,
+			).toBe( 1000 );
+			expect(
+				sanitizeSwiperConfig( { marquee: { speed: 'fast' } } ).marquee.speed,
+			).toBe( 4000 );
+		} );
+
+		it( 'is ignored for a non-slide effect or a non-object value', () => {
+			expect(
+				'marquee' in sanitizeSwiperConfig( { effect: 'fade', marquee: {} } ),
+			).toBe( false );
+			expect( 'marquee' in sanitizeSwiperConfig( { marquee: true } ) ).toBe(
+				false,
+			);
+		} );
+	} );
+
+	describe( 'thumbnails', () => {
+		it( 'passes through only as a real true', () => {
+			expect( sanitizeSwiperConfig( { thumbnails: true } ).thumbnails ).toBe(
+				true,
+			);
+			expect( 'thumbnails' in sanitizeSwiperConfig( {} ) ).toBe( false );
+			expect(
+				'thumbnails' in sanitizeSwiperConfig( { thumbnails: { a: 1 } } ),
+			).toBe( false );
+		} );
+	} );
+
 	describe( 'loopAdditionalSlides', () => {
 		it( 'is absent without loop', () => {
 			const config = sanitizeSwiperConfig( {
@@ -211,6 +297,64 @@ describe( 'sanitizeSwiperConfig', () => {
 	} );
 
 	describe( 'autoplay', () => {
+		it( 'accepts only plain CSS lengths as a height', () => {
+			expect( toLength( ' 60VH ' ) ).toBe( '60vh' );
+			expect( toLength( '480px' ) ).toBe( '480px' );
+			expect( toLength( '12.50rem' ) ).toBe( '12.5rem' );
+			expect( toLength( '50' ) ).toBe( '' );
+			expect( toLength( 'calc(1px)' ) ).toBe( '' );
+			expect( toLength( '1px;color:red' ) ).toBe( '' );
+			expect( toLength( undefined ) ).toBe( '' );
+		} );
+
+		it( 'passes namespaced extension options through as fresh plain data', () => {
+			const raw = JSON.parse(
+				'{"extensions":{"acme/zoom":{"scale":1.2,"__proto__":{"polluted":true},' +
+					'"list":[1,"a",{"constructor":1,"ok":true}]},"Bad Name":{"x":1},"acme/flag":true}}',
+			);
+			const { extensions } = sanitizeSwiperConfig( raw );
+
+			expect( extensions ).toEqual( {
+				'acme/zoom': { scale: 1.2, list: [ 1, 'a', { ok: true } ] },
+				'acme/flag': true,
+			} );
+			expect( Object.getPrototypeOf( extensions[ 'acme/zoom' ] ) ).toBe(
+				Object.prototype,
+			);
+			expect( {}.polluted ).toBeUndefined();
+			expect( sanitizeSwiperConfig( { extensions: [] } ) ).not.toHaveProperty(
+				'extensions',
+			);
+		} );
+
+		it( 'keeps random order only when it is switched on', () => {
+			expect( sanitizeSwiperConfig( { shuffle: true } ).shuffle ).toBe( true );
+			expect( sanitizeSwiperConfig( { shuffle: 'true' } ) ).not.toHaveProperty( 'shuffle' );
+		} );
+
+		it( 'keeps slide links only when they are switched on', () => {
+			expect( sanitizeSwiperConfig( { hashNavigation: true } ).hashNavigation ).toBe( true );
+			expect( sanitizeSwiperConfig( { hashNavigation: 1 } ) ).not.toHaveProperty(
+				'hashNavigation',
+			);
+		} );
+
+		it( 'keeps the reduced-motion opt-in only when it is true', () => {
+			expect(
+				sanitizeSwiperConfig( { autoplay: { reducedMotion: true } } ).autoplay
+					.reducedMotion,
+			).toBe( true );
+			expect(
+				sanitizeSwiperConfig( { autoplay: { reducedMotion: 'yes' } } ).autoplay,
+			).not.toHaveProperty( 'reducedMotion' );
+			expect(
+				sanitizeSwiperConfig( {
+					marquee: { speed: 4000 },
+					autoplay: { reducedMotion: true },
+				} ).autoplay,
+			).not.toHaveProperty( 'reducedMotion' );
+		} );
+
 		it( 'is absent when raw.autoplay is falsy', () => {
 			expect( sanitizeSwiperConfig( {} ).autoplay ).toBeUndefined();
 		} );
@@ -307,6 +451,34 @@ describe( 'sanitizeSwiperConfig', () => {
 				'768',
 				'1024',
 			] );
+		} );
+
+		// The same table is in RenderTest: the layout PHP paints first must be the one Swiper builds.
+		it.each( [
+			[
+				'a fraction and no breakpoints',
+				{ slidesPerView: 2.5, spaceBetween: 20 },
+				[ [ 2, 20 ], [ 2, 20 ], [ 2, 20 ] ],
+			],
+			[
+				'lengths and booleans',
+				{
+					slidesPerView: '3px',
+					spaceBetween: '12.7',
+					breakpoints: { 1024: { slidesPerView: true, spaceBetween: true } },
+				},
+				[ [ 3, 12 ], [ 3, 12 ], [ 1, 0 ] ],
+			],
+			[
+				'a missing desktop tier',
+				{ slidesPerView: 1, breakpoints: { 768: { slidesPerView: 2, spaceBetween: 30 } } },
+				[ [ 1, 0 ], [ 2, 30 ], [ 2, 30 ] ],
+			],
+		] )( 'reads %s as Render::layout() does', ( _, raw, expected ) => {
+			const config = sanitizeSwiperConfig( raw );
+			const tiers = [ config, config.breakpoints[ 768 ], config.breakpoints[ 1024 ] ];
+
+			expect( tiers.map( ( t ) => [ t.slidesPerView, t.spaceBetween ] ) ).toEqual( expected );
 		} );
 
 		it( 'survives a non-object breakpoints value', () => {

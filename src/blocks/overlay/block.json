@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "glidepress/overlay",
+	"version": "2.12.1",
+	"title": "GlidePress Fixed Content",
+	"category": "media",
+	"icon": "align-center",
+	"description": "Content that stays put over the slider while the slides change beneath it, such as a headline or a call to action.",
+	"keywords": [ "overlay", "fixed", "static", "caption" ],
+	"parent": [ "glidepress/slider" ],
+	"textdomain": "glidepress-slider",
+	"attributes": {
+		"contentPosition": {
+			"type": "string",
+			"default": "center center"
+		}
+	},
+	"supports": {
+		"html": false,
+		"reusable": false,
+		"color": {
+			"text": true,
+			"background": true,
+			"gradients": true
+		},
+		"spacing": {
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css"
+}

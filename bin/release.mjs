@@ -71,22 +71,37 @@ if (/^\d+\.\d+\.\d+$/.test(bumpArg)) {
 
 console.log(`Releasing ${current} -> ${next}${dryRun ? " (dry run)" : ""}`);
 
-// ---- Collect changelog entries since the last tag --------------------------
+// ---- The release notes: CHANGELOG.md's Unreleased entry -------------------
 
-let subjects = [];
-try {
-	subjects = git(["log", `v${current}..HEAD`, "--no-merges", "--pretty=%s"])
-		.trim()
-		.split("\n")
-		.filter(Boolean)
-		.filter((s) => !s.startsWith("chore(release)"));
-} catch {
-	// No v<current> tag — leave the changelog entry as a placeholder.
+// Written by hand before releasing (docs/contributing/releasing.md). It moves under the
+// new version's heading, and readme.txt gets the same entry in WordPress.org's format.
+const changelog = readFileSync(join(ROOT, "CHANGELOG.md"), "utf8").replace(/\r\n/g, "\n");
+const notes = (changelog.match(/^## Unreleased\n([\s\S]*?)(?=^## )/m)?.[1] ?? "").trim();
+if (!/^- /m.test(notes)) {
+	console.error('Write the release notes under "## Unreleased" in CHANGELOG.md first.');
+	process.exit(1);
 }
-const changelogBody =
-	subjects.length > 0
-		? subjects.map((s) => `* ${s}`).join("\n")
-		: "* (describe changes here)";
+
+/**
+ * CHANGELOG.md's Markdown as readme.txt bullets: "**Added**" then "- item" becomes
+ * "* Added: item", with continuation lines joined on; anything else is left out.
+ */
+function readmeEntry(markdown) {
+	const out = [];
+	let group = "";
+	for (const line of markdown.split("\n")) {
+		const heading = line.match(/^\*\*(.+)\*\*$/);
+		if (heading) {
+			group = heading[1];
+		} else if (line.startsWith("- ")) {
+			out.push(`* ${group ? `${group}: ` : ""}${line.slice(2)}`);
+		} else if (/^\s+\S/.test(line) && out.length) {
+			out[out.length - 1] += ` ${line.trim()}`;
+		}
+	}
+	return out.join("\n");
+}
+const changelogBody = readmeEntry(notes);
 
 // ---- Apply edits ------------------------------------------------------------
 
@@ -118,6 +133,9 @@ patchFile("readme.txt", [
 
 patchFile("src/blocks/slider/block.json", [[/("version":\s*")[\d.]+(")/, `$1${next}$2`]]);
 patchFile("src/blocks/slide/block.json", [[/("version":\s*")[\d.]+(")/, `$1${next}$2`]]);
+patchFile("src/blocks/query/block.json", [[/("version":\s*")[\d.]+(")/, `$1${next}$2`]]);
+patchFile("src/blocks/overlay/block.json", [[/("version":\s*")[\d.]+(")/, `$1${next}$2`]]);
+patchFile("CHANGELOG.md", [[/^## Unreleased\r?\n/m, `## Unreleased\n\n## ${next}\n`]]);
 
 if (!dryRun) {
 	execFileSync("npm", ["version", next, "--no-git-tag-version"], {
@@ -136,7 +154,8 @@ if (dryRun) {
 // ---- Commit, tag, push ------------------------------------------------------
 
 git(["add", "glidepress-slider.php", "readme.txt", "package.json", "package-lock.json",
-	"src/blocks/slider/block.json", "src/blocks/slide/block.json"]);
+	"src/blocks/slider/block.json", "src/blocks/slide/block.json", "src/blocks/query/block.json",
+	"src/blocks/overlay/block.json", "CHANGELOG.md"]);
 git(["commit", "-m", `chore(release): bump version to ${next}`], { capture: false });
 // Annotated, not lightweight: `git push --follow-tags` below only pushes
 // annotated tags, so a lightweight tag would be left behind and the release
@@ -147,6 +166,6 @@ if (noPush) {
 	console.log(`\nTagged v${next}. Push when ready:\n  git push origin main --follow-tags`);
 } else {
 	git(["push", "origin", "main", "--follow-tags"], { capture: false });
-	console.log(`\nPushed v${next}. CI will package, create the GitHub Release, and publish to the Composer repo.`);
+	console.log(`\nPushed v${next}. Once CI passes on it, release.yml creates the GitHub Release and deploys to WordPress.org.`);
 	console.log("Watch it: gh run watch");
 }

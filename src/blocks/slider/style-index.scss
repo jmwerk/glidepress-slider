@@ -2,12 +2,7 @@
 // Navigation/pagination are styled entirely with custom CSS below.
 @import 'swiper/css';
 
-// Each effect module ships its own required CSS (perspective, opacity
-// transitions, stacking). Without these the fade/flip/creative effects
-// fall back to an abrupt cut.
-@import 'swiper/css/effect-fade';
-@import 'swiper/css/effect-flip';
-@import 'swiper/css/effect-creative';
+// The fade/flip/creative effects' CSS is effects.scss, loaded only where a slider uses one.
 
 // Sliders saved by 1.x keep their old markup until the post is re-saved.
 // The frontend script adds the 2.0 classes on init; this just holds the
@@ -58,7 +53,7 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 	&__prev,
 	&__next {
 		position: absolute;
-		top: 50%;
+		top: calc(50% - var(--gp-thumbs-room) / 2);
 		transform: translateY(-50%);
 		z-index: 10;
 		display: inline-flex;
@@ -134,6 +129,8 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 	// bare declaration trailing the arrow rules above (the mixed-decl warning).
 	& {
 		--gp-arrow-clearance: calc(var(--arrow-size, 44px) + 24px);
+		// Reset on every root so a nested slider never inherits its parent's strip room.
+		--gp-thumbs-room: 0px;
 	}
 
 	// Inset: the slides stay full width — a background colour or image still
@@ -148,8 +145,16 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 	// is treated, not only the two at the viewport edges, since any slide can
 	// scroll to an edge. Arrows keep their default overlay position. A slide
 	// given its own visible border (also serialised inline) opts out.
+	// --gp-slide-bleed tells what the slide draws edge to edge (its background
+	// image, link and dividers) to reach out under that border; 0 resets it for
+	// a nested slider's slides.
+	#{$slides} {
+		--gp-slide-bleed: 0px;
+	}
+
 	&--arrows-inset {
 		#{$slides} {
+			--gp-slide-bleed: var(--gp-arrow-clearance);
 			border-inline: var(--gp-arrow-clearance) solid transparent;
 		}
 	}
@@ -188,7 +193,7 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 
 	&__pagination {
 		position: absolute;
-		bottom: 12px;
+		bottom: calc(12px + var(--gp-thumbs-room));
 		inset-inline: 0;
 		z-index: 10;
 		display: flex;
@@ -196,8 +201,14 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		flex-wrap: wrap;
 		gap: 6px;
 		padding: 0 8px;
+		// The row spans the full width, and on a short slider it reaches up over
+		// the vertically centred arrows: its empty stretches must not swallow
+		// their clicks. Only the bullets take pointer input; the fraction and
+		// progress bar are display-only.
+		pointer-events: none;
 
 		.swiper-pagination-bullet {
+			pointer-events: auto;
 			display: block;
 			width: var(--pagination-size, 8px);
 			height: var(--pagination-size, 8px);
@@ -243,7 +254,7 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		// relying on specificity (the two selectors tie).
 		&.swiper-pagination-progressbar {
 			position: absolute;
-			bottom: 0;
+			bottom: var(--gp-thumbs-room);
 			inset-inline: 0;
 			display: block;
 			height: 4px;
@@ -278,7 +289,7 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 	// sits bottom-right so it clears the centred pagination row.
 	&__autoplay-toggle {
 		position: absolute;
-		bottom: 12px;
+		bottom: calc(12px + var(--gp-thumbs-room));
 		inset-inline-end: 12px;
 		z-index: 10;
 		display: inline-flex;
@@ -339,6 +350,40 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		> .glidepress-slider__autoplay-toggle {
 			inset-inline-end: calc(var(--gp-arrow-clearance) + 12px);
 		}
+	}
+
+	// ─── Arrows above the toggle ──────────────────────────────────────────────
+
+	// Overlay and Inset leave the next arrow and the toggle in the same column, the arrow centred
+	// and the toggle at the bottom, so a short slider stacks one on the other. Cap the arrows'
+	// centre to keep 8px above the toggle; with room to spare it stays at 50%. Both arrows move,
+	// so the pair stays level. Gutter needs none of this: its toggle sits inside the viewport.
+	&:has(> .glidepress-slider__autoplay-toggle):not(&--arrows-gutter) {
+		> .glidepress-slider__prev,
+		> .glidepress-slider__next {
+			top: clamp(
+				calc(var(--arrow-size, 44px) / 2 + 12px),
+				calc(50% - var(--gp-thumbs-room) / 2),
+				calc(100% - 1.5 * var(--arrow-size, 44px) - 20px - var(--gp-thumbs-room))
+			);
+		}
+	}
+
+	// ─── Thumbnails ───────────────────────────────────────────────────────────
+
+	// The strip's room is reserved from first paint, as bottom padding, so the page does not shift
+	// when view.js adds it. The overlay controls above offset by the same room to stay on the slides.
+	// The strip's own rules live in thumbnails.scss, loaded only for a slider that uses them.
+	&--thumbnails {
+		--gp-thumbs-room: calc(var(--thumb-size, 64px) + 20px);
+		padding-bottom: var(--gp-thumbs-room);
+	}
+
+	// ─── Marquee ──────────────────────────────────────────────────────────────
+
+	// A constant speed: marquee.js chains one transition per slide, and easing would pulse at each.
+	&--marquee > .swiper > .swiper-wrapper {
+		transition-timing-function: linear;
 	}
 
 	// ─── Overflow / peek ──────────────────────────────────────────────────────
@@ -430,24 +475,115 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		}
 	}
 
-	// ─── Effect: fade ─────────────────────────────────────────────────────────
+	// ─── Video posters ────────────────────────────────────────────────────────
 
-	&--fade {
-		#{$slides} {
-			pointer-events: none;
+	// Render.php stands one in for each YouTube/Vimeo player until it is played.
+	// Inside core/embed's ratio box it fills the box as the frame did.
+	.glidepress-embed {
+		position: relative;
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		padding: 0;
+		border: 0;
+		background: #000;
+		cursor: pointer;
 
-			&-active {
-				pointer-events: auto;
-			}
+		@at-root .wp-has-aspect-ratio .glidepress-embed {
+			position: absolute;
+			inset: 0;
+			height: 100%;
+			aspect-ratio: auto;
+		}
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+
+		svg {
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 68px;
+			transform: translate(-50%, -50%);
+			fill: #212121;
+			opacity: 0.8;
+		}
+
+		&:hover svg,
+		&:focus-visible svg {
+			fill: #f00;
+			opacity: 1;
+		}
+
+		@media (scripting: none) {
+			display: none;
 		}
 	}
 
-	// ─── Effects requiring 3D ─────────────────────────────────────────────────
+	// ─── Before Swiper builds ─────────────────────────────────────────────────
 
-	&--flip,
-	&--creative {
-		#{$slides} {
-			backface-visibility: hidden;
+	// Render.php prints each tier's slides per view and spacing for a slider
+	// showing more than one, so the first paint already has Swiper's layout:
+	// no reflow when it builds, and the first images are fetched at the size
+	// they are shown. The fallbacks are one full-width slide, the saved state.
+	// The tiers are device.js's.
+	#{$viewport}:not(.swiper-initialized) {
+		--gp-per-view: var(--gp-per-view-m, 1);
+		--gp-space: var(--gp-space-m, 0px);
+
+		@media (min-width: 768px) {
+			--gp-per-view: var(--gp-per-view-t, 1);
+			--gp-space: var(--gp-space-t, 0px);
+		}
+
+		@media (min-width: 1024px) {
+			--gp-per-view: var(--gp-per-view-d, 1);
+			--gp-space: var(--gp-space-d, 0px);
+		}
+
+		> .swiper-wrapper {
+			gap: var(--gp-space);
+		}
+
+		> .swiper-wrapper > .swiper-slide {
+			width: calc((100% - (var(--gp-per-view) - 1) * var(--gp-space)) / var(--gp-per-view));
+		}
+	}
+
+	// ─── Per-device height and controls ───────────────────────────────────────
+
+	// A minimum height per device, each tier inheriting the narrower one's.
+	&[style*='--gp-min-height'] #{$slides} {
+		min-height: var(--gp-min-height-m, auto);
+
+		@media (min-width: 768px) {
+			min-height: var(--gp-min-height-t, var(--gp-min-height-m, auto));
+		}
+
+		@media (min-width: 1024px) {
+			min-height: var(--gp-min-height-d, var(--gp-min-height-t, var(--gp-min-height-m, auto)));
+		}
+	}
+
+	// Hidden arrows give up their gutter too; keyboard and swipe still work.
+	@each $tier, $query in (mobile: '(max-width: 767px)', tablet: '(min-width: 768px) and (max-width: 1023px)', desktop: '(min-width: 1024px)') {
+		@media #{$query} {
+			&--hide-arrows-#{$tier} {
+				--gp-arrow-clearance: 0px;
+
+				> .glidepress-slider__prev,
+				> .glidepress-slider__next {
+					display: none;
+				}
+			}
+
+			&--hide-pagination-#{$tier} > .glidepress-slider__pagination {
+				display: none;
+			}
 		}
 	}
 
@@ -602,8 +738,8 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 // ─── No-script fallback ───────────────────────────────────────────────────────
 
 // Everything above assumes view.js arrives. Until it does, the saved markup is a
-// flex row of full-width slides inside a clipped viewport: slide 1 fills it and
-// slides 2..n are laid out past the clip with nothing able to scroll to them. As
+// flex row of slides (full width, or per view as Render.php printed) inside a
+// clipped viewport: the first ones fill it and the rest are laid out past the clip with nothing able to scroll to them. As
 // a holding state that is right — no flash of stacked slides before Swiper takes
 // over. As a final state it loses the content outright, and silently.
 
@@ -626,9 +762,9 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 			scroll-snap-type: x mandatory;
 		}
 
-		// Slides are all one viewport wide here (Swiper's own base CSS sizes
-		// them; the per-view and space-between values live in the config it
-		// never read), so snapping to each start edge lands one slide at a time.
+		// Slides are sized by the pre-build rules above (one viewport wide
+		// unless Render.php printed slides per view), so snapping to each start
+		// edge steps one slide at a time.
 		#{$slides} {
 			scroll-snap-align: start;
 		}

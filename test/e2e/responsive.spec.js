@@ -12,7 +12,7 @@
 
 const { test, expect } = require( '@playwright/test' );
 
-const { gotoKitchenSink, slider, slides } = require( './support/helpers' );
+const { activeSlideText, gotoKitchenSink, slider, slides } = require( './support/helpers' );
 
 const LABEL = 'Responsive visibility';
 
@@ -180,6 +180,53 @@ test.describe( 'responsive visibility', () => {
 				),
 			)
 			.toBe( 1 );
+	} );
+
+	test( 'a rebuild reopens on the slide the visitor was on', async ( { page } ) => {
+		await page.setViewportSize( VIEWPORTS.desktop );
+		await gotoKitchenSink( page );
+
+		const el = slider( page, LABEL );
+		await el.scrollIntoViewIfNeeded();
+		const next = el.locator( '.glidepress-slider__next' );
+		const active = () => activeSlideText( el );
+
+		// Desktop shows: Always visible, Hidden on mobile, Hidden on tablet.
+		await next.click();
+		await next.click();
+		await expect.poll( active ).toBe( 'Hidden on tablet' );
+
+		await page.setViewportSize( VIEWPORTS.mobile );
+		await expect.poll( () => slideTitles( el ).then( ( t ) => t.length ) ).toBe( 3 );
+		expect( await active() ).toBe( 'Hidden on tablet' );
+
+		// A slide this device hides gives way to the next one it shows.
+		await page.setViewportSize( VIEWPORTS.desktop );
+		await el.locator( '.glidepress-slider__prev' ).click();
+		await expect.poll( active ).toBe( 'Hidden on mobile' );
+		await page.setViewportSize( VIEWPORTS.mobile );
+		await expect.poll( active ).toBe( 'Hidden on tablet' );
+	} );
+
+	test( 'a rebuild keeps a visitor’s pause', async ( { page } ) => {
+		await page.setViewportSize( VIEWPORTS.desktop );
+		await gotoKitchenSink( page );
+
+		const el = slider( page, 'Responsive autoplay' );
+		await el.scrollIntoViewIfNeeded();
+		const toggle = el.locator( '.glidepress-slider__autoplay-toggle' );
+		const running = () =>
+			el.evaluate( ( node ) => node.querySelector( ':scope > .swiper' ).swiper.autoplay.running );
+
+		await toggle.click();
+		await page.mouse.move( 0, 0 );
+		await expect.poll( running ).toBe( false );
+
+		await page.setViewportSize( VIEWPORTS.mobile );
+		await page.waitForTimeout( 800 );
+
+		expect( await running() ).toBe( false );
+		await expect( toggle ).toHaveAttribute( 'aria-label', 'Play slideshow' );
 	} );
 
 	test( 'slides per view follows the breakpoint', async ( { page } ) => {

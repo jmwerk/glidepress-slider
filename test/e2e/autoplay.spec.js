@@ -121,6 +121,48 @@ test.describe( 'autoplay', () => {
 		await expect.poll( () => isRunning( el ) ).toBe( false );
 	} );
 
+	test( 'stops while keyboard focus is inside and offers play', async ( {
+		page,
+	} ) => {
+		// APG carousel pattern. Entered by a real Tab so the focus is keyboard
+		// focus — a mouse click on a control deliberately does not stop it.
+		const el = slider( page, 'Autoplay' );
+		await el.scrollIntoViewIfNeeded();
+		await page.mouse.move( 0, 0 );
+		await expect.poll( () => isRunning( el ) ).toBe( true );
+
+		await el.evaluate( ( node ) => {
+			const before = document.createElement( 'button' );
+			before.id = 'before-autoplay';
+			node.before( before );
+		} );
+		await page.locator( '#before-autoplay' ).focus();
+		await page.keyboard.press( 'Tab' );
+
+		await expect.poll( () => isRunning( el ) ).toBe( false );
+		const toggle = el.locator( '.glidepress-slider__autoplay-toggle' );
+		await expect( toggle ).toHaveAttribute( 'aria-label', 'Play slideshow' );
+
+		await page.keyboard.press( 'Shift+Tab' );
+		await expect.poll( () => isRunning( el ) ).toBe( true );
+		await expect( toggle ).toHaveAttribute( 'aria-label', 'Pause slideshow' );
+	} );
+
+	test( 'play from the keyboard runs with focus still inside', async ( {
+		page,
+	} ) => {
+		const el = slider( page, 'Autoplay' );
+		await el.scrollIntoViewIfNeeded();
+		await page.mouse.move( 0, 0 );
+
+		const toggle = el.locator( '.glidepress-slider__autoplay-toggle' );
+		await toggle.focus();
+		await expect.poll( () => isRunning( el ) ).toBe( false );
+
+		await page.keyboard.press( 'Enter' );
+		await expect.poll( () => isRunning( el ) ).toBe( true );
+	} );
+
 	test( 'pauses while scrolled off screen and resumes on the way back', async ( {
 		page,
 	} ) => {
@@ -255,6 +297,29 @@ test.describe( 'reduced motion', () => {
 		expect( speed ).toBe( 1 );
 	} );
 
+	test( 'an opted-in slider keeps advancing, fading between slides', async ( {
+		page,
+	} ) => {
+		await gotoKitchenSink( page );
+
+		const el = slider( page, 'Autoplay reduced motion' );
+		await el.scrollIntoViewIfNeeded();
+		// Pause-on-hover would hold it wherever the scroll left the pointer.
+		await page.mouse.move( 0, 0 );
+		const first = await activeSlideText( el );
+
+		// The viewport dims to nothing mid-change rather than anything moving.
+		// Checked every frame: the dimmed moment is shorter than a poll interval.
+		await page.waitForFunction(
+			( node ) => node.style.opacity === '0',
+			await el.locator( ':scope > .swiper' ).elementHandle(),
+			{ polling: 'raf', timeout: ( DELAY * 2 ) + 2000 },
+		);
+		await expect
+			.poll( () => activeSlideText( el ), { timeout: 2000 } )
+			.not.toBe( first );
+	} );
+
 	test( 'a normal-motion visitor keeps the configured speed', async ( {
 		page,
 	} ) => {
@@ -268,5 +333,67 @@ test.describe( 'reduced motion', () => {
 			.evaluate( ( node ) => node.swiper?.params?.speed );
 
 		expect( speed ).toBe( 300 );
+	} );
+} );
+
+test.describe( 'pause button layout', () => {
+	/**
+	 * Squeeze the 'Autoplay' slider to a given slide height.
+	 *
+	 * @param {import('@playwright/test').Page} page
+	 * @param {number}                          height Slide height in px.
+	 * @return {Promise<import('@playwright/test').Locator>} The slider.
+	 */
+	async function squeezed( page, height ) {
+		await gotoKitchenSink( page );
+		await page.addStyleTag( {
+			content: `.glidepress-slider[aria-label="Autoplay"] .swiper-slide {
+				height: ${ height }px !important;
+				min-height: 0 !important;
+			}`,
+		} );
+		const sliderEl = slider( page, 'Autoplay' );
+		await sliderEl.scrollIntoViewIfNeeded();
+		await sliderEl.locator( '.swiper' ).evaluate( ( node ) => node.swiper.update() );
+		return sliderEl;
+	}
+
+	const box = ( locator ) => locator.boundingBox();
+	const overlaps = ( a, b ) =>
+		a.x < b.x + b.width &&
+		b.x < a.x + a.width &&
+		a.y < b.y + b.height &&
+		b.y < a.y + a.height;
+
+	for ( const placement of [ 'inset', 'overlay' ] ) {
+		test( `clears the next arrow on a short slider (${ placement })`, async ( {
+			page,
+		} ) => {
+			const sliderEl = await squeezed( page, 130 );
+			await sliderEl.evaluate( ( node, value ) => {
+				node.classList.remove( 'glidepress-slider--arrows-inset' );
+				node.classList.add( `glidepress-slider--arrows-${ value }` );
+			}, placement );
+
+			const toggle = await box(
+				sliderEl.locator( '> .glidepress-slider__autoplay-toggle' ),
+			);
+			const next = await box( sliderEl.locator( '> .glidepress-slider__next' ) );
+			const root = await box( sliderEl );
+
+			expect( overlaps( toggle, next ) ).toBe( false );
+			// Lifted, but still inside the slider.
+			expect( next.y ).toBeGreaterThanOrEqual( root.y );
+		} );
+	}
+
+	test( 'leaves the arrows centred when there is room', async ( { page } ) => {
+		const sliderEl = await squeezed( page, 400 );
+		const next = await box( sliderEl.locator( '> .glidepress-slider__next' ) );
+		const root = await box( sliderEl );
+
+		expect(
+			Math.abs( next.y + ( next.height / 2 ) - ( root.y + ( root.height / 2 ) ) ),
+		).toBeLessThan( 1 );
 	} );
 } );

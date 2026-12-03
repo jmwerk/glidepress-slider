@@ -8,10 +8,12 @@
  * markup.
  *
  * This answers it by not using the canvas at all. The block is serialised
- * through the real `save.js`, dropped into a same-origin iframe alongside the
- * real frontend stylesheets, and handed to the real `view.js` — the published
- * bytes, the published CSS, the published runtime. Nothing here reimplements
- * any of it, so nothing here can drift from it.
+ * through the real `save.js`, rendered by the server as the published page
+ * renders it (`includes/Preview.php`: translations, the config filter, shape
+ * dividers, slide links, Query Slides' posts), dropped into a same-origin
+ * iframe alongside the real frontend stylesheets, and handed to the real
+ * `view.js` — the published markup, the published CSS, the published runtime.
+ * Nothing here reimplements any of it, so nothing here can drift from it.
  *
  * The iframe is what makes that safe rather than merely accurate. Swiper
  * rewrites the DOM it is given (loop clones, inline transforms, duplicated
@@ -20,6 +22,7 @@
  * Swiper saw them. Inside a frame, the runtime gets a document to itself.
  */
 
+import apiFetch from '@wordpress/api-fetch';
 import { __ } from '@wordpress/i18n';
 import { serialize } from '@wordpress/blocks';
 import { useSelect } from '@wordpress/data';
@@ -56,9 +59,9 @@ const REBUILD_DELAY = 300;
  * untouched.
  *
  * The runtime is deliberately *not* included here. It is appended after load
- * instead — see `startRuntime()` — because it needs `wp.i18n` to exist in the
- * frame before it evaluates, and a `<script>` written into the source has no
- * point at which that could have been arranged.
+ * instead — see `startRuntime()` — because its translated strings have to be on
+ * the frame's window before it evaluates, and a `<script>` written into the
+ * source has no point at which that could have been arranged.
  *
  * @param {string} markup Serialised block markup.
  * @param {Object} assets Frontend asset descriptor.
@@ -103,21 +106,25 @@ export function buildPreviewDocument( markup, assets ) {
 /**
  * Evaluate the frontend runtime inside the frame.
  *
- * `view.js` is built against `wp-i18n` as an external, which compiles to a
- * `window.wp.i18n` lookup — and the `window` it resolves that against is the
- * frame's, which has no `wp` on it. Lending it the editor's own instance is
- * both what makes the script run at all and what makes the pause button and
- * ARIA labels come out translated, in the same locale the editor is in.
+ * On the frontend `view.js` reads its translated strings from an inline script
+ * PHP prints ahead of it (see strings.js). The frame gets no such script, so
+ * the same strings, published with the other preview assets, are set on its
+ * window first — otherwise the pause button and ARIA labels would come out in
+ * English whatever locale the editor is in.
  *
- * @param {Window} frameWindow The preview frame's window.
- * @param {string} src         URL of the built view script.
+ * @param {Window} frameWindow     The preview frame's window.
+ * @param {Object} assets          Frontend asset descriptor.
+ * @param {string} assets.view     URL of the built view script.
+ * @param {Object} assets.strings  The runtime's translated strings.
+ * @param {Object} assets.features URL of each opt-in feature script view.js may load.
  */
-function startRuntime( frameWindow, src ) {
+function startRuntime( frameWindow, { view: src, strings, features } ) {
 	if ( ! src ) {
 		return;
 	}
 
-	frameWindow.wp = { ...frameWindow.wp, i18n: window.wp?.i18n };
+	frameWindow.glidepressSliderStrings = strings;
+	frameWindow.glidepressSliderFeatureUrls = features;
 
 	const script = frameWindow.document.createElement( 'script' );
 	script.src = src;
@@ -202,6 +209,13 @@ export default function SliderPreview( { clientId } ) {
 		[ clientId ],
 	);
 
+	// Outside a post (widgets, templates) the server checks edit_posts instead.
+	const postId = useSelect( ( select ) => {
+		const id = select( 'core/editor' )?.getCurrentPostId?.();
+
+		return Number.isInteger( id ) ? id : 0;
+	}, [] );
+
 	const [ settledMarkup, setSettledMarkup ] = useState( markup );
 
 	useEffect( () => {
@@ -213,8 +227,32 @@ export default function SliderPreview( { clientId } ) {
 		return () => clearTimeout( timer );
 	}, [ markup ] );
 
+	// The page as the server renders it. Until the first answer the frame stays
+	// blank; after that each answer replaces the last, so an edit never flashes
+	// an empty frame. A failed request falls back to the saved markup.
+	const [ html, setHtml ] = useState( null );
+
+	useEffect( () => {
+		const controller = new window.AbortController();
+
+		apiFetch( {
+			path: '/glidepress/v1/preview',
+			method: 'POST',
+			data: { markup: settledMarkup, postId },
+			signal: controller.signal,
+		} )
+			.then( ( response ) => setHtml( response?.html ?? settledMarkup ) )
+			.catch( ( error ) => {
+				if ( error?.name !== 'AbortError' ) {
+					setHtml( settledMarkup );
+				}
+			} );
+
+		return () => controller.abort();
+	}, [ settledMarkup, postId ] );
+
 	const assets = previewAssets();
-	const source = buildPreviewDocument( settledMarkup, assets );
+	const source = html === null ? null : buildPreviewDocument( html, assets );
 
 	// Runs on every rebuild: changing `srcDoc` reloads the frame, which throws
 	// away the previous document along with its runtime and its observer, so
@@ -230,7 +268,7 @@ export default function SliderPreview( { clientId } ) {
 	useEffect( () => {
 		const frame = frameRef.current;
 
-		if ( ! frame ) {
+		if ( ! frame || source === null ) {
 			return undefined;
 		}
 
@@ -256,7 +294,7 @@ export default function SliderPreview( { clientId } ) {
 
 			doc.documentElement.dataset.glidepressPreviewStarted = 'true';
 
-			startRuntime( frame.contentWindow, assets.view );
+			startRuntime( frame.contentWindow, assets );
 			stopTracking = trackFrameHeight( frame );
 		};
 
@@ -267,9 +305,9 @@ export default function SliderPreview( { clientId } ) {
 			frame.removeEventListener( 'load', startWhenReady );
 			stopTracking();
 		};
-		// `assets.view` is a constant for the life of the page; `source` is
-		// what actually re-runs this.
-	}, [ source, assets.view ] );
+		// `assets` is a constant for the life of the page; `source` is what
+		// actually re-runs this.
+	}, [ source, assets ] );
 
 	if ( ! assets.view ) {
 		return (
@@ -287,7 +325,7 @@ export default function SliderPreview( { clientId } ) {
 			ref={ frameRef }
 			className="glidepress-slider-preview__frame"
 			title={ __( 'Slider live preview', 'glidepress-slider' ) }
-			srcDoc={ source }
+			srcDoc={ source ?? undefined }
 		/>
 	);
 }

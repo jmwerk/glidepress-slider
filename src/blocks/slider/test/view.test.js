@@ -213,6 +213,28 @@ describe( 'initialisation', () => {
 		).toBe( 'Next slide' );
 	} );
 
+	it( 'labels the controls with the strings PHP supplied', () => {
+		window.glidepressSliderStrings = {
+			previous: 'Diapositive précédente',
+			goTo: 'Aller à la diapositive %s',
+		};
+		const el = renderSlider();
+
+		try {
+			initSliders();
+
+			expect(
+				el.querySelector( '.glidepress-slider__prev' ).getAttribute( 'aria-label' ),
+			).toBe( 'Diapositive précédente' );
+			// Swiper calls this later, as it renders, so it reads the strings then.
+			expect(
+				instances[ 0 ].params.pagination.renderBullet( 0, 'b' ),
+			).toContain( 'aria-label="Aller à la diapositive 1"' );
+		} finally {
+			delete window.glidepressSliderStrings;
+		}
+	} );
+
 	it( 'un-hides pre-2.0 pagination from assistive technology', () => {
 		// Pre-2.0 markup hid the pagination while leaving its buttons
 		// focusable, which is a WCAG 4.1.2 failure.
@@ -368,6 +390,160 @@ describe( 'deferred initialisation', () => {
 		initSliders();
 
 		expect( instances ).toHaveLength( 1 );
+	} );
+} );
+
+describe( 'third-party features', () => {
+	afterEach( () => {
+		delete window.glidepressSliderFeatureUrls;
+		delete window.glidepressSliderFeatures;
+		document.head.innerHTML = '';
+	} );
+
+	it( 'sets each one up with its options, and survives one that throws', async () => {
+		const setup = jest.fn();
+		window.glidepressSliderFeatureUrls = {
+			'acme/zoom': '/acme/zoom.js',
+			'acme/bad': '/acme/bad.js',
+		};
+		const el = renderSlider( {
+			config: JSON.stringify( {
+				effect: 'slide',
+				extensions: { 'acme/zoom': { scale: 2 }, 'acme/bad': {} },
+			} ),
+		} );
+		const error = jest.spyOn( console, 'error' ).mockImplementation( () => {} );
+
+		initSliders();
+		window.glidepressSliderFeatures = {
+			'acme/zoom': { setup },
+			'acme/bad': {
+				setup() {
+					throw new Error( 'boom' );
+				},
+			},
+		};
+		document.head
+			.querySelectorAll( 'script' )
+			.forEach( ( script ) => script.dispatchEvent( new window.Event( 'load' ) ) );
+		await new Promise( ( resolve ) => setTimeout( resolve ) );
+
+		expect( instances ).toHaveLength( 1 );
+		// Ours, not Swiper's.
+		expect( instances[ 0 ].params ).not.toHaveProperty( 'extensions' );
+		expect( setup ).toHaveBeenCalledWith(
+			instances[ 0 ],
+			expect.objectContaining( { sliderEl: el, options: { scale: 2 } } ),
+		);
+		expect( error ).toHaveBeenCalledWith(
+			expect.stringContaining( 'acme/bad' ),
+			expect.any( Error ),
+		);
+		expect( el.dataset.glidepressSliderReady ).toBe( 'true' );
+		error.mockRestore();
+	} );
+} );
+
+describe( 'ready event', () => {
+	let events;
+	const record = ( event ) => events.push( event );
+
+	beforeEach( () => {
+		events = [];
+		document.addEventListener( 'glidepress-slider:ready', record );
+	} );
+
+	afterEach( () => {
+		document.removeEventListener( 'glidepress-slider:ready', record );
+	} );
+
+	it( 'bubbles from the block root with the live instance', () => {
+		const el = renderSlider();
+
+		initSliders();
+
+		expect( events ).toHaveLength( 1 );
+		expect( events[ 0 ].target ).toBe( el );
+		expect( events[ 0 ].detail.swiper ).toBe( instances[ 0 ] );
+		expect( events[ 0 ].detail.rebuilt ).toBe( false );
+	} );
+
+	it( 'fires once the slider is marked ready, not before', () => {
+		let flag;
+		const el = renderSlider();
+		el.addEventListener( 'glidepress-slider:ready', () => {
+			flag = el.dataset.glidepressSliderReady;
+		} );
+
+		initSliders();
+
+		expect( flag ).toBe( 'true' );
+	} );
+
+	it( 'waits for a deferred build', () => {
+		const observers = [];
+		window.IntersectionObserver = class {
+			constructor( callback ) {
+				this.callback = callback;
+				observers.push( this );
+			}
+			observe() {}
+			disconnect() {}
+		};
+		renderSlider();
+
+		try {
+			initSliders();
+			expect( events ).toHaveLength( 0 );
+
+			observers[ 0 ].callback( [ { isIntersecting: true } ] );
+			expect( events ).toHaveLength( 1 );
+		} finally {
+			delete window.IntersectionObserver;
+		}
+	} );
+
+	it( 'fires again with the replacement after a responsive rebuild', () => {
+		renderSlider( {
+			slides: `
+				<div class="swiper-slide">keep</div>
+				<div class="swiper-slide glidepress-slide--hide-mobile">drop</div>`,
+		} );
+
+		initSliders();
+
+		// The tablet breakpoint's change listener is the rebuild.
+		const { calls, results } = window.matchMedia.mock;
+		const tablet = results.find(
+			( { value }, index ) =>
+				calls[ index ][ 0 ] === '(min-width: 768px)' &&
+				value.addEventListener.mock.calls.length,
+		).value;
+		const [ , rebuild ] = tablet.addEventListener.mock.calls[ 0 ];
+
+		rebuild();
+
+		expect( events ).toHaveLength( 2 );
+		expect( events[ 1 ].detail.rebuilt ).toBe( true );
+		expect( events[ 1 ].detail.swiper ).toBe( instances[ 1 ] );
+	} );
+
+	it( 'tells a nested slider apart by its target', () => {
+		renderSlider( {
+			slides: `<div class="swiper-slide">
+				<div class="glidepress-slider glidepress-slider--slide"
+					data-swiper-config='${ CONFIG }'>
+					<div class="swiper"><div class="swiper-wrapper">
+						<div class="swiper-slide">inner</div>
+					</div></div>
+				</div>
+			</div>`,
+		} );
+
+		initSliders();
+
+		const roots = [ ...document.querySelectorAll( '.glidepress-slider' ) ];
+		expect( events.map( ( event ) => event.target ) ).toEqual( roots );
 	} );
 } );
 

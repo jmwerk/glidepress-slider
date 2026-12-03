@@ -8,8 +8,6 @@
  * config is what keeps that global change from leaking into another spec.
  */
 
-const { execFileSync } = require( 'node:child_process' );
-
 const { test, expect } = require( '@playwright/test' );
 
 const {
@@ -17,6 +15,7 @@ const {
 	gotoKitchenSink,
 	expectNoHorizontalOverflow,
 	slider,
+	wpCli,
 } = require( './support/helpers' );
 
 /**
@@ -24,11 +23,7 @@ const {
  * @return {string} Its stdout.
  */
 function wp( args ) {
-	return execFileSync(
-		'npx',
-		[ 'wp-env', 'run', 'cli', '--', 'wp', ...args ],
-		{ encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'pipe' ] },
-	);
+	return wpCli( args );
 }
 
 test.describe( 'RTL locale', () => {
@@ -60,14 +55,17 @@ test.describe( 'RTL locale', () => {
 		// WordPress swaps in the pre-generated -rtl.css automatically; nothing
 		// in the plugin has to ask for it.
 		//
-		// Checked against the delivered CSS text rather than a stylesheet href:
-		// the block stylesheet is small enough that WordPress inlines it, so it
-		// has no href to match on. `margin-right` ahead of `margin-left` is the
-		// RTL build's ordering — the LTR build emits the pair the other way
-		// round, and the two assertions together show which one arrived.
+		// WordPress inlines block styles only while the page's shared budget
+		// (`styles_inline_size_limit`) lasts, and this page holds every fixture's
+		// blocks, so the sheet can arrive either way. Inlined, it has no href:
+		// `margin-right` ahead of `margin-left` is the RTL build's ordering, the
+		// LTR build's the reverse. Linked, the href names the build.
 		const html = await page.content();
+		const linked = html.includes( 'blocks/slider/style-index-rtl.css' );
+		const inlined = html.includes( 'margin-right:auto;margin-left:auto' );
 
-		expect( html ).toContain( 'margin-right:auto;margin-left:auto' );
+		expect( linked || inlined ).toBe( true );
+		expect( html ).not.toContain( 'blocks/slider/style-index.css' );
 		expect( html ).not.toContain( 'margin-left:auto;margin-right:auto' );
 	} );
 

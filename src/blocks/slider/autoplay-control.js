@@ -6,9 +6,8 @@
  * label, the hover and viewport listeners, and the calls into Swiper.
  */
 
-import { __ } from '@wordpress/i18n';
-
 import { createAutoplayState } from './autoplay-state';
+import { text } from './strings';
 
 const CONTROL_PATHS = {
 	pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
@@ -73,12 +72,30 @@ function observeOnScreen( sliderEl, onChange ) {
 }
 
 /**
+ * Whether focus landed by keyboard rather than by a click or tap.
+ *
+ * A mouse click focuses an arrow in most browsers; stopping rotation for that
+ * would strand the slideshow until the visitor happened to click elsewhere.
+ *
+ * @param {Element} el The newly focused element.
+ * @return {boolean} Whether it shows a keyboard focus ring.
+ */
+function isKeyboardFocus( el ) {
+	try {
+		return el.matches( ':focus-visible' );
+	} catch {
+		// No :focus-visible support; err on the side of the keyboard visitor.
+		return true;
+	}
+}
+
+/**
  * Central start/stop control for autoplay.
  *
- * Four signals can suspend autoplay: the visitor prefers reduced motion, the
+ * Five signals can suspend autoplay: the visitor prefers reduced motion, the
  * visitor explicitly paused via the pause/play button, pause-on-hover is on
- * and the pointer is over the block, or the slider has been scrolled off the
- * screen. All feed one `sync()` so they cannot fight each other — leaving the
+ * and the pointer is over the block, keyboard focus has entered the block, or
+ * the slider has been scrolled off the screen. All feed one `sync()` so they cannot fight each other — leaving the
  * slider must not restart autoplay for a reduced-motion visitor, nor for one
  * who explicitly paused, and neither must scrolling it back into view.
  *
@@ -102,11 +119,20 @@ function observeOnScreen( sliderEl, onChange ) {
  * manual-transition speed) and passed in; the caller invokes the returned
  * `sync` on change, so this does not attach its own listener.
  *
- * @param {import('swiper').Swiper} swiper
- * @param {HTMLElement}             sliderEl
- * @param {boolean}                 pauseOnHover
- * @param {HTMLButtonElement|null}  pauseButton
- * @param {MediaQueryList}          reducedMotion
+ * @param {import('swiper').Swiper}           swiper
+ * @param {HTMLElement}                       sliderEl
+ * @param {boolean}                           pauseOnHover
+ * @param {HTMLButtonElement|null}            pauseButton
+ * @param {MediaQueryList}                    reducedMotion
+ * @param {Object}                            [options]
+ * @param {{start: Function, stop: Function}} [options.runner]         Moves the slides in place
+ *                                                                     of `swiper.autoplay` (marquee).
+ * @param {Function}                          [options.watchMedia]     media.js's watchMediaPlayback,
+ *                                                                     when the slider holds media.
+ * @param {boolean}                           [options.paused]         Whether the visitor paused it
+ *                                                                     before a rebuild.
+ * @param {(paused: boolean) => void}         [options.onPausedChange] Told each time the
+ *                                                                     visitor pauses or plays.
  * @return {() => void} The sync function, to re-run when reduced motion changes.
  */
 export function setupAutoplayControl(
@@ -115,8 +141,13 @@ export function setupAutoplayControl(
 	pauseOnHover,
 	pauseButton,
 	reducedMotion,
+	{ runner, watchMedia, paused = false, onPausedChange } = {},
 ) {
 	const state = createAutoplayState();
+	// A responsive rebuild replaces this state; the visitor's pause must outlive it (WCAG 2.2.2).
+	state.setPaused( paused );
+	// What actually moves the slides: Swiper's autoplay, or a marquee's runner.
+	const player = runner || swiper.autoplay;
 	state.setReducedMotion( reducedMotion.matches );
 
 	const updateButton = () => {
@@ -127,9 +158,7 @@ export function setupAutoplayControl(
 		const next = state.buttonState();
 		pauseButton.setAttribute(
 			'aria-label',
-			next === 'play'
-				? __( 'Play slideshow', 'glidepress-slider' )
-				: __( 'Pause slideshow', 'glidepress-slider' ),
+			text( next ),
 		);
 		pauseButton.innerHTML = controlSvg( next );
 	};
@@ -142,9 +171,9 @@ export function setupAutoplayControl(
 		state.setReducedMotion( reducedMotion.matches );
 
 		if ( state.shouldRun() ) {
-			swiper.autoplay?.start();
+			player?.start();
 		} else {
-			swiper.autoplay?.stop();
+			player?.stop();
 		}
 
 		updateButton();
@@ -175,11 +204,48 @@ export function setupAutoplayControl(
 		sliderEl.addEventListener( 'pointerleave', onLeave );
 	}
 
+	// APG carousel pattern: rotation stops when keyboard focus enters the
+	// slider, independent of the hover setting — a keyboard visitor cannot read
+	// or operate a slide that moves out from under them. Only entry stops it,
+	// so pressing play from inside is not undone by the next Tab.
+	const onFocusIn = ( event ) => {
+		if (
+			! sliderEl.contains( event.relatedTarget ) &&
+			isKeyboardFocus( event.target )
+		) {
+			state.setFocused( true );
+			sync();
+		}
+	};
+	const onFocusOut = ( event ) => {
+		// relatedTarget is where focus is heading; null when it leaves the page.
+		if ( ! sliderEl.contains( event.relatedTarget ) ) {
+			state.setFocused( false );
+			sync();
+		}
+	};
+	sliderEl.addEventListener( 'focusin', onFocusIn );
+	sliderEl.addEventListener( 'focusout', onFocusOut );
+
+	// A responsive rebuild recreates this state while the visitor may still be
+	// inside, and no focusin fires for that. Read via the slider's own document
+	// so this holds inside the editor preview iframe too.
+	const active = sliderEl.ownerDocument.activeElement;
+	if ( active && sliderEl.contains( active ) && isKeyboardFocus( active ) ) {
+		state.setFocused( true );
+	}
+
+	watchMedia?.( swiper, sliderEl, ( playing ) => {
+		state.setMediaPlaying( playing );
+		sync();
+	} );
+
 	let onClick;
 
 	if ( pauseButton ) {
 		onClick = () => {
 			state.togglePaused();
+			onPausedChange?.( state.isPaused() );
 			sync();
 		};
 		pauseButton.addEventListener( 'click', onClick );
@@ -191,6 +257,9 @@ export function setupAutoplayControl(
 	// observer holding the old one's `sync`.
 	swiper.on( 'destroy', () => {
 		visibility?.disconnect();
+
+		sliderEl.removeEventListener( 'focusin', onFocusIn );
+		sliderEl.removeEventListener( 'focusout', onFocusOut );
 
 		if ( onEnter ) {
 			sliderEl.removeEventListener( 'pointerenter', onEnter );

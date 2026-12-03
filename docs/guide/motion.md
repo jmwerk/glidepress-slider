@@ -1,0 +1,67 @@
+# Motion
+
+Everything here lives in the slider's **Motion** panel unless noted.
+
+## Transitions
+
+**Transition** sets how one slide gives way to the next:
+
+| Transition | Effect |
+| --- | --- |
+| **Slide** | Slides move sideways (the default) |
+| **Fade** | The next slide fades in over the current one |
+| **Flip** | The slide turns over like a card |
+| **Push back** | The current slide recedes as the next one arrives |
+
+Fade, flip and push back show one slide at a time. **Transition speed** offers fast,
+normal and slow presets, or an exact duration.
+
+## Autoplay
+
+**Play automatically** moves to the next slide on its own:
+
+- **Time on each slide (seconds)**: how long each slide stays. Give visitors at least
+  three seconds to read; the Slider check warns below that.
+- **Pause on hover**: holds the slide while the pointer is over the slider.
+- **Show pause button**: a button visitors can use to stop the motion. Keep it on for
+  any slider that moves by itself; accessibility guidelines require a way to stop
+  moving content.
+
+Autoplay also pauses on its own while the slider is scrolled off screen, while a
+visitor is using the keyboard inside it, and while a video in it is playing.
+
+## Ticker
+
+The **Ticker** type glides continuously without stopping between slides, like a news
+ticker or a strip of client logos:
+
+- **Speed**: slow, normal and fast presets, or the time one slide takes to pass.
+- **Reverse direction**: glide the other way.
+- The pause button stops it on the spot rather than at the next slide.
+
+A ticker needs more slides than fit on screen at once; the Slider check tells you how
+many.
+
+## Loop and order (More settings)
+
+- **Loop**: after the last slide comes the first. Looping needs enough slides for the
+  number on screen; with too few, the slider stops at the ends and the Slider check
+  explains why.
+- **Random order**: shuffles the slides on every visit, even when the page is served
+  from a cache.
+
+## Visitors who prefer less motion
+
+Visitors can ask their device to reduce motion. For them:
+
+- Autoplay does not start, unless you turn on **Play for visitors who prefer less
+  motion**.
+- Moving between slides becomes a quick fade instead of a slide.
+- A ticker stays still.
+
+## Swipe and keys (More settings)
+
+- **Drag and swipe**: on by default. Turn it off for a slider whose slides hold
+  controls that are dragged, such as a map.
+- **Arrow keys move the slides**: on by default. With several sliders on a page, the
+  keys go to the one with focus, or else the one most on screen, never to all of them.

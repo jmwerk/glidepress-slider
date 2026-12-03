@@ -5,14 +5,10 @@
  * (declared via `viewScript` in block.json).
  */
 
-import { __, sprintf } from '@wordpress/i18n';
 import Swiper from 'swiper';
 import {
 	A11y,
 	Autoplay,
-	EffectCreative,
-	EffectFade,
-	EffectFlip,
 	Keyboard,
 	Navigation,
 	Pagination,
@@ -30,6 +26,14 @@ import {
 	trackPeekBreakout,
 	widenPeekLookahead,
 } from './overflow-runtime';
+import { text } from './strings';
+import { featuresFor, loadFeatures } from './features';
+import { playEmbed, setupMediaPausing, watchMediaPlayback } from './media';
+import { loadNearbyImages } from './nearby';
+import { fadeThrough } from './reduced-motion';
+import { liftOverlays } from './overlay';
+import { assignKeyboard, shareKeyboard } from './keyboard-owner';
+import { shuffleSlides } from './shuffle';
 
 const INITIALISED = 'glidepressSliderReady';
 
@@ -215,6 +219,28 @@ function deferUntilNearViewport( sliderEl, cleanups, start ) {
 	cleanups.push( () => observer.disconnect() );
 }
 
+/**
+ * Hand a newly built Swiper instance to whatever else on the page wants it.
+ *
+ * Building is deferred until a slider nears the viewport, so third-party code
+ * has no fixed moment at which `.swiper.swiper` exists — this is that moment.
+ * Fired again with the replacement whenever a responsive rebuild swaps the
+ * instance, and bubbling, so one listener on the document hears every slider
+ * (nested ones included: check `event.target`).
+ *
+ * @param {HTMLElement}             sliderEl
+ * @param {import('swiper').Swiper} swiper
+ * @param {boolean}                 rebuilt  Whether it replaces an earlier one.
+ */
+function announceReady( sliderEl, swiper, rebuilt ) {
+	sliderEl.dispatchEvent(
+		new window.CustomEvent( 'glidepress-slider:ready', {
+			bubbles: true,
+			detail: { swiper, rebuilt },
+		} ),
+	);
+}
+
 function initSlider( sliderEl ) {
 	// A slider already waiting on its own observer is in `teardowns` before
 	// Swiper ever exists (see the end of this function) — this catches a
@@ -244,9 +270,15 @@ function initSlider( sliderEl ) {
 		return;
 	}
 
-	const isOverflow = sliderEl.classList.contains(
-		'glidepress-slider--overflow',
-	);
+	// Fade, flip and creative stack their slides in one place, so they have no edges
+	// to peek at; Render.php drops the class too, this covers markup it never saw.
+	const isOverflow =
+		sliderEl.classList.contains( 'glidepress-slider--overflow' ) &&
+		toEffect( parsed?.effect ) === 'slide';
+
+	if ( ! isOverflow ) {
+		sliderEl.classList.remove( 'glidepress-slider--overflow' );
+	}
 
 	// The peek presentation keys off Swiper's per-slide offsets, which it only
 	// keeps up to date with `watchSlidesProgress` on. Derive it from the class
@@ -293,17 +325,11 @@ function initSlider( sliderEl ) {
 	// The saved markup carries English fallbacks for the no-JS case; replace
 	// them with strings in the visitor's locale now that we can.
 	if ( prevEl ) {
-		prevEl.setAttribute(
-			'aria-label',
-			__( 'Previous slide', 'glidepress-slider' ),
-		);
+		prevEl.setAttribute( 'aria-label', text( 'previous' ) );
 	}
 
 	if ( nextEl ) {
-		nextEl.setAttribute(
-			'aria-label',
-			__( 'Next slide', 'glidepress-slider' ),
-		);
+		nextEl.setAttribute( 'aria-label', text( 'next' ) );
 	}
 
 	// Pre-2.0 markup hid the pagination from assistive tech while leaving its
@@ -316,10 +342,7 @@ function initSlider( sliderEl ) {
 		: null;
 
 	if ( ! sliderEl.getAttribute( 'aria-label' ) ) {
-		sliderEl.setAttribute(
-			'aria-label',
-			__( 'Slider', 'glidepress-slider' ),
-		);
+		sliderEl.setAttribute( 'aria-label', text( 'slider' ) );
 	}
 
 	const modules = [ A11y, Keyboard ];
@@ -329,47 +352,62 @@ function initSlider( sliderEl ) {
 	if ( paginationEl ) {
 		modules.push( Pagination );
 	}
-	if ( userConfig.autoplay ) {
+	if ( userConfig.autoplay && ! userConfig.marquee ) {
 		modules.push( Autoplay );
 	}
 
-	const effectModules = {
-		fade: EffectFade,
-		flip: EffectFlip,
-		creative: EffectCreative,
+	// What features.js loaded for this slider; filled in before the first build.
+	let features = {};
+
+	// A third-party feature's `setup` runs on every build. It is handed this
+	// slider's options for it and the undo list, and cannot take the slider down.
+	const setupExtensions = ( swiper ) => {
+		for ( const [ name, extension ] of Object.entries( features.extensions ?? {} ) ) {
+			try {
+				extension.setup?.( swiper, {
+					sliderEl,
+					options: userConfig.extensions?.[ name ] ?? null,
+					cleanups,
+				} );
+			} catch ( error ) {
+				window.console?.error?.( `GlidePress Slider: "${ name }" failed`, error );
+			}
+		}
 	};
-	if ( effectModules[ userConfig.effect ] ) {
-		modules.push( effectModules[ userConfig.effect ] );
+
+	// Ours, not Swiper's: a marquee's autoplay is marquee.js, so Swiper gets neither.
+	const {
+		thumbnails: _thumbnails,
+		marquee: _marquee,
+		hashNavigation: _hashNavigation,
+		shuffle: _shuffle,
+		extensions: _extensions,
+		...swiperParams
+	} = userConfig;
+	if ( userConfig.marquee ) {
+		delete swiperParams.autoplay;
 	}
 
 	/** @type {import('swiper').SwiperOptions} */
 	const config = {
-		...userConfig,
+		...swiperParams,
 		modules,
 		...( isNested && { nested: true } ),
+		// Dragging a video's scrubber or volume would otherwise swipe the slide away.
+		noSwipingSelector: 'video[controls], audio[controls]',
 		a11y: {
 			enabled: true,
-			prevSlideMessage: __( 'Previous slide', 'glidepress-slider' ),
-			nextSlideMessage: __( 'Next slide', 'glidepress-slider' ),
+			prevSlideMessage: text( 'previous' ),
+			nextSlideMessage: text( 'next' ),
 			// Announced into Swiper's live region when a keyboard visitor
 			// activates an arrow at either end of a slider that does not loop.
 			// Left unset they are announced in English however the site reads.
-			firstSlideMessage: __(
-				'This is the first slide',
-				'glidepress-slider',
-			),
-			lastSlideMessage: __(
-				'This is the last slide',
-				'glidepress-slider',
-			),
+			firstSlideMessage: text( 'first' ),
+			lastSlideMessage: text( 'last' ),
 			// Kept as the fallback for a bullet this file did not render:
 			// renderBullet below names its own, and Swiper stands down as
 			// soon as that option is set.
-			paginationBulletMessage: sprintf(
-				/* translators: %s: slide number. */
-				__( 'Go to slide %s', 'glidepress-slider' ),
-				'{{index}}',
-			),
+			paginationBulletMessage: text( 'goTo', '{{index}}' ),
 		},
 		...( prevEl &&
 			nextEl && {
@@ -395,11 +433,7 @@ function initSlider( sliderEl ) {
 						bullet.className = className;
 						bullet.setAttribute(
 							'aria-label',
-							sprintf(
-								/* translators: %s: slide number. */
-								__( 'Go to slide %s', 'glidepress-slider' ),
-								index + 1,
-							),
+							text( 'goTo', index + 1 ),
 						);
 
 						return bullet.outerHTML;
@@ -426,6 +460,9 @@ function initSlider( sliderEl ) {
 	// can re-sync autoplay against the current instance.
 	let autoplaySync;
 
+	// The visitor's pause button choice, which a responsive rebuild must not undo.
+	let userPaused = false;
+
 	// The peek buffer costs slides the loop needs to wrap with, so it has to
 	// give way when the slide count is tight — see loop.js for the bounds.
 	// Clamped per breakpoint because each has its own slidesPerView: mobile at
@@ -443,19 +480,49 @@ function initSlider( sliderEl ) {
 		applyLoopBuffer( config, requestedLoopBuffer, slideCount );
 	};
 
-	const create = () => {
+	/**
+	 * @param {boolean} [rebuilt] Whether this replaces an instance the visitor was using.
+	 */
+	const create = ( rebuilt = false ) => {
 		clampLoopBuffer();
 
 		const swiper = new Swiper( swiperEl, config );
 
 		if ( isNested && userConfig.keyboard?.enabled ) {
 			gateKeyboardOnFocus( swiper, sliderEl );
+		} else if ( userConfig.keyboard?.enabled ) {
+			// A new instance starts with its keys on, whoever owns them.
+			assignKeyboard();
 		}
 
 		if ( isOverflow ) {
 			widenPeekLookahead( swiper );
 			fillPeekGutters( swiper );
-			observeOverflowHeight( swiper );
+			// A marquee's target slide runs a whole slide ahead of the eye, so set apart it
+			// would dim, shrink and disable the slide still in the middle.
+			observeOverflowHeight( swiper, { emphasis: ! userConfig.marquee } );
+		}
+
+		// A marquee moves the slides itself, in place of Swiper's autoplay.
+		const runner = userConfig.marquee
+			? features.createMarqueeRunner?.( swiper, userConfig.marquee.speed, userConfig.marquee )
+			: undefined;
+
+		features.setupThumbnails?.( swiper, sliderEl );
+		features.setupHashNavigation?.( swiper, sliderEl, {
+			moving: () => Boolean( runner?.running ),
+			// A rebuild keeps the visitor's slide; the address may name an older one.
+			openFromAddress: ! rebuilt,
+		} );
+		// After the thumbnails, which would otherwise draw the copies it adds too.
+		features.fillTrack?.( swiper, { hide: Boolean( userConfig.marquee ) } );
+		setupExtensions( swiper );
+		setupMediaPausing( swiper, sliderEl );
+		loadNearbyImages( swiper );
+
+		// A marquee's motion is its content: reduced motion holds it instead.
+		if ( ! userConfig.marquee ) {
+			fadeThrough( swiper, reducedMotion );
 		}
 
 		if ( userConfig.autoplay ) {
@@ -464,7 +531,16 @@ function initSlider( sliderEl ) {
 				sliderEl,
 				pauseOnHover,
 				pauseButton,
-				reducedMotion,
+				// The author's opt-in: the preference turns its changes into fades instead.
+				userConfig.autoplay.reducedMotion ? { matches: false } : reducedMotion,
+				{
+					runner,
+					watchMedia: watchMediaPlayback,
+					paused: userPaused,
+					onPausedChange: ( paused ) => {
+						userPaused = paused;
+					},
+				},
 			);
 		}
 
@@ -476,6 +552,16 @@ function initSlider( sliderEl ) {
 	// be display:none — Swiper still counts a hidden slide, so it would get a
 	// pagination bullet, occupy a per-view slot and skew the loop math.
 	const wrapperEl = swiperEl.querySelector( '.swiper-wrapper' );
+
+	if ( wrapperEl ) {
+		liftOverlays( swiperEl, wrapperEl );
+	}
+
+	// Before anything reads the order: the shuffled one is this visit's saved order.
+	if ( userConfig.shuffle && wrapperEl ) {
+		shuffleSlides( sliderEl, wrapperEl );
+	}
+
 	const allSlides = wrapperEl
 		? [ ...wrapperEl.querySelectorAll( ':scope > .swiper-slide' ) ]
 		: [];
@@ -527,6 +613,22 @@ function initSlider( sliderEl ) {
 		applyVisibility();
 	}
 
+	/**
+	 * Where a rebuild reopens: the slide the visitor was on or, where this device
+	 * hides it, the next one it shows (else the last).
+	 *
+	 * @param {HTMLElement|undefined} current The slide active before the rebuild.
+	 * @return {number} Its index among the slides now shown, in saved order.
+	 */
+	const reopenAt = ( current ) => {
+		const shown = allSlides.filter( ( slide ) => slide.parentNode === wrapperEl );
+		const next = allSlides
+			.slice( Math.max( 0, allSlides.indexOf( current ) ) )
+			.find( ( slide ) => slide.parentNode === wrapperEl );
+
+		return next ? shown.indexOf( next ) : Math.max( 0, shown.length - 1 );
+	};
+
 	// The peek gutters reach past the block to the screen edges, so the room out
 	// there has to be measured before Swiper sizes its slides to the viewport it
 	// widens. Not for a nested slider: it would break out into a parent slide
@@ -547,7 +649,7 @@ function initSlider( sliderEl ) {
 
 	// Everything from here on is what `deferUntilNearViewport` holds off:
 	// building the Swiper instance and everything wired to it.
-	const start = () => {
+	const build = () => {
 		let swiper = create();
 		sliderEl.dataset[ INITIALISED ] = 'true';
 
@@ -564,6 +666,10 @@ function initSlider( sliderEl ) {
 			// would otherwise append a second one.
 			pauseButton?.remove();
 		} );
+
+		if ( ! isNested && userConfig.keyboard?.enabled ) {
+			cleanups.push( shareKeyboard( sliderEl ) );
+		}
 
 		if ( hasBreakoutPeek ) {
 			cleanups.push(
@@ -599,9 +705,12 @@ function initSlider( sliderEl ) {
 		// tear the instance down and rebuild it from the refiltered DOM.
 		if ( hasResponsiveHidden ) {
 			const rebuild = () => {
+				const current = swiper.slides[ swiper.activeIndex ];
 				swiper.destroy( true, true );
 				applyVisibility();
-				swiper = create();
+				config.initialSlide = reopenAt( current );
+				swiper = create( true );
+				announceReady( sliderEl, swiper, true );
 			};
 
 			for ( const query of Object.values( DEVICE_QUERIES ) ) {
@@ -613,6 +722,39 @@ function initSlider( sliderEl ) {
 				);
 			}
 		}
+
+		// Last, so a listener sees the slider fully wired.
+		announceReady( sliderEl, swiper, false );
+	};
+
+	// Waits only for the features this slider uses; one that needs none builds at once.
+	const start = () => {
+		const needed = featuresFor( userConfig );
+
+		if ( needed.length === 0 ) {
+			build();
+			return;
+		}
+
+		let removed = false;
+		cleanups.push( () => {
+			removed = true;
+		} );
+
+		const finish = ( loaded ) => {
+			if ( removed ) {
+				return;
+			}
+			features = loaded;
+			const effect = loaded.EFFECT_MODULES?.[ userConfig.effect ];
+			if ( effect ) {
+				modules.push( effect );
+			}
+			build();
+		};
+
+		// A chunk that fails to load leaves the slider working without that feature.
+		loadFeatures( needed ).then( finish, () => finish( {} ) );
 	};
 
 	deferUntilNearViewport( sliderEl, cleanups, start );
@@ -666,6 +808,9 @@ function gateKeyboardOnFocus( swiper, sliderEl ) {
 		if ( outer?.params?.keyboard?.enabled ) {
 			outer.keyboard?.enable();
 		}
+
+		// The outer slider may not be the one that owns the keys between top-level sliders.
+		assignKeyboard();
 	};
 
 	// Seeded from where the focus actually is, not from a fixed starting state:
@@ -726,6 +871,15 @@ if ( document.readyState === 'loading' ) {
 } else {
 	initSliders();
 }
+
+// One listener for every poster button, built or not: pressing play needs no Swiper.
+document.addEventListener( 'click', ( event ) => {
+	const button = event.target.closest?.( '.glidepress-embed' );
+
+	if ( button ) {
+		playEmbed( button );
+	}
+} );
 
 // Let themes and plugins re-scan after injecting content (AJAX pagination,
 // infinite scroll, page builders that render blocks on demand).

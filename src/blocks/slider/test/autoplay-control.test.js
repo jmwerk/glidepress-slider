@@ -54,6 +54,43 @@ function pointer( el, type, pointerType = 'mouse' ) {
 }
 
 /**
+ * Move focus between elements as a browser would report it.
+ *
+ * Dispatched by hand rather than through `.focus()`, which in jsdom leaves
+ * `relatedTarget` unset — and that is what tells entering from moving within.
+ *
+ * @param {Element|null} from     Where focus leaves; null for outside the page.
+ * @param {Element|null} to       Where it lands; null for outside the page.
+ * @param {boolean}      keyboard Whether `to` shows a keyboard focus ring.
+ */
+function moveFocus( from, to, keyboard = true ) {
+	if ( to ) {
+		to.matches = ( selector ) =>
+			selector === ':focus-visible'
+				? keyboard
+				: window.Element.prototype.matches.call( to, selector );
+	}
+
+	from?.dispatchEvent(
+		new window.FocusEvent( 'focusout', { bubbles: true, relatedTarget: to } ),
+	);
+	to?.dispatchEvent(
+		new window.FocusEvent( 'focusin', { bubbles: true, relatedTarget: from } ),
+	);
+}
+
+/**
+ * @param {HTMLElement} sliderEl
+ * @return {HTMLButtonElement} A focusable control inside the block.
+ */
+function addArrow( sliderEl ) {
+	const arrow = document.createElement( 'button' );
+	sliderEl.append( arrow );
+
+	return arrow;
+}
+
+/**
  * jsdom implements no IntersectionObserver, and lays nothing out to report
  * through one — so the viewport signal is driven by hand.
  *
@@ -312,6 +349,103 @@ describe( 'pause on hover', () => {
 	} );
 } );
 
+describe( 'pause on keyboard focus', () => {
+	it( 'stops when keyboard focus enters and resumes when it leaves', () => {
+		// On whatever the hover setting says — this is for the keyboard visitor.
+		const { swiper, sliderEl } = setup();
+		const arrow = addArrow( sliderEl );
+		swiper.autoplay.start.mockClear();
+
+		moveFocus( null, arrow );
+		expect( swiper.autoplay.stop ).toHaveBeenCalledTimes( 1 );
+
+		moveFocus( arrow, null );
+		expect( swiper.autoplay.start ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'ignores focus from a mouse click', () => {
+		// Nothing would come along to resume it until the next click elsewhere.
+		const { swiper, sliderEl } = setup();
+		const arrow = addArrow( sliderEl );
+		swiper.autoplay.stop.mockClear();
+
+		moveFocus( null, arrow, false );
+
+		expect( swiper.autoplay.stop ).not.toHaveBeenCalled();
+	} );
+
+	it( 'offers play while focus holds it, and play wins', () => {
+		const { swiper, sliderEl, button } = setup();
+		moveFocus( null, button );
+
+		expect( button.getAttribute( 'aria-label' ) ).toBe( 'Play slideshow' );
+
+		swiper.autoplay.start.mockClear();
+		button.click();
+
+		expect( swiper.autoplay.start ).toHaveBeenCalledTimes( 1 );
+		expect( button.getAttribute( 'aria-label' ) ).toBe(
+			'Pause slideshow',
+		);
+
+		// Tabbing on to another control inside must not undo that press.
+		const arrow = addArrow( sliderEl );
+		swiper.autoplay.stop.mockClear();
+		moveFocus( button, arrow );
+
+		expect( swiper.autoplay.stop ).not.toHaveBeenCalled();
+	} );
+
+	it( 'does not hand autoplay back to a visitor who paused it', () => {
+		const { swiper, sliderEl, button } = setup();
+		const arrow = addArrow( sliderEl );
+		button.click();
+		swiper.autoplay.start.mockClear();
+
+		moveFocus( null, arrow );
+		moveFocus( arrow, null );
+
+		expect( swiper.autoplay.start ).not.toHaveBeenCalled();
+	} );
+
+	it( 'keeps a visitor’s pause across a rebuild, and reports each press', () => {
+		const sliderEl = renderBlock();
+		const button = createPauseButton( sliderEl );
+		const onPausedChange = jest.fn();
+		const swiper = createSwiper();
+
+		setupAutoplayControl( swiper, sliderEl, false, button, { matches: false }, {
+			paused: true,
+			onPausedChange,
+		} );
+
+		expect( swiper.autoplay.start ).not.toHaveBeenCalled();
+		expect( button.getAttribute( 'aria-label' ) ).toBe( 'Play slideshow' );
+
+		button.click();
+		expect( onPausedChange ).toHaveBeenLastCalledWith( false );
+		expect( swiper.autoplay.start ).toHaveBeenCalled();
+
+		button.click();
+		expect( onPausedChange ).toHaveBeenLastCalledWith( true );
+	} );
+
+	it( 'starts stopped when rebuilt with focus already inside', () => {
+		// A responsive rebuild fires no focusin for focus that never moved.
+		const sliderEl = renderBlock();
+		const arrow = addArrow( sliderEl );
+		arrow.focus();
+
+		const swiper = createSwiper();
+		setupAutoplayControl( swiper, sliderEl, false, null, {
+			matches: false,
+		} );
+
+		expect( swiper.autoplay.start ).not.toHaveBeenCalled();
+		expect( swiper.autoplay.stop ).toHaveBeenCalled();
+	} );
+} );
+
 describe( 'pause off screen', () => {
 	it( 'watches the block root', () => {
 		const observers = stubIntersectionObserver();
@@ -411,6 +545,18 @@ describe( 'teardown', () => {
 
 		expect( swiper.autoplay.stop ).not.toHaveBeenCalled();
 		expect( swiper.autoplay.start ).not.toHaveBeenCalled();
+	} );
+
+	it( 'takes its focus listeners off the block', () => {
+		const { swiper, sliderEl } = setup();
+		const arrow = addArrow( sliderEl );
+
+		swiper.emit( 'destroy' );
+		swiper.autoplay.stop.mockClear();
+
+		moveFocus( null, arrow );
+
+		expect( swiper.autoplay.stop ).not.toHaveBeenCalled();
 	} );
 
 	it( 'does nothing once the slider is destroyed', () => {

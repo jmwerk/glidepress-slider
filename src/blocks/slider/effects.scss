@@ -1,0 +1,41 @@
+// The fade, flip and creative effects. Their own stylesheet, enqueued only for a slider that uses
+// one (see Plugin::enqueue_effects_style), so the default slide effect never downloads it and the
+// main sheet keeps its room under WordPress's inline-style budget.
+
+// Each Swiper effect module ships CSS it needs (perspective, opacity transitions, stacking);
+// without it the effect falls back to an abrupt cut.
+@import 'swiper/css/effect-fade';
+@import 'swiper/css/effect-flip';
+@import 'swiper/css/effect-creative';
+
+$slides: '> .swiper > .swiper-wrapper > .swiper-slide';
+
+.glidepress-slider {
+	// Swiper's flip CSS unclips `.swiper.swiper-flip`. The main sheet's clip used to win by coming
+	// later; this sheet loads after it, so the clip is restated, on Swiper's own class so the
+	// no-JS fallback (no such class) keeps its scroller.
+	> .swiper.swiper-flip {
+		overflow: hidden;
+	}
+
+	// ─── Effect: fade ─────────────────────────────────────────────────────────
+
+	&--fade {
+		#{$slides} {
+			pointer-events: none;
+
+			&-active {
+				pointer-events: auto;
+			}
+		}
+	}
+
+	// ─── Effects requiring 3D ─────────────────────────────────────────────────
+
+	&--flip,
+	&--creative {
+		#{$slides} {
+			backface-visibility: hidden;
+		}
+	}
+}

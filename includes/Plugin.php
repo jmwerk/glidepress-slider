@@ -23,7 +23,30 @@ class Plugin {
 	 *
 	 * @var string[]
 	 */
-	private const BLOCKS = [ 'slider', 'slide' ];
+	private const BLOCKS = [ 'slider', 'slide', 'query', 'overlay' ];
+
+	/**
+	 * Style handle for the thumbnail strip, which loads only where a slider uses it.
+	 */
+	public const THUMBNAILS_STYLE = 'glidepress-slider-thumbnails';
+
+	/**
+	 * Style handle for the fade, flip and creative effects, likewise loaded only where used.
+	 */
+	public const EFFECTS_STYLE = 'glidepress-slider-effects';
+
+	/**
+	 * The frontend's opt-in feature scripts, which view.js loads only for a slider using one.
+	 */
+	private const FEATURES = [ 'effects', 'thumbnails', 'marquee', 'hash', 'track' ];
+
+	/**
+	 * Each optional stylesheet by handle, relative to the plugin directory.
+	 */
+	private const OPTIONAL_STYLES = [
+		self::THUMBNAILS_STYLE => 'build/blocks/slider/thumbnails.css',
+		self::EFFECTS_STYLE    => 'build/blocks/slider/effects.css',
+	];
 
 	/**
 	 * Handle for the script that registers the 1.x block names.
@@ -65,9 +88,13 @@ class Plugin {
 	 */
 	public function init(): void {
 		add_action( 'init', [ $this, 'register_blocks' ] );
-		add_action( 'init', [ $this, 'load_textdomain' ] );
+		add_action( 'init', [ $this, 'register_optional_styles' ] );
+		// After Render (10), so a glidepress_slider_config filter's choices count.
+		add_filter( 'render_block_glidepress/slider', [ $this, 'enqueue_optional_styles' ], 15, 2 );
+		add_filter( 'render_block_jw/slider', [ $this, 'enqueue_optional_styles' ], 15, 2 );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_legacy_support' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_preview_data' ] );
+		add_action( 'wp_enqueue_scripts', [ $this, 'localize_view_script' ] );
 		add_action( 'admin_notices', [ $this, 'render_missing_build_notice' ] );
 		add_filter( 'wp_theme_json_data_theme', [ $this, 'inherit_group_padding' ] );
 		add_filter( 'wp_theme_json_data_user', [ $this, 'inherit_group_padding' ] );
@@ -96,16 +123,185 @@ class Plugin {
 			// WordPress already sets the text domain from block.json, but
 			// without a path, so it only looks in wp-content/languages. This
 			// points each handle at the translations shipped in the plugin.
-			foreach ( [ $block_type->editor_script_handles, $block_type->view_script_handles ] as $handles ) {
-				foreach ( (array) $handles as $handle ) {
-					wp_set_script_translations(
-						$handle,
-						'glidepress-slider',
-						$this->path . 'languages'
-					);
-				}
+			// Editor scripts only: setting translations makes a handle depend
+			// on wp-i18n, which the view script avoids — see view_strings().
+			foreach ( (array) $block_type->editor_script_handles as $handle ) {
+				wp_set_script_translations(
+					$handle,
+					'glidepress-slider',
+					$this->path . 'languages'
+				);
 			}
 		}
+	}
+
+	/**
+	 * Register the optional stylesheets, each with its RTL build.
+	 *
+	 * Kept out of the block's main stylesheet so a page whose sliders don't use them never
+	 * downloads them, and so that sheet stays small enough for WordPress to inline.
+	 */
+	public function register_optional_styles(): void {
+		foreach ( self::OPTIONAL_STYLES as $handle => $css ) {
+			if ( ! is_readable( $this->path . $css ) ) {
+				continue;
+			}
+
+			wp_register_style(
+				$handle,
+				plugins_url( $css, $this->file ),
+				[],
+				(string) filemtime( $this->path . $css )
+			);
+			wp_style_add_data( $handle, 'rtl', 'replace' );
+			wp_style_add_data( $handle, 'path', $this->path . $css );
+		}
+	}
+
+	/**
+	 * Enqueue the optional stylesheets a slider uses, as it renders.
+	 *
+	 * What they style is only built or applied after view.js's deferred run, and a deferred
+	 * script waits for the stylesheets ahead of it, so a sheet printed late still lands first.
+	 *
+	 * Read from the rendered config, which is what view.js builds from: the
+	 * `glidepress_slider_config` filter can turn a feature on that no attribute names.
+	 *
+	 * @param string $block_content Rendered slider markup, returned untouched.
+	 * @param array  $block         Parsed block: `glidepress/slider`, or 1.x `jw/slider`.
+	 * @return string The markup.
+	 */
+	public function enqueue_optional_styles( string $block_content, array $block ): string {
+		$attrs  = $block['attrs'] ?? [];
+		$config = self::rendered_config( $block_content );
+		$effect = [] === $config
+			? ( $attrs['effect'] ?? $attrs['transitionEffect'] ?? 'slide' )
+			: ( $config['effect'] ?? 'slide' );
+		$thumbs = [] === $config ? ! empty( $attrs['thumbnails'] ) : ! empty( $config['thumbnails'] );
+
+		if ( $thumbs ) {
+			wp_enqueue_style( self::THUMBNAILS_STYLE );
+		}
+
+		if ( in_array( $effect, [ 'fade', 'flip', 'creative' ], true ) ) {
+			wp_enqueue_style( self::EFFECTS_STYLE );
+		}
+
+		return $block_content;
+	}
+
+	/**
+	 * The config a rendered slider hands view.js, decoded.
+	 *
+	 * @param string $html Rendered slider markup.
+	 * @return array The config; empty when there is none to read.
+	 */
+	private static function rendered_config( string $html ): array {
+		$processor = new \WP_HTML_Tag_Processor( $html );
+
+		if ( ! $processor->next_tag() ) {
+			return [];
+		}
+
+		$raw    = $processor->get_attribute( 'data-swiper-config' ) ?? $processor->get_attribute( 'data-config' );
+		$config = is_string( $raw ) ? json_decode( $raw, true ) : null;
+
+		return is_array( $config ) ? $config : [];
+	}
+
+	/**
+	 * The frontend runtime's strings, translated.
+	 *
+	 * `view.js` loads for every visitor on a page with a slider. Translating
+	 * through `@wordpress/i18n` there makes it depend on `wp-i18n` and
+	 * `wp-hooks`, and WordPress prints a deferred script's dependencies
+	 * render-blocking in the head — two requests holding up first paint for
+	 * eight strings. They are translated here instead and handed over inline.
+	 * Keys match `src/blocks/slider/strings.js`.
+	 *
+	 * @return array<string, string> Strings by key.
+	 */
+	public function view_strings(): array {
+		return [
+			'previous'   => __( 'Previous slide', 'glidepress-slider' ),
+			'next'       => __( 'Next slide', 'glidepress-slider' ),
+			'slider'     => __( 'Slider', 'glidepress-slider' ),
+			'first'      => __( 'This is the first slide', 'glidepress-slider' ),
+			'last'       => __( 'This is the last slide', 'glidepress-slider' ),
+			/* translators: %s: slide number. */
+			'goTo'       => __( 'Go to slide %s', 'glidepress-slider' ),
+			'play'       => __( 'Play slideshow', 'glidepress-slider' ),
+			'pause'      => __( 'Pause slideshow', 'glidepress-slider' ),
+			'thumbnails' => __( 'Slide thumbnails', 'glidepress-slider' ),
+		];
+	}
+
+	/**
+	 * Print the runtime's strings ahead of the view script.
+	 *
+	 * Attached to the registered handle, so it costs nothing on a page without
+	 * a slider: WordPress prints inline data only alongside an enqueued script.
+	 * Done at `wp_enqueue_scripts` rather than at registration so the text
+	 * domain has loaded by the time the strings are translated.
+	 */
+	public function localize_view_script(): void {
+		$handle = generate_block_asset_handle( 'glidepress/slider', 'viewScript' );
+
+		wp_add_inline_script(
+			$handle,
+			'window.glidepressSliderStrings = ' . wp_json_encode( $this->view_strings() ) . ';',
+			'before'
+		);
+		wp_add_inline_script(
+			$handle,
+			'window.glidepressSliderFeatureUrls = ' . wp_json_encode( $this->feature_urls() ) . ';',
+			'before'
+		);
+	}
+
+	/**
+	 * The URL of each opt-in feature script view.js may load, versioned by its content.
+	 *
+	 * Printed rather than derived in JS, so each one's cache key follows its own content and
+	 * any `plugins_url` filtering (a CDN, say) applies to it as to every other asset.
+	 *
+	 * Other plugins add features of their own through `glidepress_slider_feature_urls`,
+	 * under `vendor/name` keys; view.js loads one for a slider whose config carries options
+	 * for it in `extensions` (see docs/developers/javascript.md). The built-in features cannot be replaced.
+	 *
+	 * @return array<string, string> URL by feature name; a feature not built is left out.
+	 */
+	public function feature_urls(): array {
+		$urls = [];
+
+		foreach ( self::FEATURES as $name ) {
+			$script = 'build/blocks/slider/features/' . $name . '.js';
+			$asset  = $this->path . 'build/blocks/slider/features/' . $name . '.asset.php';
+
+			if ( ! is_readable( $this->path . $script ) || ! is_readable( $asset ) ) {
+				continue;
+			}
+
+			$version       = ( require $asset )['version'] ?? GLIDEPRESS_SLIDER_VERSION;
+			$urls[ $name ] = add_query_arg( 'ver', $version, plugins_url( $script, $this->file ) );
+		}
+
+		/**
+		 * Filters the feature scripts view.js may load.
+		 *
+		 * @param array<string, string> $urls URL by feature name.
+		 */
+		$filtered = apply_filters( 'glidepress_slider_feature_urls', $urls );
+
+		foreach ( is_array( $filtered ) ? $filtered : [] as $name => $url ) {
+			$url = is_string( $url ) ? esc_url_raw( $url ) : '';
+
+			if ( is_string( $name ) && preg_match( '#^[a-z0-9-]+/[a-z0-9-]+$#', $name ) && '' !== $url ) {
+				$urls[ $name ] = $url;
+			}
+		}
+
+		return $urls;
 	}
 
 	/**
@@ -179,6 +375,23 @@ class Plugin {
 	}
 
 	/**
+	 * The URL of a built file, versioned by when it was built.
+	 *
+	 * Unversioned, a browser goes on serving the copy it cached before a rebuild or an
+	 * update, and the preview shows the old runtime and styles.
+	 *
+	 * @param string $relative Path from the plugin directory; the file must exist.
+	 * @return string URL with a `ver` query argument.
+	 */
+	private function built_url( string $relative ): string {
+		return add_query_arg(
+			'ver',
+			(string) filemtime( $this->path . $relative ),
+			plugins_url( $relative, $this->file )
+		);
+	}
+
+	/**
 	 * Tell the editor where the frontend assets live.
 	 *
 	 * The Slider block's live preview renders the block's saved markup in an
@@ -188,7 +401,8 @@ class Plugin {
 	 * browser — they depend on where the plugin is installed and on which theme
 	 * is active — so they are handed over from here.
 	 *
-	 * The list is ordered to match the cascade a visitor gets: the theme's own
+	 * The list is ordered to match the cascade a visitor gets: core's block
+	 * styles (slides hold any core block), the theme's own
 	 * stylesheet, then the global styles theme.json resolves to, then the block
 	 * styles, which load last on the frontend and win accordingly.
 	 */
@@ -201,6 +415,11 @@ class Plugin {
 		$handle = generate_block_asset_handle( 'glidepress/slider', 'editorScript' );
 
 		$styles = [];
+
+		// The whole library, not the `wp-block-library` handle: with per-block loading that
+		// handle is only common.css, and which blocks a slide holds changes with every edit.
+		$library  = 'css/dist/block-library/style' . ( is_rtl() ? '-rtl' : '' ) . wp_scripts_get_suffix() . '.css';
+		$styles[] = [ 'href' => add_query_arg( 'ver', get_bloginfo( 'version' ), includes_url( $library ) ) ];
 
 		$theme_stylesheet = get_stylesheet_uri();
 
@@ -223,25 +442,36 @@ class Plugin {
 			$relative = 'build/blocks/' . $block . '/style-index' . $suffix . '.css';
 
 			if ( is_readable( $this->path . $relative ) ) {
-				$styles[] = [ 'href' => plugins_url( $relative, $this->file ) ];
+				$styles[] = [ 'href' => $this->built_url( $relative ) ];
+			}
+		}
+
+		foreach ( self::OPTIONAL_STYLES as $css ) {
+			$relative = is_rtl() ? str_replace( '.css', '-rtl.css', $css ) : $css;
+
+			if ( is_readable( $this->path . $relative ) ) {
+				$styles[] = [ 'href' => $this->built_url( $relative ) ];
 			}
 		}
 
 		$view = 'build/blocks/slider/view.js';
 
 		$data = [
-			'styles'  => $styles,
+			'styles'   => $styles,
 			// Empty when the plugin is running from a source checkout with no
 			// build; the editor shows the same "run npm run build" story the
 			// admin notice does rather than an empty frame.
-			'view'    => is_readable( $this->path . $view )
-				? plugins_url( $view, $this->file )
+			'view'     => is_readable( $this->path . $view )
+				? $this->built_url( $view )
 				: '',
 			// Slides can hold media referenced relatively; without a base the
 			// frame would resolve those against the admin screen it is on.
-			'baseUrl' => home_url( '/' ),
-			'isRtl'   => is_rtl(),
-			'lang'    => get_bloginfo( 'language' ),
+			'baseUrl'  => home_url( '/' ),
+			'isRtl'    => is_rtl(),
+			'lang'     => get_bloginfo( 'language' ),
+			// The frame runs view.js without the frontend's inline strings.
+			'strings'  => $this->view_strings(),
+			'features' => $this->feature_urls(),
 		];
 
 		wp_add_inline_script(
@@ -277,17 +507,6 @@ class Plugin {
 				'dismissible'    => true,
 				'paragraph_wrap' => true,
 			]
-		);
-	}
-
-	/**
-	 * Load plugin translations.
-	 */
-	public function load_textdomain(): void {
-		load_plugin_textdomain(
-			'glidepress-slider',
-			false,
-			dirname( plugin_basename( $this->file ) ) . '/languages'
 		);
 	}
 }

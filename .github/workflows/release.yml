@@ -6,13 +6,45 @@ on:
 
 permissions:
   contents: write
+  # To find and wait for the CI run on the tagged commit.
+  actions: read
+
+# Keep in step with ci.yml.
+env:
+  WP_CLI_VERSION: '2.12.0'
 
 jobs:
   release:
     name: Package & publish
     runs-on: ubuntu-latest
+    # Includes up to ~15 minutes waiting for CI on the tagged commit.
+    timeout-minutes: 35
+    # Only whether the credentials exist, for the deploy steps' `if`: the
+    # credentials themselves go to the deploy step alone, not to npm ci and
+    # every install script that runs before it.
+    env:
+      HAS_SVN: ${{ secrets.SVN_USERNAME != '' }}
     steps:
       - uses: actions/checkout@v7
+
+      # bin/release.mjs pushes the release commit and its tag together, so CI on
+      # main and this workflow start at the same moment. Nothing is published
+      # until CI has passed on the exact commit the tag points at.
+      - name: Wait for CI to pass on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 30); do
+            RUN=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --event push               --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$RUN" ] && break
+            sleep 10
+          done
+          if [ -z "$RUN" ]; then
+            echo "::error::No CI run found for $GITHUB_SHA. Push the commit to main before (or with) its tag."
+            exit 1
+          fi
+          echo "Waiting for CI run $RUN"
+          gh run watch "$RUN" --exit-status --interval 30 > /dev/null             || { echo "::error::CI failed on $GITHUB_SHA (run $RUN); not publishing."; exit 1; }
 
       - name: Verify tag matches plugin version
         run: |
@@ -35,7 +67,7 @@ jobs:
         with:
           php-version: '8.3'
           coverage: none
-          tools: wp-cli
+          tools: wp-cli:${{ env.WP_CLI_VERSION }}
 
       - name: Build assets
         run: |
@@ -70,8 +102,22 @@ jobs:
               --generate-notes
           fi
 
-      - name: Publish to Composer repo (Cloudflare)
+      # Inert until the directory listing is approved and the SVN_USERNAME and
+      # SVN_PASSWORD secrets hold the plugin committer's credentials. The action
+      # copies the working tree minus .distignore into trunk and tags/<version>,
+      # so build/ ships exactly as in the zip; banners and icons go in
+      # .wordpress-org/ when there are some.
+      - name: Strip the tag's v for the directory
+        if: env.HAS_SVN == 'true'
+        run: echo "PLUGIN_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      # Pinned to a commit: this step holds the SVN credentials, and a branch
+      # or tag can be moved to new code. 54bd289 is release 2.3.0.
+      - name: Deploy to WordPress.org
+        if: env.HAS_SVN == 'true'
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: 1838853e7cdda0c96f6efd867351e7f8
-        run: node bin/publish-composer.mjs publish
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: glidepress-slider
+          VERSION: ${{ env.PLUGIN_VERSION }}

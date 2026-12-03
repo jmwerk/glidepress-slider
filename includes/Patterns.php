@@ -159,7 +159,18 @@ class Patterns {
 			$slug = $args['slug'];
 			unset( $args['slug'] );
 
-			register_block_pattern( $slug, array_merge( $args, [ 'content' => $content ] ) );
+			register_block_pattern(
+				$slug,
+				array_merge(
+					$args,
+					[
+						'content'    => $content,
+						// Offers the patterns from a slider already on the page:
+						// core lists them under the block's Transform menu.
+						'blockTypes' => [ 'glidepress/slider' ],
+					]
+				)
+			);
 		}
 	}
 }

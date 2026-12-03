@@ -182,6 +182,42 @@ export function peekLookahead( {
 }
 
 /**
+ * How many slides a 'prev' move's leading wrap is still short, after `loopFix`.
+ *
+ * {@link peekLookahead} widens the leading wrap through `loopAdditionalSlides`,
+ * but Swiper 14.4 caps that block at what the run can hold on both sides
+ * (`(slides - slidesPerView) / 2`), which on a tight loop — three slides, say —
+ * takes the widening straight back off. This says how many slides are still
+ * missing before the active one, so the caller can wrap them in itself. Same
+ * guard as the lever it stands in for: the active slide must stay inside the run
+ * once the wrap has pushed it along.
+ *
+ * @param {Object} options
+ * @param {number} options.activeIndex    Where the active slide sits after loopFix.
+ * @param {number} options.slideCount     Slides in the run.
+ * @param {number} options.slidesPerView  The current slides per view.
+ * @param {number} options.slidesPerGroup The current step size.
+ * @param {number} options.buffer         The author's `loopAdditionalSlides`.
+ * @return {number} Slides to move from the end of the run to its start; 0 for none.
+ */
+export function leadingShortfall( {
+	activeIndex,
+	slideCount,
+	slidesPerView,
+	slidesPerGroup,
+	buffer,
+} ) {
+	if ( ! Number.isFinite( slidesPerView ) ) {
+		return 0;
+	}
+
+	const wrapBlock = slidesPerGroup + buffer + 1;
+	const missing = wrapBlock - activeIndex;
+
+	return missing > 0 && activeIndex + missing < slideCount ? missing : 0;
+}
+
+/**
  * Apply {@link clampLoopBuffer} to a Swiper options object, in place.
  *
  * Clamped per breakpoint because each has its own slides per view: mobile at

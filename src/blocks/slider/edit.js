@@ -1,33 +1,117 @@
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import {
 	BlockControls,
+	BlockSettingsMenuControls,
 	InspectorControls,
 	InnerBlocks,
+	MediaPlaceholder,
+	MediaUpload,
+	MediaUploadCheck,
 	useBlockProps,
-	ColorPalette,
+	store as blockEditorStore,
 } from '@wordpress/block-editor';
 import {
-	BaseControl,
 	Button,
+	MenuItem,
+	Modal,
 	PanelBody,
-	ToggleControl,
-	RangeControl,
-	SelectControl,
-	TextControl,
+	Placeholder,
+	Spinner,
 	ToolbarButton,
 	ToolbarGroup,
-	/* eslint-disable @wordpress/no-unsafe-wp-apis -- no stable equivalents exist; core's own tools use these controls. */
-	__experimentalToggleGroupControl as ToggleGroupControl,
-	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
-	/* eslint-enable @wordpress/no-unsafe-wp-apis */
 } from '@wordpress/components';
-import { useMemo, useState } from '@wordpress/element';
-import { useSelect } from '@wordpress/data';
+import { Fragment, useMemo, useState } from '@wordpress/element';
+import { cloneBlock, createBlock, parse } from '@wordpress/blocks';
+import { useDispatch, useSelect } from '@wordpress/data';
 
+import {
+	CanvasArrows,
+	CanvasPagination,
+	CanvasPause,
+	CanvasThumbs,
+	EditorBar,
+	OVERLAY,
+	canvasOffset,
+	minHeightFor,
+	peekStyle,
+	selectedChildOf,
+} from './canvas';
+import SlidesPanel from './slides-panel';
+import { SLIDE_LAYOUTS, slideInLayout } from './slide-layouts';
 import SliderPreview from './preview';
-import { COLOR_FALLBACKS, rangeProps } from './schema';
+import { arrowStyleAttributes, arrowStyleOf } from './arrow-styles';
+import { sliderChecks } from './checks';
+import { colorSchemeAttributes, colorSchemeOf } from './color-schemes';
+import {
+	ArrowStyleControl,
+	ColorSchemeControl,
+	FirstRunTip,
+	ResetSettings,
+	SliderCheck,
+	SliderTypeControl,
+} from './controls';
+import { correct } from './corrections';
+import {
+	useCanvasPaging,
+	useDevice,
+	useMediaSlides,
+	useSettingsClipboard,
+} from './hooks';
+import {
+	CONTROLS,
+	DEFAULTS,
+	DEVICES,
+	isTicker,
+	renderControl,
+	slot,
+} from './inspector';
+import ShowOn from './show-on';
+import {
+	attributesForType,
+	onTier,
+	sliderTypeOf,
+	tierAttribute,
+} from './slider-type';
+import { ArrowPreview, PaginationPreview } from './style-previews';
+import { BlockAlignmentMatrixControl, BlockPatternsList, ToolsPanel } from './wp';
 
-const ALLOWED_BLOCKS = [ 'glidepress/slide' ];
+export { slotOptions } from './inspector';
+
+const ALLOWED_BLOCKS = [
+	'glidepress/slide',
+	'glidepress/query',
+	'glidepress/overlay',
+];
+
+/**
+ * Whether a slider still holds only what inserting it created: template slides
+ * with an empty image and an empty paragraph. Only then is offering to replace
+ * it with a pattern safe — there is nothing of the author's to lose.
+ *
+ * @param {Object[]} blocks The slider's inner blocks.
+ * @return {boolean} Whether nothing has been added or changed.
+ */
+export function isUntouchedSlider( blocks ) {
+	const isEmpty = ( block ) => {
+		if ( block.name === 'core/image' ) {
+			return ! block.attributes.url && ! block.attributes.id;
+		}
+		if ( block.name === 'core/paragraph' ) {
+			return ! String( block.attributes.content ?? '' ).trim();
+		}
+		return false;
+	};
+
+	return (
+		blocks.length > 0 &&
+		blocks.every(
+			( slide ) =>
+				slide.name === 'glidepress/slide' &&
+				! slide.attributes.style &&
+				slide.innerBlocks.every( isEmpty ),
+		)
+	);
+}
 
 const TEMPLATE = [
 	[ 'glidepress/slide' ],
@@ -35,702 +119,45 @@ const TEMPLATE = [
 	[ 'glidepress/slide' ],
 ];
 
-const EFFECT_OPTIONS = [
-	{ label: __( 'Slide', 'glidepress-slider' ), value: 'slide' },
-	{ label: __( 'Fade', 'glidepress-slider' ), value: 'fade' },
-	{ label: __( 'Flip', 'glidepress-slider' ), value: 'flip' },
-	{ label: __( 'Creative', 'glidepress-slider' ), value: 'creative' },
-];
-
-const PAGINATION_TYPE_OPTIONS = [
-	{ label: __( 'Bullets', 'glidepress-slider' ), value: 'bullets' },
-	{ label: __( 'Fraction', 'glidepress-slider' ), value: 'fraction' },
-	{ label: __( 'Progress', 'glidepress-slider' ), value: 'progressbar' },
-];
-
-const PAGINATION_PLACEMENT_OPTIONS = [
-	{ label: __( 'Over slides', 'glidepress-slider' ), value: 'overlay' },
-	{ label: __( 'Below slides', 'glidepress-slider' ), value: 'below' },
-];
-
-const ARROW_PLACEMENT_OPTIONS = [
-	{ label: __( 'Overlay', 'glidepress-slider' ), value: 'overlay' },
-	{ label: __( 'Inset', 'glidepress-slider' ), value: 'inset' },
-	{ label: __( 'Gutter', 'glidepress-slider' ), value: 'gutter' },
-];
-
-const RESPONSIVE_DEVICE_OPTIONS = [
-	{ label: __( 'Mobile', 'glidepress-slider' ), value: 'Mobile' },
-	{ label: __( 'Tablet', 'glidepress-slider' ), value: 'Tablet' },
-	{ label: __( 'Desktop', 'glidepress-slider' ), value: 'Desktop' },
-];
-
-// The breakpoint each device covers, shown under the switcher so the two
-// controls below it always say which screens they affect.
-const DEVICE_RANGE_HELP = {
-	Mobile: __( 'Applies below 768px.', 'glidepress-slider' ),
-	Tablet: __( 'Applies from 768px to 1023px.', 'glidepress-slider' ),
-	Desktop: __( 'Applies at 1024px and up.', 'glidepress-slider' ),
-};
-
-const PER_VIEW_ATTRIBUTE = {
-	Mobile: 'slidesPerViewMobile',
-	Tablet: 'slidesPerViewTablet',
-	Desktop: 'slidesPerViewDesktop',
-};
-
-const PER_GROUP_ATTRIBUTE = {
-	Mobile: 'slidesPerGroupMobile',
-	Tablet: 'slidesPerGroupTablet',
-	Desktop: 'slidesPerGroupDesktop',
-};
-
-const SPACE_BETWEEN_ATTRIBUTE = {
-	Mobile: 'spaceBetweenMobile',
-	Tablet: 'spaceBetweenTablet',
-	Desktop: 'spaceBetweenDesktop',
-};
-
-const ARROW_PATHS = {
-	prev: 'M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z',
-	next: 'M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z',
-};
-
-// Checkerboard backdrop so both light and dark colors stay visible.
-const PREVIEW_STYLE = {
-	display: 'flex',
-	alignItems: 'center',
-	justifyContent: 'center',
-	gap: '12px',
-	padding: '16px',
-	marginBottom: '16px',
-	borderRadius: '4px',
-	border: '1px solid #ddd',
-	background:
-		'repeating-conic-gradient(#e8e8e8 0% 25%, #f8f8f8 0% 50%) 0 0 / 16px 16px',
-};
-
-// A mini slider showing where the arrows land for the chosen placement, and
-// what they look like (size, radius, colour). Placement is the setting that
-// most needs seeing, and drawing the arrows styled lets this double as the
-// appearance preview. A grey bar stands in for the slide's content: under the
-// arrows for 'overlay', pushed clear for 'inset', filling a narrowed slide for
-// 'gutter'.
-function ArrowPreview( { placement, size, radius, color, background } ) {
-	const isGutter = placement === 'gutter';
-	const isInset = placement === 'inset';
-
-	// The room a 'gutter' arrow reserves beside the slides, and the distance an
-	// 'inset' slide's content is pushed in: the button plus a little breathing
-	// space, echoing the stylesheet's --gp-arrow-clearance.
-	const clearance = size + 12;
-
-	const arrowStyle = {
-		position: 'absolute',
-		top: '50%',
-		transform: 'translateY(-50%)',
-		zIndex: 2,
-		display: 'inline-flex',
-		alignItems: 'center',
-		justifyContent: 'center',
-		width: `${ size }px`,
-		height: `${ size }px`,
-		borderRadius: `${ radius }%`,
-		background,
-		color,
-	};
-
-	const svgStyle = {
-		width: '55%',
-		height: '55%',
-		fill: 'currentColor',
-		display: 'block',
-	};
-
-	return (
-		<div style={ { ...PREVIEW_STYLE, display: 'block' } } aria-hidden="true">
-			<div
-				style={ {
-					position: 'relative',
-					display: 'flex',
-					alignItems: 'center',
-					minHeight: `${ size + 8 }px`,
-				} }
-			>
-				<span
-					style={ {
-						...arrowStyle,
-						insetInlineStart: isGutter ? '0' : '4px',
-					} }
-				>
-					<svg
-						viewBox="0 0 24 24"
-						xmlns="http://www.w3.org/2000/svg"
-						focusable="false"
-						style={ svgStyle }
-					>
-						<path d={ ARROW_PATHS.prev } />
-					</svg>
-				</span>
-
-				<div
-					style={ {
-						flex: '1 1 auto',
-						height: `${ size }px`,
-						borderRadius: '4px',
-						background: '#dfe4ec',
-						overflow: 'hidden',
-						display: 'flex',
-						alignItems: 'center',
-						marginInline: isGutter ? `${ clearance }px` : 0,
-					} }
-				>
-					<div
-						style={ {
-							flex: '1 1 auto',
-							height: '8px',
-							borderRadius: '4px',
-							background: '#9aa7ba',
-							marginInline: isInset ? `${ clearance }px` : '8px',
-						} }
-					/>
-				</div>
-
-				<span
-					style={ {
-						...arrowStyle,
-						insetInlineEnd: isGutter ? '0' : '4px',
-					} }
-				>
-					<svg
-						viewBox="0 0 24 24"
-						xmlns="http://www.w3.org/2000/svg"
-						focusable="false"
-						style={ svgStyle }
-					>
-						<path d={ ARROW_PATHS.next } />
-					</svg>
-				</span>
-			</div>
-		</div>
-	);
-}
-
-// BaseControl's `label` prop needs an `id` pointing at a single labellable
-// element, but ColorPalette renders a group of swatch buttons — so label the
-// group itself via `aria-label` and render the visible text separately.
-function LabeledColorPalette( { label, value, onChange } ) {
-	return (
-		<BaseControl __nextHasNoMarginBottom>
-			<BaseControl.VisualLabel>{ label }</BaseControl.VisualLabel>
-			<ColorPalette
-				aria-label={ label }
-				value={ value }
-				onChange={ onChange }
-			/>
-		</BaseControl>
-	);
-}
-
-// A control label with a trailing info icon that reveals its explanation on
-// hover or focus, replacing the help text that used to sit beneath each
-// setting. The trigger is a real Button, so it carries its own accessible
-// tooltip and keyboard focus; per the HTML spec, clicking an interactive
-// element inside a <label> does not activate the labelled control, so the
-// icon can live inside the label without toggling it.
-function HintLabel( { text, hint } ) {
-	return (
-		<span className="glidepress-hint">
-			{ text }
-			<Button
-				className="glidepress-hint__icon"
-				icon="info-outline"
-				iconSize={ 16 }
-				label={ hint }
-				showTooltip
-				tooltipPosition="top center"
-			/>
-		</span>
-	);
-}
-
-// Mirrors the three frontend pagination types so the sidebar preview matches
-// what publishes: dots, a "1 / N" fraction, or a part-filled progress bar.
-function PaginationPreview( { type, size, color, colorInactive, count } ) {
-	if ( type === 'fraction' ) {
-		return (
-			<div style={ PREVIEW_STYLE } aria-hidden="true">
-				<span style={ { fontSize: '16px', fontWeight: 600 } }>
-					<span style={ { color } }>1</span>
-					<span style={ { color: colorInactive } }>
-						{ ` / ${ count }` }
-					</span>
-				</span>
-			</div>
-		);
-	}
-
-	if ( type === 'progressbar' ) {
-		return (
-			<div style={ PREVIEW_STYLE } aria-hidden="true">
-				<span
-					style={ {
-						position: 'relative',
-						width: '80%',
-						height: '4px',
-						borderRadius: '2px',
-						overflow: 'hidden',
-						background: colorInactive,
-					} }
-				>
-					<span
-						style={ {
-							position: 'absolute',
-							inset: 0,
-							width: `${ 100 / Math.max( count, 1 ) }%`,
-							background: color,
-						} }
-					/>
-				</span>
-			</div>
-		);
-	}
-
-	return (
-		<div style={ { ...PREVIEW_STYLE, gap: '6px' } } aria-hidden="true">
-			{ Array.from( { length: count }, ( _, i ) => (
-				<span
-					key={ i }
-					style={ {
-						display: 'block',
-						width: `${ size }px`,
-						height: `${ size }px`,
-						borderRadius: '50%',
-						background: i === 0 ? color : colorInactive,
-						transform: i === 0 ? 'scale(1.25)' : undefined,
-					} }
-				/>
-			) ) }
-		</div>
-	);
-}
-
-// Effects other than 'slide' show exactly one slide at a time, so the settings
-// that only mean something across several slides are disabled under them.
-const slideEffectOnly = ( { effect } ) => effect !== 'slide';
-
-// The autoplay panel's three detail settings only apply once it is switched on.
-const whenAutoplay = ( { autoplay } ) => autoplay;
+/**
+ * The slider's track: every child but fixed content, which floats over it.
+ *
+ * @param {Object[]} blocks The slider's inner blocks.
+ * @return {Object[]} Track items.
+ */
+const trackOf = ( blocks ) => blocks.filter( ( { name } ) => name !== OVERLAY );
 
 /**
- * Every inspector control that is no more than an attribute, a label and a hint.
+ * The slides a bulk action reaches: the slider's own, and the template slide of
+ * each Query Slides block, which stands for every post it renders.
  *
- * These are descriptors rather than JSX because the controls were, almost to the
- * last one, the same ten lines with two strings changed: the wrapper each label
- * needs made a one-attribute setting cost a dozen lines, and buried the few
- * controls that genuinely differ among the ones that do not. `renderControl()`
- * turns one entry into its control. The escape hatches — `showIf`, `disabled`,
- * `onChange`, `props` — cover the settings that need a little more; anything
- * beyond them stays written out by hand in `Edit`.
- *
- * @typedef {Object} ControlDescriptor
- * @property {string}   attribute  Block attribute the control reads and writes.
- * @property {string}   type       text, toggle, select, range, choice or color.
- * @property {string}   label      Visible label.
- * @property {string}   hint       Tooltip shown by the label's info icon.
- * @property {Array}    [options]  Choices, for `select` and `choice`.
- * @property {string}   [range]    Key in `RANGES`, where it is not `attribute`.
- * @property {Function} [showIf]   Given the attributes, whether to render at all.
- * @property {Function} [disabled] Given the attributes, whether to disable.
- * @property {Function} [onChange] Replaces the default single-attribute write.
- * @property {Object}   [props]    Extra props, applied last so they win.
+ * @param {Object[]} blocks The slider's inner blocks.
+ * @return {Object[]} Slide blocks.
  */
+const slidesOf = ( blocks ) =>
+	blocks.flatMap( ( block ) => {
+		if ( block.name === 'glidepress/slide' ) {
+			return [ block ];
+		}
+		return block.name === 'glidepress/query'
+			? block.innerBlocks.filter( ( { name } ) => name === 'glidepress/slide' )
+			: [];
+	} );
 
-/** @type {Object<string, ControlDescriptor[]>} */
-const CONTROLS = {
-	general: [
-		{
-			attribute: 'ariaLabel',
-			type: 'text',
-			label: __( 'ARIA Label', 'glidepress-slider' ),
-			hint: __(
-				'The accessible name announced to screen readers for the whole slider.',
-				'glidepress-slider',
-			),
-		},
-		{
-			attribute: 'loop',
-			type: 'toggle',
-			label: __( 'Loop', 'glidepress-slider' ),
-			hint: __(
-				'Continue from the last slide back to the first instead of stopping at the end.',
-				'glidepress-slider',
-			),
-		},
-		{
-			attribute: 'equalHeight',
-			type: 'toggle',
-			label: __( 'Equal height slides', 'glidepress-slider' ),
-			hint: __(
-				'Stretch every slide to match the tallest one. Slide effect only.',
-				'glidepress-slider',
-			),
-			disabled: slideEffectOnly,
-		},
-		{
-			attribute: 'overflow',
-			type: 'toggle',
-			label: __( 'Overflow / peek effect', 'glidepress-slider' ),
-			hint: __(
-				'Reveal a sliver of the neighbouring slides on each side. Slide effect only.',
-				'glidepress-slider',
-			),
-			disabled: slideEffectOnly,
-		},
-	],
-
-	transition: [
-		{
-			attribute: 'effect',
-			type: 'select',
-			label: __( 'Effect', 'glidepress-slider' ),
-			hint: __(
-				'The animation used when moving from one slide to the next.',
-				'glidepress-slider',
-			),
-			options: EFFECT_OPTIONS,
-		},
-		{
-			attribute: 'speed',
-			type: 'range',
-			label: __( 'Duration (ms)', 'glidepress-slider' ),
-			hint: __(
-				'How long each slide transition takes, in milliseconds.',
-				'glidepress-slider',
-			),
-		},
-	],
-
-	autoplay: [
-		{
-			attribute: 'autoplay',
-			type: 'toggle',
-			label: __( 'Enable autoplay', 'glidepress-slider' ),
-			hint: __(
-				'Advance the slides automatically without visitor interaction.',
-				'glidepress-slider',
-			),
-		},
-		{
-			attribute: 'autoplayDelay',
-			type: 'range',
-			label: __( 'Delay (ms)', 'glidepress-slider' ),
-			hint: __(
-				'How long each slide stays on screen before the next advances.',
-				'glidepress-slider',
-			),
-			showIf: whenAutoplay,
-		},
-		{
-			attribute: 'autoplayPauseOnHover',
-			type: 'toggle',
-			label: __( 'Pause on hover', 'glidepress-slider' ),
-			hint: __(
-				'Pause autoplay while the pointer is over the slider.',
-				'glidepress-slider',
-			),
-			showIf: whenAutoplay,
-		},
-		{
-			attribute: 'autoplayShowPauseButton',
-			type: 'toggle',
-			label: __( 'Show pause button', 'glidepress-slider' ),
-			hint: __(
-				'Show a visible pause/play button so visitors can stop the slideshow (WCAG 2.2.2).',
-				'glidepress-slider',
-			),
-			showIf: whenAutoplay,
-		},
-	],
-
-	navigation: [
-		{
-			attribute: 'arrows',
-			type: 'toggle',
-			label: __( 'Show arrows', 'glidepress-slider' ),
-			hint: __(
-				'Display the previous and next arrow buttons.',
-				'glidepress-slider',
-			),
-		},
-		{
-			attribute: 'pagination',
-			type: 'toggle',
-			label: __( 'Show pagination', 'glidepress-slider' ),
-			hint: __(
-				'Display the slide-position indicator (bullets, fraction or progress bar).',
-				'glidepress-slider',
-			),
-		},
-		{
-			attribute: 'keyboard',
-			type: 'toggle',
-			label: __( 'Keyboard navigation', 'glidepress-slider' ),
-			hint: __(
-				'Let visitors move between slides with the left and right arrow keys.',
-				'glidepress-slider',
-			),
-		},
-		{
-			attribute: 'draggable',
-			type: 'toggle',
-			label: __( 'Drag and swipe', 'glidepress-slider' ),
-			hint: __(
-				'Let visitors change slides by dragging with the mouse or swiping on touch.',
-				'glidepress-slider',
-			),
-		},
-	],
-
-	arrows: [
-		{
-			attribute: 'arrowPlacement',
-			type: 'choice',
-			label: __( 'Placement', 'glidepress-slider' ),
-			hint: __(
-				'Overlay: arrows sit on top of the slides and can cover edge content. Inset: slides stay full width and their content is padded inward so the arrows clear it. Gutter: the slides are narrowed so the arrows sit in the gutters to either side. Inset and Gutter keep the arrows on screen at any width.',
-				'glidepress-slider',
-			),
-			options: ARROW_PLACEMENT_OPTIONS,
-		},
-		{
-			attribute: 'arrowSize',
-			type: 'range',
-			label: __( 'Size (px)', 'glidepress-slider' ),
-			hint: __(
-				'Width and height of the round arrow buttons.',
-				'glidepress-slider',
-			),
-		},
-		{
-			attribute: 'arrowBorderRadius',
-			type: 'range',
-			label: __( 'Border radius (%)', 'glidepress-slider' ),
-			hint: __(
-				'Corner rounding of the arrow buttons; 50% makes a full circle.',
-				'glidepress-slider',
-			),
-		},
-		{
-			attribute: 'arrowColor',
-			type: 'color',
-			label: __( 'Icon color', 'glidepress-slider' ),
-			hint: __( 'Colour of the arrow glyph.', 'glidepress-slider' ),
-		},
-		{
-			attribute: 'arrowBackground',
-			type: 'color',
-			label: __( 'Background color', 'glidepress-slider' ),
-			hint: __(
-				'Colour of the circle behind each arrow.',
-				'glidepress-slider',
-			),
-		},
-	],
-
-	pagination: [
-		{
-			attribute: 'paginationType',
-			type: 'choice',
-			label: __( 'Type', 'glidepress-slider' ),
-			hint: __(
-				'Show bullets, a “1 / N” fraction, or a progress bar.',
-				'glidepress-slider',
-			),
-			options: PAGINATION_TYPE_OPTIONS,
-		},
-		{
-			attribute: 'paginationPlacement',
-			type: 'choice',
-			label: __( 'Placement', 'glidepress-slider' ),
-			hint: __(
-				'Overlay the indicator on the slides or place it in flow below them.',
-				'glidepress-slider',
-			),
-			options: PAGINATION_PLACEMENT_OPTIONS,
-			// The progress bar always hugs the bottom edge of the slider, so it
-			// has no placement choice.
-			showIf: ( { paginationType } ) => paginationType !== 'progressbar',
-		},
-		{
-			attribute: 'paginationSize',
-			type: 'range',
-			label: __( 'Dot size (px)', 'glidepress-slider' ),
-			hint: __(
-				'Diameter of each pagination bullet.',
-				'glidepress-slider',
-			),
-			showIf: ( { paginationType } ) => paginationType === 'bullets',
-		},
-		{
-			attribute: 'paginationColor',
-			type: 'color',
-			label: __( 'Active dot color', 'glidepress-slider' ),
-			hint: __(
-				'Colour of the indicator for the current slide.',
-				'glidepress-slider',
-			),
-		},
-		{
-			attribute: 'paginationColorInactive',
-			type: 'color',
-			label: __( 'Inactive dot color', 'glidepress-slider' ),
-			hint: __(
-				'Colour of the indicator for the other slides.',
-				'glidepress-slider',
-			),
-		},
-	],
-};
-
-/**
- * Renders one {@link ControlDescriptor} as its control.
- *
- * @param {ControlDescriptor} control       The descriptor to render.
- * @param {Object}            attributes    The block's attributes.
- * @param {Function}          setAttributes The block's attribute setter.
- * @return {Element|null} The control, or null where `showIf` rules it out.
- */
-function renderControl( control, attributes, setAttributes ) {
-	const { attribute, type, label, hint, options, range, showIf, props } =
-		control;
-
-	if ( showIf && ! showIf( attributes ) ) {
-		return null;
-	}
-
-	const value = attributes[ attribute ];
-	const onChange =
-		control.onChange ??
-		( ( val ) => setAttributes( { [ attribute ]: val } ) );
-
-	// `props` lands last so a descriptor can override anything above it — which
-	// is how 'slidesPerGroup' narrows the max its range key supplies. `key`
-	// stays out of here and off every spread: React reads it before props, and
-	// a spread `key` is a warning today and dropped outright in React 19.
-	const shared = {
-		label: <HintLabel text={ label } hint={ hint } />,
-		disabled: control.disabled?.( attributes ),
-		...props,
-	};
-
-	switch ( type ) {
-		case 'text':
-			return (
-				<TextControl
-					key={ attribute }
-					__nextHasNoMarginBottom
-					{ ...shared }
-					value={ value }
-					onChange={ onChange }
-				/>
-			);
-
-		case 'toggle':
-			return (
-				<ToggleControl
-					key={ attribute }
-					__nextHasNoMarginBottom
-					{ ...shared }
-					checked={ value }
-					onChange={ onChange }
-				/>
-			);
-
-		case 'select':
-			return (
-				<SelectControl
-					key={ attribute }
-					__nextHasNoMarginBottom
-					{ ...shared }
-					value={ value }
-					options={ options }
-					onChange={ onChange }
-				/>
-			);
-
-		case 'range':
-			return (
-				<RangeControl
-					key={ attribute }
-					__nextHasNoMarginBottom
-					{ ...rangeProps( range ?? attribute ) }
-					{ ...shared }
-					value={ value }
-					onChange={ onChange }
-				/>
-			);
-
-		case 'choice':
-			return (
-				<ToggleGroupControl
-					key={ attribute }
-					__nextHasNoMarginBottom
-					isBlock
-					{ ...shared }
-					value={ value }
-					onChange={ onChange }
-				>
-					{ options.map( ( option ) => (
-						<ToggleGroupControlOption
-							key={ option.value }
-							value={ option.value }
-							label={ option.label }
-						/>
-					) ) }
-				</ToggleGroupControl>
-			);
-
-		case 'color':
-			// A cleared swatch has to resolve to something: the colour is
-			// interpolated into an inline custom property either way.
-			return (
-				<LabeledColorPalette
-					key={ attribute }
-					{ ...shared }
-					value={ value }
-					onChange={ ( val ) =>
-						onChange( val || COLOR_FALLBACKS[ attribute ] )
-					}
-				/>
-			);
-
-		default:
-			return null;
-	}
-}
-
-export default function Edit( { attributes, setAttributes, clientId } ) {
+export default function Edit( props ) {
+	const { attributes, setAttributes, clientId, isSelected } = props;
 	// Only what this component reads for itself: the previews, the canvas and
 	// the panels it opens or closes. Everything a control needs, it reads from
 	// `attributes` through its descriptor.
 	const {
 		effect,
+		loop,
 		arrows,
 		arrowPlacement,
 		pagination,
 		paginationType,
 		paginationPlacement,
 		equalHeight,
-		slidesPerViewMobile,
-		slidesPerViewTablet,
-		slidesPerViewDesktop,
-		slidesPerGroupMobile,
-		slidesPerGroupTablet,
-		slidesPerGroupDesktop,
-		spaceBetweenMobile,
-		spaceBetweenTablet,
-		spaceBetweenDesktop,
 		arrowColor,
 		arrowBackground,
 		arrowBorderRadius,
@@ -740,27 +167,104 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		paginationSize,
 	} = attributes;
 
-	const isSlideEffect = effect === 'slide';
+	// Every write goes through the corrections, so a change brings along the
+	// settings it implies and an impossible combination is never saved.
+	const update = ( change ) => setAttributes( correct( change, attributes ) );
+
+	// getBlocks is memoised per parent, so this re-renders only when the
+	// slider's own children change.
+	const innerBlocks = useSelect(
+		( select ) => select( blockEditorStore ).getBlocks?.( clientId ) ?? [],
+		[ clientId ],
+	);
+	const track = useMemo( () => trackOf( innerBlocks ), [ innerBlocks ] );
+	const slides = useMemo( () => slidesOf( innerBlocks ), [ innerBlocks ] );
+	const hasOverlay = track.length !== innerBlocks.length;
 
 	// Number of slides, used to mirror the pagination dots in the preview.
-	const slideCount = useSelect(
-		( select ) => select( 'core/block-editor' ).getBlockCount( clientId ),
+	const slideCount = track.length;
+
+	const { selectedChild, childSelected, isDragging } = useSelect(
+		( select ) => {
+			const editor = select( blockEditorStore );
+			const selected = editor.getSelectedBlockClientId?.();
+			return {
+				selectedChild: selected
+					? selectedChildOf(
+						[ ...( editor.getBlockParents?.( selected ) ?? [] ), selected ],
+						clientId,
+					)
+					: null,
+				childSelected: !! editor.hasSelectedInnerBlock?.( clientId, true ),
+				isDragging: !! editor.isDraggingBlocks?.(),
+			};
+		},
 		[ clientId ],
 	);
 
-	// The editor's device-preview toggle; the canvas mirrors the responsive
-	// slides-per-view value for whichever device is being previewed. The
-	// store/selector is absent in some editors (widgets), hence the fallback.
-	const deviceType = useSelect(
-		( select ) => select( 'core/editor' )?.getDeviceType?.() ?? 'Desktop',
-		[],
-	);
+	// The patterns built for this block, offered while the slider is untouched.
+	const { patterns, untouched } = useSelect(
+		( select ) => {
+			const editor = select( blockEditorStore );
 
-	// Which device the Responsive panel is editing. Seeded once from the
-	// editor's preview as a convenience, then wholly inspector-local: it
-	// never dispatches setDeviceType, so switching it leaves the canvas
-	// preview alone (and it does not follow later preview changes either).
-	const [ responsiveDevice, setResponsiveDevice ] = useState( deviceType );
+			return {
+				patterns:
+					editor.getPatternsByBlockTypes?.(
+						'glidepress/slider',
+						editor.getBlockRootClientId?.( clientId ),
+					) ?? [],
+				untouched: isUntouchedSlider(
+					editor.getBlocks?.( clientId ) ?? [],
+				),
+			};
+		},
+		[ clientId ],
+	);
+	const {
+		insertBlocks,
+		replaceBlocks,
+		selectBlock,
+		updateBlockAttributes,
+		moveBlocksUp,
+		moveBlocksDown,
+		moveBlocksToPosition,
+		duplicateBlocks,
+		removeBlock,
+	} = useDispatch( blockEditorStore );
+	const { createErrorNotice } =
+		useDispatch( 'core/notices' ) ?? {};
+
+	// The first-run tip, dismissed once per user (core/preferences, WP 6.0+).
+	const tipDismissed = useSelect( ( select ) => {
+		const preferences = select( 'core/preferences' );
+		return preferences?.get
+			? !! preferences.get( 'glidepress-slider', 'firstRunTipDismissed' )
+			: true;
+	}, [] );
+	const { set: setPreference } = useDispatch( 'core/preferences' ) ?? {};
+
+	const clipboard = useSettingsClipboard( attributes, update );
+
+	const [ isChoosingPattern, setIsChoosingPattern ] = useState( false );
+	const applyPattern = ( pattern ) =>
+		replaceBlocks(
+			clientId,
+			( pattern.blocks ?? parse( pattern.content ) ).map( ( block ) =>
+				cloneBlock( block ),
+			),
+		);
+
+	const { addSlidesFromMedia, placeMedia, isUploading, setIsUploading } =
+		useMediaSlides( clientId, untouched );
+
+	// Local, like the preview flag: a choice about how this author is looking
+	// at the block, not something to save into the post.
+	const [ startEmpty, setStartEmpty ] = useState( false );
+	const showPlaceholder = untouched && ! startEmpty;
+
+	// The canvas shows the editor's preview device; the device names beside
+	// each per-device setting switch it.
+	const [ deviceType, setDevice ] = useDevice();
 
 	// Editor-only state, deliberately not a block attribute. Attributes are
 	// serialised into post content, so a preview flag kept there would change
@@ -769,85 +273,206 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// now. Local state also scopes it: previewing one slider leaves the others
 	// editable.
 	const [ isPreviewing, setIsPreviewing ] = useState( false );
-
-	const perViewByDevice = {
-		Mobile: slidesPerViewMobile,
-		Tablet: slidesPerViewTablet,
-		Desktop: slidesPerViewDesktop,
-	};
-	const perGroupByDevice = {
-		Mobile: slidesPerGroupMobile,
-		Tablet: slidesPerGroupTablet,
-		Desktop: slidesPerGroupDesktop,
-	};
-	const gapByDevice = {
-		Mobile: spaceBetweenMobile,
-		Tablet: spaceBetweenTablet,
-		Desktop: spaceBetweenDesktop,
-	};
-
-	const selectedPerView = perViewByDevice[ responsiveDevice ];
-
-	// Lowering slides per view drags the group down with it: advancing by more
-	// than a screenful would step over slides nobody ever sees.
-	const onPerViewChange = ( val ) =>
-		setAttributes( {
-			[ PER_VIEW_ATTRIBUTE[ responsiveDevice ] ]: val,
-			...( perGroupByDevice[ responsiveDevice ] > val && {
-				[ PER_GROUP_ATTRIBUTE[ responsiveDevice ] ]: val,
-			} ),
-		} );
-
-	const render = ( control ) =>
-		renderControl( control, attributes, setAttributes );
-
-	// The three responsive settings write to whichever tier the switcher above
-	// them has selected, so their descriptors are built here rather than in
-	// CONTROLS — the attribute they target is not known until render.
-	const responsiveControls = [
-		{
-			attribute: PER_VIEW_ATTRIBUTE[ responsiveDevice ],
-			type: 'range',
-			range: 'slidesPerView',
-			label: __( 'Slides per view', 'glidepress-slider' ),
-			hint: __(
-				'How many slides are visible at once on the selected device. Slide effect only.',
-				'glidepress-slider',
-			),
-			onChange: onPerViewChange,
-			disabled: () => ! isSlideEffect,
-		},
-		{
-			attribute: PER_GROUP_ATTRIBUTE[ responsiveDevice ],
-			type: 'range',
-			range: 'slidesPerGroup',
-			label: __( 'Slides to advance', 'glidepress-slider' ),
-			hint: __(
-				'How many slides each arrow, swipe or keyboard step moves. Never more than are on screen, so it needs more than one slide per view.',
-				'glidepress-slider',
-			),
-			// Capped at this tier's slides per view, so a step can never jump
-			// over a slide nobody has seen.
-			props: { max: Math.max( selectedPerView, 1 ) },
-			disabled: () => ! isSlideEffect || selectedPerView < 2,
-		},
-		{
-			attribute: SPACE_BETWEEN_ATTRIBUTE[ responsiveDevice ],
-			type: 'range',
-			range: 'spaceBetween',
-			label: __( 'Space between (px)', 'glidepress-slider' ),
-			hint: __(
-				'Gap between slides on the selected device.',
-				'glidepress-slider',
-			),
-		},
-	];
-
+	const [ showAll, setShowAll ] = useState( false );
 	// Non-slide effects always render one slide per view on the frontend.
-	const perView = isSlideEffect
-		? perViewByDevice[ deviceType ] ?? slidesPerViewDesktop
-		: 1;
-	const perViewGap = gapByDevice[ deviceType ] ?? spaceBetweenDesktop;
+	const perView =
+		effect === 'slide' ? onTier( attributes, 'slidesPerView', deviceType ) : 1;
+	const perViewGap = onTier( attributes, 'spaceBetween', deviceType );
+	const { offset, positions, trackIds, goTo, step, canPrev, canNext } =
+		useCanvasPaging( { track, perView, loop, selectedChild, selectBlock } );
+
+	// A new slide lands straight after the ones on screen, and is selected, so
+	// the effect above pages to it.
+	const addSlide = ( layout ) => {
+		const after = trackIds[ Math.min( offset + perView, trackIds.length ) - 1 ];
+		const index = after
+			? innerBlocks.findIndex( ( block ) => block.clientId === after ) + 1
+			: innerBlocks.length;
+		insertBlocks( slideInLayout( layout ), index, clientId, true );
+	};
+	const addOverlay = () =>
+		insertBlocks( createBlock( OVERLAY ), innerBlocks.length, clientId, true );
+
+	// One content position for every slide; a slide can still set its own after.
+	const positionsInUse = [
+		...new Set( slides.map( ( slide ) => slide.attributes.contentPosition || '' ) ),
+	];
+	const sharedPosition =
+		positionsInUse.length === 1 ? positionsInUse[ 0 ] : undefined;
+	const setPositionOfAll = ( contentPosition ) =>
+		updateBlockAttributes(
+			slides.map( ( slide ) => slide.clientId ),
+			{ contentPosition },
+		);
+
+	const context = { attributes, update, device: deviceType, onDevice: setDevice };
+	const render = ( control ) => renderControl( control, context );
+	const slotProps = { ...props, device: deviceType };
+	const sliderType = sliderTypeOf( attributes );
+
+	// The appearance panels sit in the Styles tab as ToolsPanels, as core's own
+	// style tools do, so every value there can go back to its default.
+	const stylePanelId = clientId;
+	const renderStyle = ( control ) =>
+		renderControl( control, context, stylePanelId );
+	const resetAll = ( controls ) => () =>
+		update(
+			Object.fromEntries(
+				controls.map( ( { attribute } ) => [
+					attribute,
+					DEFAULTS[ attribute ],
+				] ),
+			),
+		);
+
+	// Every setting back to its default; the slides and the slider's name stay.
+	const resetSettings = () =>
+		update(
+			Object.fromEntries(
+				Object.entries( DEFAULTS ).filter( ( [ name ] ) => name !== 'ariaLabel' ),
+			),
+		);
+
+	// Arrows and the indicator per device, each straight under its own toggle.
+	const showOnRow = ( key, label ) => {
+		const attributeOf = ( tier ) => tierAttribute( `hide${ key }`, tier );
+		return (
+			<ShowOn
+				key={ `show-on-${ key }` }
+				label={ label }
+				devices={ DEVICES }
+				isShown={ ( tier ) => ! attributes[ attributeOf( tier ) ] }
+				onToggle={ ( tier ) =>
+					update( {
+						[ attributeOf( tier ) ]: ! attributes[ attributeOf( tier ) ],
+					} )
+				}
+			/>
+		);
+	};
+	const controlsPanel = CONTROLS.controls.flatMap( ( control ) => {
+		const element = render( control );
+		if ( ! element ) {
+			return [];
+		}
+		if ( control.attribute === 'arrows' && attributes.arrows && ! isTicker( attributes ) ) {
+			return [ element, showOnRow( 'Arrows', __( 'Arrows on', 'glidepress-slider' ) ) ];
+		}
+		if ( control.attribute === 'pagination' && attributes.pagination && ! isTicker( attributes ) ) {
+			return [ element, showOnRow( 'Pagination', __( 'Indicator on', 'glidepress-slider' ) ) ];
+		}
+		return [ element ];
+	} );
+
+	const checks = useMemo(
+		() =>
+			showPlaceholder ? [] : sliderChecks( attributes, track, selectedChild ),
+		[ attributes, track, showPlaceholder, selectedChild ],
+	);
+	const checkHandlers = {
+		'add-slide': () => addSlide(),
+		'pause-button': () => update( { autoplayShowPauseButton: true } ),
+		'slow-autoplay': () => update( { autoplayDelay: DEFAULTS.autoplayDelay } ),
+		select: ( { target } ) => selectBlock( target ),
+	};
+
+	// The Settings panels, each with the 2.x slot names it took over.
+	const panels = [
+		{
+			key: 'layout',
+			title: __( 'Layout', 'glidepress-slider' ),
+			slots: [ 'responsive', 'layout' ],
+			children: [
+				<FirstRunTip
+					key="tip"
+					isDismissed={ tipDismissed || ! setPreference }
+					onDismiss={ () =>
+						setPreference( 'glidepress-slider', 'firstRunTipDismissed', true )
+					}
+				/>,
+				<SliderTypeControl
+					key="type"
+					value={ sliderType }
+					onChange={ ( type ) => update( attributesForType( type, attributes ) ) }
+				/>,
+				...CONTROLS.layout.map( render ),
+				<SliderCheck key="check" checks={ checks } handlers={ checkHandlers } />,
+			],
+		},
+		{
+			key: 'slides',
+			title: sprintf(
+				/* translators: %d: number of slides */
+				__( 'Slides (%d)', 'glidepress-slider' ),
+				track.length,
+			),
+			slots: [],
+			children: [
+				<SlidesPanel
+					key="slides"
+					track={ track }
+					offset={ offset }
+					perView={ perView }
+					selected={ selectedChild }
+					actions={ {
+						select: ( id ) => selectBlock( id ),
+						moveUp: ( id ) => moveBlocksUp( [ id ], clientId ),
+						moveDown: ( id ) => moveBlocksDown( [ id ], clientId ),
+						// Track positions skip fixed content; the block list counts it.
+						moveTo: ( id, index ) =>
+							moveBlocksToPosition(
+								[ id ],
+								clientId,
+								clientId,
+								innerBlocks.findIndex(
+									( inner ) => inner.clientId === track[ index ].clientId,
+								),
+							),
+						duplicate: ( id ) => duplicateBlocks( [ id ] ),
+						remove: ( id ) => removeBlock( id, false ),
+						add: addSlide,
+						layouts: SLIDE_LAYOUTS,
+						addImages: addSlidesFromMedia,
+					} }
+				/>,
+			],
+		},
+		{
+			key: 'motion',
+			title: __( 'Motion', 'glidepress-slider' ),
+			slots: [ 'transition', 'autoplay', 'motion' ],
+			children: CONTROLS.motion.map( render ),
+		},
+		{
+			key: 'controls',
+			title: __( 'Controls', 'glidepress-slider' ),
+			slots: [ 'navigation', 'controls' ],
+			children: controlsPanel,
+		},
+		{
+			key: 'advanced',
+			title: __( 'More settings', 'glidepress-slider' ),
+			slots: [ 'general', 'advanced' ],
+			children: [
+				...CONTROLS.advanced.map( render ),
+				<ResetSettings key="reset" onReset={ resetSettings } />,
+			],
+		},
+	]
+		.map( ( panel ) => ( {
+			...panel,
+			children: [
+				...panel.children.filter( Boolean ),
+				...panel.slots.flatMap( ( name ) =>
+					slot( name, slotProps ).map( ( element, i ) => (
+						<Fragment key={ `${ name }-${ i }` }>{ element }</Fragment>
+					) ),
+				),
+			],
+		} ) )
+		.filter( ( panel ) => panel.children.length > 0 );
+
+	const minHeight = minHeightFor( attributes, deviceType );
 
 	const cssVars = useMemo(
 		() => ( {
@@ -858,8 +483,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			'--pagination-color': paginationColor,
 			'--pagination-color-inactive': paginationColorInactive,
 			'--pagination-size': `${ paginationSize }px`,
+			'--thumb-size': `${ attributes.thumbnailSize }px`,
+			'--gp-editor-min-height': minHeight || undefined,
 			'--gp-editor-per-view': perView,
 			'--gp-editor-gap': `${ perViewGap }px`,
+			'--gp-editor-count': Math.max( track.length, 1 ),
+			'--gp-editor-offset': offset,
+			// Grid lines count from 1.
+			'--gp-editor-overlay-start': offset + 1,
 		} ),
 		[
 			arrowColor,
@@ -869,10 +500,32 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			paginationColor,
 			paginationColorInactive,
 			paginationSize,
+			attributes.thumbnailSize,
+			minHeight,
 			perView,
 			perViewGap,
+			track.length,
+			offset,
 		],
 	);
+
+	const isCarousel = ! showAll && ! isPreviewing && ! showPlaceholder;
+
+	// The arrows as the previewed device publishes them: their placement decides
+	// where the canvas arrows sit and what room the slides give up, as save.js
+	// and style-index.scss do. Where the slider has none, the canvas still needs
+	// a way to page, so its arrows fall back to sitting over the slide edges.
+	const arrowsShown =
+		arrows && ! isTicker( attributes ) && ! onTier( attributes, 'hideArrows', deviceType );
+	// Everything else the canvas draws, drawn only where the published slider has it.
+	const paginationShown =
+		pagination && ! isTicker( attributes ) && ! onTier( attributes, 'hidePagination', deviceType );
+	const paginationBelow =
+		paginationPlacement === 'below' && paginationType !== 'progressbar';
+	const pauseShown =
+		( isTicker( attributes ) || attributes.autoplay ) &&
+		attributes.autoplayShowPauseButton;
+	const isPeeking = attributes.overflow && effect === 'slide';
 
 	const blockProps = useBlockProps( {
 		// Mirrors save.js, which keys the frontend classes off `equalHeight`
@@ -881,17 +534,128 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		className: [
 			'glidepress-slider-editor',
 			isPreviewing && 'glidepress-slider-editor--previewing',
+			isCarousel && 'glidepress-slider-editor--carousel',
+			showAll && ! isPreviewing && 'glidepress-slider-editor--all',
+			arrowsShown &&
+				`glidepress-slider-editor--arrows-${ arrowPlacement }`,
 			equalHeight && 'glidepress-slider-editor--equal-height',
 			paginationPlacement === 'below' &&
 				'glidepress-slider-editor--pagination-below',
+			isPeeking && 'glidepress-slider-editor--overflow',
+			pauseShown && 'glidepress-slider-editor--has-pause',
+			attributes.thumbnails && 'glidepress-slider-editor--thumbnails',
 		]
 			.filter( Boolean )
 			.join( ' ' ),
 		style: cssVars,
 	} );
 
+	// Until the slider or something in it is selected, the first click selects
+	// the slider rather than whatever block sits under the pointer. Off while
+	// blocks are dragged, so the slides stay drop targets, and over the
+	// placeholder, whose buttons and file drop zone are the first step anyway.
+	const shield = ! isSelected &&
+		! childSelected &&
+		! isDragging &&
+		! showPlaceholder && (
+		<div
+			className="glidepress-slider-editor__shield"
+			aria-hidden="true"
+			onMouseDown={ ( event ) => {
+				event.preventDefault();
+				selectBlock( clientId );
+			} }
+		/>
+	);
+
+	const placeholder = isUploading ? (
+		<Placeholder
+			icon="images-alt2"
+			label={ __( 'GlidePress Slider', 'glidepress-slider' ) }
+			instructions={ __( 'Uploading…', 'glidepress-slider' ) }
+		>
+			<Spinner />
+		</Placeholder>
+	) : (
+		<MediaPlaceholder
+			icon="images-alt2"
+			labels={ {
+				title: __( 'GlidePress Slider', 'glidepress-slider' ),
+				instructions: __(
+					'Drop images here or choose them: each one becomes a slide. Or start with empty slides and add any blocks to them.',
+					'glidepress-slider',
+				),
+			} }
+			accept="image/*"
+			allowedTypes={ [ 'image' ] }
+			multiple
+			onSelect={ placeMedia }
+			onError={ ( message ) => {
+				setIsUploading( false );
+				createErrorNotice?.( message, { type: 'snackbar' } );
+			} }
+		>
+			{ patterns.length > 0 && (
+				<Button
+					__next40pxDefaultSize
+					variant="secondary"
+					onClick={ () => setIsChoosingPattern( true ) }
+				>
+					{ __( 'Start from a pattern', 'glidepress-slider' ) }
+				</Button>
+			) }
+			<Button
+				__next40pxDefaultSize
+				variant="tertiary"
+				onClick={ () => setStartEmpty( true ) }
+			>
+				{ __( 'Start with empty slides', 'glidepress-slider' ) }
+			</Button>
+		</MediaPlaceholder>
+	);
+
 	return (
 		<>
+			{ clipboard.available && (
+				<BlockSettingsMenuControls>
+					{ ( { selectedClientIds, onClose } ) =>
+						selectedClientIds.length === 1 &&
+						selectedClientIds[ 0 ] === clientId && (
+							<>
+								<MenuItem
+									onClick={ () => {
+										clipboard.copy();
+										onClose();
+									} }
+								>
+									{ __( 'Copy slider settings', 'glidepress-slider' ) }
+								</MenuItem>
+								<MenuItem
+									disabled={ ! clipboard.copied }
+									onClick={ () => {
+										clipboard.paste();
+										onClose();
+									} }
+								>
+									{ __( 'Paste slider settings', 'glidepress-slider' ) }
+								</MenuItem>
+							</>
+						)
+					}
+				</BlockSettingsMenuControls>
+			) }
+			<BlockControls group="block">
+				{ slides.length > 0 && (
+					<BlockAlignmentMatrixControl
+						label={ __(
+							'Content position of every slide',
+							'glidepress-slider',
+						) }
+						value={ sharedPosition || 'center center' }
+						onChange={ setPositionOfAll }
+					/>
+				) }
+			</BlockControls>
 			<BlockControls>
 				<ToolbarGroup>
 					{ /* The text is the accessible name: `label` would
@@ -909,108 +673,127 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					>
 						{ __( 'Live preview', 'glidepress-slider' ) }
 					</ToolbarButton>
+					<MediaUploadCheck>
+						<MediaUpload
+							multiple
+							gallery={ false }
+							allowedTypes={ [ 'image' ] }
+							onSelect={ addSlidesFromMedia }
+							render={ ( { open } ) => (
+								<ToolbarButton
+									icon="images-alt2"
+									label={ __(
+										'Add slides from images',
+										'glidepress-slider',
+									) }
+									onClick={ open }
+								/>
+							) }
+						/>
+					</MediaUploadCheck>
 				</ToolbarGroup>
+				{ untouched && patterns.length > 0 && (
+					<ToolbarGroup>
+						<ToolbarButton
+							icon="layout"
+							label={ __( 'Start from a pattern', 'glidepress-slider' ) }
+							onClick={ () => setIsChoosingPattern( true ) }
+						/>
+					</ToolbarGroup>
+				) }
 			</BlockControls>
 
+			{ isChoosingPattern && (
+				<Modal
+					className="glidepress-pattern-modal"
+					title={ __( 'Start from a pattern', 'glidepress-slider' ) }
+					size="large"
+					onRequestClose={ () => setIsChoosingPattern( false ) }
+				>
+					{ /* shownPatterns: WordPress 6.5 renders only the patterns
+					     listed there; later versions ignore it. */ }
+					<BlockPatternsList
+						blockPatterns={ patterns }
+						shownPatterns={ patterns }
+						label={ __( 'Slider patterns', 'glidepress-slider' ) }
+						onClickPattern={ ( pattern ) => {
+							setIsChoosingPattern( false );
+							applyPattern( pattern );
+						} }
+					/>
+				</Modal>
+			) }
+
 			<InspectorControls>
-				<PanelBody
-					title={ __( 'General', 'glidepress-slider' ) }
-					initialOpen
-				>
-					{ CONTROLS.general.map( render ) }
-				</PanelBody>
-
-				<PanelBody
-					title={ __( 'Transition', 'glidepress-slider' ) }
-					initialOpen={ false }
-				>
-					{ CONTROLS.transition.map( render ) }
-				</PanelBody>
-
-				<PanelBody
-					title={ __( 'Autoplay', 'glidepress-slider' ) }
-					initialOpen={ false }
-				>
-					{ CONTROLS.autoplay.map( render ) }
-				</PanelBody>
-
-				<PanelBody
-					title={ __( 'Navigation', 'glidepress-slider' ) }
-					initialOpen={ false }
-				>
-					{ CONTROLS.navigation.map( render ) }
-				</PanelBody>
-
-				{ arrows && (
+				{ panels.map( ( panel ) => (
 					<PanelBody
-						title={ __( 'Arrows', 'glidepress-slider' ) }
-						initialOpen={ false }
+						key={ panel.key }
+						title={ panel.title }
+						initialOpen={ panel.key === 'layout' }
 					>
-						<ArrowPreview
-							placement={ arrowPlacement }
-							size={ arrowSize }
-							radius={ arrowBorderRadius }
-							color={ arrowColor }
-							background={ arrowBackground }
+						{ panel.children }
+					</PanelBody>
+				) ) }
+			</InspectorControls>
+
+			<InspectorControls group="styles">
+				{ ( arrows || pagination ) && ! isTicker( attributes ) && (
+					<PanelBody title={ __( 'Quick style', 'glidepress-slider' ) }>
+						<ColorSchemeControl
+							value={ colorSchemeOf( attributes ) }
+							onChange={ ( scheme ) =>
+								update( colorSchemeAttributes( scheme, attributes ) )
+							}
 						/>
-						{ CONTROLS.arrows.map( render ) }
 					</PanelBody>
 				) }
-
-				{ pagination && (
-					<PanelBody
-						title={ __( 'Pagination', 'glidepress-slider' ) }
-						initialOpen={ false }
+				{ arrows && ! isTicker( attributes ) && (
+					<ToolsPanel
+						label={ __( 'Arrows', 'glidepress-slider' ) }
+						panelId={ stylePanelId }
+						resetAll={ resetAll( CONTROLS.arrows ) }
 					>
-						<PaginationPreview
-							type={ paginationType }
-							size={ paginationSize }
-							color={ paginationColor }
-							colorInactive={ paginationColorInactive }
-							count={ slideCount || 3 }
+						<div className="glidepress-slider-editor__panel-preview">
+							<ArrowPreview
+								placement={ arrowPlacement }
+								size={ arrowSize }
+								radius={ arrowBorderRadius }
+								color={ arrowColor }
+								background={ arrowBackground }
+							/>
+						</div>
+						<ArrowStyleControl
+							value={ arrowStyleOf( attributes ) }
+							onChange={ ( style ) =>
+								update( arrowStyleAttributes( style, attributes ) )
+							}
 						/>
-						{ CONTROLS.pagination.map( render ) }
-					</PanelBody>
+						{ CONTROLS.arrows.map( renderStyle ) }
+					</ToolsPanel>
 				) }
 
-				<PanelBody
-					title={ __( 'Responsive', 'glidepress-slider' ) }
-					initialOpen={ false }
-				>
-					<ToggleGroupControl
-						__nextHasNoMarginBottom
-						isBlock
-						label={
-							<HintLabel
-								text={ __( 'Device', 'glidepress-slider' ) }
-								hint={ __(
-									'Choose which breakpoint the settings below apply to. This does not change the editor’s device preview.',
-									'glidepress-slider',
-								) }
-							/>
-						}
-						value={ responsiveDevice }
-						onChange={ setResponsiveDevice }
+				{ pagination && ! isTicker( attributes ) && (
+					<ToolsPanel
+						label={ __( 'Position indicator', 'glidepress-slider' ) }
+						panelId={ stylePanelId }
+						resetAll={ resetAll( CONTROLS.pagination ) }
 					>
-						{ RESPONSIVE_DEVICE_OPTIONS.map( ( option ) => (
-							<ToggleGroupControlOption
-								key={ option.value }
-								value={ option.value }
-								label={ option.label }
+						<div className="glidepress-slider-editor__panel-preview">
+							<PaginationPreview
+								type={ paginationType }
+								size={ paginationSize }
+								color={ paginationColor }
+								colorInactive={ paginationColorInactive }
+								count={ slideCount || 3 }
 							/>
-						) ) }
-					</ToggleGroupControl>
-					{ /* Visible rather than a tooltip: it reflects the current
-					     selection, so it has to change with it. */ }
-					<p className="components-base-control__help">
-						{ DEVICE_RANGE_HELP[ responsiveDevice ] }
-					</p>
-					{ responsiveControls.map( render ) }
-				</PanelBody>
+						</div>
+						{ CONTROLS.pagination.map( renderStyle ) }
+					</ToolsPanel>
+				) }
 			</InspectorControls>
 
 			<div { ...blockProps }>
-				{ isPreviewing ? (
+				{ isPreviewing && (
 					<>
 						{ /* The block's own exit, not just the toolbar's.
 						     Clicking inside the frame lands in another
@@ -1032,18 +815,83 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						</div>
 						<SliderPreview clientId={ clientId } />
 					</>
-				) : (
+				) }
+				{ ! isPreviewing && (
 					<>
 						<span className="glidepress-slider-editor__label">
 							{ __( 'GlidePress Slider', 'glidepress-slider' ) }
 						</span>
-						<InnerBlocks
-							allowedBlocks={ ALLOWED_BLOCKS }
-							template={ TEMPLATE }
-							orientation="horizontal"
-						/>
+						{ showPlaceholder && placeholder }
+						{ /* Mounted under the placeholder too, hidden: its
+						     template is what creates the starter slides the
+						     placeholder replaces. */ }
+						<div
+							className="glidepress-slider-editor__stage"
+							hidden={ showPlaceholder }
+						>
+							<InnerBlocks
+								allowedBlocks={ ALLOWED_BLOCKS }
+								template={ TEMPLATE }
+								orientation="horizontal"
+								renderAppender={ isCarousel ? false : undefined }
+							/>
+							{ isCarousel && arrowsShown && positions > 1 && (
+								<CanvasArrows
+									canPrev={ canPrev }
+									canNext={ canNext }
+									onStep={ step }
+								/>
+							) }
+							{ isCarousel && paginationShown && ! paginationBelow && (
+								<CanvasPagination
+									type={ paginationType }
+									positions={ positions }
+									offset={ offset }
+									onGo={ goTo }
+								/>
+							) }
+							{ isCarousel && pauseShown && <CanvasPause /> }
+							{ isCarousel && attributes.thumbnails && (
+								<CanvasThumbs
+									track={ track }
+									offset={ offset }
+									onGo={ ( index ) =>
+										goTo( canvasOffset( index, track.length, perView ) )
+									}
+								/>
+							) }
+						</div>
+						{ isCarousel && paginationShown && paginationBelow && (
+							<CanvasPagination
+								type={ paginationType }
+								positions={ positions }
+								offset={ offset }
+								onGo={ goTo }
+							/>
+						) }
+						{ isCarousel && isPeeking && (
+							<style>
+								{ peekStyle( `#block-${ clientId }`, offset, perView ) }
+							</style>
+						) }
+						{ ! showPlaceholder && (
+							<EditorBar
+								offset={ offset }
+								count={ track.length }
+								perView={ perView }
+								showAll={ showAll }
+								hasOverlay={ hasOverlay }
+								onAddSlide={ () => addSlide() }
+								onAddOverlay={ addOverlay }
+								onShowAll={ setShowAll }
+								onStep={ isCarousel ? step : undefined }
+								canPrev={ canPrev }
+								canNext={ canNext }
+							/>
+						) }
 					</>
 				) }
+				{ shield }
 			</div>
 		</>
 	);

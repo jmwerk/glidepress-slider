@@ -1,28 +1,46 @@
 import { __ } from '@wordpress/i18n';
 import {
 	BlockControls,
+	ColorPalette,
 	InspectorControls,
+	MediaUpload,
+	MediaUploadCheck,
 	store as blockEditorStore,
 	useBlockProps,
 	useInnerBlocksProps,
-	/* eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- no stable equivalent; core/cover uses this same control. */
-	__experimentalBlockAlignmentMatrixControl as BlockAlignmentMatrixControl,
 } from '@wordpress/block-editor';
 import { store as blocksStore } from '@wordpress/blocks';
 import {
+	BaseControl,
+	Button,
 	PanelBody,
+	Popover,
+	TextControl,
 	ToggleControl,
-	/* eslint-disable @wordpress/no-unsafe-wp-apis -- no stable equivalents exist; core's own dimension tools use these controls. */
-	__experimentalToggleGroupControl as ToggleGroupControl,
-	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
-	__experimentalUnitControl as UnitControl,
-	/* eslint-enable @wordpress/no-unsafe-wp-apis */
+	ToolbarButton,
 } from '@wordpress/components';
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
-import { useEffect } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 
 import { getContentPositionClassName } from './content-position';
+import ShowOn from '../slider/show-on';
+import {
+	BlockAlignmentMatrixControl,
+	LinkControl,
+	ToggleGroupControl,
+	ToggleGroupControlOption,
+	UnitControl,
+	useMarkNotPersistent,
+} from '../slider/wp';
+import { Divider, ShapePicker } from './dividers';
+import SlideNavigator from './navigator';
+
+const DEVICES = [
+	{ label: __( 'Mobile', 'glidepress-slider' ), value: 'Mobile' },
+	{ label: __( 'Tablet', 'glidepress-slider' ), value: 'Tablet' },
+	{ label: __( 'Desktop', 'glidepress-slider' ), value: 'Desktop' },
+];
 
 // The sensible per-unit starting values UnitControl applies when the user
 // switches unit with the field empty.
@@ -54,14 +72,24 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		spaceContentEvenly,
 		contentSpacing,
 		contentPosition,
+		linkUrl,
+		linkOpensInNewTab,
+		linkLabel,
+		linkToPost,
+		dividerTop,
+		dividerBottom,
+		dividerColor,
 	} = attributes;
+	const [ isEditingLink, setIsEditingLink ] = useState( false );
+	const [ linkAnchor, setLinkAnchor ] = useState( null );
 
 	// spaceContentEvenly is the 2.2.0-beta.1 boolean this control shipped
 	// as; reading it as 'evenly' keeps blocks saved with the beta valid.
 	const distribution =
 		contentSpacing || ( spaceContentEvenly ? 'evenly' : '' );
 
-	// Set via the block's Background support (Styles → Background).
+	// The block's Background support (Styles → Background); the Slide panel
+	// offers the image too, written the same way.
 	const backgroundImage = attributes.style?.background?.backgroundImage;
 	const imageUrl = backgroundImage?.url;
 	const imageId = backgroundImage?.id;
@@ -110,6 +138,20 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		backgroundAspectRatio,
 		setAttributes,
 	] );
+
+	// A slide's first background image sizes it, unless a height is already set.
+	// Only an image added now counts: a slide that opens with one keeps its
+	// saved height mode, so opening a post never changes it.
+	const hadImage = useRef( !! imageUrl );
+	const markNotPersistent = useMarkNotPersistent();
+	useEffect( () => {
+		if ( imageUrl && ! hadImage.current && ! slideHeight && ! matchBackgroundHeight ) {
+			// Part of the same undo step as the image itself.
+			markNotPersistent();
+			setAttributes( { matchBackgroundHeight: true } );
+		}
+		hadImage.current = !! imageUrl;
+	}, [ imageUrl ] ); // eslint-disable-line react-hooks/exhaustive-deps
 
 	const matchesBackground =
 		matchBackgroundHeight && !! backgroundAspectRatio && !! imageUrl;
@@ -199,6 +241,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		Tablet: hideOnTablet,
 		Desktop: hideOnDesktop,
 	};
+	const hiddenEverywhere = hideOnMobile && hideOnTablet && hideOnDesktop;
 
 	const blockProps = useBlockProps( {
 		className: [
@@ -226,6 +269,34 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		[ clientId ],
 	);
 
+	// A Query Slides template renders once per post, so it can link each to its own.
+	const isQueryTemplate = useSelect(
+		( select ) =>
+			select( blockEditorStore ).getBlockParentsByBlockName(
+				clientId,
+				'glidepress/query',
+			).length > 0,
+		[ clientId ],
+	);
+	const isLinked = !! linkUrl || ( isQueryTemplate && linkToPost );
+
+	const setBackgroundImage = ( image ) => {
+		const { backgroundImage: _image, ...background } = attributes.style?.background ?? {};
+		if ( image?.url ) {
+			background.backgroundImage = {
+				...( image.id && { id: image.id } ),
+				url: image.url,
+				source: 'file',
+				...( image.title && { title: image.title } ),
+			};
+		}
+		const { background: _background, ...style } = attributes.style ?? {};
+		if ( Object.keys( background ).length ) {
+			style.background = background;
+		}
+		setAttributes( { style: Object.keys( style ).length ? style : undefined } );
+	};
+
 	const allowedBlocks = useSelect(
 		( select ) => {
 			const depth = select( blockEditorStore ).getBlockParentsByBlockName(
@@ -243,7 +314,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 		[ clientId ],
 	);
 
-	const innerBlocksProps = useInnerBlocksProps( blockProps, {
+	const { children, ...innerBlocksProps } = useInnerBlocksProps( blockProps, {
 		template: TEMPLATE,
 		allowedBlocks,
 	} );
@@ -264,12 +335,117 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 					}
 					isDisabled={ ! hasInnerBlocks }
 				/>
+				<ToolbarButton
+					ref={ setLinkAnchor }
+					icon="admin-links"
+					label={ __( 'Link the slide', 'glidepress-slider' ) }
+					isPressed={ isLinked }
+					onClick={ () => setIsEditingLink( ( open ) => ! open ) }
+				/>
 			</BlockControls>
+			{ isEditingLink && (
+				<Popover
+					anchor={ linkAnchor }
+					placement="bottom"
+					onClose={ () => setIsEditingLink( false ) }
+					focusOnMount="firstElement"
+				>
+					{ isQueryTemplate && (
+						<div className="glidepress-slide-link__option">
+							<ToggleControl
+								__nextHasNoMarginBottom
+								label={ __( 'Link each slide to its post', 'glidepress-slider' ) }
+								checked={ linkToPost }
+								onChange={ ( val ) => setAttributes( { linkToPost: val } ) }
+							/>
+						</div>
+					) }
+					{ ! ( isQueryTemplate && linkToPost ) && (
+						<LinkControl
+							value={ { url: linkUrl, opensInNewTab: linkOpensInNewTab } }
+							onChange={ ( { url = '', opensInNewTab = false } ) =>
+								setAttributes( {
+									linkUrl: url,
+									linkOpensInNewTab: opensInNewTab,
+								} )
+							}
+							onRemove={ () => {
+								setAttributes( { linkUrl: '', linkOpensInNewTab: false } );
+								setIsEditingLink( false );
+							} }
+						/>
+					) }
+					{ isLinked && (
+						<div className="glidepress-slide-link__option">
+							<TextControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __( 'Link name', 'glidepress-slider' ) }
+								help={ __(
+									'What screen readers announce. Left empty, it is the post title or the slide’s first heading.',
+									'glidepress-slider',
+								) }
+								value={ linkLabel }
+								onChange={ ( val ) => setAttributes( { linkLabel: val } ) }
+							/>
+						</div>
+					) }
+				</Popover>
+			) }
 			<InspectorControls>
+				<SlideNavigator clientId={ clientId } />
 				<PanelBody
-					title={ __( 'Slide size & spacing', 'glidepress-slider' ) }
+					title={ __( 'Slide', 'glidepress-slider' ) }
 					initialOpen
 				>
+					<BaseControl
+						__nextHasNoMarginBottom
+						id={ `glidepress-slide-background-${ clientId }` }
+						label={ __( 'Background image', 'glidepress-slider' ) }
+					>
+						<MediaUploadCheck>
+							<MediaUpload
+								allowedTypes={ [ 'image' ] }
+								value={ imageId }
+								onSelect={ setBackgroundImage }
+								render={ ( { open } ) => (
+									<div className="glidepress-slide-background">
+										{ imageUrl && (
+											<button
+												type="button"
+												className="glidepress-slide-background__preview"
+												onClick={ open }
+												aria-label={ __( 'Replace background image', 'glidepress-slider' ) }
+											>
+												<img src={ imageUrl } alt="" />
+											</button>
+										) }
+										<div className="glidepress-slide-background__actions">
+											<Button
+												__next40pxDefaultSize
+												variant="secondary"
+												onClick={ open }
+											>
+												{ imageUrl
+													? __( 'Replace', 'glidepress-slider' )
+													: __( 'Choose image', 'glidepress-slider' ) }
+											</Button>
+											{ imageUrl && (
+												<Button
+													__next40pxDefaultSize
+													variant="tertiary"
+													isDestructive
+													onClick={ () => setBackgroundImage( null ) }
+												>
+													{ __( 'Remove', 'glidepress-slider' ) }
+												</Button>
+											) }
+										</div>
+									</div>
+								) }
+							/>
+						</MediaUploadCheck>
+					</BaseControl>
 					<ToggleGroupControl
 						__nextHasNoMarginBottom
 						isBlock
@@ -346,49 +522,81 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 							) }
 						</p>
 					) }
+					<ShowOn
+						label={ __( 'Show on', 'glidepress-slider' ) }
+						devices={ DEVICES }
+						isShown={ ( device ) => ! hiddenByDevice[ device ] }
+						onToggle={ ( device ) =>
+							setAttributes( {
+								[ `hideOn${ device }` ]: ! hiddenByDevice[ device ],
+							} )
+						}
+						help={ __(
+							'Mobile is below 768px, tablet 768px to 1023px, desktop 1024px and up.',
+							'glidepress-slider',
+						) }
+					/>
+					{ /* All three tiers off is what hiding a slide means: no
+					     attribute of its own, so the saved markup is the one
+					     hiding per device already writes. */ }
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __( 'Hide this slide', 'glidepress-slider' ) }
+						help={ __(
+							'It stays here, dimmed, so you can bring it back; visitors do not see it.',
+							'glidepress-slider',
+						) }
+						checked={ hiddenEverywhere }
+						onChange={ ( hide ) =>
+							setAttributes( {
+								hideOnMobile: hide,
+								hideOnTablet: hide,
+								hideOnDesktop: hide,
+							} )
+						}
+					/>
 				</PanelBody>
+			</InspectorControls>
+			<InspectorControls group="styles">
 				<PanelBody
-					title={ __( 'Responsive visibility', 'glidepress-slider' ) }
-					initialOpen
+					title={ __( 'Shape dividers', 'glidepress-slider' ) }
+					initialOpen={ !! ( dividerTop || dividerBottom ) }
 				>
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={ __( 'Hide on mobile', 'glidepress-slider' ) }
-						checked={ hideOnMobile }
-						onChange={ ( val ) =>
-							setAttributes( { hideOnMobile: val } )
-						}
-						help={ __( '< 768px', 'glidepress-slider' ) }
+					<ShapePicker
+						label={ __( 'Top', 'glidepress-slider' ) }
+						value={ dividerTop }
+						onChange={ ( val ) => setAttributes( { dividerTop: val } ) }
 					/>
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={ __( 'Hide on tablet', 'glidepress-slider' ) }
-						checked={ hideOnTablet }
-						onChange={ ( val ) =>
-							setAttributes( { hideOnTablet: val } )
-						}
-						help={ __( '768px – 1023px', 'glidepress-slider' ) }
+					<ShapePicker
+						label={ __( 'Bottom', 'glidepress-slider' ) }
+						value={ dividerBottom }
+						onChange={ ( val ) => setAttributes( { dividerBottom: val } ) }
 					/>
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={ __( 'Hide on desktop', 'glidepress-slider' ) }
-						checked={ hideOnDesktop }
-						onChange={ ( val ) =>
-							setAttributes( { hideOnDesktop: val } )
-						}
-						help={ __( '≥ 1024px', 'glidepress-slider' ) }
-					/>
-					{ hideOnMobile && hideOnTablet && hideOnDesktop && (
-						<p style={ { color: '#cc1818', marginBottom: 0 } }>
-							{ __(
-								'This slide is hidden on every screen size.',
+					{ ( dividerTop || dividerBottom ) && (
+						<BaseControl
+							__nextHasNoMarginBottom
+							id="glidepress-slide-divider-color"
+							label={ __( 'Divider color', 'glidepress-slider' ) }
+							help={ __(
+								'Usually the colour of what sits above or below the slider. Left unset, it is the theme’s base colour.',
 								'glidepress-slider',
 							) }
-						</p>
+						>
+							<ColorPalette
+								value={ dividerColor }
+								onChange={ ( val ) =>
+									setAttributes( { dividerColor: val ?? '' } )
+								}
+							/>
+						</BaseControl>
 					) }
 				</PanelBody>
 			</InspectorControls>
-			<div { ...innerBlocksProps } />
+			<div { ...innerBlocksProps }>
+				{ children }
+				<Divider shape={ dividerTop } edge="top" color={ dividerColor } />
+				<Divider shape={ dividerBottom } edge="bottom" color={ dividerColor } />
+			</div>
 		</>
 	);
 }

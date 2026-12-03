@@ -1,8 +1,19 @@
 {
 	"src/blocks/slider/edit.js": "build/blocks/slider/index.js",
 	"src/blocks/slider/preview.js": "build/blocks/slider/index.js",
-	"src/blocks/slider/view.js": "build/blocks/slider/view.js",
-	"src/blocks/slider/autoplay-control.js": "build/blocks/slider/view.js",
+	"src/blocks/slider/inspector.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/hooks.js": "build/blocks/slider/index.js",
 	"src/blocks/slide/edit.js": "build/blocks/slide/index.js",
-	"src/blocks/legacy/index.js": "build/blocks/legacy/index.js"
+	"src/blocks/slide/dividers.js": "build/blocks/slide/index.js",
+	"src/blocks/slide/navigator.js": "build/blocks/slide/index.js",
+	"src/blocks/legacy/index.js": "build/blocks/legacy/index.js",
+	"src/blocks/query/edit.js": "build/blocks/query/index.js",
+	"src/blocks/overlay/edit.js": "build/blocks/overlay/index.js",
+	"src/blocks/slider/index.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/canvas.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/checks.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/controls.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/variations.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/slides-panel.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/slide-layouts.js": "build/blocks/slider/index.js"
 }

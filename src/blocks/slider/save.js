@@ -1,6 +1,12 @@
 import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
 
-import { toColor, toEffect, toNumber, toPaginationType } from './config';
+import {
+	toColor,
+	toEffect,
+	toLength,
+	toNumber,
+	toPaginationType,
+} from './config';
 import { COLOR_FALLBACKS, clampArgs, effectConfig } from './schema';
 
 export default function Save( { attributes } ) {
@@ -13,6 +19,7 @@ export default function Save( { attributes } ) {
 		autoplayDelay,
 		autoplayPauseOnHover,
 		autoplayShowPauseButton,
+		autoplayReducedMotion,
 		arrows,
 		arrowPlacement,
 		pagination,
@@ -38,11 +45,47 @@ export default function Save( { attributes } ) {
 		paginationColorInactive,
 		paginationSize,
 		keyboard,
+		thumbnails,
+		thumbnailSize,
+		marquee,
+		marqueeSpeed,
+		marqueeReverse,
+		hashNavigation,
+		randomOrder,
 	} = attributes;
 
 	const safeEffect = toEffect( effect );
 	const isSlideEffect = safeEffect === 'slide';
 	const safePaginationType = toPaginationType( paginationType );
+
+	// A marquee only makes sense as a sliding row, and it has no use for steps:
+	// it never stops on a slide, so arrows and pagination would only fight it.
+	const isMarquee = Boolean( marquee ) && isSlideEffect;
+	const showArrows = arrows && ! isMarquee;
+	const showPagination = pagination && ! isMarquee;
+
+	// Per device, emitted only where set, so a slider using none saves as before.
+	const tiers = [
+		[ 'mobile', 'm', 'Mobile' ],
+		[ 'tablet', 't', 'Tablet' ],
+		[ 'desktop', 'd', 'Desktop' ],
+	];
+	const minHeights = Object.fromEntries(
+		tiers
+			.map( ( [ , short, name ] ) => [
+				`--gp-min-height-${ short }`,
+				toLength( attributes[ `minHeight${ name }` ] ),
+			] )
+			.filter( ( [ , value ] ) => value ),
+	);
+	const hiddenControls = tiers.flatMap( ( [ tier, , name ] ) => [
+		showArrows &&
+			attributes[ `hideArrows${ name }` ] &&
+			`glidepress-slider--hide-arrows-${ tier }`,
+		showPagination &&
+			attributes[ `hidePagination${ name }` ] &&
+			`glidepress-slider--hide-pagination-${ tier }`,
+	] );
 
 	// How many slides one arrow, swipe or keyboard step advances, per tier.
 	// Capped at that tier's slides per view so a step can never skip past a
@@ -93,12 +136,15 @@ export default function Save( { attributes } ) {
 				spaceBetween: spaceBetweenDesktop,
 			},
 		},
-		...( autoplay && {
+		...( ( autoplay || isMarquee ) && {
 			autoplay: {
 				delay: autoplayDelay,
 				disableOnInteraction: false,
 				pauseOnMouseEnter: autoplayPauseOnHover,
 				showPauseButton: autoplayShowPauseButton,
+				// Only when on, so existing saves stay byte-identical. A marquee never takes it.
+				...( autoplayReducedMotion &&
+					! isMarquee && { reducedMotion: true } ),
 			},
 		} ),
 		// Inert in the payload: sanitizeSwiperConfig rebuilds these from
@@ -113,6 +159,16 @@ export default function Save( { attributes } ) {
 		// to its left, the last nothing to its right. Keep one extra looped
 		// slide on each side so both peeks fill.
 		...( overflow && loop && { loopAdditionalSlides: 1 } ),
+		// Only when on, like every option added since 2.4: existing saves stay byte-identical.
+		...( thumbnails && { thumbnails: true } ),
+		...( hashNavigation && { hashNavigation: true } ),
+		...( randomOrder && { shuffle: true } ),
+		...( isMarquee && {
+			marquee: {
+				speed: toNumber( marqueeSpeed, clampArgs( 'marqueeSpeed' ) ),
+				...( marqueeReverse && { reverse: true } ),
+			},
+		} ),
 	};
 
 	// Colours and lengths land in an inline `style` attribute, so validate
@@ -140,6 +196,13 @@ export default function Save( { attributes } ) {
 			paginationSize,
 			clampArgs( 'paginationSize' ),
 		) }px`,
+		...( thumbnails && {
+			'--thumb-size': `${ toNumber(
+				thumbnailSize,
+				clampArgs( 'thumbnailSize' ),
+			) }px`,
+		} ),
+		...minHeights,
 	};
 
 	const classes = [
@@ -157,12 +220,16 @@ export default function Save( { attributes } ) {
 		// no placement and rendered as overlay — no longer matches this save.
 		// The deprecation in index.js parses those against the old default and
 		// keeps them valid.
-		arrows &&
+		showArrows &&
 			arrowPlacement === 'inset' &&
 			'glidepress-slider--arrows-inset',
-		arrows &&
+		showArrows &&
 			arrowPlacement === 'gutter' &&
 			'glidepress-slider--arrows-gutter',
+		// Lets the stylesheet hold the strip's room open until view.js builds it.
+		thumbnails && 'glidepress-slider--thumbnails',
+		isMarquee && 'glidepress-slider--marquee',
+		...hiddenControls,
 	]
 		.filter( Boolean )
 		.join( ' ' );
@@ -186,7 +253,7 @@ export default function Save( { attributes } ) {
 				</div>
 			</div>
 
-			{ arrows && (
+			{ showArrows && (
 				<>
 					<button
 						className="glidepress-slider__prev"
@@ -221,7 +288,9 @@ export default function Save( { attributes } ) {
 
 			{ /* Swiper renders focusable <button> bullets in here, so this
 			     must stay exposed to assistive technology. */ }
-			{ pagination && <div className="glidepress-slider__pagination" /> }
+			{ showPagination && (
+				<div className="glidepress-slider__pagination" />
+			) }
 		</div>
 	);
 }

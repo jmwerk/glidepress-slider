@@ -7,9 +7,12 @@
  * here, and renaming one fails loudly rather than silently matching nothing.
  */
 
+const { execFileSync } = require( 'node:child_process' );
+const path = require( 'node:path' );
+
 const { expect } = require( '@playwright/test' );
 
-/** The page `wp-env start` seeds via bin/seed-kitchen-sink.sh. */
+/** The page `wp-env start` seeds via bin/seed-kitchen-sink.mjs. */
 const KITCHEN_SINK = '/slider-kitchen-sink/';
 
 /**
@@ -201,6 +204,26 @@ function realIndex( sliderEl ) {
 	);
 }
 
+/**
+ * Run a WP-CLI command in the wp-env site.
+ *
+ * Through node, not npx: Windows cannot spawn npx's .cmd shim without a shell.
+ *
+ * @param {string[]} args A wp-cli invocation.
+ * @return {string} Its stdout.
+ */
+function wpCli( args ) {
+	const wpEnv = path.join(
+		path.dirname( require.resolve( '@wordpress/env/package.json' ) ),
+		'bin/wp-env',
+	);
+	return execFileSync(
+		process.execPath,
+		[ wpEnv, 'run', 'cli', '--', 'wp', ...args ],
+		{ encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'pipe' ] },
+	);
+}
+
 module.exports = {
 	KITCHEN_SINK,
 	READY,
@@ -212,4 +235,5 @@ module.exports = {
 	slider,
 	slides,
 	waitForSlidersReady,
+	wpCli,
 };

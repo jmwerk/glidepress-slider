@@ -20,6 +20,11 @@
 
 const path = require( 'path' );
 
+// Loaded at import, not lazily inside beforeAll: block-editor's CommonJS build has an import
+// cycle that warns `memo: … received: undefined` on first load, and jest-console fails a test
+// for a console.error during its hooks but not for one while the test file is being imported.
+require( '@wordpress/block-editor' );
+
 const PACKAGE_ROOT = path.dirname(
 	require.resolve( '@wordpress/block-library/package.json' ),
 );

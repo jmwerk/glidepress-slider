@@ -16,13 +16,15 @@
 const SLIDE_COLORS = [ '#1e3a8a', '#9d174d', '#065f46', '#7c2d12', '#3730a3' ];
 
 /**
- * A 1600×900 placeholder, inlined rather than fetched from a real host: the
- * plugin makes no external requests, and an unreachable URL (`example.com`
- * previously) left a broken-image icon on the kitchen-sink page for anyone
- * viewing it in a real browser, even though the tests never load it.
+ * A 1600×900 placeholder served from this checkout, so the plugin still makes no
+ * external requests. Not a data: URI, as it once was: kses strips one from an
+ * inline background, so the kitchen sink rendered no image at all. Assumes wp-env
+ * mounts the checkout as `glidepress-slider`; under another folder name it 404s.
  */
 const BACKDROP_IMAGE_URL =
-	'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjkwMCI+PHJlY3Qgd2lkdGg9IjE2MDAiIGhlaWdodD0iOTAwIiBmaWxsPSIjMzM0MTU1Ii8+PC9zdmc+';
+	'/wp-content/plugins/glidepress-slider/test/fixtures/backdrop.svg';
+
+const THUMB_IMAGE_URL = '/wp-includes/images/w-logo-blue.png';
 
 /**
  * The nine values the toolbar's alignment matrix can produce, in reading order.
@@ -270,6 +272,150 @@ export const FIXTURES = [
 			autoplayShowPauseButton: false,
 		},
 		slides: slides( 3 ),
+	},
+
+	{
+		name: 'autoplay-reduced-motion',
+		heading: 'Autoplay kept for reduced motion',
+		notes: 'Keeps advancing for a visitor who prefers reduced motion, by fading instead of sliding.',
+		attributes: {
+			ariaLabel: 'Autoplay reduced motion',
+			autoplay: true,
+			autoplayDelay: 2500,
+			autoplayReducedMotion: true,
+		},
+		slides: slides( 3 ),
+	},
+
+	{
+		name: 'slide-links',
+		heading: 'Slide links',
+		notes: 'Every slide has an address: #slide-links-3 opens the third.',
+		attributes: {
+			ariaLabel: 'Slide links',
+			anchor: 'slide-links',
+			hashNavigation: true,
+			loop: true,
+		},
+		slides: slides( 3 ),
+	},
+
+	{
+		name: 'random-order',
+		heading: 'Random order',
+		notes: 'A new order on every load, shuffled before the first paint.',
+		attributes: {
+			ariaLabel: 'Random order',
+			randomOrder: true,
+		},
+		slides: slides( 5 ),
+	},
+
+	{
+		name: 'shape-dividers',
+		heading: 'Shape dividers',
+		notes: 'A wave along the bottom of the first slide, a tilt at the top of the second.',
+		attributes: { ariaLabel: 'Shape dividers' },
+		slides: [
+			{ title: 'Wave below', dividerBottom: 'wave', dividerColor: '#ffffff' },
+			{ title: 'Tilt above', dividerTop: 'tilt' },
+			{ title: 'Plain' },
+		],
+	},
+	{
+		name: 'image-lightbox',
+		heading: 'Expand on click',
+		notes: 'Core’s image lightbox, inside a looping slider: each image opens itself, not a moved copy.',
+		attributes: { ariaLabel: 'Image lightbox', loop: true },
+		slides: [ 1, 2, 3 ].map( ( n ) => ( {
+			title: `Lightbox ${ n }`,
+			image: {
+				url: BACKDROP_IMAGE_URL,
+				alt: `Lightbox image ${ n }`,
+				lightbox: { enabled: true },
+			},
+		} ) ),
+	},
+	{
+		name: 'fixed-overlay',
+		heading: 'Fixed content',
+		notes: 'A headline and button stay put, bottom left, while the slides change beneath them.',
+		attributes: { ariaLabel: 'Fixed content', loop: true },
+		slides: slides( 3 ),
+		overlay: {
+			attributes: { contentPosition: 'bottom left' },
+			title: 'Always here',
+			button: 'Get in touch',
+		},
+	},
+	{
+		name: 'per-device-controls',
+		heading: 'Per-device height and controls',
+		notes: 'Arrows hidden on mobile, pagination hidden on desktop; at least 320px tall, 480px from tablet up.',
+		attributes: {
+			ariaLabel: 'Per-device controls',
+			hideArrowsMobile: true,
+			hidePaginationDesktop: true,
+			minHeightMobile: '320px',
+			minHeightTablet: '480px',
+		},
+		slides: slides( 3 ),
+	},
+	{
+		name: 'linked-slides',
+		heading: 'Linked slides',
+		notes: 'Each slide opens its link from anywhere on it; the second is named for screen readers.',
+		attributes: {
+			ariaLabel: 'Linked slides',
+			slidesPerViewTablet: 2,
+			slidesPerViewDesktop: 2,
+		},
+		slides: [
+			{ title: 'Linked 1', linkUrl: '#linked-one' },
+			{ title: 'Linked 2', linkUrl: '#linked-two', linkLabel: 'Read about two' },
+			{ title: 'Linked 3', linkUrl: '#linked-three' },
+		],
+	},
+
+	// ─── Thumbnails ───────────────────────────────────────────────────────────
+	// A file WordPress ships, so thumbnails can be told apart from the 16:9 backdrop.
+	{
+		name: 'thumbnails',
+		heading: 'Thumbnail navigation',
+		notes: 'A looping slider with its thumbnail strip: background slides show their image, plain ones their number.',
+		attributes: {
+			ariaLabel: 'Thumbnails',
+			loop: true,
+			thumbnails: true,
+			thumbnailSize: 56,
+		},
+		slides: [
+			{
+				title: 'Thumb 1',
+				backgroundImage: { url: THUMB_IMAGE_URL, id: 42, source: 'file' },
+			},
+			{ title: 'Thumb 2' },
+			{
+				title: 'Thumb 3',
+				backgroundImage: { url: THUMB_IMAGE_URL, id: 42, source: 'file' },
+			},
+			{ title: 'Thumb 4' },
+		],
+	},
+
+	// ─── Marquee ──────────────────────────────────────────────────────────────
+	{
+		name: 'marquee',
+		heading: 'Marquee',
+		notes: 'A continuous logo-strip glide, three slides at a time on desktop. Arrows and pagination stay off even though both attributes are on.',
+		attributes: {
+			ariaLabel: 'Marquee',
+			marquee: true,
+			marqueeSpeed: 2000,
+			slidesPerViewTablet: 2,
+			slidesPerViewDesktop: 3,
+		},
+		slides: slides( 5, 'Logo' ),
 	},
 
 	// ─── Responsive ───────────────────────────────────────────────────────────
@@ -520,6 +666,19 @@ export const FIXTURES = [
 		],
 	},
 
+	{
+		name: 'slide-responsive-autoplay',
+		heading: 'Slide options: responsive visibility with autoplay',
+		notes: 'Autoplay with a slide hidden on mobile, so crossing 768px rebuilds it: a visitor’s pause and current slide must both survive.',
+		attributes: { ariaLabel: 'Responsive autoplay', autoplay: true, autoplayDelay: 3000 },
+		slides: [
+			{ title: 'Autoplay 1' },
+			{ title: 'Autoplay 2', hideOnMobile: true },
+			{ title: 'Autoplay 3' },
+			{ title: 'Autoplay 4' },
+		],
+	},
+
 	// ─── Nesting ──────────────────────────────────────────────────────────────
 	{
 		name: 'nested-slider',
@@ -604,5 +763,21 @@ export const FIXTURES = [
 			},
 			{ title: 'Second outer slide' },
 		],
+	},
+
+	// Last, so the screenshot cases above keep the page offsets their baselines were taken at.
+	{
+		name: 'marquee-reverse-peek',
+		heading: 'Marquee: reversed, one slide with edges',
+		notes: 'Glides right, one slide on screen with the next ones showing at the edges, all at full strength. No pause button.',
+		attributes: {
+			ariaLabel: 'Marquee reversed',
+			marquee: true,
+			marqueeSpeed: 3000,
+			marqueeReverse: true,
+			overflow: true,
+			autoplayShowPauseButton: false,
+		},
+		slides: slides( 5, 'Logo' ),
 	},
 ];

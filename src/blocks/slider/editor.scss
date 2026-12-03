@@ -44,24 +44,70 @@
 		}
 	}
 
-	// Mirror the frontend's slides-per-view in the canvas: slides sit in
-	// rows of the configured number, sized as they will publish, with the
-	// overflow wrapping into further rows rather than scrolling out of
-	// sight. `--gp-editor-per-view` / `--gp-editor-gap` are written inline
-	// by edit.js and follow the device-preview toggle. Scoped to direct
-	// children so the slides' own nested block lists keep their normal flow.
-	> .block-editor-inner-blocks > .block-editor-block-list__layout {
+	// The canvas pages like the slider: one screenful at a time on a track of
+	// slides sized as they will publish, shifted by --gp-editor-offset. Every
+	// custom property is written inline by edit.js and follows the
+	// device-preview toggle. Scoped to direct children so a slide's own nested
+	// block lists — and a nested slider's track — keep their own flow.
+	&__stage {
+		position: relative;
+	}
+
+	// Clipped, not hidden: `clip` makes no scroll container, so focusing a slide
+	// off screen cannot scroll the track sideways on top of its transform.
+	&--carousel > &__stage > .block-editor-inner-blocks {
+		overflow: clip;
+	}
+
+	&--carousel > &__stage > .block-editor-inner-blocks > .block-editor-block-list__layout {
+		--gp-editor-gaps: calc((var(--gp-editor-per-view, 1) - 1) * var(--gp-editor-gap, 24px));
+		--gp-editor-step: calc((100% + var(--gp-editor-gap, 24px)) / var(--gp-editor-per-view, 1));
+		display: grid;
+		grid-template-columns: repeat(
+			var(--gp-editor-count, 1),
+			calc((100% - var(--gp-editor-gaps)) / var(--gp-editor-per-view, 1))
+		);
+		column-gap: var(--gp-editor-gap, 24px);
+		// Natural heights mirror the frontend's autoHeight mode; the
+		// equal-height modifier below restores the stretch.
+		align-items: start;
+		transform: translateX(
+			calc(var(--gp-editor-direction, -1) * var(--gp-editor-offset, 0) * var(--gp-editor-step))
+		);
+		transition: transform 0.3s ease;
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+
+		> .block-editor-block-list__block {
+			grid-row: 2;
+			min-width: 0;
+			margin: 0;
+		}
+
+		// Fixed content sits above the slides on screen and travels with the
+		// offset, so it is always over the screenful it will publish over.
+		> .wp-block-glidepress-overlay {
+			grid-row: 1;
+			grid-column: var(--gp-editor-overlay-start, 1) / span var(--gp-editor-per-view, 1);
+			margin-block-end: 12px;
+		}
+	}
+
+	&:dir(rtl) {
+		--gp-editor-direction: 1;
+	}
+
+	// "Show all slides": every slide at once, in rows of the configured number,
+	// with the overflow wrapping into further rows — the view for reordering.
+	&--all > &__stage > .block-editor-inner-blocks > .block-editor-block-list__layout {
 		display: grid;
 		grid-template-columns: repeat(
 			var(--gp-editor-per-view, 1),
 			minmax(0, 1fr)
 		);
 		gap: var(--gp-editor-gap, 24px);
-		// Grid items stretch to their row's tallest item by default, which
-		// would render every slide equal-height and make the "Equal height
-		// slides" toggle a no-op in the canvas. Natural heights here mirror
-		// the frontend's autoHeight mode; the modifier below restores the
-		// stretch when the toggle is on.
 		align-items: start;
 
 		> .block-editor-block-list__block {
@@ -73,12 +119,345 @@
 			align-self: center;
 			margin: 0;
 		}
+
+		// Fixed content spans the first row, above the slides it will sit over.
+		> .wp-block-glidepress-overlay {
+			grid-column: 1 / -1;
+			order: -1;
+		}
 	}
 
-	&--equal-height {
-		> .block-editor-inner-blocks > .block-editor-block-list__layout {
-			align-items: stretch;
+	&--equal-height > &__stage > .block-editor-inner-blocks > .block-editor-block-list__layout {
+		align-items: stretch;
+	}
+
+	> .glidepress-slider-editor__stage > .block-editor-inner-blocks > .block-editor-block-list__layout > .wp-block-glidepress-overlay {
+		display: grid;
+		grid-template-columns: minmax(0, max-content);
+		min-height: 120px;
+		padding: 1rem;
+		outline: 1px dashed #949494;
+	}
+
+	// Arrow placement, mirroring style-index.scss: the room one arrow column
+	// takes is the button, its 12px edge inset and 12px of breathing space.
+	& {
+		--gp-arrow-clearance: calc(var(--arrow-size, 44px) + 24px);
+	}
+
+	// Inset: slides stay full width and only their content moves clear of the
+	// arrows, through a transparent border their background still fills.
+	&--arrows-inset > &__stage > .block-editor-inner-blocks > .block-editor-block-list__layout {
+		> .wp-block-glidepress-slide,
+		> .wp-block-glidepress-query > * > .wp-block-glidepress-slide {
+			--gp-slide-bleed: var(--gp-arrow-clearance);
+			border-inline: var(--gp-arrow-clearance) solid transparent;
 		}
+	}
+
+	// Gutter: the slides narrow by the clearance on each side and each arrow is
+	// centred in the gutter that opens beside them.
+	&--arrows-gutter > &__stage {
+		padding-inline: var(--gp-arrow-clearance);
+
+		> .glidepress-slider-editor__arrow--prev {
+			inset-inline-start: calc((var(--gp-arrow-clearance) - var(--arrow-size, 44px)) / 2);
+		}
+
+		> .glidepress-slider-editor__arrow--next {
+			inset-inline-end: calc((var(--gp-arrow-clearance) - var(--arrow-size, 44px)) / 2);
+		}
+	}
+
+	// The canvas's own arrows, drawn with the slider's arrow styles.
+	&__arrow {
+		position: absolute;
+		top: calc(50% - var(--gp-thumbs-room) / 2);
+		z-index: 3;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		inline-size: var(--arrow-size, 44px);
+		block-size: var(--arrow-size, 44px);
+		padding: 0;
+		border: 0;
+		border-radius: var(--arrow-radius, 50%);
+		background: var(--arrow-bg, rgba(0, 0, 0, 0.5));
+		color: var(--arrow-color, #fff);
+		cursor: pointer;
+		transform: translateY(-50%);
+
+		svg {
+			inline-size: 55%;
+			block-size: 55%;
+			fill: currentColor;
+		}
+
+		&:dir(rtl) svg {
+			transform: scaleX(-1);
+		}
+
+		&:disabled {
+			opacity: 0.35;
+			cursor: default;
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+			outline-offset: 2px;
+		}
+
+		&--prev {
+			inset-inline-start: 12px;
+		}
+
+		&--next {
+			inset-inline-end: 12px;
+		}
+	}
+
+	// The controls below mirror style-index.scss, so the canvas shows the
+	// controls the slider publishes, where it publishes them.
+	&__dots {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 6px;
+	}
+
+	&__pagination {
+		position: absolute;
+		bottom: calc(12px + var(--gp-thumbs-room));
+		inset-inline: 0;
+		z-index: 3;
+		display: flex;
+		justify-content: center;
+		padding: 0 8px;
+		pointer-events: none;
+
+		.glidepress-slider-editor__dot {
+			pointer-events: auto;
+		}
+
+		&--fraction {
+			font-size: 14px;
+			font-weight: 600;
+			line-height: 1;
+			color: var(--pagination-color-inactive, rgba(0, 0, 0, 0.3));
+		}
+
+		&--progressbar {
+			bottom: var(--gp-thumbs-room);
+			display: block;
+			block-size: 4px;
+			padding: 0;
+			overflow: hidden;
+			background: var(--pagination-color-inactive, rgba(0, 0, 0, 0.3));
+		}
+	}
+
+	&__pagination-current {
+		color: var(--pagination-color, #007aff);
+	}
+
+	&__pagination-fill {
+		position: absolute;
+		inset: 0;
+		transform-origin: left top;
+		background: var(--pagination-color, #007aff);
+		transition: transform 0.3s ease;
+
+		&:dir(rtl) {
+			transform-origin: right top;
+		}
+	}
+
+	// Below: in flow under the slides. The progress bar always hugs the bottom.
+	&--pagination-below > &__pagination {
+		position: static;
+		margin-block-start: 16px;
+	}
+
+	&__pause {
+		position: absolute;
+		bottom: calc(12px + var(--gp-thumbs-room));
+		inset-inline-end: 12px;
+		z-index: 3;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		inline-size: var(--arrow-size, 44px);
+		block-size: var(--arrow-size, 44px);
+		border-radius: var(--arrow-radius, 50%);
+		background: var(--arrow-bg, rgba(0, 0, 0, 0.5));
+		color: var(--arrow-color, #fff);
+		pointer-events: none;
+
+		svg {
+			inline-size: 55%;
+			block-size: 55%;
+			fill: currentColor;
+		}
+	}
+
+	// Beside gutter arrows the overlay controls keep to the slides, as they publish.
+	&--arrows-gutter > &__stage {
+		> .glidepress-slider-editor__pagination {
+			inset-inline: var(--gp-arrow-clearance);
+		}
+
+		> .glidepress-slider-editor__pause {
+			inset-inline-end: calc(var(--gp-arrow-clearance) + 12px);
+		}
+	}
+
+	// Arrows keep clear of the pause button on a short slider, as they publish.
+	&--has-pause:not(&--arrows-gutter) > &__stage > &__arrow {
+		top: clamp(
+			calc(var(--arrow-size, 44px) / 2 + 12px),
+			calc(50% - var(--gp-thumbs-room) / 2),
+			calc(100% - 1.5 * var(--arrow-size, 44px) - 20px - var(--gp-thumbs-room))
+		);
+	}
+
+	&__paging {
+		display: inline-flex;
+
+		svg {
+			fill: currentColor;
+		}
+
+		&:dir(rtl) svg {
+			transform: scaleX(-1);
+		}
+	}
+
+	// Thumbnails: the strip sits in room reserved under the slides.
+	& {
+		--gp-thumbs-room: 0px;
+	}
+
+	&--thumbnails {
+		--gp-thumbs-room: calc(var(--thumb-size, 64px) + 20px);
+	}
+
+	&--thumbnails > &__stage {
+		padding-block-end: var(--gp-thumbs-room);
+	}
+
+	&__thumbs {
+		position: absolute;
+		bottom: 0;
+		inset-inline: 0;
+		display: flex;
+		justify-content: safe center;
+		gap: 8px;
+		padding: 4px;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	&__thumb {
+		flex: 0 0 var(--thumb-size, 64px);
+		box-sizing: border-box;
+		block-size: var(--thumb-size, 64px);
+		padding: 0;
+		overflow: hidden;
+		border: 2px solid transparent;
+		border-radius: 4px;
+		background: var(--pagination-color-inactive, rgba(0, 0, 0, 0.3));
+		color: #fff;
+		font-weight: 600;
+		cursor: pointer;
+		opacity: 0.6;
+
+		&:hover,
+		&[aria-current="true"] {
+			opacity: 1;
+		}
+
+		&[aria-current="true"] {
+			border-color: var(--pagination-color, #007aff);
+		}
+
+		&:focus-visible {
+			opacity: 1;
+			outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+			outline-offset: 2px;
+		}
+
+		img {
+			display: block;
+			inline-size: 100%;
+			block-size: 100%;
+			object-fit: cover;
+		}
+	}
+
+	// Peek: the neighbouring slides show in the track's inline padding, which
+	// the clip leaves visible; edit.js dims them as the frontend does.
+	&--overflow#{&}--carousel > &__stage > .block-editor-inner-blocks {
+		padding-inline: clamp(24px, 10%, 96px);
+	}
+
+	// Minimum height, as resolved for the device being previewed.
+	> .glidepress-slider-editor__stage > .block-editor-inner-blocks > .block-editor-block-list__layout {
+		> .wp-block-glidepress-slide,
+		> .wp-block-glidepress-query > * > .wp-block-glidepress-slide {
+			min-block-size: var(--gp-editor-min-height, auto);
+		}
+	}
+
+	&__dot {
+		position: relative;
+		inline-size: var(--pagination-size, 8px);
+		block-size: var(--pagination-size, 8px);
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: var(--pagination-color-inactive, rgba(0, 0, 0, 0.3));
+		cursor: pointer;
+
+		// A target big enough to hit, around a dot drawn at its real size.
+		&::after {
+			content: "";
+			position: absolute;
+			inset: -8px;
+		}
+
+		&[aria-current="true"] {
+			background: var(--pagination-color, #007aff);
+			transform: scale(1.25);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+			outline-offset: 2px;
+		}
+	}
+
+	&__bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin-block-start: 12px;
+		padding-block-start: 8px;
+		border-block-start: 1px solid #e0e0e0;
+	}
+
+	&__position {
+		margin-inline-end: auto;
+		font-size: 12px;
+		color: #757575;
+	}
+
+	// Takes the first click while the slider is unselected (see edit.js).
+	&__shield {
+		position: absolute;
+		inset: 0;
+		z-index: 10;
+		cursor: pointer;
 	}
 
 	// A slide hidden on the currently previewed device (see slide/edit.js)
@@ -181,5 +560,280 @@
 	> .glidepress-slider-editor__label {
 		top: 4px;
 		transform: none;
+	}
+}
+
+// A ToolsPanel lays its children on a two-column grid; the arrow and pagination
+// previews are not panel items and would otherwise take half its width.
+.glidepress-slider-editor__panel-preview {
+	grid-column: 1 / -1;
+}
+
+// One per-device setting: a single field, or a column per device with its
+// name a preview switch above the field.
+.glidepress-device-row__head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+
+	.components-base-control__label {
+		margin-block-end: 8px;
+	}
+}
+
+.glidepress-device-row__toggle.components-button.is-link {
+	flex-shrink: 0;
+	font-size: 12px;
+	white-space: nowrap;
+	text-decoration: none;
+}
+
+.glidepress-device-row__cells {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.glidepress-device-row__cell {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-inline-size: 0;
+}
+
+.glidepress-device-row__device.components-button {
+	justify-content: flex-start;
+	gap: 2px;
+	padding-inline: 2px;
+	block-size: 24px;
+	font-size: 11px;
+	color: #757575;
+
+	&.is-pressed {
+		background: none;
+		color: var(--wp-admin-theme-color, #3858e9);
+	}
+}
+
+// The Slider check notices, at the foot of the Layout panel.
+.glidepress-slider-check {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+
+	.components-notice {
+		margin: 0;
+	}
+
+	.components-notice__actions {
+		margin-block-start: 4px;
+	}
+}
+
+// The device row under Arrows/Indicator (slider) and Visibility (slide).
+.glidepress-show-on__buttons {
+	display: flex;
+	gap: 4px;
+}
+
+// The slide's divider shapes as pressable previews (see slide/dividers.js).
+.glidepress-shape-picker__options {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 4px;
+}
+
+.glidepress-shape-picker__option.components-button {
+	justify-content: center;
+	block-size: 40px;
+	padding: 6px;
+
+	svg {
+		inline-size: 100%;
+		block-size: 100%;
+	}
+}
+
+.glidepress-shape-picker__none {
+	font-size: 11px;
+}
+
+// The pattern chooser, laid out the way core's Query Loop chooser is.
+.glidepress-pattern-modal .block-editor-block-patterns-list {
+	column-count: 2;
+	column-gap: 24px;
+
+	@media (min-width: 1280px) {
+		column-count: 3;
+	}
+
+	.block-editor-block-patterns-list__list-item {
+		break-inside: avoid-column;
+	}
+
+	// A full-screen hero would otherwise preview taller than the modal.
+	.block-editor-block-preview__container {
+		max-block-size: 240px;
+	}
+}
+
+// The slide link popover's extra fields, padded to line up with LinkControl's own.
+.glidepress-slide-link__option {
+	padding: 16px 16px 0;
+
+	&:last-child {
+		padding-block-end: 16px;
+	}
+}
+
+// The Slides panel: one row per slide, the ones on the canvas marked.
+.glidepress-slides__list {
+	display: grid;
+	gap: 4px;
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+}
+
+.glidepress-slides__item {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin: 0;
+	border-radius: 4px;
+	box-shadow: inset 3px 0 0 transparent;
+
+	&.is-on-screen {
+		box-shadow: inset 3px 0 0 var(--wp-admin-theme-color, #3858e9);
+	}
+
+	&.is-selected {
+		background: rgba(var(--wp-admin-theme-color--rgb, 56, 88, 233), 0.08);
+	}
+}
+
+.glidepress-slides__select.components-button {
+	flex: 1;
+	gap: 8px;
+	min-inline-size: 0;
+	block-size: auto;
+	padding: 4px 4px 4px 8px;
+	text-align: start;
+}
+
+.glidepress-slides__swatch {
+	flex: 0 0 40px;
+	block-size: 30px;
+	overflow: hidden;
+	border-radius: 2px;
+	background: #ddd;
+
+	img {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+	}
+}
+
+.glidepress-slides__text {
+	display: grid;
+	min-inline-size: 0;
+	line-height: 1.3;
+}
+
+.glidepress-slides__name {
+	font-weight: 500;
+}
+
+.glidepress-slides__excerpt {
+	overflow: hidden;
+	color: #757575;
+	font-size: 12px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.glidepress-slides__add {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+// Slide sidebar: where the selected slide sits, and its background image.
+.glidepress-slide-nav {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 8px 16px;
+	border-block-end: 1px solid #e0e0e0;
+}
+
+.glidepress-slide-nav__position {
+	font-weight: 500;
+}
+
+.glidepress-slide-nav__slider.components-button.is-link {
+	margin-inline-start: auto;
+	text-decoration: none;
+}
+
+.glidepress-slide-background__preview {
+	display: block;
+	inline-size: 100%;
+	margin-block-end: 8px;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	border-radius: 2px;
+	cursor: pointer;
+
+	img {
+		display: block;
+		inline-size: 100%;
+		max-block-size: 140px;
+		object-fit: cover;
+	}
+}
+
+.glidepress-slide-background__actions {
+	display: flex;
+	gap: 8px;
+}
+
+.glidepress-reset-settings {
+	margin-block-start: 16px;
+	padding-block-start: 16px;
+	border-block-start: 1px solid #e0e0e0;
+}
+
+.glidepress-slides__item[draggable="true"] {
+	cursor: grab;
+}
+
+.glidepress-slides__item.is-dragged {
+	opacity: 0.4;
+}
+
+.glidepress-slides__item.is-drop-target {
+	outline: 2px dashed var(--wp-admin-theme-color, #3858e9);
+	outline-offset: -2px;
+}
+
+.glidepress-first-run.components-notice {
+	margin: 0 0 16px;
+
+	ol {
+		margin: 4px 0 0 1.2em;
+		padding: 0;
+	}
+}
+
+// The canvas never animates for someone who asked for less motion.
+@media (prefers-reduced-motion: reduce) {
+	.glidepress-slider-editor,
+	.glidepress-slider-editor * {
+		transition: none !important;
 	}
 }

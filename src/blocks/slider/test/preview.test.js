@@ -68,9 +68,9 @@ describe( 'buildPreviewDocument', () => {
 	} );
 
 	it( 'leaves the runtime out of the document source', () => {
-		// It is appended after load instead, once `wp.i18n` has been lent to
-		// the frame. A <script src> written in here would evaluate before that
-		// could happen and the runtime would throw on the missing global.
+		// It is appended after load instead, once the translated strings have
+		// been set on the frame. A <script src> written in here would evaluate
+		// before that could happen and label everything in English.
 		expect( buildPreviewDocument( MARKUP, ASSETS ) ).not.toContain(
 			ASSETS.view,
 		);

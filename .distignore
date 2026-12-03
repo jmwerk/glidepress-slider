@@ -3,13 +3,16 @@
 
 .git
 .github
+.wordpress-org
 .gitignore
+.gitattributes
 .distignore
 .babelrc
 .npmrc
 .eslintrc.json
 eslint.config.js
 .stylelintrc.json
+.stylelintignore
 .wp-env.json
 .wp-env.test.json
 .DS_Store
@@ -35,6 +38,9 @@ vendor
 
 readme.md
 CLAUDE.md
+CHANGELOG.md
+docs
+site
 
 playwright.config.js
 test

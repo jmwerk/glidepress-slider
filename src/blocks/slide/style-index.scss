@@ -19,6 +19,11 @@
 	box-sizing: border-box;
 }
 
+// Swiper makes a slide relative on the frontend; the canvas needs it for dividers.
+.glidepress-slide:has(> .glidepress-slide__divider) {
+	position: relative;
+}
+
 // Background-image height: edit.js measures the image and writes its
 // intrinsic ratio to --glidepress-slide-ratio (inline, via save.js). Sizing
 // the slide by that ratio keeps the entire image visible — Swiper drives the
@@ -167,4 +172,73 @@ $alignments: left start, center center, right end;
 // up. Padding set explicitly on the slide is inline and still wins.
 .wp-block-glidepress-slide:has(> .wp-block-group:only-child) {
 	padding: 0;
+}
+
+// A library background image covering the slide is drawn by an <img> rather
+// than CSS (includes/Images.php), so it can carry srcset. It sits behind the
+// slide's content but over its background colour: the slide is its stacking
+// context, which paints its own background below a negative z-index child.
+// Last in the slide, and margin-free, so flow layout's sibling gaps skip it.
+.glidepress-slide--bg-image {
+	isolation: isolate;
+
+	// Out under an inset-arrow slider's transparent border, as a CSS background paints.
+	> .glidepress-slide__bg {
+		position: absolute;
+		inset: 0 calc(-1 * var(--gp-slide-bleed, 0px));
+		z-index: -1;
+		// Replaced elements keep their own width between insets, so it is spelled out.
+		width: calc(100% + 2 * var(--gp-slide-bleed, 0px));
+		max-width: none;
+		height: 100%;
+		margin: 0;
+		object-fit: cover;
+		pointer-events: none;
+	}
+}
+
+// A linked slide (includes/Slides.php): an empty link stretched over the slide,
+// with the slide's own links and controls lifted above it so they still work.
+.glidepress-slide--linked {
+	// Margin-free, like the background image: flow layout's sibling gap would shift it.
+	> .glidepress-slide__link {
+		position: absolute;
+		inset: 0 calc(-1 * var(--gp-slide-bleed, 0px));
+		z-index: 1;
+		margin: 0;
+
+		&:focus-visible {
+			outline: 2px solid currentcolor;
+			outline-offset: -4px;
+		}
+	}
+
+	:where(a, button, input, select, textarea, label, iframe, video, audio):not(.glidepress-slide__link) {
+		position: relative;
+		z-index: 2;
+	}
+}
+
+// Shape dividers (includes/Slides.php): a shape along the slide's top or bottom
+// edge, in the theme's base colour unless the slide picks one. Doubled up to
+// outweigh flow layout's sibling margin, which would shift it off the edge.
+.wp-block-glidepress-slide > .glidepress-slide__divider {
+	position: absolute;
+	inset-inline: calc(-1 * var(--gp-slide-bleed, 0px));
+	z-index: 1;
+	display: block;
+	width: calc(100% + 2 * var(--gp-slide-bleed, 0px));
+	height: clamp(24px, 6vw, 80px);
+	margin: 0;
+	color: var(--wp--preset--color--base, #fff);
+	pointer-events: none;
+
+	&--bottom {
+		bottom: -1px;
+	}
+
+	&--top {
+		top: -1px;
+		transform: scaleY(-1);
+	}
 }

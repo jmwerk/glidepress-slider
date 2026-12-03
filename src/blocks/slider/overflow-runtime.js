@@ -16,7 +16,12 @@
  * to the DOM.
  */
 
-import { canFillBothGutters, hasEmptyGutter, peekLookahead } from './loop';
+import {
+	canFillBothGutters,
+	hasEmptyGutter,
+	leadingShortfall,
+	peekLookahead,
+} from './loop';
 import { hasSlideInView, measureBreakout, measurePeek } from './peek';
 
 /**
@@ -60,12 +65,60 @@ export function widenPeekLookahead( swiper ) {
 			params[ key ] = value;
 		}
 
+		let result;
 		try {
-			return loopFix( options );
+			result = loopFix( options );
 		} finally {
 			Object.assign( params, own );
 		}
+
+		if ( options.direction === 'prev' ) {
+			wrapLeading( swiper );
+		}
+
+		return result;
 	};
+}
+
+/**
+ * Wrap in whatever the leading lookahead still lacks once `loopFix` is done.
+ *
+ * Swiper 14.4 caps the wrap-around block the 'prev' lever widens, so on a tight
+ * loop it comes back short (see {@link leadingShortfall}). This does what
+ * `loopFix` itself does for the slides it prepends: move them from the end of
+ * the run to its start, then re-seat the active slide by the same count without
+ * running callbacks, so nothing on screen moves.
+ *
+ * @param {import('swiper').Swiper} swiper
+ */
+function wrapLeading( swiper ) {
+	const { params } = swiper;
+	const missing = leadingShortfall( {
+		activeIndex: swiper.activeIndex,
+		slideCount: swiper.slides.length,
+		slidesPerView: params.slidesPerView,
+		slidesPerGroup: params.slidesPerGroup,
+		buffer: params.loopAdditionalSlides ?? 0,
+	} );
+
+	if ( ! missing ) {
+		return;
+	}
+
+	// A plain loop: spread and for…of would compile to iterator helpers in view.js.
+	const { slides } = swiper;
+	for ( let i = slides.length - 1; i >= slides.length - missing; i-- ) {
+		// Swiper's own flag: its observers ignore a slide its loop is moving.
+		slides[ i ].swiperLoopMoveDOM = true;
+		swiper.slidesEl.prepend( slides[ i ] );
+		slides[ i ].swiperLoopMoveDOM = false;
+	}
+
+	swiper.recalcSlides();
+	if ( params.watchSlidesProgress ) {
+		swiper.updateSlidesOffset();
+	}
+	swiper.slideTo( swiper.activeIndex + missing, 0, false, true );
 }
 
 /**
@@ -322,8 +375,11 @@ export function applyOverflowScaling( swiper ) {
  * watch the slides rather than measuring once.
  *
  * @param {import('swiper').Swiper} swiper
+ * @param {Object}                  [options]
+ * @param {boolean}                 [options.emphasis=true] Scale and dim the peeked slides. A
+ *                                                          marquee has no current slide to set apart.
  */
-export function observeOverflowHeight( swiper ) {
+export function observeOverflowHeight( swiper, { emphasis = true } = {} ) {
 	let queued = false;
 
 	const sync = () => {
@@ -340,7 +396,9 @@ export function observeOverflowHeight( swiper ) {
 				return;
 			}
 
-			applyOverflowScaling( swiper );
+			if ( emphasis ) {
+				applyOverflowScaling( swiper );
+			}
 
 			// An in-view slide can grow after Swiper last measured it — a
 			// late iframe or image, or reflowed text — and Swiper only

@@ -16,6 +16,8 @@
 
 const { test, expect } = require( '@playwright/test' );
 
+const { ADMIN_STATE } = require( './support/global-setup' );
+
 /** The seeded page, which already carries the whole fixture corpus. */
 const KITCHEN_SINK = '/slider-kitchen-sink/';
 
@@ -53,16 +55,7 @@ test.describe( 'editor live preview', () => {
 		// for CPU can push the whole sequence past it.
 		testInfo.setTimeout( 90_000 );
 
-		page = await browser.newPage();
-
-		await page.goto( '/wp-login.php' );
-		await page.locator( '#user_login' ).fill( 'admin' );
-		await page.locator( '#user_pass' ).fill( 'password' );
-		await page.locator( '#wp-submit' ).click();
-
-		// The admin bar is the signal that the login round trip finished and
-		// the cookie is set, which the navigation below depends on.
-		await page.locator( '#wpadminbar' ).waitFor();
+		page = await browser.newPage( { storageState: ADMIN_STATE } );
 
 		// The page's ID is read off its own frontend body class rather than
 		// hardcoded, so this keeps working whatever order the seed created
@@ -206,5 +199,37 @@ test.describe( 'editor live preview', () => {
 		await expect(
 			block().locator( '.wp-block-glidepress-slide' ).first(),
 		).toBeVisible();
+	} );
+
+	test( 'shows what the server adds to the saved markup', async () => {
+		// Shape dividers are drawn by Slides.php at render time, never saved, so
+		// they reach the frame only if the preview was rendered by the server.
+		await page.evaluate( () => {
+			const { select, dispatch } = window.wp.data;
+			const walk = ( blocks ) =>
+				blocks.flatMap( ( candidate ) => [
+					candidate,
+					...walk( candidate.innerBlocks ),
+				] );
+			const slider = walk( select( 'core/block-editor' ).getBlocks() ).find(
+				( candidate ) =>
+					candidate.name === 'glidepress/slider' &&
+					candidate.attributes.ariaLabel === 'Shape dividers',
+			);
+
+			dispatch( 'core/block-editor' ).selectBlock( slider.clientId );
+		} );
+		await page
+			.getByRole( 'button', { name: 'Live preview', exact: true } )
+			.first()
+			.click();
+
+		// The only slider previewing: the test before this one turned its own off.
+		await expect(
+			preview().locator( `.glidepress-slider[${ READY }]` ),
+		).toBeVisible();
+		await expect(
+			preview().locator( '.glidepress-slide__divider' ).first(),
+		).toBeAttached();
 	} );
 } );
