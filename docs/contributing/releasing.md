@@ -32,11 +32,14 @@ and choosing **Replace current with uploaded**.
 
 ## Cutting a release
 
-1. Write the release's entry in `CHANGELOG.md` and the short version in `readme.txt`'s
-   changelog.
+1. Write the release notes under **Unreleased** in `CHANGELOG.md`, grouped under
+   `**Added**`, `**Changed**` and `**Fixed**`. Add an Upgrade Notice to `readme.txt`
+   when sites need to know something before updating.
 2. Merge `dev` into `main`.
 3. On `main`, run `npm run release -- minor` (or `patch`, `major`, or an exact
-   `x.y.z`). It bumps the version everywhere, commits, tags and pushes.
+   `x.y.z`). It bumps the version everywhere, moves the Unreleased notes under the new
+   version, writes the same entry into `readme.txt`'s changelog, commits, tags and
+   pushes. It stops if there are no Unreleased notes.
 4. The tag runs `.github/workflows/release.yml`, which:
    - waits for CI to pass on the tagged commit, and stops if it doesn't
    - builds the zip and attaches it to a GitHub Release

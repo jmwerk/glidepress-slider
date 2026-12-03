@@ -5,7 +5,7 @@ shorter version of each entry.
 
 ## Unreleased
 
-Planned as 2.13.0: the first release for the WordPress.org plugin directory.
+The first release for the WordPress.org plugin directory.
 
 **Added**
 
