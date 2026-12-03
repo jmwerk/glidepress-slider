@@ -14,6 +14,9 @@
 
 import { SELECTOR, ownElement } from './dom';
 
+/** Focus inside one of these belongs to a dialog drawn over the page. */
+const MODAL = '[aria-modal="true"], dialog[open]';
+
 /**
  * @typedef {Object} KeyboardCandidate
  * @property {HTMLElement} el          Block root.
@@ -32,6 +35,12 @@ export function keyboardOwners( candidates, focused ) {
 
 	if ( holder ) {
 		return new Set( [ holder.el ] );
+	}
+
+	// A modal over the page, such as core's image lightbox, has the keys: Swiper
+	// listens on the document, so a slider behind it would move with them too.
+	if ( focused?.closest?.( MODAL ) ) {
+		return new Set();
 	}
 
 	const onScreen = candidates.filter( ( { visibleArea } ) => visibleArea > 0 );

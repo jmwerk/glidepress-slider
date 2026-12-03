@@ -54,6 +54,30 @@ describe( 'keyboardOwners', () => {
 		).toEqual( new Set( [ a ] ) );
 	} );
 
+	it( 'gives no slider the keys while a modal outside them has the focus', () => {
+		const dialog = document.createElement( 'div' );
+		dialog.setAttribute( 'aria-modal', 'true' );
+		const button = document.createElement( 'button' );
+		dialog.append( button );
+
+		expect(
+			keyboardOwners( [ { el: a, visibleArea: 900 }, { el: b, visibleArea: 0 } ], button ).size,
+		).toBe( 0 );
+	} );
+
+	it( 'still gives the keys to a slider inside a modal', () => {
+		const dialog = document.createElement( 'dialog' );
+		dialog.setAttribute( 'open', '' );
+		const inModal = document.createElement( 'div' );
+		const button = document.createElement( 'button' );
+		inModal.append( button );
+		dialog.append( inModal );
+
+		expect(
+			keyboardOwners( [ { el: inModal, visibleArea: 900 }, { el: b, visibleArea: 900 } ], button ),
+		).toEqual( new Set( [ inModal ] ) );
+	} );
+
 	it( 'gives the keys to the slider holding the focus, on screen or not', () => {
 		expect(
 			keyboardOwners( [ { el: a, visibleArea: 900 }, { el: b, visibleArea: 0 } ], inside ),
