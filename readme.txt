@@ -4,7 +4,7 @@ Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.12.1
+Stable tag: 2.13.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -128,6 +128,35 @@ visitor's browser contact YouTube:
   [Privacy Policy](https://policies.google.com/privacy).
 
 == Changelog ==
+
+= 2.13.0 =
+* Added: A sidebar built around the slider's type (Single, Carousel or Ticker) that shows only the settings that type uses, with one field per setting until you set it per device.
+* Added: A Slides panel to select, drag into order, duplicate and remove slides, and a slide navigator ("Slide 2 of 5").
+* Added: Starting points: inserter variations (hero, carousel, ticker, post slider), live pattern previews in a new slider, starting layouts for new slides, slides from Media Library images, and Cover blocks turned into slides.
+* Added: Copy and paste slider settings between sliders.
+* Added: Quick style (light or dark controls in one click) and Circle, Square and Minimal arrow presets.
+* Added: A Slider check that flags a missing pause button, autoplay too fast to read, too few slides, empty slides and images without alternative text, with one-click fixes.
+* Added: Query Slides: one designed slide repeated for each post of a query.
+* Added: Fixed content that stays over the slides while they change.
+* Added: Ticker (marquee) mode, with reverse direction and an optional pause button.
+* Added: Thumbnail navigation.
+* Added: Whole-slide links, including each Query Slides slide to its post.
+* Added: Shape dividers along a slide's top or bottom edge.
+* Added: Random order, fresh on every visit even from a cached page.
+* Added: A link to each slide by URL fragment.
+* Added: Per-device minimum height, and arrows or indicator hidden per device.
+* Added: Video-aware slides: media pauses when its slide leaves, and autoplay waits while it plays.
+* Added: For developers: the `glidepress-slider:ready` event with the Swiper instance, the `glidepress_slider_config` filter, and add-on features that load only where used.
+* Changed: Requires WordPress 6.6.
+* Changed: Live preview is rendered by the server, so it shows everything the published page adds (shape dividers, slide links, Query Slides posts).
+* Changed: Optional features (transitions, thumbnails, ticker, slide links, wide-screen peeking) load only for the sliders that use them; the main script is slightly smaller than 2.12.1's.
+* Changed: Slide background images are served as responsive images, the first slider's opening image is preloaded, and nearby slides' images load ahead.
+* Changed: Visitors who prefer reduced motion get a gentle fade between slides.
+* Fixed: Sliders saved by authors and contributors (users without `unfiltered_html`) lost their arrows and colours to WordPress's content filter and opened as invalid. They are now saved intact, and sliders already affected are repaired when opened.
+* Fixed: Peeking edges stay filled on very wide screens.
+* Fixed: With an image lightbox open, the arrow keys no longer move the slider behind it.
+* Fixed: The arrow keys move one slider at a time.
+* Fixed: Many smaller fixes to the ticker, slide links, thumbnails and the editor canvas.
 
 = 2.12.1 =
 * fix: stop peek gutter fill re-wrapping a short loop
