@@ -2,7 +2,8 @@
  * Shape dividers: the shapes includes/Slides.php draws along a slide's edge.
  *
  * Drawn server-side, so saved markup never changes; the editor draws the same
- * paths so the canvas matches. Keep both lists in step.
+ * paths so the canvas matches. src/blocks/test/php-mirrors.test.js keeps
+ * both lists equal.
  */
 
 import { __ } from '@wordpress/i18n';

@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class QuerySlides {
 
 	/**
-	 * Bounds mirrored by src/blocks/query/limits.js for the editor controls.
+	 * Bounds mirrored by src/blocks/query/limits.js (checked by php-mirrors.test.js).
 	 *
 	 * @var array<string, array{0: int, 1: int}>
 	 */

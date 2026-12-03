@@ -229,7 +229,7 @@ class Slides {
 	}
 
 	/**
-	 * Shape divider paths, in a 1200×120 box. Mirrored in src/blocks/slide/dividers.js.
+	 * Shape divider paths, in a 1200×120 box. Mirrored in src/blocks/slide/dividers.js; php-mirrors.test.js checks it.
 	 */
 	private const DIVIDERS = [
 		'wave'     => 'M0 60C300 120 900 0 1200 60V120H0Z',
