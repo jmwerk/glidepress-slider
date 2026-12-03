@@ -8,13 +8,9 @@
 import { __ } from '@wordpress/i18n';
 import { BaseControl, Button } from '@wordpress/components';
 
-/** Paths in a 1200×120 box, filled from the bottom edge up. */
-export const DIVIDER_PATHS = {
-	wave: 'M0 60C300 120 900 0 1200 60V120H0Z',
-	curve: 'M0 120Q600 0 1200 120Z',
-	tilt: 'M0 120L1200 0V120Z',
-	triangle: 'M0 120L600 20L1200 120Z',
-};
+import { DIVIDER_PATHS } from './divider-shapes';
+
+export { DIVIDER_PATHS };
 
 export const DIVIDER_OPTIONS = [
 	{ label: __( 'None', 'glidepress-slider' ), value: '' },

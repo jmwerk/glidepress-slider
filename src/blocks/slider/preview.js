@@ -25,6 +25,8 @@ import { serialize } from '@wordpress/blocks';
 import { useSelect } from '@wordpress/data';
 import { useEffect, useRef, useState } from '@wordpress/element';
 
+import { withDividers } from '../slide/divider-shapes';
+
 /**
  * Frontend asset locations, published by `Plugin::enqueue_preview_data()`.
  *
@@ -201,7 +203,8 @@ export default function SliderPreview( { clientId } ) {
 		( select ) => {
 			const block = select( 'core/block-editor' ).getBlock( clientId );
 
-			return block ? serialize( block ) : '';
+			// Dividers are drawn by Slides.php at render time, so the saved bytes lack them.
+			return block ? withDividers( serialize( block ) ) : '';
 		},
 		[ clientId ],
 	);
