@@ -1,0 +1,2 @@
+# Generated, and compared byte for byte by patterns.test.js: keep LF on every OS.
+patterns/*.php text eol=lf

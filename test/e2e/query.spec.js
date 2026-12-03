@@ -12,13 +12,11 @@
  * neither depends on nor disturbs the kitchen sink the other specs drive.
  */
 
-const { execFileSync } = require( 'node:child_process' );
-
 const { test, expect } = require( '@playwright/test' );
 
 const { ADMIN_STATE } = require( './support/global-setup' );
 
-const { slider, slides } = require( './support/helpers' );
+const { slider, slides, wpCli } = require( './support/helpers' );
 
 /** view.js writes this once a slider is live. */
 const READY = 'data-glidepress-slider-ready';
@@ -33,11 +31,7 @@ const TITLES = [ 'Query post one', 'Query post two', 'Query post three' ];
  * @return {string} Its trimmed stdout.
  */
 function wp( args ) {
-	return execFileSync(
-		'npx',
-		[ 'wp-env', 'run', 'cli', '--', 'wp', ...args ],
-		{ encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'pipe' ] },
-	).trim();
+	return wpCli( args ).trim();
 }
 
 /**

@@ -8,8 +8,6 @@
  * config is what keeps that global change from leaking into another spec.
  */
 
-const { execFileSync } = require( 'node:child_process' );
-
 const { test, expect } = require( '@playwright/test' );
 
 const {
@@ -17,6 +15,7 @@ const {
 	gotoKitchenSink,
 	expectNoHorizontalOverflow,
 	slider,
+	wpCli,
 } = require( './support/helpers' );
 
 /**
@@ -24,11 +23,7 @@ const {
  * @return {string} Its stdout.
  */
 function wp( args ) {
-	return execFileSync(
-		'npx',
-		[ 'wp-env', 'run', 'cli', '--', 'wp', ...args ],
-		{ encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'pipe' ] },
-	);
+	return wpCli( args );
 }
 
 test.describe( 'RTL locale', () => {
