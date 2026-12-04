@@ -5,6 +5,8 @@ shorter version of each entry.
 
 ## Unreleased
 
+## 2.13.1
+
 **Changed**
 
 - The plugin's homepage link points to the new website.

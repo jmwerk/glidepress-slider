@@ -4,7 +4,7 @@ Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.13.0
+Stable tag: 2.13.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -128,6 +128,11 @@ visitor's browser contact YouTube:
   [Privacy Policy](https://policies.google.com/privacy).
 
 == Changelog ==
+
+= 2.13.1 =
+* Changed: The plugin's homepage link points to the new website.
+* Changed: The WordPress.org listing keeps only the last two versions' changelogs, as the directory asks; the full history stays on the website.
+* Changed: Swiper, the slider library underneath, updates from 14.4.0 to 14.5.0.
 
 = 2.13.0 =
 * Added: A sidebar built around the slider's type (Single, Carousel or Ticker) that shows only the settings that type uses, with one field per setting until you set it per device.
