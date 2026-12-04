@@ -34,8 +34,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # GitHub's API returns the odd 5xx (one ended the 2.13.1 run early), so
+          # retry each read instead of taking a failed request for a failed CI run.
+          api() {
+            for try in 1 2 3 4 5; do
+              gh api "$@" && return 0
+              sleep 10
+            done
+            return 1
+          }
+
+          RUN=""
           for attempt in $(seq 1 30); do
-            RUN=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --event push               --json databaseId --jq '.[0].databaseId // empty')
+            RUN=$(api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push" \
+              --jq '.workflow_runs[0].id // empty') || true
             [ -n "$RUN" ] && break
             sleep 10
           done
@@ -43,8 +55,17 @@ jobs:
             echo "::error::No CI run found for $GITHUB_SHA. Push the commit to main before (or with) its tag."
             exit 1
           fi
+
           echo "Waiting for CI run $RUN"
-          gh run watch "$RUN" --exit-status --interval 30 > /dev/null             || { echo "::error::CI failed on $GITHUB_SHA (run $RUN); not publishing."; exit 1; }
+          while :; do
+            STATE=$(api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq '.status + " " + (.conclusion // "")') \
+              || { echo "::error::Could not read CI run $RUN."; exit 1; }
+            case "$STATE" in
+              "completed success") echo "CI passed."; break ;;
+              completed*) echo "::error::CI ended '${STATE#completed }' on $GITHUB_SHA (run $RUN); not publishing."; exit 1 ;;
+            esac
+            sleep 30
+          done
 
       - name: Verify tag matches plugin version
         run: |
