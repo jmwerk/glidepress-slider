@@ -145,13 +145,22 @@
 		--gp-arrow-clearance: calc(var(--arrow-size, 44px) + 24px);
 	}
 
-	// Inset: slides stay full width and only their content moves clear of the
-	// arrows, through a transparent border their background still fills.
+	// Inset: one slide at a time, slides stay full width and only their content
+	// moves clear of the arrows, through a transparent border their background
+	// still fills. Several at a time, the stage narrows as Gutter's does instead.
+	&--arrows-inset {
+		--gp-inset-slide: calc(var(--gp-arrow-clearance) * clamp(0, 2 - var(--gp-editor-per-view, 1), 1));
+	}
+
+	&--arrows-inset > &__stage {
+		padding-inline: calc(var(--gp-arrow-clearance) - var(--gp-inset-slide));
+	}
+
 	&--arrows-inset > &__stage > .block-editor-inner-blocks > .block-editor-block-list__layout {
 		> .wp-block-glidepress-slide,
 		> .wp-block-glidepress-query > * > .wp-block-glidepress-slide {
-			--gp-slide-bleed: var(--gp-arrow-clearance);
-			border-inline: var(--gp-arrow-clearance) solid transparent;
+			--gp-slide-bleed: var(--gp-inset-slide);
+			border-inline: var(--gp-inset-slide) solid transparent;
 		}
 	}
 

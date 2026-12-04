@@ -131,9 +131,32 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		--gp-arrow-clearance: calc(var(--arrow-size, 44px) + 24px);
 		// Reset on every root so a nested slider never inherits its parent's strip room.
 		--gp-thumbs-room: 0px;
+		// Slides per view and spacing per tier. Render.php prints them inline for a
+		// slider showing more than one, which overrides these; the defaults keep a
+		// nested slider from inheriting its parent's. The tiers are device.js's.
+		--gp-per-view-m: 1;
+		--gp-per-view-t: 1;
+		--gp-per-view-d: 1;
+		--gp-space-m: 0px;
+		--gp-space-t: 0px;
+		--gp-space-d: 0px;
+		--gp-per-view: var(--gp-per-view-m);
+		--gp-space: var(--gp-space-m);
+		// 1 on a tier showing one slide at a time, 0 on one showing more.
+		--gp-one-up: clamp(0, 2 - var(--gp-per-view), 1);
+
+		@media (min-width: 768px) {
+			--gp-per-view: var(--gp-per-view-t);
+			--gp-space: var(--gp-space-t);
+		}
+
+		@media (min-width: 1024px) {
+			--gp-per-view: var(--gp-per-view-d);
+			--gp-space: var(--gp-space-d);
+		}
 	}
 
-	// Inset: the slides stay full width — a background colour or image still
+	// Inset, one slide at a time: the slides stay full width — a background colour or image still
 	// reaches both edges — and only their content is pushed inward, clear of
 	// the arrows that overlay the edges. A transparent inline border does this,
 	// not padding: the slide carries its horizontal padding inline (the block's
@@ -152,10 +175,22 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		--gp-slide-bleed: 0px;
 	}
 
+	// Inset, several slides at a time: the arrows only ever cover the two edge
+	// slides, and a clearance inside every slide would squeeze a narrow one's
+	// content to nothing. The viewport is pulled in instead, as Gutter does, so
+	// the arrows sit beside the slides. --gp-one-up picks one per tier.
 	&--arrows-inset {
+		--gp-inset-slide: calc(var(--gp-arrow-clearance) * var(--gp-one-up));
+		--gp-inset-viewport: calc(var(--gp-arrow-clearance) - var(--gp-inset-slide));
+
+		#{$viewport} {
+			width: auto;
+			margin-inline: var(--gp-inset-viewport);
+		}
+
 		#{$slides} {
-			--gp-slide-bleed: var(--gp-arrow-clearance);
-			border-inline: var(--gp-arrow-clearance) solid transparent;
+			--gp-slide-bleed: var(--gp-inset-slide);
+			border-inline: var(--gp-inset-slide) solid transparent;
 		}
 	}
 
@@ -452,6 +487,17 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		}
 	}
 
+	// Inset arrows on a tier showing several slides reserve their room the same
+	// way (0 on a one-up tier, where the slides' own border does it).
+	&--overflow#{&}--arrows-inset {
+		#{$viewport} {
+			padding-inline: calc(
+					var(--gp-peek-room-start) + var(--gp-inset-viewport)
+				)
+				calc(var(--gp-peek-room-end) + var(--gp-inset-viewport));
+		}
+	}
+
 	// ─── Equal height ─────────────────────────────────────────────────────────
 
 	&--equal-height {
@@ -526,25 +572,11 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 
 	// ─── Before Swiper builds ─────────────────────────────────────────────────
 
-	// Render.php prints each tier's slides per view and spacing for a slider
-	// showing more than one, so the first paint already has Swiper's layout:
-	// no reflow when it builds, and the first images are fetched at the size
-	// they are shown. The fallbacks are one full-width slide, the saved state.
-	// The tiers are device.js's.
+	// The per-tier slides per view and spacing resolved on the root (see Arrow
+	// placement) give the first paint Swiper's layout: no reflow when it builds,
+	// and the first images are fetched at the size they are shown. The defaults
+	// are one full-width slide, the saved state.
 	#{$viewport}:not(.swiper-initialized) {
-		--gp-per-view: var(--gp-per-view-m, 1);
-		--gp-space: var(--gp-space-m, 0px);
-
-		@media (min-width: 768px) {
-			--gp-per-view: var(--gp-per-view-t, 1);
-			--gp-space: var(--gp-space-t, 0px);
-		}
-
-		@media (min-width: 1024px) {
-			--gp-per-view: var(--gp-per-view-d, 1);
-			--gp-space: var(--gp-space-d, 0px);
-		}
-
 		> .swiper-wrapper {
 			gap: var(--gp-space);
 		}
@@ -793,6 +825,13 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 					var(--gp-peek-room-start) + var(--gp-arrow-clearance)
 				)
 				calc(var(--gp-peek-room-end) + var(--gp-arrow-clearance));
+		}
+
+		&--overflow#{&}--arrows-inset #{$viewport} {
+			scroll-padding-inline: calc(
+					var(--gp-peek-room-start) + var(--gp-inset-viewport)
+				)
+				calc(var(--gp-peek-room-end) + var(--gp-inset-viewport));
 		}
 
 		// Both controls belong to an instance that was never constructed: the
