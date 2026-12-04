@@ -24,7 +24,7 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #: glidepress-slider.php
-msgid "https://glidepress.jmwerk.com"
+msgid "https://jmwerk.github.io/glidepress-slider/"
 msgstr ""
 
 #. Description of the plugin

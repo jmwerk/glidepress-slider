@@ -5,6 +5,13 @@ shorter version of each entry.
 
 ## Unreleased
 
+**Changed**
+
+- The plugin's homepage link points to the new website.
+- The WordPress.org listing keeps only the last two versions' changelogs, as the
+  directory asks; the full history stays on the website.
+- Swiper, the slider library underneath, updates from 14.4.0 to 14.5.0.
+
 ## 2.13.0
 
 The first release for the WordPress.org plugin directory.

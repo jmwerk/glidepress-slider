@@ -11,6 +11,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # The editor runs on WordPress's own React; the minimum supported WordPress
+    # (6.6) ships React 18, so the test stack stays on 18 until that minimum moves.
+    ignore:
+      - dependency-name: react
+        update-types: [version-update:semver-major]
+      - dependency-name: react-dom
+        update-types: [version-update:semver-major]
     groups:
       # One PR a week for routine tooling bumps rather than a dozen. Security
       # updates ignore grouping and arrive on their own, immediately.

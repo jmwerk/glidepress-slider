@@ -33,7 +33,7 @@
     "test:php": "wp-env run wordpress --config=.wp-env.test.json --env-cwd=wp-content/plugins/glidepress-slider vendor/bin/phpunit"
   },
   "dependencies": {
-    "swiper": "~14.4.0"
+    "swiper": "~14.5.0"
   },
   "_dependencies": "swiper is pinned to patch releases: track.js wraps Swiper's internal loopCreate, loopDestroy and getSlideIndexByData, which a minor release can change. Upgrade it deliberately; track.test.js and the wide-screen tests in layout.spec.js check them.",
   "_sizeBudget": "Gzipped byte ceilings for the compiled assets, checked by `npm run size`. Paths are relative to build/. Kept ~10% above the current sizes (last reset after the Babel preset change). Raising one is a deliberate, reviewable edit — make it in the same change that grows the asset.",
@@ -73,7 +73,7 @@
     "@wordpress/i18n": "^7.2.0",
     "@wordpress/scripts": "^34.1.0",
     "eslint-import-resolver-typescript": "^4.4.5",
-    "jsdom": "^30.0.1",
+    "jsdom": "^31.0.1",
     "marked": "^18.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
