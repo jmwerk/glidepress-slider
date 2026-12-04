@@ -22,6 +22,22 @@
 		}
 	}
 
+	// Keep the content clear of the arrows, as the slides' own content is. Lifted
+	// by view.js it covers the whole root; still in the track it covers only the
+	// viewport, which a multi-slide Inset or a Gutter slider has already pulled in.
+	// Child chains, so a nested slider's overlay is left alone.
+	&--arrows-inset > .wp-block-glidepress-overlay {
+		border-inline: var(--gp-arrow-clearance) solid transparent;
+	}
+
+	&--arrows-inset > .swiper > .swiper-wrapper > .wp-block-glidepress-overlay {
+		border-inline: var(--gp-inset-slide) solid transparent;
+	}
+
+	&--arrows-gutter > .wp-block-glidepress-overlay {
+		inset-inline: var(--gp-arrow-clearance);
+	}
+
 	@each $y, $align in (top: start, center: center, bottom: end) {
 		@each $x, $justify in (left: start, center: center, right: end) {
 			.glidepress-overlay--position-#{$y}-#{$x} {
