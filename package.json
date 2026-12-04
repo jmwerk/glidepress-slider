@@ -40,7 +40,7 @@
   "sizeBudget": {
     "blocks/slider/view.js": 39000,
     "blocks/slider/index.js": 21000,
-    "blocks/slider/style-index.css": 3000,
+    "blocks/slider/style-index.css": 3100,
     "blocks/slider/thumbnails.css": 450,
     "blocks/slider/effects.css": 350,
     "blocks/slider/features/effects.js": 3000,
@@ -53,7 +53,7 @@
     "blocks/slide/style-index.css": 950,
     "blocks/query/index.js": 1600,
     "blocks/overlay/index.js": 650,
-    "blocks/overlay/style-index.css": 350,
+    "blocks/overlay/style-index.css": 400,
     "blocks/query/index.css": 200,
     "blocks/legacy/index.js": 4550
   },

@@ -5,6 +5,14 @@ shorter version of each entry.
 
 ## Unreleased
 
+**Fixed**
+
+- A carousel showing several slides at once with Inset arrows (the default) no
+  longer squeezes each slide's content into a thin column. The arrows now sit
+  beside the slides instead of reserving room inside every one of them; a slider
+  showing one slide at a time is unchanged.
+- Fixed content keeps clear of Inset and Gutter arrows instead of sitting under them.
+
 ## 2.13.1
 
 **Changed**
