@@ -13,6 +13,7 @@ import { store as blocksStore } from '@wordpress/blocks';
 import {
 	BaseControl,
 	Button,
+	FocalPointPicker,
 	PanelBody,
 	Popover,
 	TextControl,
@@ -35,6 +36,11 @@ import {
 } from '../slider/wp';
 import { Divider, ShapePicker } from './dividers';
 import SlideNavigator from './navigator';
+import {
+	focalPointFromPosition,
+	hasFocalPoint,
+	positionFromFocalPoint,
+} from './focal-point';
 
 const DEVICES = [
 	{ label: __( 'Mobile', 'glidepress-slider' ), value: 'Mobile' },
@@ -280,8 +286,21 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 	);
 	const isLinked = !! linkUrl || ( isQueryTemplate && linkToPost );
 
+	const writeBackground = ( background ) => {
+		const { background: _background, ...style } = attributes.style ?? {};
+		if ( Object.keys( background ).length ) {
+			style.background = background;
+		}
+		setAttributes( { style: Object.keys( style ).length ? style : undefined } );
+	};
+
+	// The focal point picker shows the image itself, so it stands in for the preview.
+	const showFocalPoint = hasFocalPoint( attributes.style?.background );
+
 	const setBackgroundImage = ( image ) => {
-		const { backgroundImage: _image, ...background } = attributes.style?.background ?? {};
+		// A new image starts centred: the old focal point was chosen for another picture.
+		const { backgroundImage: _image, backgroundPosition: _position, ...background } =
+			attributes.style?.background ?? {};
 		if ( image?.url ) {
 			background.backgroundImage = {
 				...( image.id && { id: image.id } ),
@@ -290,11 +309,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 				...( image.title && { title: image.title } ),
 			};
 		}
-		const { background: _background, ...style } = attributes.style ?? {};
-		if ( Object.keys( background ).length ) {
-			style.background = background;
-		}
-		setAttributes( { style: Object.keys( style ).length ? style : undefined } );
+		writeBackground( background );
 	};
 
 	const allowedBlocks = useSelect(
@@ -410,7 +425,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 								onSelect={ setBackgroundImage }
 								render={ ( { open } ) => (
 									<div className="glidepress-slide-background">
-										{ imageUrl && (
+										{ imageUrl && ! showFocalPoint && (
 											<button
 												type="button"
 												className="glidepress-slide-background__preview"
@@ -446,6 +461,27 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 							/>
 						</MediaUploadCheck>
 					</BaseControl>
+					{ showFocalPoint && (
+						<FocalPointPicker
+							__nextHasNoMarginBottom
+							className="glidepress-slide-focal-point"
+							label={ __( 'Focal point', 'glidepress-slider' ) }
+							help={ __(
+								'The part of the image kept in view when the slide crops it.',
+								'glidepress-slider',
+							) }
+							url={ imageUrl }
+							value={ focalPointFromPosition(
+								attributes.style?.background?.backgroundPosition,
+							) }
+							onChange={ ( point ) =>
+								writeBackground( {
+									...attributes.style?.background,
+									backgroundPosition: positionFromFocalPoint( point ),
+								} )
+							}
+						/>
+					) }
 					<ToggleGroupControl
 						__nextHasNoMarginBottom
 						isBlock

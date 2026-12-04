@@ -811,6 +811,11 @@
 	gap: 8px;
 }
 
+// Doubled up to outrank the component's own (emotion) margin reset.
+.glidepress-slide-focal-point.glidepress-slide-focal-point {
+	margin-block: 16px;
+}
+
 .glidepress-reset-settings {
 	margin-block-start: 16px;
 	padding-block-start: 16px;
