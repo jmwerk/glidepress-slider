@@ -2,23 +2,23 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: GlidePress Slider 2.12.1\n"
+"Project-Id-Version: GlidePress Slider 2.13.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/glidepress-slider\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T18:11:34+00:00\n"
+"POT-Creation-Date: 2026-12-04T04:19:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
 
 #. Plugin Name of the plugin
 #: glidepress-slider.php
-#: src/blocks/slider/edit.js:1579
-#: src/blocks/slider/edit.js:1588
-#: src/blocks/slider/edit.js:1827
+#: src/blocks/slider/edit.js:574
+#: src/blocks/slider/edit.js:583
+#: src/blocks/slider/edit.js:822
 msgid "GlidePress Slider"
 msgstr ""
 
@@ -142,54 +142,54 @@ msgstr ""
 msgid "GlidePress"
 msgstr ""
 
-#: includes/Plugin.php:199
+#: includes/Plugin.php:226
 #: includes/Render.php:70
 #: src/blocks/slide/navigator.js:48
-#: src/blocks/slider/canvas.js:185
+#: src/blocks/slider/canvas.js:186
 msgid "Previous slide"
 msgstr ""
 
-#: includes/Plugin.php:200
+#: includes/Plugin.php:227
 #: includes/Render.php:71
 #: src/blocks/slide/navigator.js:64
-#: src/blocks/slider/canvas.js:194
+#: src/blocks/slider/canvas.js:195
 msgid "Next slide"
 msgstr ""
 
-#: includes/Plugin.php:201
-#: includes/Render.php:227
+#: includes/Plugin.php:228
+#: includes/Render.php:229
 msgid "Slider"
 msgstr ""
 
-#: includes/Plugin.php:202
+#: includes/Plugin.php:229
 msgid "This is the first slide"
 msgstr ""
 
-#: includes/Plugin.php:203
+#: includes/Plugin.php:230
 msgid "This is the last slide"
 msgstr ""
 
 #. translators: %s: slide number.
-#: includes/Plugin.php:205
+#: includes/Plugin.php:232
 #, php-format
 msgid "Go to slide %s"
 msgstr ""
 
-#: includes/Plugin.php:206
+#: includes/Plugin.php:233
 msgid "Play slideshow"
 msgstr ""
 
-#: includes/Plugin.php:207
+#: includes/Plugin.php:234
 msgid "Pause slideshow"
 msgstr ""
 
-#: includes/Plugin.php:208
-#: src/blocks/slider/canvas.js:317
+#: includes/Plugin.php:235
+#: src/blocks/slider/canvas.js:318
 msgid "Slide thumbnails"
 msgstr ""
 
 #. translators: %s: the build command to run.
-#: includes/Plugin.php:452
+#: includes/Plugin.php:502
 #, php-format
 msgid "GlidePress Slider: compiled assets are missing, so the slider blocks are not available. Run %s in the plugin directory, or install the packaged release instead of a source checkout."
 msgstr ""
@@ -205,17 +205,17 @@ msgid "slide"
 msgstr ""
 
 #. translators: %s: the video's title.
-#: includes/Render.php:178
+#: includes/Render.php:180
 msgid "Play video"
 msgstr ""
 
 #. translators: %s: the video's title.
-#: includes/Render.php:178
+#: includes/Render.php:180
 #, php-format
 msgid "Play video: %s"
 msgstr ""
 
-#: includes/Render.php:225
+#: includes/Render.php:227
 msgid "Image Slider"
 msgstr ""
 
@@ -420,7 +420,7 @@ msgid "Fixed headline…"
 msgstr ""
 
 #: src/blocks/overlay/edit.js:34
-#: src/blocks/slide/edit.js:326
+#: src/blocks/slide/edit.js:338
 msgid "Change content position"
 msgstr ""
 
@@ -460,200 +460,208 @@ msgstr ""
 msgid "Exclude the current post"
 msgstr ""
 
-#: src/blocks/slide/dividers.js:20
+#: src/blocks/slide/dividers.js:21
 msgid "None"
 msgstr ""
 
-#: src/blocks/slide/dividers.js:21
+#: src/blocks/slide/dividers.js:22
 msgid "Wave"
 msgstr ""
 
-#: src/blocks/slide/dividers.js:22
+#: src/blocks/slide/dividers.js:23
 msgid "Curve"
 msgstr ""
 
-#: src/blocks/slide/dividers.js:23
+#: src/blocks/slide/dividers.js:24
 msgid "Tilt"
 msgstr ""
 
-#: src/blocks/slide/dividers.js:24
+#: src/blocks/slide/dividers.js:25
 msgid "Triangle"
 msgstr ""
 
-#: src/blocks/slide/edit.js:39
+#: src/blocks/slide/edit.js:46
 #: src/blocks/slider/controls.js:23
 msgid "Mobile"
 msgstr ""
 
-#: src/blocks/slide/edit.js:40
+#: src/blocks/slide/edit.js:47
 #: src/blocks/slider/controls.js:24
 msgid "Tablet"
 msgstr ""
 
-#: src/blocks/slide/edit.js:41
+#: src/blocks/slide/edit.js:48
 #: src/blocks/slider/controls.js:25
 msgid "Desktop"
 msgstr ""
 
-#: src/blocks/slide/edit.js:59
+#: src/blocks/slide/edit.js:66
 #: src/blocks/slider/slide-layouts.js:42
 msgid "Slide content…"
 msgstr ""
 
-#: src/blocks/slide/edit.js:194
+#: src/blocks/slide/edit.js:200
 msgid "Height follows the slide’s content."
 msgstr ""
 
-#: src/blocks/slide/edit.js:199
+#: src/blocks/slide/edit.js:205
 msgid "Any CSS unit — 100vh fills the screen."
 msgstr ""
 
-#: src/blocks/slide/edit.js:204
+#: src/blocks/slide/edit.js:210
 msgid "The slide adopts the background image’s aspect ratio so the whole image is visible."
 msgstr ""
 
-#: src/blocks/slide/edit.js:209
+#: src/blocks/slide/edit.js:215
 msgid "Set a background image first (Styles → Background)."
 msgstr ""
 
-#: src/blocks/slide/edit.js:215
+#: src/blocks/slide/edit.js:221
 msgid "Blocks stack from the top with their usual spacing."
 msgstr ""
 
-#: src/blocks/slide/edit.js:220
+#: src/blocks/slide/edit.js:226
 msgid "First block pinned to the very top, last to the very bottom, equal gaps between."
 msgstr ""
 
-#: src/blocks/slide/edit.js:225
+#: src/blocks/slide/edit.js:231
 msgid "Equal gaps above, between and below the blocks."
 msgstr ""
 
-#: src/blocks/slide/edit.js:341
+#: src/blocks/slide/edit.js:353
 msgid "Link the slide"
 msgstr ""
 
-#: src/blocks/slide/edit.js:357
+#: src/blocks/slide/edit.js:369
 msgid "Link each slide to its post"
 msgstr ""
 
-#: src/blocks/slide/edit.js:383
+#: src/blocks/slide/edit.js:395
 msgid "Link name"
 msgstr ""
 
-#: src/blocks/slide/edit.js:384
+#: src/blocks/slide/edit.js:396
 msgid "What screen readers announce. Left empty, it is the post title or the slide’s first heading."
 msgstr ""
 
-#: src/blocks/slide/edit.js:398
-#: src/blocks/slider/canvas.js:428
-#: src/blocks/slider/edit.js:153
+#: src/blocks/slide/edit.js:410
+#: src/blocks/slider/canvas.js:429
+#: src/blocks/slider/inspector.js:51
 msgid "Slide"
 msgstr ""
 
-#: src/blocks/slide/edit.js:404
+#: src/blocks/slide/edit.js:416
 msgid "Background image"
 msgstr ""
 
-#: src/blocks/slide/edit.js:418
+#: src/blocks/slide/edit.js:430
 msgid "Replace background image"
 msgstr ""
 
-#: src/blocks/slide/edit.js:430
+#: src/blocks/slide/edit.js:442
 msgid "Replace"
 msgstr ""
 
-#: src/blocks/slide/edit.js:431
+#: src/blocks/slide/edit.js:443
 msgid "Choose image"
 msgstr ""
 
-#: src/blocks/slide/edit.js:440
+#: src/blocks/slide/edit.js:452
 #: src/blocks/slider/slides-panel.js:191
 msgid "Remove"
 msgstr ""
 
-#: src/blocks/slide/edit.js:452
+#: src/blocks/slide/edit.js:464
+msgid "Focal point"
+msgstr ""
+
+#: src/blocks/slide/edit.js:465
+msgid "The part of the image kept in view when the slide crops it."
+msgstr ""
+
+#: src/blocks/slide/edit.js:484
 msgid "Height"
 msgstr ""
 
-#: src/blocks/slide/edit.js:458
+#: src/blocks/slide/edit.js:490
 #: src/blocks/slider/controls.js:105
 msgid "Auto"
 msgstr ""
 
-#: src/blocks/slide/edit.js:462
+#: src/blocks/slide/edit.js:494
 msgid "Fixed"
 msgstr ""
 
-#: src/blocks/slide/edit.js:466
+#: src/blocks/slide/edit.js:498
 msgid "Match image"
 msgstr ""
 
-#: src/blocks/slide/edit.js:472
+#: src/blocks/slide/edit.js:504
 msgid "Slide height"
 msgstr ""
 
-#: src/blocks/slide/edit.js:489
+#: src/blocks/slide/edit.js:521
 msgid "Vertical spacing"
 msgstr ""
 
-#: src/blocks/slide/edit.js:503
-#: src/blocks/slider/edit.js:518
-#: src/blocks/slider/edit.js:530
+#: src/blocks/slide/edit.js:535
+#: src/blocks/slider/inspector.js:235
+#: src/blocks/slider/inspector.js:247
 msgid "Normal"
 msgstr ""
 
-#: src/blocks/slide/edit.js:507
+#: src/blocks/slide/edit.js:539
 msgid "Between"
 msgstr ""
 
-#: src/blocks/slide/edit.js:511
+#: src/blocks/slide/edit.js:543
 msgid "Evenly"
 msgstr ""
 
-#: src/blocks/slide/edit.js:519
+#: src/blocks/slide/edit.js:551
 msgid "This overrides the vertical half of the content position; the horizontal half still applies."
 msgstr ""
 
-#: src/blocks/slide/edit.js:526
+#: src/blocks/slide/edit.js:558
 msgid "Show on"
 msgstr ""
 
-#: src/blocks/slide/edit.js:534
+#: src/blocks/slide/edit.js:566
 msgid "Mobile is below 768px, tablet 768px to 1023px, desktop 1024px and up."
 msgstr ""
 
-#: src/blocks/slide/edit.js:544
+#: src/blocks/slide/edit.js:576
 msgid "Hide this slide"
 msgstr ""
 
-#: src/blocks/slide/edit.js:545
+#: src/blocks/slide/edit.js:577
 msgid "It stays here, dimmed, so you can bring it back; visitors do not see it."
 msgstr ""
 
-#: src/blocks/slide/edit.js:562
+#: src/blocks/slide/edit.js:594
 msgid "Shape dividers"
 msgstr ""
 
-#: src/blocks/slide/edit.js:566
+#: src/blocks/slide/edit.js:598
 msgid "Top"
 msgstr ""
 
-#: src/blocks/slide/edit.js:571
+#: src/blocks/slide/edit.js:603
 msgid "Bottom"
 msgstr ""
 
-#: src/blocks/slide/edit.js:579
+#: src/blocks/slide/edit.js:611
 msgid "Divider color"
 msgstr ""
 
-#: src/blocks/slide/edit.js:580
+#: src/blocks/slide/edit.js:612
 msgid "Usually the colour of what sits above or below the slider. Left unset, it is the theme’s base colour."
 msgstr ""
 
 #. translators: 1: slide number, 2: number of slides
 #. translators: 1: slide on screen, 2: number of slides
 #: src/blocks/slide/navigator.js:56
-#: src/blocks/slider/canvas.js:391
+#: src/blocks/slider/canvas.js:392
 #, js-format
 msgid "Slide %1$d of %2$d"
 msgstr ""
@@ -662,46 +670,46 @@ msgstr ""
 msgid "Slider settings"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:221
+#: src/blocks/slider/canvas.js:222
 msgid "Slide positions"
 msgstr ""
 
 #. translators: %d: slide number
-#: src/blocks/slider/canvas.js:230
-#: src/blocks/slider/canvas.js:328
+#: src/blocks/slider/canvas.js:231
+#: src/blocks/slider/canvas.js:329
 #, js-format
 msgid "Show slide %d"
 msgstr ""
 
 #. translators: %d: number of slides
-#: src/blocks/slider/canvas.js:376
+#: src/blocks/slider/canvas.js:377
 #, js-format
 msgid "%d slides"
 msgstr ""
 
 #. translators: 1: first slide on screen, 2: last slide on screen, 3: number of slides
-#: src/blocks/slider/canvas.js:384
+#: src/blocks/slider/canvas.js:385
 #, js-format
 msgid "Slides %1$d–%2$d of %3$d"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:404
+#: src/blocks/slider/canvas.js:405
 msgid "Show earlier slides"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:412
+#: src/blocks/slider/canvas.js:413
 msgid "Show later slides"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:435
+#: src/blocks/slider/canvas.js:436
 msgid "Add content that stays put over every slide"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:441
+#: src/blocks/slider/canvas.js:442
 msgid "Fixed content"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:451
+#: src/blocks/slider/canvas.js:452
 msgid "Show all slides"
 msgstr ""
 
@@ -793,7 +801,7 @@ msgid "Add slide"
 msgstr ""
 
 #: src/blocks/slider/controls.js:355
-#: src/blocks/slider/edit.js:562
+#: src/blocks/slider/inspector.js:286
 msgid "Show pause button"
 msgstr ""
 
@@ -900,385 +908,385 @@ msgstr ""
 msgid "Press Live preview in the toolbar to see it move."
 msgstr ""
 
-#: src/blocks/slider/edit.js:154
-msgid "Fade"
-msgstr ""
-
-#: src/blocks/slider/edit.js:155
-msgid "Flip"
-msgstr ""
-
-#: src/blocks/slider/edit.js:156
-msgid "Push back"
-msgstr ""
-
-#: src/blocks/slider/edit.js:160
-msgid "Dots"
-msgstr ""
-
-#: src/blocks/slider/edit.js:161
-msgid "Numbers"
-msgstr ""
-
-#: src/blocks/slider/edit.js:162
-msgid "Progress bar"
-msgstr ""
-
-#: src/blocks/slider/edit.js:166
-msgid "Over slides"
-msgstr ""
-
-#: src/blocks/slider/edit.js:167
-msgid "Below slides"
-msgstr ""
-
-#: src/blocks/slider/edit.js:171
-msgid "Over"
-msgstr ""
-
-#: src/blocks/slider/edit.js:172
-msgid "Inset"
-msgstr ""
-
-#: src/blocks/slider/edit.js:173
-msgid "Outside"
-msgstr ""
-
-#. translators: %s: a saved setting value
-#: src/blocks/slider/edit.js:220
-#, js-format
-msgid "%s (saved value)"
-msgstr ""
-
-#: src/blocks/slider/edit.js:472
-msgid "Slides on screen"
-msgstr ""
-
-#: src/blocks/slider/edit.js:479
-msgid "Space between (px)"
-msgstr ""
-
-#: src/blocks/slider/edit.js:485
-msgid "Show edges of the next slides"
-msgstr ""
-
-#: src/blocks/slider/edit.js:486
-msgid "A sliver of the slides on either side peeks in, hinting there is more."
-msgstr ""
-
-#: src/blocks/slider/edit.js:496
-msgid "Minimum height"
-msgstr ""
-
-#: src/blocks/slider/edit.js:497
-msgid "The least height of every slide, such as 60vh or 480px. Left empty, a device uses the next smaller one’s."
-msgstr ""
-
-#: src/blocks/slider/edit.js:508
-msgid "Transition"
-msgstr ""
-
-#: src/blocks/slider/edit.js:517
-#: src/blocks/slider/edit.js:531
-msgid "Fast"
-msgstr ""
-
-#: src/blocks/slider/edit.js:519
-#: src/blocks/slider/edit.js:529
-msgid "Slow"
-msgstr ""
-
-#: src/blocks/slider/edit.js:521
-msgid "Transition speed"
-msgstr ""
-
-#: src/blocks/slider/edit.js:533
-msgid "Speed"
-msgstr ""
-
-#: src/blocks/slider/edit.js:534
-msgid "Custom sets how long each slide takes to glide past."
-msgstr ""
-
-#: src/blocks/slider/edit.js:543
-msgid "Reverse direction"
-msgstr ""
-
-#: src/blocks/slider/edit.js:544
-msgid "Glides the slides the other way."
-msgstr ""
-
-#: src/blocks/slider/edit.js:543
-msgid "Play automatically"
-msgstr ""
-
-#: src/blocks/slider/edit.js:549
-msgid "Time on each slide (seconds)"
-msgstr ""
-
-#: src/blocks/slider/edit.js:555
-msgid "Pause on hover"
-msgstr ""
-
-#: src/blocks/slider/edit.js:563
-msgid "Lets visitors stop the slides moving. Needed for accessibility (WCAG 2.2.2)."
-msgstr ""
-
-#: src/blocks/slider/edit.js:573
-msgid "Play for visitors who prefer less motion"
-msgstr ""
-
-#: src/blocks/slider/edit.js:574
-msgid "Off by default. When on, the slides fade for these visitors instead of moving."
-msgstr ""
-
-#: src/blocks/slider/edit.js:586
-msgid "Show arrows"
-msgstr ""
-
-#: src/blocks/slider/edit.js:593
-msgid "Show position indicator"
-msgstr ""
-
-#: src/blocks/slider/edit.js:594
-msgid "Dots, numbers or a progress bar showing which slide is on screen. Style it in the Styles tab."
-msgstr ""
-
-#: src/blocks/slider/edit.js:603
-msgid "Show thumbnails"
-msgstr ""
-
-#: src/blocks/slider/edit.js:604
-msgid "A row of small previews under the slider, from each slide’s first image or background."
-msgstr ""
-
-#: src/blocks/slider/edit.js:613
-msgid "Thumbnail size (px)"
-msgstr ""
-
-#: src/blocks/slider/edit.js:622
-msgid "Loop"
-msgstr ""
-
-#: src/blocks/slider/edit.js:623
-msgid "Go from the last slide back to the first instead of stopping."
-msgstr ""
-
-#: src/blocks/slider/edit.js:633
-msgid "Random order"
-msgstr ""
-
-#: src/blocks/slider/edit.js:634
-msgid "Shuffle the slides on every visit, cached pages included."
-msgstr ""
-
-#: src/blocks/slider/edit.js:642
-msgid "Link to each slide"
-msgstr ""
-
-#: src/blocks/slider/edit.js:643
-msgid "Give every slide an address a link can open, such as #hero-2. It starts with the slider’s HTML anchor (Advanced), or else its name."
-msgstr ""
-
-#: src/blocks/slider/edit.js:651
-msgid "Equal height slides"
-msgstr ""
-
-#: src/blocks/slider/edit.js:652
-msgid "Stretch every slide to match the tallest one."
-msgstr ""
-
-#: src/blocks/slider/edit.js:662
-msgid "Slides to move at a time"
-msgstr ""
-
-#: src/blocks/slider/edit.js:663
-msgid "How far each arrow press or swipe moves. Never more than are on screen."
-msgstr ""
-
-#: src/blocks/slider/edit.js:672
-msgid "Drag and swipe"
-msgstr ""
-
-#: src/blocks/slider/edit.js:677
-msgid "Arrow keys move the slides"
-msgstr ""
-
-#: src/blocks/slider/edit.js:683
-msgid "Name for screen readers"
-msgstr ""
-
-#: src/blocks/slider/edit.js:684
-msgid "Announced for the whole slider, such as “Customer stories”."
-msgstr ""
-
-#: src/blocks/slider/edit.js:695
-#: src/blocks/slider/edit.js:735
-msgid "Placement"
-msgstr ""
-
-#: src/blocks/slider/edit.js:696
-msgid "Over: on top of the slides. Inset: slides stay full width and their content moves in to clear the arrows. Outside: slides narrow so the arrows sit beside them."
-msgstr ""
-
-#: src/blocks/slider/edit.js:705
-msgid "Size (px)"
-msgstr ""
-
-#: src/blocks/slider/edit.js:710
-msgid "Corner rounding (%)"
-msgstr ""
-
-#: src/blocks/slider/edit.js:711
-msgid "50% makes a circle."
-msgstr ""
-
-#: src/blocks/slider/edit.js:716
-msgid "Arrow color"
-msgstr ""
-
-#: src/blocks/slider/edit.js:721
-msgid "Background color"
-msgstr ""
-
-#: src/blocks/slider/edit.js:729
-msgid "Style"
-msgstr ""
-
-#: src/blocks/slider/edit.js:744
-msgid "Dot size (px)"
-msgstr ""
-
-#: src/blocks/slider/edit.js:750
-msgid "Current slide color"
-msgstr ""
-
-#: src/blocks/slider/edit.js:755
-msgid "Other slides color"
-msgstr ""
-
-#: src/blocks/slider/edit.js:1131
-msgid "Slider settings copied."
-msgstr ""
-
-#: src/blocks/slider/edit.js:1144
-msgid "Slider settings pasted."
-msgstr ""
-
-#: src/blocks/slider/edit.js:1361
+#: src/blocks/slider/edit.js:359
 msgid "Arrows on"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1364
+#: src/blocks/slider/edit.js:362
 msgid "Indicator on"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1385
+#: src/blocks/slider/edit.js:383
 msgid "Layout"
 msgstr ""
 
 #. translators: %d: number of slides
-#: src/blocks/slider/edit.js:1408
+#: src/blocks/slider/edit.js:406
 #, js-format
 msgid "Slides (%d)"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1444
+#: src/blocks/slider/edit.js:442
 msgid "Motion"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1450
+#: src/blocks/slider/edit.js:448
 msgid "Controls"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1456
+#: src/blocks/slider/edit.js:454
 msgid "More settings"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1580
+#: src/blocks/slider/edit.js:575
 msgid "Uploading…"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1589
+#: src/blocks/slider/edit.js:584
 msgid "Drop images here or choose them: each one becomes a slide. Or start with empty slides and add any blocks to them."
 msgstr ""
 
-#: src/blocks/slider/edit.js:1609
-#: src/blocks/slider/edit.js:1704
-#: src/blocks/slider/edit.js:1714
+#: src/blocks/slider/edit.js:604
+#: src/blocks/slider/edit.js:699
+#: src/blocks/slider/edit.js:709
 msgid "Start from a pattern"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1617
+#: src/blocks/slider/edit.js:612
 msgid "Start with empty slides"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1636
+#: src/blocks/slider/edit.js:631
 msgid "Copy slider settings"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1645
+#: src/blocks/slider/edit.js:640
 msgid "Paste slider settings"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1655
+#: src/blocks/slider/edit.js:650
 msgid "Content position of every slide"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1674
+#: src/blocks/slider/edit.js:669
 msgid "Show this slider as it will appear and behave on the published page. Editing is paused while it runs."
 msgstr ""
 
-#: src/blocks/slider/edit.js:1679
-#: src/blocks/slider/edit.js:1811
+#: src/blocks/slider/edit.js:674
+#: src/blocks/slider/edit.js:806
 msgid "Live preview"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1690
+#: src/blocks/slider/edit.js:685
 msgid "Add slides from images"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1723
+#: src/blocks/slider/edit.js:718
 msgid "Slider patterns"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1746
+#: src/blocks/slider/edit.js:741
 msgid "Quick style"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1757
+#: src/blocks/slider/edit.js:752
 msgid "Arrows"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1782
+#: src/blocks/slider/edit.js:777
 msgid "Position indicator"
 msgstr ""
 
-#: src/blocks/slider/edit.js:1818
+#: src/blocks/slider/edit.js:813
 msgid "Resume editing"
 msgstr ""
 
-#: src/blocks/slider/index.js:126
+#: src/blocks/slider/hooks.js:62
+msgid "Slider settings copied."
+msgstr ""
+
+#: src/blocks/slider/hooks.js:75
+msgid "Slider settings pasted."
+msgstr ""
+
+#: src/blocks/slider/index.js:143
 msgid "Glide into view"
 msgstr ""
 
-#: src/blocks/slider/index.js:127
+#: src/blocks/slider/index.js:144
 msgid "Any blocks, on every slide."
 msgstr ""
 
-#: src/blocks/slider/index.js:131
+#: src/blocks/slider/index.js:148
 msgid "Second slide"
 msgstr ""
 
-#: src/blocks/slider/index.js:132
+#: src/blocks/slider/index.js:149
 msgid "Swipe, arrows or autoplay."
 msgstr ""
 
-#: src/blocks/slider/preview.js:281
+#: src/blocks/slider/inspector.js:52
+msgid "Fade"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:53
+msgid "Flip"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:54
+msgid "Push back"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:58
+msgid "Dots"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:59
+msgid "Numbers"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:60
+msgid "Progress bar"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:64
+msgid "Over slides"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:65
+msgid "Below slides"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:69
+msgid "Over"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:70
+msgid "Inset"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:71
+msgid "Outside"
+msgstr ""
+
+#. translators: %s: a saved setting value
+#: src/blocks/slider/inspector.js:118
+#, js-format
+msgid "%s (saved value)"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:189
+msgid "Slides on screen"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:196
+msgid "Space between (px)"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:202
+msgid "Show edges of the next slides"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:203
+msgid "A sliver of the slides on either side peeks in, hinting there is more."
+msgstr ""
+
+#: src/blocks/slider/inspector.js:213
+msgid "Minimum height"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:214
+msgid "The least height of every slide, such as 60vh or 480px. Left empty, a device uses the next smaller one’s."
+msgstr ""
+
+#: src/blocks/slider/inspector.js:225
+msgid "Transition"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:234
+#: src/blocks/slider/inspector.js:248
+msgid "Fast"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:236
+#: src/blocks/slider/inspector.js:246
+msgid "Slow"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:238
+msgid "Transition speed"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:250
+msgid "Speed"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:251
+msgid "Custom sets how long each slide takes to glide past."
+msgstr ""
+
+#: src/blocks/slider/inspector.js:260
+msgid "Reverse direction"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:261
+msgid "Glides the slides the other way."
+msgstr ""
+
+#: src/blocks/slider/inspector.js:267
+msgid "Play automatically"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:273
+msgid "Time on each slide (seconds)"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:279
+msgid "Pause on hover"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:287
+msgid "Lets visitors stop the slides moving. Needed for accessibility (WCAG 2.2.2)."
+msgstr ""
+
+#: src/blocks/slider/inspector.js:297
+msgid "Play for visitors who prefer less motion"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:298
+msgid "Off by default. When on, the slides fade for these visitors instead of moving."
+msgstr ""
+
+#: src/blocks/slider/inspector.js:310
+msgid "Show arrows"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:317
+msgid "Show position indicator"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:318
+msgid "Dots, numbers or a progress bar showing which slide is on screen. Style it in the Styles tab."
+msgstr ""
+
+#: src/blocks/slider/inspector.js:327
+msgid "Show thumbnails"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:328
+msgid "A row of small previews under the slider, from each slide’s first image or background."
+msgstr ""
+
+#: src/blocks/slider/inspector.js:337
+msgid "Thumbnail size (px)"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:346
+msgid "Loop"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:347
+msgid "Go from the last slide back to the first instead of stopping."
+msgstr ""
+
+#: src/blocks/slider/inspector.js:357
+msgid "Random order"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:358
+msgid "Shuffle the slides on every visit, cached pages included."
+msgstr ""
+
+#: src/blocks/slider/inspector.js:366
+msgid "Link to each slide"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:367
+msgid "Give every slide an address a link can open, such as #hero-2. It starts with the slider’s HTML anchor (Advanced), or else its name."
+msgstr ""
+
+#: src/blocks/slider/inspector.js:375
+msgid "Equal height slides"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:376
+msgid "Stretch every slide to match the tallest one."
+msgstr ""
+
+#: src/blocks/slider/inspector.js:386
+msgid "Slides to move at a time"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:387
+msgid "How far each arrow press or swipe moves. Never more than are on screen."
+msgstr ""
+
+#: src/blocks/slider/inspector.js:396
+msgid "Drag and swipe"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:401
+msgid "Arrow keys move the slides"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:407
+msgid "Name for screen readers"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:408
+msgid "Announced for the whole slider, such as “Customer stories”."
+msgstr ""
+
+#: src/blocks/slider/inspector.js:419
+#: src/blocks/slider/inspector.js:459
+msgid "Placement"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:420
+msgid "Over: on top of the slides. Inset: slides stay full width and their content moves in to clear the arrows. Outside: slides narrow so the arrows sit beside them."
+msgstr ""
+
+#: src/blocks/slider/inspector.js:429
+msgid "Size (px)"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:434
+msgid "Corner rounding (%)"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:435
+msgid "50% makes a circle."
+msgstr ""
+
+#: src/blocks/slider/inspector.js:440
+msgid "Arrow color"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:445
+msgid "Background color"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:453
+msgid "Style"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:468
+msgid "Dot size (px)"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:474
+msgid "Current slide color"
+msgstr ""
+
+#: src/blocks/slider/inspector.js:479
+msgid "Other slides color"
+msgstr ""
+
+#: src/blocks/slider/preview.js:315
 msgid "The live preview needs the plugin’s compiled assets, which are missing. Run npm run build."
 msgstr ""
 
-#: src/blocks/slider/preview.js:293
+#: src/blocks/slider/preview.js:327
 msgid "Slider live preview"
 msgstr ""
 

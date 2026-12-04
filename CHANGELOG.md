@@ -5,6 +5,11 @@ shorter version of each entry.
 
 ## Unreleased
 
+**Added**
+
+- A **Focal point** picker for a slide's background image, in the Slide panel, to
+  choose the part of the image kept in view when the slide crops it.
+
 ## 2.13.1
 
 **Changed**
