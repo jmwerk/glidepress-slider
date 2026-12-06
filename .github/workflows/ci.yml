@@ -127,6 +127,35 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  # WordPress.org's own checks, run on the package as it ships: the build from
+  # Checks plus everything .distignore keeps. The repository is checked out
+  # into source/ so its .wp-env.json (with the kitchen sink seeding) stays out
+  # of the environment the action starts in the workspace root.
+  plugin-check:
+    name: Plugin Check
+    needs: checks
+    # The pull request ran this before the merge; a push to dev only needs
+    # Checks and the package.
+    if: github.event_name != 'push' || github.ref != 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: source
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: source/build
+      - name: Assemble plugin package
+        run: |
+          mkdir glidepress-slider
+          rsync -a --exclude-from=source/.distignore source/ glidepress-slider/
+      - name: Run Plugin Check
+        uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: ./glidepress-slider
+
   # Waits for Checks: a lint or i18n failure used to leave this 12-minute job
   # running to completion for a verdict that was already red. PHPUnit runs here
   # too, since its own job spent ~2.5 minutes booting WordPress for 2 seconds
