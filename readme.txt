@@ -163,20 +163,6 @@ visitor's browser contact YouTube:
 * Fixed: The arrow keys move one slider at a time.
 * Fixed: Many smaller fixes to the ticker, slide links, thumbnails and the editor canvas.
 
-= 2.12.1 =
-* fix: stop peek gutter fill re-wrapping a short loop
-* docs: write the 2.12.0 changelog entry
-
-= 2.12.0 =
-* Added: a "Live preview" toggle in the Slider block's toolbar shows the
-  block exactly as it renders on the published page. It serialises the block
-  through the real save output, drops that markup into a same-origin iframe
-  alongside the real frontend stylesheets, and boots it with the real
-  frontend script — so what appears is Swiper actually running: slides
-  animate, autoplay starts, arrows and pagination work, all inside the
-  editor. A "Resume editing" control on the block returns to the normal
-  canvas.
-
 The [full changelog](https://jmwerk.github.io/glidepress-slider/changelog/) lists every release.
 
 == Upgrade Notice ==
