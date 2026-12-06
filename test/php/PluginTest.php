@@ -919,13 +919,22 @@ class PluginTest extends WP_UnitTestCase {
 	 * Render the notice and return what it printed.
 	 *
 	 * @param Plugin $plugin Instance to render from.
+	 * @param string $screen Admin screen to render on.
 	 * @return string Captured output.
 	 */
-	private function capture_notice( Plugin $plugin ): string {
+	private function capture_notice( Plugin $plugin, string $screen = 'plugins' ): string {
+		if ( ! function_exists( 'set_current_screen' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-screen.php';
+			require_once ABSPATH . 'wp-admin/includes/screen.php';
+		}
+
+		set_current_screen( $screen );
 		ob_start();
 		$plugin->render_missing_build_notice();
+		$output = (string) ob_get_clean();
+		set_current_screen( 'front' );
 
-		return (string) ob_get_clean();
+		return $output;
 	}
 
 	/**
@@ -938,6 +947,16 @@ class PluginTest extends WP_UnitTestCase {
 
 		$this->assertStringContainsString( 'notice-error', $output );
 		$this->assertStringContainsString( 'npm run build', $output );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_the_missing_build_notice_stays_off_other_admin_screens(): void {
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+
+		$this->assertSame( '', $this->capture_notice( new Plugin( $this->make_plugin_dir() ), 'dashboard' ) );
+		$this->assertSame( '', $this->capture_notice( new Plugin( $this->make_plugin_dir() ), 'post' ) );
 	}
 
 	/**

@@ -485,10 +485,18 @@ class Plugin {
 	 * Warn administrators when the compiled assets are missing.
 	 *
 	 * Installing from a git clone without running `npm run build` leaves the
-	 * plugin active but silently inert, which is confusing to diagnose.
+	 * plugin active but silently inert, which is confusing to diagnose. Shown
+	 * on the Plugins screen only, where the plugin is managed, rather than on
+	 * every admin page; it goes away by itself once the build exists.
 	 */
 	public function render_missing_build_notice(): void {
 		if ( ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+		if ( ! $screen || ! in_array( $screen->id, [ 'plugins', 'plugins-network' ], true ) ) {
 			return;
 		}
 
