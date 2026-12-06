@@ -12,8 +12,8 @@ being released free on the WordPress.org directory; releases go to GitHub Releas
 listed, WordPress.org. The private Composer repo (`bin/publish-composer.mjs`) gets no new
 releases: it keeps serving existing versions until the last client site has moved to WP Packages
 (`wp-plugin/glidepress-slider`), then it is retired. Keep the zip passing the
-Plugin Check plugin (`wp plugin check`): no `Update URI`, `Tested up to` only in `readme.txt`,
-no `load_plugin_textdomain()`.
+Plugin Check plugin (`wp plugin check`, run on the package by CI's Plugin Check job): no
+`Update URI`, `Tested up to` only in `readme.txt`, no `load_plugin_textdomain()`.
 
 ## Commands
 
