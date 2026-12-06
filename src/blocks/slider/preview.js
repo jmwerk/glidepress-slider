@@ -104,6 +104,30 @@ export function buildPreviewDocument( markup, assets ) {
 }
 
 /**
+ * Keep the preview on the slider: links and forms inside it do nothing.
+ *
+ * The frame's links resolve against the site (see the `<base>` above), so a
+ * click on a Button block or a whole-slide link would otherwise load that page
+ * inside the frame, in place of the slider, until the preview is rebuilt. The
+ * slider's own controls are `<button>` elements, not links, so the arrows,
+ * dots, thumbnails and pause button keep working.
+ *
+ * @param {Document} doc The preview frame's document.
+ */
+export function keepNavigationInPlace( doc ) {
+	doc.addEventListener(
+		'click',
+		( event ) => {
+			if ( event.target?.closest?.( 'a[href], area[href]' ) ) {
+				event.preventDefault();
+			}
+		},
+		true,
+	);
+	doc.addEventListener( 'submit', ( event ) => event.preventDefault(), true );
+}
+
+/**
  * Evaluate the frontend runtime inside the frame.
  *
  * On the frontend `view.js` reads its translated strings from an inline script
@@ -294,6 +318,7 @@ export default function SliderPreview( { clientId } ) {
 
 			doc.documentElement.dataset.glidepressPreviewStarted = 'true';
 
+			keepNavigationInPlace( doc );
 			startRuntime( frame.contentWindow, assets );
 			stopTracking = trackFrameHeight( frame );
 		};

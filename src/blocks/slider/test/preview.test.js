@@ -11,7 +11,7 @@
  * a real Swiper in a real frame is asserted on.
  */
 
-import { buildPreviewDocument } from '../preview';
+import { buildPreviewDocument, keepNavigationInPlace } from '../preview';
 
 const ASSETS = {
 	styles: [
@@ -113,5 +113,55 @@ describe( 'buildPreviewDocument', () => {
 		expect( doc ).toContain( MARKUP );
 		expect( doc ).not.toContain( 'undefined' );
 		expect( doc ).not.toContain( '<base' );
+	} );
+} );
+
+describe( 'keepNavigationInPlace', () => {
+	const click = ( element ) => {
+		const event = new window.MouseEvent( 'click', {
+			bubbles: true,
+			cancelable: true,
+		} );
+		element.dispatchEvent( event );
+		return event;
+	};
+
+	it( 'stops links, including clicks on what is inside them', () => {
+		const doc = document.implementation.createHTMLDocument( '' );
+		doc.body.innerHTML =
+			'<a class="wp-block-button__link" href="/shop"><span>Shop</span></a>';
+		keepNavigationInPlace( doc );
+
+		expect( click( doc.querySelector( 'a' ) ).defaultPrevented ).toBe( true );
+		expect( click( doc.querySelector( 'span' ) ).defaultPrevented ).toBe(
+			true,
+		);
+	} );
+
+	it( 'leaves the slider controls alone', () => {
+		const doc = document.implementation.createHTMLDocument( '' );
+		doc.body.innerHTML =
+			'<button type="button" class="glidepress-slider__next">Next</button>';
+		const onClick = jest.fn();
+		doc.querySelector( 'button' ).addEventListener( 'click', onClick );
+		keepNavigationInPlace( doc );
+
+		expect( click( doc.querySelector( 'button' ) ).defaultPrevented ).toBe(
+			false,
+		);
+		expect( onClick ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'stops forms from submitting', () => {
+		const doc = document.implementation.createHTMLDocument( '' );
+		doc.body.innerHTML = '<form action="/search"><input name="s"></form>';
+		keepNavigationInPlace( doc );
+		const event = new window.Event( 'submit', {
+			bubbles: true,
+			cancelable: true,
+		} );
+		doc.querySelector( 'form' ).dispatchEvent( event );
+
+		expect( event.defaultPrevented ).toBe( true );
 	} );
 } );
