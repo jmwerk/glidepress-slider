@@ -103,6 +103,15 @@ function readmeEntry(markdown) {
 }
 const changelogBody = readmeEntry(notes);
 
+/**
+ * readme.txt's changelog cut to the newest `count` versions, which is all the
+ * WordPress.org listing should carry; the website keeps the full history.
+ */
+function keepLatestReadmeEntries(section, count = 2) {
+	const [head, ...entries] = section.split(/^(?== [\d.]+ =$)/m);
+	return head + entries.slice(0, count).join("");
+}
+
 // ---- Apply edits ------------------------------------------------------------
 
 /** Replace exactly `count` regex matches in a file, or abort. */
@@ -129,6 +138,7 @@ patchFile("glidepress-slider.php", [
 patchFile("readme.txt", [
 	[/^(Stable tag:\s*)[\d.]+$/m, `$1${next}`],
 	[/^== Changelog ==$/m, `== Changelog ==\n\n= ${next} =\n${changelogBody}`],
+	[/^== Changelog ==\n[\s\S]*?(?=^The \[full changelog\]|^== )/m, (section) => keepLatestReadmeEntries(section)],
 ]);
 
 patchFile("src/blocks/slider/block.json", [[/("version":\s*")[\d.]+(")/, `$1${next}$2`]]);

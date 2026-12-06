@@ -340,10 +340,18 @@ export const FIXTURES = [
 		name: 'fixed-overlay',
 		heading: 'Fixed content',
 		notes: 'A headline and button stay put, bottom left, while the slides change beneath them.',
-		attributes: { ariaLabel: 'Fixed content', loop: true },
-		slides: slides( 3 ),
+		attributes: { ariaLabel: 'Fixed content', loop: true, minHeightMobile: '360px' },
+		// Each slide's own text keeps to the opposite corner, clear of the overlay.
+		slides: [ 1, 2, 3 ].map( ( n ) => ( {
+			title: `Slide ${ n }`,
+			text: 'Changes with each slide.',
+			contentPosition: 'top right',
+		} ) ),
 		overlay: {
-			attributes: { contentPosition: 'bottom left' },
+			attributes: {
+				contentPosition: 'bottom left',
+				style: { color: { text: '#ffffff' } },
+			},
 			title: 'Always here',
 			button: 'Get in touch',
 		},
@@ -425,6 +433,7 @@ export const FIXTURES = [
 		notes: '1 / 2 / 3 slides per view across mobile, tablet and desktop.',
 		attributes: {
 			ariaLabel: 'Responsive per view',
+			align: 'wide',
 			slidesPerViewTablet: 2,
 			slidesPerViewDesktop: 3,
 		},
@@ -447,6 +456,7 @@ export const FIXTURES = [
 		notes: 'Each step advances a full screenful rather than one slide.',
 		attributes: {
 			ariaLabel: 'Grouped stepping',
+			align: 'wide',
 			slidesPerViewMobile: 2,
 			slidesPerViewTablet: 3,
 			slidesPerViewDesktop: 4,

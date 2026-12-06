@@ -20,6 +20,11 @@ the slides either side and back to the slider.
 becomes a responsive image (served at the size each screen needs) rather than a CSS
 background, and the first slide's image is fetched early so the page shows it sooner.
 
+**Focal point** picks the part of the image to keep in view when the slide crops it:
+click or drag on the image. A slide whose height is **Match image** shows the whole
+image, so the focal point only matters once the slide is cropped, for example by a
+fixed height or the slider's minimum height. Choosing a new image resets it to the centre.
+
 Colour, gradient and padding come from the usual **Styles** tab, as for a Group block.
 
 ## Height

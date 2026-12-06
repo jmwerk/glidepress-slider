@@ -54,8 +54,9 @@ class Preview {
 				'permission_callback' => [ $this, 'can_preview' ],
 				'args'                => [
 					'markup' => [
-						'type'     => 'string',
-						'required' => true,
+						'type'              => 'string',
+						'required'          => true,
+						'sanitize_callback' => [ $this, 'sanitize_markup' ],
 					],
 					'postId' => [
 						'type'    => 'integer',
@@ -82,6 +83,20 @@ class Preview {
 	}
 
 	/**
+	 * Give the markup the kses pass saving would, unless the user may save unfiltered HTML.
+	 *
+	 * The preview must not run anything the post itself could never keep.
+	 *
+	 * @param mixed $markup The submitted block markup.
+	 * @return string The markup, filtered as saving would filter it.
+	 */
+	public function sanitize_markup( $markup ): string {
+		$markup = is_string( $markup ) ? $markup : '';
+
+		return current_user_can( 'unfiltered_html' ) ? $markup : wp_kses_post( $markup );
+	}
+
+	/**
 	 * Render the markup with the post as context, so Query Slides can leave it out as it would.
 	 *
 	 * @param \WP_REST_Request $request The request.
@@ -99,13 +114,7 @@ class Preview {
 			setup_postdata( $post );
 		}
 
-		$markup = (string) $request['markup'];
-		// Saving would strip the same, so the preview must not run it.
-		if ( ! current_user_can( 'unfiltered_html' ) ) {
-			$markup = wp_kses_post( $markup );
-		}
-
-		$html = do_blocks( $markup );
+		$html = do_blocks( (string) $request['markup'] );
 
 		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restoring the value saved above.
 		$post = $previous;
