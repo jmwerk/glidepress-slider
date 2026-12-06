@@ -5,6 +5,8 @@ shorter version of each entry.
 
 ## Unreleased
 
+## 2.14.0
+
 **Added**
 
 - A **Focal point** picker for a slide's background image, in the Slide panel, to
