@@ -7,6 +7,9 @@ shorter version of each entry.
 
 **Added**
 
+- Developers: each slider dispatches `glidepress-slider:change` with the slide's
+  index whenever a visitor lands on a different slide, so analytics and other scripts
+  need no Swiper code and keep working when the slider rebuilds.
 - The Slider check warns when another slider on the page has the same name for
   screen readers (two unnamed sliders included), and when a linked slide has
   neither a Link name nor a heading, so screen readers would only say "Open slide".
