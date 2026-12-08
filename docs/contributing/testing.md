@@ -41,6 +41,11 @@ autoplay, the editor.
   don't log in inside a spec.
 - `author-save.spec.js` creates its own author account to check that kses leaves a
   saved slider intact.
+- `a11y.spec.js` runs axe (WCAG 2.2 AA rules) over every slider on the page, at
+  desktop and mobile widths. Accepted violations sit in its `KNOWN` list, each scoped
+  to the offending elements and tied to an issue; fix one, remove its entry.
+- If a spec fails on content the fixtures no longer produce, the seeded page is stale:
+  run `npm run seed:kitchen-sink`.
 - Screenshot baselines exist for Linux only and are recorded by CI: dispatch the CI
   workflow with `update_snapshots`, download the PNGs it uploads and commit them. On
   other platforms the screenshot tests skip.
