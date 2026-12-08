@@ -40,7 +40,10 @@ and choosing **Replace current with uploaded**.
    `x.y.z`). It bumps the version everywhere, moves the Unreleased notes under the new
    version, writes the same entry into `readme.txt`'s changelog (keeping only the two
    newest versions there), commits, tags and pushes. It stops if there are no
-   Unreleased notes.
+   Unreleased notes. It then merges the release back into `dev`, so `dev`'s version
+   (and the development builds numbered from it) and changelog start from it. If
+   `dev`'s changelog has gained entries since step 2, it prints the steps to do that
+   merge by hand instead: git would file those entries under the new version.
 4. The tag runs `.github/workflows/release.yml`, which:
    - waits for CI to pass on the tagged commit, and stops if it doesn't
    - builds the zip and attaches it to a GitHub Release
