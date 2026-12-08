@@ -234,7 +234,8 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		display: flex;
 		justify-content: center;
 		flex-wrap: wrap;
-		gap: 6px;
+		// Bullet centres at least 24px apart: the WCAG 2.2 target-size spacing (2.5.8).
+		gap: max(6px, 24px - var(--pagination-size, 8px));
 		padding: 0 8px;
 		// The row spans the full width, and on a short slider it reaches up over
 		// the vertically centred arrows: its empty stretches must not swallow
@@ -244,6 +245,7 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 
 		.swiper-pagination-bullet {
 			pointer-events: auto;
+			position: relative;
 			display: block;
 			width: var(--pagination-size, 8px);
 			height: var(--pagination-size, 8px);
@@ -253,6 +255,13 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 			padding: 0;
 			cursor: pointer;
 			transition: background 0.2s ease, transform 0.2s ease;
+
+			// A 24px target around a dot drawn at its real size; the gap keeps neighbours apart.
+			&::after {
+				content: "";
+				position: absolute;
+				inset: min(0px, (var(--pagination-size, 8px) - 24px) / 2);
+			}
 
 			&:focus-visible {
 				outline: 3px solid var(--pagination-color, #007aff);
@@ -402,6 +411,15 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 				calc(100% - 1.5 * var(--arrow-size, 44px) - 20px - var(--gp-thumbs-room))
 			);
 		}
+	}
+
+	// ─── Dots clear of the toggle ─────────────────────────────────────────────
+
+	// The toggle sits at the end of the dot row, so on a narrow slider the centred dots reach under
+	// it. Equal room on both sides keeps them centred; a row too wide for what is left wraps upward.
+	&:has(> .glidepress-slider__autoplay-toggle):not(&--pagination-below)
+		> .glidepress-slider__pagination:not(.swiper-pagination-progressbar) {
+		padding-inline: calc(var(--arrow-size, 44px) + 24px);
 	}
 
 	// ─── Thumbnails ───────────────────────────────────────────────────────────
