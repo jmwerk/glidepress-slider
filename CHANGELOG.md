@@ -20,6 +20,9 @@ shorter version of each entry.
 - Clicking a link or Button block in the live preview no longer loads that page
   inside the preview; links and forms there do nothing, and the slider's own
   controls keep working.
+- Pagination dots are easier to tap: each now takes clicks across 24px and the dots
+  sit further apart, meeting the WCAG 2.2 target size minimum. On a narrow slider
+  with a pause button, the dots no longer run under the button.
 
 **Changed**
 

@@ -231,7 +231,8 @@
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: 6px;
+		// Matches the published bullets' spacing (style-index.scss).
+		gap: max(6px, 24px - var(--pagination-size, 8px));
 	}
 
 	&__pagination {
@@ -318,6 +319,11 @@
 		> .glidepress-slider-editor__pause {
 			inset-inline-end: calc(var(--gp-arrow-clearance) + 12px);
 		}
+	}
+
+	// Dots keep clear of the pause button on a narrow slider, as they publish.
+	&--has-pause:not(&--pagination-below) > &__pagination:not(&__pagination--progressbar) {
+		padding-inline: calc(var(--arrow-size, 44px) + 24px);
 	}
 
 	// Arrows keep clear of the pause button on a short slider, as they publish.
@@ -431,7 +437,7 @@
 		&::after {
 			content: "";
 			position: absolute;
-			inset: -8px;
+			inset: min(0px, (var(--pagination-size, 8px) - 24px) / 2);
 		}
 
 		&[aria-current="true"] {

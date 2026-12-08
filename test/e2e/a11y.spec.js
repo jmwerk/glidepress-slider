@@ -17,23 +17,25 @@
 const AxeBuilder = require( '@axe-core/playwright' ).default;
 const { test, expect } = require( '@playwright/test' );
 
-const { gotoKitchenSink } = require( './support/helpers' );
+const { gotoKitchenSink, slider } = require( './support/helpers' );
 
 const SCOPE = '.glidepress-slider';
 
 const TAGS = [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ];
 
 /**
- * Violations accepted for now: the rule still runs, minus `exclude`.
+ * Violations accepted: the rule still runs, minus `exclude`. Each is a known
+ * defect with its issue, or a false positive with the test that disproves it.
  *
- * @type {{ rule: string, exclude: string, issue: number, reason: string }[]}
+ * @type {{ rule: string, exclude: string, issue?: number, reason: string }[]}
  */
 const KNOWN = [
 	{
 		rule: 'target-size',
-		exclude: '.swiper-pagination-bullet',
-		issue: 134,
-		reason: 'Bullets are 8–10px with 4px gaps, under the 24px WCAG 2.2 minimum.',
+		exclude: '.glidepress-slider:has(.glidepress-slide--linked) .swiper-pagination-bullet',
+		reason:
+			'axe measures the 8px dot, not its 24px ::after hit area, so the whole-slide link under it ' +
+			'counts as a neighbour. "bullets take clicks across a 24px target" below proves the real area.',
 	},
 ];
 
@@ -94,3 +96,32 @@ for ( const [ device, viewport ] of [
 		expect( summarise( await scan( page ) ) ).toEqual( [] );
 	} );
 }
+
+test( 'bullets take clicks across a 24px target', async ( { page } ) => {
+	await gotoKitchenSink( page );
+
+	// A linked slide is the hard case: anything the bullet misses opens the link.
+	const linked = slider( page, 'Linked slides' );
+	await linked.scrollIntoViewIfNeeded();
+
+	const hits = await linked.evaluate( ( root ) => {
+		const bullet = root.querySelector(
+			'.swiper-pagination-bullet:not(.swiper-pagination-bullet-active)',
+		);
+		const box = bullet.getBoundingClientRect();
+		const x = box.left + ( box.width / 2 );
+		const y = box.top + ( box.height / 2 );
+
+		return [
+			[ 11, 0 ],
+			[ -11, 0 ],
+			[ 0, 11 ],
+			[ 0, -11 ],
+			[ 8, 8 ],
+		].map(
+			( [ dx, dy ] ) => document.elementFromPoint( x + dx, y + dy ) === bullet,
+		);
+	} );
+
+	expect( hits ).toEqual( [ true, true, true, true, true ] );
+} );

@@ -232,10 +232,11 @@ jobs:
       # them to be reviewed and committed by hand — nothing is pushed from CI,
       # so a baseline can never quietly re-record itself around a real
       # regression. Failures are swallowed because the point of the run is the
-      # PNGs, not the verdict.
+      # PNGs, not the verdict. `all`, not the default `changed`: a change inside the
+      # comparison tolerance passes, so `changed` would leave its baseline stale.
       - name: Regenerate the screenshot baselines
         if: ${{ inputs.update_snapshots }}
-        run: npm run test:e2e -- --update-snapshots || true
+        run: npm run test:e2e -- --update-snapshots=all || true
 
       - name: Upload regenerated baselines
         if: ${{ inputs.update_snapshots }}
