@@ -45,6 +45,14 @@ module.exports = {
 			__dirname,
 			'src/blocks/slider/thumbnails.scss',
 		),
+		'blocks/slider/pagination': path.resolve(
+			__dirname,
+			'src/blocks/slider/pagination.scss',
+		),
+		'blocks/slider/pause-button': path.resolve(
+			__dirname,
+			'src/blocks/slider/pause-button.scss',
+		),
 		'blocks/slide/index': path.resolve(
 			__dirname,
 			'src/blocks/slide/index.js',

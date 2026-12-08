@@ -274,98 +274,21 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 			}
 		}
 
-		// ── Fraction: "1 / 3" text ──
-		// Swiper injects the current/total spans and the separator; the flex
-		// centring above already positions the row.
-		&.swiper-pagination-fraction {
-			gap: 0;
-			font-size: 14px;
-			font-weight: 600;
-			line-height: 1;
-			color: var(--pagination-color-inactive, rgba(0, 0, 0, 0.3));
-
-			.swiper-pagination-current {
-				color: var(--pagination-color, #007aff);
-			}
-		}
-
-		// ── Progressbar ──
-		// swiper/css/pagination is not imported, so the track and fill get
-		// their full appearance here. Swiper sets the fill's scaleX inline.
-		// The progress bar always hugs the very bottom edge of the slider, full
-		// width and flush — it has no placement option, so the
-		// `--pagination-below` rule below excludes it explicitly rather than
-		// relying on specificity (the two selectors tie).
-		&.swiper-pagination-progressbar {
-			position: absolute;
-			bottom: var(--gp-thumbs-room);
-			inset-inline: 0;
-			display: block;
-			height: 4px;
-			margin: 0;
-			padding: 0;
-			overflow: hidden;
-			background: var(--pagination-color-inactive, rgba(0, 0, 0, 0.3));
-
-			.swiper-pagination-progressbar-fill {
-				position: absolute;
-				inset: 0;
-				transform: scaleX(0);
-				transform-origin: left top;
-				background: var(--pagination-color, #007aff);
-			}
-		}
+		// The fraction and progress bar are pagination.scss, loaded only where a slider uses one.
 	}
 
 	// ─── Pagination placement: below ──────────────────────────────────────────
 
 	// Pull the pagination out of the overlay and into normal flow beneath the
 	// slides. Does not apply to the progress bar, which always hugs the bottom
-	// edge (see its rule above) and offers no placement choice.
+	// edge (see pagination.scss) and offers no placement choice.
 	&--pagination-below > &__pagination:not(.swiper-pagination-progressbar) {
 		position: static;
 		margin-top: 16px;
 	}
 
-	// ─── Autoplay pause/play toggle ───────────────────────────────────────────
-
-	// Shares the arrows' size/colour family via the --arrow-* properties, but
-	// sits bottom-right so it clears the centred pagination row.
-	&__autoplay-toggle {
-		position: absolute;
-		bottom: calc(12px + var(--gp-thumbs-room));
-		inset-inline-end: 12px;
-		z-index: 10;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: var(--arrow-size, 44px);
-		height: var(--arrow-size, 44px);
-		padding: 0;
-		border: 0;
-		border-radius: var(--arrow-radius, 50%);
-		background: var(--arrow-bg, rgba(0, 0, 0, 0.5));
-		color: var(--arrow-color, #fff);
-		cursor: pointer;
-		transition: opacity 0.2s ease;
-
-		&:hover {
-			opacity: 0.8;
-		}
-
-		&:focus-visible {
-			outline: 3px solid var(--arrow-color, #fff);
-			outline-offset: 2px;
-		}
-
-		svg {
-			display: block;
-			width: 55%;
-			height: 55%;
-			fill: currentColor;
-			pointer-events: none;
-		}
-	}
+	// The pause button is pause-button.scss, loaded only where a slider shows one. view.js
+	// adds the button, so it needs no styles before that sheet has loaded.
 
 	// ─── Overlay controls beside gutter arrows ────────────────────────────────
 
@@ -378,9 +301,8 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 	// puts it in. Bring both back to the viewport: the pagination to its edges,
 	// the toggle to the same 12px inside them it keeps everywhere else.
 
-	// This sits after the pagination and toggle rules rather than up in the
-	// gutter section because the progressbar pins its own `inset-inline: 0` at
-	// equal specificity, and only a later rule overrides it. Written out in
+	// The progress bar and the toggle are their own sheets, which restate this for
+	// themselves: each loads after this one and would otherwise win the tie. Written out in
 	// full — `&__pagination` nested here would resolve against the modifier
 	// class, not the block — matching the arrow rules in the gutter section.
 	// A 'below' pagination is in flow and so untouched, which is right: it is
@@ -390,36 +312,6 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		> .glidepress-slider__pagination {
 			inset-inline: var(--gp-arrow-clearance);
 		}
-
-		> .glidepress-slider__autoplay-toggle {
-			inset-inline-end: calc(var(--gp-arrow-clearance) + 12px);
-		}
-	}
-
-	// ─── Arrows above the toggle ──────────────────────────────────────────────
-
-	// Overlay and Inset leave the next arrow and the toggle in the same column, the arrow centred
-	// and the toggle at the bottom, so a short slider stacks one on the other. Cap the arrows'
-	// centre to keep 8px above the toggle; with room to spare it stays at 50%. Both arrows move,
-	// so the pair stays level. Gutter needs none of this: its toggle sits inside the viewport.
-	&:has(> .glidepress-slider__autoplay-toggle):not(&--arrows-gutter) {
-		> .glidepress-slider__prev,
-		> .glidepress-slider__next {
-			top: clamp(
-				calc(var(--arrow-size, 44px) / 2 + 12px),
-				calc(50% - var(--gp-thumbs-room) / 2),
-				calc(100% - 1.5 * var(--arrow-size, 44px) - 20px - var(--gp-thumbs-room))
-			);
-		}
-	}
-
-	// ─── Dots clear of the toggle ─────────────────────────────────────────────
-
-	// The toggle sits at the end of the dot row, so on a narrow slider the centred dots reach under
-	// it. Equal room on both sides keeps them centred; a row too wide for what is left wraps upward.
-	&:has(> .glidepress-slider__autoplay-toggle):not(&--pagination-below)
-		> .glidepress-slider__pagination:not(.swiper-pagination-progressbar) {
-		padding-inline: calc(var(--arrow-size, 44px) + 24px);
 	}
 
 	// ─── Thumbnails ───────────────────────────────────────────────────────────
@@ -642,8 +534,7 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 	@media (prefers-reduced-motion: reduce) {
 		#{$slides},
 		&__prev,
-		&__next,
-		&__autoplay-toggle {
+		&__next {
 			transition: none;
 		}
 
@@ -688,13 +579,6 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		)
 		> .swiper {
 		--gp-nested-block-clearance: calc(24px + var(--pagination-size, 8px));
-	}
-
-	// The toggle is the taller of the two bottom controls, so this rule has to
-	// come after the pagination one: they tie on specificity, and when both are
-	// on it is the larger clearance that has to land.
-	&:has(> &__autoplay-toggle) > .swiper {
-		--gp-nested-block-clearance: calc(24px + var(--arrow-size, 44px));
 	}
 }
 

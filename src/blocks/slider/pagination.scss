@@ -1,0 +1,54 @@
+// The fraction and progress bar indicators. Their own stylesheet, enqueued only for a slider
+// showing one (Plugin::enqueue_optional_styles): Swiper fills the pagination in as it builds, so
+// nothing here is needed before view.js has run, and the main sheet keeps its room under
+// WordPress's inline-style budget. It loads after the main sheet, so a tie with a rule there
+// now goes this way: restate the main rule here where it has to win.
+
+.glidepress-slider__pagination {
+	// ── Fraction: "1 / 3" text ──
+	// Swiper injects the current/total spans and the separator; the main
+	// sheet's flex centring already positions the row.
+	&.swiper-pagination-fraction {
+		gap: 0;
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 1;
+		color: var(--pagination-color-inactive, rgba(0, 0, 0, 0.3));
+
+		.swiper-pagination-current {
+			color: var(--pagination-color, #007aff);
+		}
+	}
+
+	// ── Progressbar ──
+	// swiper/css/pagination is not imported, so the track and fill get
+	// their full appearance here. Swiper sets the fill's scaleX inline.
+	// The progress bar always hugs the very bottom edge of the slider, full
+	// width and flush — it has no placement option, so the main sheet's
+	// `--pagination-below` rule excludes it explicitly.
+	&.swiper-pagination-progressbar {
+		position: absolute;
+		bottom: var(--gp-thumbs-room);
+		inset-inline: 0;
+		display: block;
+		height: 4px;
+		margin: 0;
+		padding: 0;
+		overflow: hidden;
+		background: var(--pagination-color-inactive, rgba(0, 0, 0, 0.3));
+
+		.swiper-pagination-progressbar-fill {
+			position: absolute;
+			inset: 0;
+			transform: scaleX(0);
+			transform-origin: left top;
+			background: var(--pagination-color, #007aff);
+		}
+	}
+}
+
+// Gutter arrows pull the pagination in to the viewport's edges; the progress bar's own
+// `inset-inline: 0` above would otherwise win now that it comes later.
+.glidepress-slider--arrows-gutter > .glidepress-slider__pagination.swiper-pagination-progressbar {
+	inset-inline: var(--gp-arrow-clearance);
+}

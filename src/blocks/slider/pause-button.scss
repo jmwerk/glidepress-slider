@@ -1,0 +1,89 @@
+// The autoplay pause/play button (autoplay-control.js). Its own stylesheet, enqueued only for a
+// slider showing one (Plugin::enqueue_optional_styles): view.js adds the button, so no rule here
+// is needed before it has run, and the main sheet keeps its room under WordPress's inline-style
+// budget. It loads after the main sheet, so a tie with a rule there now goes this way: rules the
+// main sheet used to win by coming later are restated here.
+
+.glidepress-slider {
+	// Shares the arrows' size/colour family via the --arrow-* properties, but
+	// sits bottom-right so it clears the centred pagination row.
+	&__autoplay-toggle {
+		position: absolute;
+		bottom: calc(12px + var(--gp-thumbs-room));
+		inset-inline-end: 12px;
+		z-index: 10;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--arrow-size, 44px);
+		height: var(--arrow-size, 44px);
+		padding: 0;
+		border: 0;
+		border-radius: var(--arrow-radius, 50%);
+		background: var(--arrow-bg, rgba(0, 0, 0, 0.5));
+		color: var(--arrow-color, #fff);
+		cursor: pointer;
+		transition: opacity 0.2s ease;
+
+		&:hover {
+			opacity: 0.8;
+		}
+
+		&:focus-visible {
+			outline: 3px solid var(--arrow-color, #fff);
+			outline-offset: 2px;
+		}
+
+		svg {
+			display: block;
+			width: 55%;
+			height: 55%;
+			fill: currentColor;
+			pointer-events: none;
+		}
+	}
+
+	// Gutter arrows narrow the viewport; keep the button the same 12px inside it.
+	&--arrows-gutter > .glidepress-slider__autoplay-toggle {
+		inset-inline-end: calc(var(--gp-arrow-clearance) + 12px);
+	}
+
+	// ─── Arrows above the toggle ──────────────────────────────────────────────
+
+	// Overlay and Inset leave the next arrow and the toggle in the same column, the arrow centred
+	// and the toggle at the bottom, so a short slider stacks one on the other. Cap the arrows'
+	// centre to keep 8px above the toggle; with room to spare it stays at 50%. Both arrows move,
+	// so the pair stays level. Gutter needs none of this: its toggle sits inside the viewport.
+	&:has(> .glidepress-slider__autoplay-toggle):not(&--arrows-gutter) {
+		> .glidepress-slider__prev,
+		> .glidepress-slider__next {
+			top: clamp(
+				calc(var(--arrow-size, 44px) / 2 + 12px),
+				calc(50% - var(--gp-thumbs-room) / 2),
+				calc(100% - 1.5 * var(--arrow-size, 44px) - 20px - var(--gp-thumbs-room))
+			);
+		}
+	}
+
+	// ─── Dots clear of the toggle ─────────────────────────────────────────────
+
+	// The toggle sits at the end of the dot row, so on a narrow slider the centred dots reach under
+	// it. Equal room on both sides keeps them centred; a row too wide for what is left wraps upward.
+	&:has(> .glidepress-slider__autoplay-toggle):not(&--pagination-below)
+		> .glidepress-slider__pagination:not(.swiper-pagination-progressbar) {
+		padding-inline: calc(var(--arrow-size, 44px) + 24px);
+	}
+
+	// Published to a nested slider (see the main sheet's clearance section): the button is the
+	// taller of the two bottom controls, so it has to land after the pagination's value.
+	&:has(> &__autoplay-toggle) > .swiper {
+		--gp-nested-block-clearance: calc(24px + var(--arrow-size, 44px));
+	}
+
+	// The main sheet's reduced-motion rule ties with the transition above and now comes first.
+	@media (prefers-reduced-motion: reduce) {
+		&__autoplay-toggle {
+			transition: none;
+		}
+	}
+}

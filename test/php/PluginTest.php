@@ -838,6 +838,47 @@ class PluginTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Which of the two script-drawn controls' sheets a slider's config asks for.
+	 *
+	 * @return array<string, array{0: string, 1: bool, 2: bool}> Config, pagination sheet, pause button sheet.
+	 */
+	public function provide_control_configs(): array {
+		return [
+			'bullets, no autoplay'      => [ '{"paginationType":"bullets"}', false, false ],
+			'fraction'                  => [ '{"paginationType":"fraction"}', true, false ],
+			'progress bar'              => [ '{"paginationType":"progressbar"}', true, false ],
+			'autoplay, button default'  => [ '{"autoplay":{"delay":3000}}', false, true ],
+			'autoplay, button off'      => [ '{"autoplay":{"delay":3000,"showPauseButton":false}}', false, false ],
+			'ticker, no autoplay saved' => [ '{"marquee":{"speed":4000}}', false, true ],
+			'ticker, button off'        => [ '{"marquee":{"speed":4000},"autoplay":{"showPauseButton":false}}', false, false ],
+		];
+	}
+
+	/**
+	 * @dataProvider provide_control_configs
+	 *
+	 * @param string $config     The saved data-swiper-config.
+	 * @param bool   $pagination Whether the pagination sheet should load.
+	 * @param bool   $pause      Whether the pause button sheet should load.
+	 * @return void
+	 */
+	public function test_the_control_styles_load_only_where_the_script_draws_them( string $config, bool $pagination, bool $pause ): void {
+		$plugin = $this->installed_plugin();
+		$plugin->register_optional_styles();
+		add_filter( 'render_block_glidepress/slider', [ $plugin, 'enqueue_optional_styles' ], 10, 2 );
+
+		do_blocks(
+			'<!-- wp:glidepress/slider --><div class="wp-block-glidepress-slider glidepress-slider" data-swiper-config="'
+			. esc_attr( $config ) . '"></div><!-- /wp:glidepress/slider -->'
+		);
+
+		$this->assertSame( $pagination, wp_style_is( Plugin::PAGINATION_STYLE, 'enqueued' ) );
+		$this->assertSame( $pause, wp_style_is( Plugin::PAUSE_BUTTON_STYLE, 'enqueued' ) );
+		wp_dequeue_style( Plugin::PAGINATION_STYLE );
+		wp_dequeue_style( Plugin::PAUSE_BUTTON_STYLE );
+	}
+
+	/**
 	 * @return void
 	 */
 	public function test_preview_data_starts_with_core_block_styles(): void {
