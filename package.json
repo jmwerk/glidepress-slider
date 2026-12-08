@@ -58,6 +58,7 @@
     "blocks/legacy/index.js": 4550
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@babel/register": "^8.1.2",
     "@playwright/test": "^1.65.1",
     "@wordpress/api-fetch": "^8.2.0",
