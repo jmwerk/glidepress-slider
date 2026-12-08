@@ -3,11 +3,9 @@ import {
 	BlockControls,
 	BlockSettingsMenuControls,
 	InspectorControls,
-	InnerBlocks,
 	MediaPlaceholder,
 	MediaUpload,
 	MediaUploadCheck,
-	useBlockProps,
 	store as blockEditorStore,
 } from '@wordpress/block-editor';
 import {
@@ -23,18 +21,7 @@ import { useMemo, useState } from '@wordpress/element';
 import { cloneBlock, createBlock, parse } from '@wordpress/blocks';
 import { useDispatch, useSelect } from '@wordpress/data';
 
-import {
-	CanvasArrows,
-	CanvasPagination,
-	CanvasPause,
-	CanvasThumbs,
-	EditorBar,
-	OVERLAY,
-	canvasOffset,
-	minHeightFor,
-	peekStyle,
-	selectedChildOf,
-} from './canvas';
+import { OVERLAY, selectedChildOf } from './canvas';
 import { slideInLayout } from './slide-layouts';
 import SliderPreview from './preview';
 import { sliderChecks } from './checks';
@@ -50,22 +37,16 @@ import {
 	SettingsPanels,
 	StylePanels,
 	controlsPanel,
-	isTicker,
 	layoutPanel,
 	morePanel,
 	motionPanel,
 	slidesPanel,
 } from './panels';
 import { onTier } from './slider-type';
+import { CanvasShield, CanvasStage, useCanvas } from './stage';
 import { BlockAlignmentMatrixControl, BlockPatternsList } from './wp';
 
 export { slotOptions } from './inspector';
-
-const ALLOWED_BLOCKS = [
-	'glidepress/slide',
-	'glidepress/query',
-	'glidepress/overlay',
-];
 
 /**
  * Whether a slider still holds only what inserting it created: template slides
@@ -97,12 +78,6 @@ export function isUntouchedSlider( blocks ) {
 	);
 }
 
-const TEMPLATE = [
-	[ 'glidepress/slide' ],
-	[ 'glidepress/slide' ],
-	[ 'glidepress/slide' ],
-];
-
 /**
  * The slider's track: every child but fixed content, which floats over it.
  *
@@ -130,26 +105,9 @@ const slidesOf = ( blocks ) =>
 
 export default function Edit( props ) {
 	const { attributes, setAttributes, clientId, isSelected } = props;
-	// Only what this component reads for itself: the previews, the canvas and
-	// the panels it opens or closes. Everything a control needs, it reads from
-	// `attributes` through its descriptor.
-	const {
-		effect,
-		loop,
-		arrows,
-		arrowPlacement,
-		pagination,
-		paginationType,
-		paginationPlacement,
-		equalHeight,
-		arrowColor,
-		arrowBackground,
-		arrowBorderRadius,
-		arrowSize,
-		paginationColor,
-		paginationColorInactive,
-		paginationSize,
-	} = attributes;
+	// Only what this component reads for itself; the canvas (stage.js) and each
+	// control read the rest from `attributes`.
+	const { effect, loop } = attributes;
 
 	// Every write goes through the corrections, so a change brings along the
 	// settings it implies and an impossible combination is never saved.
@@ -250,8 +208,8 @@ export default function Edit( props ) {
 	const perView =
 		effect === 'slide' ? onTier( attributes, 'slidesPerView', deviceType ) : 1;
 	const perViewGap = onTier( attributes, 'spaceBetween', deviceType );
-	const { offset, positions, trackIds, goTo, step, canPrev, canNext } =
-		useCanvasPaging( { track, perView, loop, selectedChild, selectBlock } );
+	const paging = useCanvasPaging( { track, perView, loop, selectedChild, selectBlock } );
+	const { offset, trackIds } = paging;
 
 	// A new slide lands straight after the ones on screen, and is selected, so
 	// the effect above pages to it.
@@ -318,82 +276,16 @@ export default function Edit( props ) {
 		morePanel( { context, render } ),
 	];
 
-	const minHeight = minHeightFor( attributes, deviceType );
-
-	const cssVars = useMemo(
-		() => ( {
-			'--arrow-color': arrowColor,
-			'--arrow-bg': arrowBackground,
-			'--arrow-radius': `${ arrowBorderRadius }%`,
-			'--arrow-size': `${ arrowSize }px`,
-			'--pagination-color': paginationColor,
-			'--pagination-color-inactive': paginationColorInactive,
-			'--pagination-size': `${ paginationSize }px`,
-			'--thumb-size': `${ attributes.thumbnailSize }px`,
-			'--gp-editor-min-height': minHeight || undefined,
-			'--gp-editor-per-view': perView,
-			'--gp-editor-gap': `${ perViewGap }px`,
-			'--gp-editor-count': Math.max( track.length, 1 ),
-			'--gp-editor-offset': offset,
-			// Grid lines count from 1.
-			'--gp-editor-overlay-start': offset + 1,
-		} ),
-		[
-			arrowColor,
-			arrowBackground,
-			arrowBorderRadius,
-			arrowSize,
-			paginationColor,
-			paginationColorInactive,
-			paginationSize,
-			attributes.thumbnailSize,
-			minHeight,
-			perView,
-			perViewGap,
-			track.length,
-			offset,
-		],
-	);
-
-	const isCarousel = ! showAll && ! isPreviewing && ! showPlaceholder;
-
-	// The arrows as the previewed device publishes them: their placement decides
-	// where the canvas arrows sit and what room the slides give up, as save.js
-	// and style-index.scss do. Where the slider has none, the canvas still needs
-	// a way to page, so its arrows fall back to sitting over the slide edges.
-	const arrowsShown =
-		arrows && ! isTicker( attributes ) && ! onTier( attributes, 'hideArrows', deviceType );
-	// Everything else the canvas draws, drawn only where the published slider has it.
-	const paginationShown =
-		pagination && ! isTicker( attributes ) && ! onTier( attributes, 'hidePagination', deviceType );
-	const paginationBelow =
-		paginationPlacement === 'below' && paginationType !== 'progressbar';
-	const pauseShown =
-		( isTicker( attributes ) || attributes.autoplay ) &&
-		attributes.autoplayShowPauseButton;
-	const isPeeking = attributes.overflow && effect === 'slide';
-
-	const blockProps = useBlockProps( {
-		// Mirrors save.js, which keys the frontend classes off `equalHeight`
-		// and `paginationPlacement`, so the canvas and the published page
-		// always agree.
-		className: [
-			'glidepress-slider-editor',
-			isPreviewing && 'glidepress-slider-editor--previewing',
-			isCarousel && 'glidepress-slider-editor--carousel',
-			showAll && ! isPreviewing && 'glidepress-slider-editor--all',
-			arrowsShown &&
-				`glidepress-slider-editor--arrows-${ arrowPlacement }`,
-			equalHeight && 'glidepress-slider-editor--equal-height',
-			paginationPlacement === 'below' &&
-				'glidepress-slider-editor--pagination-below',
-			isPeeking && 'glidepress-slider-editor--overflow',
-			pauseShown && 'glidepress-slider-editor--has-pause',
-			attributes.thumbnails && 'glidepress-slider-editor--thumbnails',
-		]
-			.filter( Boolean )
-			.join( ' ' ),
-		style: cssVars,
+	const canvas = useCanvas( {
+		attributes,
+		device: deviceType,
+		track,
+		offset,
+		perView,
+		perViewGap,
+		isPreviewing,
+		showAll,
+		showPlaceholder,
 	} );
 
 	// Until the slider or something in it is selected, the first click selects
@@ -403,16 +295,7 @@ export default function Edit( props ) {
 	const shield = ! isSelected &&
 		! childSelected &&
 		! isDragging &&
-		! showPlaceholder && (
-		<div
-			className="glidepress-slider-editor__shield"
-			aria-hidden="true"
-			onMouseDown={ ( event ) => {
-				event.preventDefault();
-				selectBlock( clientId );
-			} }
-		/>
-	);
+		! showPlaceholder && <CanvasShield onSelect={ () => selectBlock( clientId ) } />;
 
 	const placeholder = isUploading ? (
 		<Placeholder
@@ -587,7 +470,7 @@ export default function Edit( props ) {
 				/>
 			</InspectorControls>
 
-			<div { ...blockProps }>
+			<div { ...canvas.blockProps }>
 				{ isPreviewing && (
 					<>
 						{ /* The block's own exit, not just the toolbar's.
@@ -617,73 +500,20 @@ export default function Edit( props ) {
 							{ __( 'GlidePress Slider', 'glidepress-slider' ) }
 						</span>
 						{ showPlaceholder && placeholder }
-						{ /* Mounted under the placeholder too, hidden: its
-						     template is what creates the starter slides the
-						     placeholder replaces. */ }
-						<div
-							className="glidepress-slider-editor__stage"
-							hidden={ showPlaceholder }
-						>
-							<InnerBlocks
-								allowedBlocks={ ALLOWED_BLOCKS }
-								template={ TEMPLATE }
-								orientation="horizontal"
-								renderAppender={ isCarousel ? false : undefined }
-							/>
-							{ isCarousel && arrowsShown && positions > 1 && (
-								<CanvasArrows
-									canPrev={ canPrev }
-									canNext={ canNext }
-									onStep={ step }
-								/>
-							) }
-							{ isCarousel && paginationShown && ! paginationBelow && (
-								<CanvasPagination
-									type={ paginationType }
-									positions={ positions }
-									offset={ offset }
-									onGo={ goTo }
-								/>
-							) }
-							{ isCarousel && pauseShown && <CanvasPause /> }
-							{ isCarousel && attributes.thumbnails && (
-								<CanvasThumbs
-									track={ track }
-									offset={ offset }
-									onGo={ ( index ) =>
-										goTo( canvasOffset( index, track.length, perView ) )
-									}
-								/>
-							) }
-						</div>
-						{ isCarousel && paginationShown && paginationBelow && (
-							<CanvasPagination
-								type={ paginationType }
-								positions={ positions }
-								offset={ offset }
-								onGo={ goTo }
-							/>
-						) }
-						{ isCarousel && isPeeking && (
-							<style>
-								{ peekStyle( `#block-${ clientId }`, offset, perView ) }
-							</style>
-						) }
-						{ ! showPlaceholder && (
-							<EditorBar
-								offset={ offset }
-								count={ track.length }
-								perView={ perView }
-								showAll={ showAll }
-								hasOverlay={ hasOverlay }
-								onAddSlide={ () => addSlide() }
-								onAddOverlay={ addOverlay }
-								onShowAll={ setShowAll }
-								onStep={ isCarousel ? step : undefined }
-								canPrev={ canPrev }
-								canNext={ canNext }
-							/>
-						) }
+						<CanvasStage
+							clientId={ clientId }
+							canvas={ canvas }
+							attributes={ attributes }
+							track={ track }
+							perView={ perView }
+							paging={ paging }
+							showPlaceholder={ showPlaceholder }
+							showAll={ showAll }
+							hasOverlay={ hasOverlay }
+							onAddSlide={ () => addSlide() }
+							onAddOverlay={ addOverlay }
+							onShowAll={ setShowAll }
+						/>
 					</>
 				) }
 				{ shield }
