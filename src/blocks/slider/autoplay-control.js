@@ -170,11 +170,16 @@ export function setupAutoplayControl(
 
 		state.setReducedMotion( reducedMotion.matches );
 
-		if ( state.shouldRun() ) {
+		const running = state.shouldRun();
+		if ( running ) {
 			player?.start();
 		} else {
 			player?.stop();
 		}
+
+		// Swiper's A11y module sets this once, at init, and only from its own autoplay, so a
+		// marquee announced every slide and a held slider none. APG: off while rotating.
+		swiper.wrapperEl?.setAttribute( 'aria-live', running ? 'off' : 'polite' );
 
 		updateButton();
 	};

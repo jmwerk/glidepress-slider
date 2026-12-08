@@ -23,6 +23,9 @@ shorter version of each entry.
 - Pagination dots are easier to tap: each now takes clicks across 24px and the dots
   sit further apart, meeting the WCAG 2.2 target size minimum. On a narrow slider
   with a pause button, the dots no longer run under the button.
+- Screen readers no longer announce every slide a Ticker glides past, and once an
+  autoplaying slider is paused (or held by hover, focus or reduced motion) they
+  announce the slide each arrow or dot brings up.
 
 **Changed**
 

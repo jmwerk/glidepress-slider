@@ -72,10 +72,14 @@ test.describe( 'autoplay', () => {
 			'aria-label',
 			'Pause slideshow',
 		);
+		// Rotating slides are not announced; held ones are (APG carousel).
+		const wrapper = el.locator( '> .swiper > .swiper-wrapper' );
+		await expect( wrapper ).toHaveAttribute( 'aria-live', 'off' );
 
 		await button.click();
 		await expect( button ).toHaveAttribute( 'aria-label', 'Play slideshow' );
 		await expect.poll( () => isRunning( el ) ).toBe( false );
+		await expect( wrapper ).toHaveAttribute( 'aria-live', 'polite' );
 
 		// Paused means paused: it must still be on the same slide after a full
 		// delay has passed.
@@ -95,6 +99,7 @@ test.describe( 'autoplay', () => {
 		expect( await isRunning( el ) ).toBe( false );
 		await page.mouse.move( 0, 0 );
 		await expect.poll( () => isRunning( el ) ).toBe( true );
+		await expect( wrapper ).toHaveAttribute( 'aria-live', 'off' );
 	} );
 
 	test( 'pauses while hovered and resumes on leave', async ( { page } ) => {
