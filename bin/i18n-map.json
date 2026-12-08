@@ -15,5 +15,11 @@
 	"src/blocks/slider/controls.js": "build/blocks/slider/index.js",
 	"src/blocks/slider/variations.js": "build/blocks/slider/index.js",
 	"src/blocks/slider/slides-panel.js": "build/blocks/slider/index.js",
-	"src/blocks/slider/slide-layouts.js": "build/blocks/slider/index.js"
+	"src/blocks/slider/slide-layouts.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/panels/layout.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/panels/slides.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/panels/motion.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/panels/controls.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/panels/more.js": "build/blocks/slider/index.js",
+	"src/blocks/slider/panels/styles.js": "build/blocks/slider/index.js"
 }

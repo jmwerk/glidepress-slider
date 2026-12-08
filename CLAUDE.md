@@ -91,7 +91,8 @@ read it; adding an option means adding it here first.
 ### Runtime helpers (`src/blocks/slider/`)
 
 `view.js` is the frontend runtime, and deliberately only that: it decides whether to initialise,
-repairs 1.x markup, builds the Swiper options and owns the teardown list. Everything tricky is
+repairs 1.x markup, hands its config and controls to `swiperOptions()` (`swiper-options.js`)
+and owns the teardown list. Everything tricky is
 factored out and unit-tested. Prefer extending these over growing `view.js`.
 
 Constructing Swiper — laying out every slide and, for autoplay, starting a timer — is deferred
@@ -175,13 +176,14 @@ a media query, `window`, the document element — must push its removal onto the
 `cleanups` array, or it survives the block being taken off the page and holds the detached
 DOM with it. Per-instance listeners can hang off Swiper's own `destroy` event instead.
 
-### Editor canvas (`src/blocks/slider/edit.js`, `canvas.js`)
+### Editor canvas (`src/blocks/slider/edit.js`, `stage.js`, `canvas.js`)
 
 The canvas pages like the slider without running Swiper (it would rewrite nodes React
 owns): the inner block list is a CSS grid of `--gp-editor-count` columns sized by slides
 per view, shifted by `--gp-editor-offset` (`editor.scss`, `--carousel`), so paging needs
 no measuring. Fixed content sits in row 1 over the slides on screen. `canvas.js` holds
-the pure position maths plus the editor's arrows, dots and bar; selecting a block in
+the pure position maths plus the editor's arrows, dots and bar; `stage.js` wires them
+into the block (wrapper classes and properties, the stage, the click shield); selecting a block in
 an off-screen slide pages to it, and paging with a slide selected moves the selection.
 "Show all slides" (`--all`) is the old wrapping grid, for reordering. Until the slider
 or a child is selected, a shield takes the first click so it selects the slider, not a
@@ -197,7 +199,9 @@ changed. All of this is local state, never an attribute.
 The sidebar is built around a slider *type* — Single, Carousel or Ticker — that is never
 stored: `slider-type.js` reads it off the existing attributes and `attributesForType()`
 writes the attributes a choice implies. Settings live in five panels (Layout, Slides,
-Motion, Controls, More settings); Slides (`slides-panel.js`) lists the track and acts
+Motion, Controls, More settings), one module each in `panels/` holding its control
+descriptors and builder, with the Styles tab in `panels/styles.js`; `inspector.js` keeps
+the descriptor renderer, defaults and filter slots they share. Slides (`slides-panel.js`) lists the track and acts
 only through block-editor actions, drag-to-reorder included. Styles opens on a Quick
 style panel whose colour schemes (`color-schemes.js`) write the four control colours
 together. A first-run tip in Layout is dismissed per user in `core/preferences`, which also holds
