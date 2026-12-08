@@ -236,6 +236,31 @@ function announceReady( sliderEl, swiper, rebuilt ) {
 	);
 }
 
+/**
+ * Tell the page each time the visitor lands on a different slide.
+ *
+ * On `realIndexChange`, not `slideChange`: a loop, or track.js's copies, can
+ * hop between a copy and its original without the visitor seeing a new slide.
+ * Indexes are the original slide's, counted from 0. The previous one is kept
+ * here rather than read from Swiper, whose own can be a loop fix's midpoint.
+ *
+ * @param {HTMLElement}             sliderEl
+ * @param {import('swiper').Swiper} swiper
+ */
+function announceChanges( sliderEl, swiper ) {
+	let previousIndex = swiper.realIndex;
+	swiper.on( 'realIndexChange', () => {
+		const index = swiper.realIndex;
+		sliderEl.dispatchEvent(
+			new window.CustomEvent( 'glidepress-slider:change', {
+				bubbles: true,
+				detail: { swiper, index, previousIndex },
+			} ),
+		);
+		previousIndex = index;
+	} );
+}
+
 function initSlider( sliderEl ) {
 	// A slider already waiting on its own observer is in `teardowns` before
 	// Swiper ever exists (see the end of this function) — this catches a
@@ -438,6 +463,7 @@ function initSlider( sliderEl ) {
 		setupExtensions( swiper );
 		setupMediaPausing( swiper, sliderEl );
 		loadNearbyImages( swiper );
+		announceChanges( sliderEl, swiper );
 
 		// A marquee's motion is its content: reduced motion holds it instead.
 		if ( ! userConfig.marquee ) {
