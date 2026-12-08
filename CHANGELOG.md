@@ -9,6 +9,9 @@ shorter version of each entry.
 
 - A **Focal point** picker for a slide's background image, in the Slide panel, to
   choose the part of the image kept in view when the slide crops it.
+- The Slider check warns when another slider on the page has the same name for
+  screen readers (two unnamed sliders included), and when a linked slide has
+  neither a Link name nor a heading, so screen readers would only say "Open slide".
 
 **Fixed**
 

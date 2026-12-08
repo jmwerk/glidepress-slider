@@ -24,7 +24,7 @@ import { useDispatch, useSelect } from '@wordpress/data';
 import { OVERLAY, selectedChildOf } from './canvas';
 import { slideInLayout } from './slide-layouts';
 import SliderPreview from './preview';
-import { sliderChecks } from './checks';
+import { sliderChecks, spokenName } from './checks';
 import { correct } from './corrections';
 import {
 	useCanvasPaging,
@@ -120,6 +120,18 @@ export default function Edit( props ) {
 		[ clientId ],
 	);
 	const track = useMemo( () => trackOf( innerBlocks ), [ innerBlocks ] );
+
+	// Joined into one string so useSelect compares by value, not by a new array each call.
+	const otherNames = useSelect(
+		( select ) => {
+			const editor = select( blockEditorStore );
+			return ( editor.getBlocksByName?.( 'glidepress/slider' ) ?? [] )
+				.filter( ( id ) => id !== clientId )
+				.map( ( id ) => spokenName( editor.getBlockAttributes( id )?.ariaLabel ) )
+				.join( '\n' );
+		},
+		[ clientId ],
+	);
 	const slides = useMemo( () => slidesOf( innerBlocks ), [ innerBlocks ] );
 	const hasOverlay = track.length !== innerBlocks.length;
 
@@ -240,8 +252,15 @@ export default function Edit( props ) {
 
 	const checks = useMemo(
 		() =>
-			showPlaceholder ? [] : sliderChecks( attributes, track, selectedChild ),
-		[ attributes, track, showPlaceholder, selectedChild ],
+			showPlaceholder
+				? []
+				: sliderChecks(
+					attributes,
+					track,
+					selectedChild,
+					otherNames ? otherNames.split( '\n' ) : [],
+				),
+		[ attributes, track, showPlaceholder, selectedChild, otherNames ],
 	);
 	const checkHandlers = {
 		'add-slide': () => addSlide(),
