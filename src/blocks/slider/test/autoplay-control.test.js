@@ -21,6 +21,7 @@ function createSwiper() {
 
 	return {
 		destroyed: false,
+		wrapperEl: document.createElement( 'div' ),
 		autoplay: { start: jest.fn(), stop: jest.fn() },
 		on( name, handler ) {
 			( handlers[ name ] ??= [] ).push( handler );
@@ -515,6 +516,60 @@ describe( 'pause off screen', () => {
 
 		expect( swiper.autoplay.start ).toHaveBeenCalled();
 		expect( swiper.autoplay.stop ).not.toHaveBeenCalled();
+	} );
+} );
+
+describe( 'live region', () => {
+	const live = ( swiper ) => swiper.wrapperEl.getAttribute( 'aria-live' );
+
+	it( 'stays quiet while the slides rotate, overriding Swiper’s init value', () => {
+		const sliderEl = renderBlock();
+		const swiper = createSwiper();
+		// What Swiper's A11y module leaves for a marquee, which has no Swiper autoplay.
+		swiper.wrapperEl.setAttribute( 'aria-live', 'polite' );
+
+		setupAutoplayControl( swiper, sliderEl, false, null, { matches: false } );
+
+		expect( live( swiper ) ).toBe( 'off' );
+	} );
+
+	it( 'announces slide changes while the visitor has it paused', () => {
+		const { swiper, button } = setup();
+
+		button.click();
+		expect( live( swiper ) ).toBe( 'polite' );
+
+		button.click();
+		expect( live( swiper ) ).toBe( 'off' );
+	} );
+
+	it( 'announces while any hold stops it: hover, focus, reduced motion', () => {
+		const hovered = setup( { pauseOnHover: true } );
+		pointer( hovered.sliderEl, 'pointerenter' );
+		expect( live( hovered.swiper ) ).toBe( 'polite' );
+		pointer( hovered.sliderEl, 'pointerleave' );
+		expect( live( hovered.swiper ) ).toBe( 'off' );
+
+		const focused = setup();
+		moveFocus( null, addArrow( focused.sliderEl ) );
+		expect( live( focused.swiper ) ).toBe( 'polite' );
+
+		expect( live( setup( { reducedMotion: true } ).swiper ) ).toBe( 'polite' );
+	} );
+
+	it( 'treats a marquee runner the same as Swiper’s autoplay', () => {
+		const sliderEl = renderBlock();
+		const swiper = createSwiper();
+		const runner = { start: jest.fn(), stop: jest.fn() };
+		const button = createPauseButton( sliderEl );
+
+		setupAutoplayControl( swiper, sliderEl, false, button, { matches: false }, { runner } );
+		expect( runner.start ).toHaveBeenCalled();
+		expect( live( swiper ) ).toBe( 'off' );
+
+		button.click();
+		expect( runner.stop ).toHaveBeenCalled();
+		expect( live( swiper ) ).toBe( 'polite' );
 	} );
 } );
 
