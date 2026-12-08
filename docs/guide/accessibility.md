@@ -24,6 +24,8 @@ are sensitive to motion. GlidePress handles the mechanics; a few choices are you
 - **Keep the pause button** on any slider that moves by itself.
 - **Give each slide time**: at least three seconds, more for slides with text.
 - **Describe images**: give every image alternative text, unless it is decorative.
+- **Name slide links**: a linked slide is named by its **Link name**, else its first
+  heading. With neither, screen readers hear only "Open slide".
 
 ## The Slider check
 
@@ -34,3 +36,5 @@ The slider's sidebar flags problems as you work, most with a button that fixes t
 - too few slides to move, to loop, or to fill a ticker
 - empty slides
 - images without alternative text
+- linked slides with no Link name and no heading
+- two sliders on the page with the same name, or both left unnamed

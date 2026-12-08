@@ -5,6 +5,12 @@ shorter version of each entry.
 
 ## Unreleased
 
+**Added**
+
+- The Slider check warns when another slider on the page has the same name for
+  screen readers (two unnamed sliders included), and when a linked slide has
+  neither a Link name nor a heading, so screen readers would only say "Open slide".
+
 **Fixed**
 
 - Pagination dots are easier to tap: each now takes clicks across 24px and the dots

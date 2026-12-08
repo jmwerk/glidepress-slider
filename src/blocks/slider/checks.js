@@ -46,6 +46,41 @@ const isBlank = ( block ) => {
 const isEmptySlide = ( slide ) =>
 	! hasBackground( slide ) && ( slide.innerBlocks ?? [] ).every( isBlank );
 
+const hasText = ( value ) => !! String( value ?? '' ).trim();
+
+// What Slides.php names a linked slide by when it has no Link name: its first heading.
+const hasHeading = ( blocks ) =>
+	blocks.some(
+		( block ) =>
+			block.name !== 'glidepress/slider' &&
+			( ( block.name === 'core/heading' && hasText( block.attributes.content ) ) ||
+				block.name === 'core/post-title' ||
+				hasHeading( block.innerBlocks ?? [] ) ),
+	);
+
+// Query Slides' template slide too: each post's copy would share its name.
+const unnamedLinks = ( track ) =>
+	track.flatMap( ( block ) => {
+		if ( block.name === QUERY ) {
+			return unnamedLinks( block.innerBlocks ?? [] );
+		}
+		const { linkUrl, linkLabel } = block.attributes;
+		return block.name === SLIDE &&
+			hasText( linkUrl ) &&
+			! hasText( linkLabel ) &&
+			! hasHeading( block.innerBlocks ?? [] )
+			? [ block ]
+			: [];
+	} );
+
+/**
+ * How screen readers name a slider; save.js stands in "Slider" for no name.
+ *
+ * @param {?string} name The ariaLabel attribute.
+ * @return {string} The name, compared without case.
+ */
+export const spokenName = ( name ) => ( String( name ?? '' ).trim() || 'Slider' ).toLowerCase();
+
 const imagesWithoutAlt = ( blocks ) =>
 	blocks.flatMap( ( block ) => [
 		...( block.name === 'core/image' &&
@@ -62,9 +97,10 @@ const imagesWithoutAlt = ( blocks ) =>
  * @param {Object}   attributes Slider attributes.
  * @param {Object[]} track      The slider's slides and Query Slides blocks, with inner blocks.
  * @param {?string}  [editing]  The slide being worked on, which is not called empty yet.
+ * @param {string[]} [others]   The names of the page's other sliders, as spokenName() gives them.
  * @return {Check[]} Problems, most serious first.
  */
-export function sliderChecks( attributes, track, editing = null ) {
+export function sliderChecks( attributes, track, editing = null, others = [] ) {
 	const checks = [];
 	const isTicker = sliderTypeOf( attributes ) === TICKER;
 	const hasQuery = track.some( ( block ) => block.name === QUERY );
@@ -202,6 +238,38 @@ export function sliderChecks( attributes, track, editing = null ) {
 			),
 			action: 'select',
 			target: missingAlt[ 0 ].clientId,
+		} );
+	}
+
+	const unnamed = unnamedLinks( track );
+	if ( unnamed.length ) {
+		checks.push( {
+			id: 'link-name',
+			status: 'warning',
+			message: sprintf(
+				/* translators: %d: number of slides */
+				_n(
+					'%d linked slide has no name, so screen readers only say “Open slide”. Give it a Link name or a heading.',
+					'%d linked slides have no name, so screen readers only say “Open slide”. Give each a Link name or a heading.',
+					unnamed.length,
+					'glidepress-slider',
+				),
+				unnamed.length,
+			),
+			action: 'select',
+			target: unnamed[ 0 ].clientId,
+		} );
+	}
+
+	// Landmark-like regions sharing a name cannot be told apart in a screen reader's list.
+	if ( others.includes( spokenName( attributes.ariaLabel ) ) ) {
+		checks.push( {
+			id: 'duplicate-name',
+			status: 'warning',
+			message: __(
+				'Another slider on this page has the same name for screen readers. Give each one its own in More settings, such as “Customer stories”.',
+				'glidepress-slider',
+			),
 		} );
 	}
 
