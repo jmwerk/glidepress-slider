@@ -153,6 +153,27 @@ test.describe( 'autoplay', () => {
 		await expect( toggle ).toHaveAttribute( 'aria-label', 'Pause slideshow' );
 	} );
 
+	for ( const label of [ 'Autoplay', 'Marquee' ] ) {
+		test( `the first Tab into the slider reaches the pause button (${ label })`, async ( {
+			page,
+		} ) => {
+			// APG carousel pattern: the rotation control comes before the slides.
+			const el = slider( page, label );
+			await el.scrollIntoViewIfNeeded();
+			await el.evaluate( ( node ) => {
+				const before = document.createElement( 'button' );
+				before.id = 'before-slider';
+				node.before( before );
+			} );
+			await page.locator( '#before-slider' ).focus();
+
+			await page.keyboard.press( 'Tab' );
+			await expect(
+				el.locator( '> .glidepress-slider__autoplay-toggle' ),
+			).toBeFocused();
+		} );
+	}
+
 	test( 'play from the keyboard runs with focus still inside', async ( {
 		page,
 	} ) => {
