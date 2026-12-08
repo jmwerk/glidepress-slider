@@ -1,5 +1,5 @@
 /**
- * A slider saved by an author must come back exactly as saved.
+ * A slider saved by an author must come back as saved, attribute case and order aside.
  *
  * WordPress runs the content of anyone without `unfiltered_html` through kses
  * on save. Before includes/Kses.php that stripped the arrows' SVG, rgba()
@@ -13,6 +13,29 @@
 const { test, expect } = require( '@playwright/test' );
 
 const { wpCli } = require( './support/helpers' );
+
+/**
+ * Markup with each tag's attributes lowercased and sorted, the differences
+ * block validation ignores: kses lowercases attribute names (viewBox), and from
+ * WordPress 7.2 also sorts them. Mirrors `canonical()` in test/php/KsesTest.php.
+ *
+ * @param {string} html Markup.
+ * @return {string} The same markup in canonical form.
+ */
+function canonical( html ) {
+	return html.replace(
+		/<([a-z][\w:-]*)((?:\s+[^\s=/>]+(?:="[^"]*")?)*)\s*(\/?)>/gi,
+		( _, name, attributes, selfClosing ) => {
+			const sorted = [ ...attributes.matchAll( /([^\s=/>]+)(?:="([^"]*)")?/g ) ]
+				.map( ( [ , key, value ] ) =>
+					key.toLowerCase() + ( value === undefined ? '' : `="${ value }"` ),
+				)
+				.sort();
+
+			return `<${ name.toLowerCase() }${ sorted.length ? ' ' + sorted.join( ' ' ) : '' }${ selfClosing }>`;
+		},
+	);
+}
 
 const AUTHOR = 'e2e-author';
 const PASSWORD = 'e2e-author-password';
@@ -53,7 +76,7 @@ test.describe( 'saved by an author', () => {
 		wpCli( [ 'user', 'delete', AUTHOR, '--yes' ] );
 	} );
 
-	test( 'keeps the slider byte-identical and valid', async ( { browser } ) => {
+	test( 'keeps the slider intact and valid', async ( { browser } ) => {
 		test.setTimeout( 120_000 );
 		// Its own context: the shared admin session stays untouched.
 		const context = await browser.newContext();
@@ -108,8 +131,7 @@ test.describe( 'saved by an author', () => {
 				return post.content.raw;
 			}, postId );
 
-			// kses lowercases attribute names (viewBox), which validation ignores.
-			expect( stored.toLowerCase() ).toBe( sent.toLowerCase() );
+			expect( canonical( stored ) ).toBe( canonical( sent ) );
 
 			await page.goto( `/wp-admin/post.php?post=${ postId }&action=edit` );
 			await editorReady( page );
