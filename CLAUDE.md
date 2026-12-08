@@ -253,7 +253,8 @@ without a JavaScript copy of it. Allowed to whoever can edit that post (outside 
 `edit_posts`), as core's block renderer is; a failed request falls back to the saved markup.
 For a user without `unfiltered_html` the markup first gets the kses pass saving would give it,
 since the frame shares the admin's origin.
-`Kses.php` keeps a saved slider byte-identical through that kses pass (`wp_filter_post_kses`):
+`Kses.php` keeps a saved slider intact through that kses pass (`wp_filter_post_kses`); only
+attribute-name case and, from WordPress 7.2, attribute order change, which validation ignores:
 it allows the arrows' `<svg>`/`<path>`, `aria-roledescription` on `div`, and plain
 `rgb()`/`rgba()`/`hsl()`/`hsla()` values in inline styles. Without it every slider an author or
 contributor saves comes back invalid. New markup in `save.js` must survive that pass too;

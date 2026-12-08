@@ -2,7 +2,7 @@
 Contributors: jmwerk
 Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 2.13.1
 License: GPL-2.0-or-later

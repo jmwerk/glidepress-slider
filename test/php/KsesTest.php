@@ -25,6 +25,31 @@ class KsesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Markup with each tag's attributes lowercased and sorted, the differences validation ignores.
+	 *
+	 * Kses lowercases attribute names (viewBox), and from WordPress 7.2 also sorts them.
+	 *
+	 * @param string $html Markup.
+	 * @return string The same markup in canonical form.
+	 */
+	private function canonical( string $html ): string {
+		return (string) preg_replace_callback(
+			'/<([a-z][\w:-]*)((?:\s+[^\s=\/>]+(?:="[^"]*")?)*)\s*(\/?)>/i',
+			static function ( array $tag ): string {
+				preg_match_all( '/([^\s=\/>]+)(?:="([^"]*)")?/', $tag[2], $pairs, PREG_SET_ORDER );
+				$attributes = [];
+				foreach ( $pairs as $pair ) {
+					$attributes[] = strtolower( $pair[1] ) . ( isset( $pair[2] ) ? '="' . $pair[2] . '"' : '' );
+				}
+				sort( $attributes );
+
+				return '<' . strtolower( $tag[1] ) . ( $attributes ? ' ' . implode( ' ', $attributes ) : '' ) . $tag[3] . '>';
+			},
+			$html
+		);
+	}
+
+	/**
 	 * @return string[][] Each shipped pattern's markup, which covers what a slider saves.
 	 */
 	public function patterns(): array {
@@ -44,11 +69,11 @@ class KsesTest extends WP_UnitTestCase {
 	 * @param string $markup A pattern's markup.
 	 * @return void
 	 */
-	public function test_saving_keeps_a_slider_byte_identical( string $markup ): void {
+	public function test_saving_keeps_a_slider_intact( string $markup ): void {
 		$this->assertSame(
-			strtolower( $markup ),
-			strtolower( $this->save_as_author( $markup ) ),
-			'kses lowercases attribute names (viewBox), which block validation ignores; anything else is a change.'
+			$this->canonical( $markup ),
+			$this->canonical( $this->save_as_author( $markup ) ),
+			'Only attribute case and order may change, which block validation ignores; anything else is a change.'
 		);
 	}
 
@@ -57,7 +82,7 @@ class KsesTest extends WP_UnitTestCase {
 	 */
 	public function test_svg_gets_no_script_or_link(): void {
 		$kept = $this->save_as_author(
-			'<svg viewBox="0 0 1 1" onload="alert(1)"><script>alert(1)</script><a href="javascript:alert(1)"><path d="M0 0" onclick="alert(1)"/></a><use href="#x"/><foreignObject><p>x</p></foreignObject></svg>'
+			'<svg viewBox="0 0 1 1" onload="alert(1)"><script>alert(1)</script><a href="javascript:alert(1)"><path d="M0 0" onclick="alert(1)"/></a><use href="#x"/></svg>'
 		);
 
 		$this->assertStringNotContainsString( 'onload', $kept );
@@ -65,8 +90,21 @@ class KsesTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( '<script', $kept );
 		$this->assertStringNotContainsString( 'javascript:', $kept );
 		$this->assertStringNotContainsString( '<use', $kept );
-		$this->assertStringNotContainsString( '<foreignobject', strtolower( $kept ) );
 		$this->assertStringContainsString( '<path d="M0 0"', $kept );
+	}
+
+	/**
+	 * Before 7.2 kses drops the element; from 7.2 it drops the whole SVG. Either is safe.
+	 *
+	 * @return void
+	 */
+	public function test_svg_gets_no_foreign_object(): void {
+		$kept = strtolower(
+			$this->save_as_author( '<svg viewBox="0 0 1 1"><foreignObject><p>x</p></foreignObject><path d="M0 0"/></svg>' )
+		);
+
+		$this->assertStringNotContainsString( '<foreignobject', $kept );
+		$this->assertStringNotContainsString( '<p>', $kept );
 	}
 
 	/**
