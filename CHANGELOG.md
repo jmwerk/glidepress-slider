@@ -26,6 +26,9 @@ shorter version of each entry.
 - Screen readers no longer announce every slide a Ticker glides past, and once an
   autoplaying slider is paused (or held by hover, focus or reduced motion) they
   announce the slide each arrow or dot brings up.
+- The pause button is now the first thing the keyboard reaches in an autoplaying
+  slider, so it can be stopped before tabbing into moving slides. It stays where
+  it was on screen.
 
 **Changed**
 

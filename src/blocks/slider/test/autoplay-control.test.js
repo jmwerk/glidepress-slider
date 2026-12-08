@@ -173,14 +173,16 @@ afterEach( () => {
 } );
 
 describe( 'createPauseButton', () => {
-	it( 'appends a real button to the block root', () => {
+	it( 'puts a real button first in the block root', () => {
 		// WCAG 2.2.2 wants a visible mechanism to stop an autoplaying
 		// slideshow, and `type` matters — a bare button inside a form submits.
+		// First, so the keyboard reaches it before the moving slides (APG).
 		const sliderEl = renderBlock();
+		sliderEl.innerHTML = '<div class="swiper"></div><button class="glidepress-slider__next"></button>';
 
 		const button = createPauseButton( sliderEl );
 
-		expect( button.parentElement ).toBe( sliderEl );
+		expect( sliderEl.firstElementChild ).toBe( button );
 		expect( button.tagName ).toBe( 'BUTTON' );
 		expect( button.type ).toBe( 'button' );
 		expect( button.className ).toBe( 'glidepress-slider__autoplay-toggle' );

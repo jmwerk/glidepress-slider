@@ -30,14 +30,18 @@ function controlSvg( type ) {
  * the control without a re-save, and the label lands in the visitor's locale.
  * {@link setupAutoplayControl} gives it its behaviour, glyph and label.
  *
- * @param {HTMLElement} sliderEl Block root to append it to.
+ * First in the block, so first in tab order (APG carousel pattern): a keyboard
+ * visitor can stop the rotation before tabbing into slides that keep moving.
+ * Where it shows is the stylesheet's business, not the DOM's.
+ *
+ * @param {HTMLElement} sliderEl Block root to prepend it to.
  * @return {HTMLButtonElement} The control, already in the document.
  */
 export function createPauseButton( sliderEl ) {
 	const button = document.createElement( 'button' );
 	button.type = 'button';
 	button.className = 'glidepress-slider__autoplay-toggle';
-	sliderEl.append( button );
+	sliderEl.prepend( button );
 
 	return button;
 }
