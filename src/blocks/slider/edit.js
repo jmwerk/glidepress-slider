@@ -1,4 +1,4 @@
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import {
 	BlockControls,
 	BlockSettingsMenuControls,
@@ -14,13 +14,12 @@ import {
 	Button,
 	MenuItem,
 	Modal,
-	PanelBody,
 	Placeholder,
 	Spinner,
 	ToolbarButton,
 	ToolbarGroup,
 } from '@wordpress/components';
-import { Fragment, useMemo, useState } from '@wordpress/element';
+import { useMemo, useState } from '@wordpress/element';
 import { cloneBlock, createBlock, parse } from '@wordpress/blocks';
 import { useDispatch, useSelect } from '@wordpress/data';
 
@@ -36,20 +35,9 @@ import {
 	peekStyle,
 	selectedChildOf,
 } from './canvas';
-import SlidesPanel from './slides-panel';
-import { SLIDE_LAYOUTS, slideInLayout } from './slide-layouts';
+import { slideInLayout } from './slide-layouts';
 import SliderPreview from './preview';
-import { arrowStyleAttributes, arrowStyleOf } from './arrow-styles';
 import { sliderChecks } from './checks';
-import { colorSchemeAttributes, colorSchemeOf } from './color-schemes';
-import {
-	ArrowStyleControl,
-	ColorSchemeControl,
-	FirstRunTip,
-	ResetSettings,
-	SliderCheck,
-	SliderTypeControl,
-} from './controls';
 import { correct } from './corrections';
 import {
 	useCanvasPaging,
@@ -57,23 +45,19 @@ import {
 	useMediaSlides,
 	useSettingsClipboard,
 } from './hooks';
+import { DEFAULTS, renderControl } from './inspector';
 import {
-	CONTROLS,
-	DEFAULTS,
-	DEVICES,
+	SettingsPanels,
+	StylePanels,
+	controlsPanel,
 	isTicker,
-	renderControl,
-	slot,
-} from './inspector';
-import ShowOn from './show-on';
-import {
-	attributesForType,
-	onTier,
-	sliderTypeOf,
-	tierAttribute,
-} from './slider-type';
-import { ArrowPreview, PaginationPreview } from './style-previews';
-import { BlockAlignmentMatrixControl, BlockPatternsList, ToolsPanel } from './wp';
+	layoutPanel,
+	morePanel,
+	motionPanel,
+	slidesPanel,
+} from './panels';
+import { onTier } from './slider-type';
+import { BlockAlignmentMatrixControl, BlockPatternsList } from './wp';
 
 export { slotOptions } from './inspector';
 
@@ -181,9 +165,6 @@ export default function Edit( props ) {
 	const slides = useMemo( () => slidesOf( innerBlocks ), [ innerBlocks ] );
 	const hasOverlay = track.length !== innerBlocks.length;
 
-	// Number of slides, used to mirror the pagination dots in the preview.
-	const slideCount = track.length;
-
 	const { selectedChild, childSelected, isDragging } = useSelect(
 		( select ) => {
 			const editor = select( blockEditorStore );
@@ -220,17 +201,8 @@ export default function Edit( props ) {
 		},
 		[ clientId ],
 	);
-	const {
-		insertBlocks,
-		replaceBlocks,
-		selectBlock,
-		updateBlockAttributes,
-		moveBlocksUp,
-		moveBlocksDown,
-		moveBlocksToPosition,
-		duplicateBlocks,
-		removeBlock,
-	} = useDispatch( blockEditorStore );
+	const editor = useDispatch( blockEditorStore );
+	const { insertBlocks, replaceBlocks, selectBlock, updateBlockAttributes } = editor;
 	const { createErrorNotice } =
 		useDispatch( 'core/notices' ) ?? {};
 
@@ -307,62 +279,6 @@ export default function Edit( props ) {
 
 	const context = { attributes, update, device: deviceType, onDevice: setDevice };
 	const render = ( control ) => renderControl( control, context );
-	const slotProps = { ...props, device: deviceType };
-	const sliderType = sliderTypeOf( attributes );
-
-	// The appearance panels sit in the Styles tab as ToolsPanels, as core's own
-	// style tools do, so every value there can go back to its default.
-	const stylePanelId = clientId;
-	const renderStyle = ( control ) =>
-		renderControl( control, context, stylePanelId );
-	const resetAll = ( controls ) => () =>
-		update(
-			Object.fromEntries(
-				controls.map( ( { attribute } ) => [
-					attribute,
-					DEFAULTS[ attribute ],
-				] ),
-			),
-		);
-
-	// Every setting back to its default; the slides and the slider's name stay.
-	const resetSettings = () =>
-		update(
-			Object.fromEntries(
-				Object.entries( DEFAULTS ).filter( ( [ name ] ) => name !== 'ariaLabel' ),
-			),
-		);
-
-	// Arrows and the indicator per device, each straight under its own toggle.
-	const showOnRow = ( key, label ) => {
-		const attributeOf = ( tier ) => tierAttribute( `hide${ key }`, tier );
-		return (
-			<ShowOn
-				key={ `show-on-${ key }` }
-				label={ label }
-				devices={ DEVICES }
-				isShown={ ( tier ) => ! attributes[ attributeOf( tier ) ] }
-				onToggle={ ( tier ) =>
-					update( {
-						[ attributeOf( tier ) ]: ! attributes[ attributeOf( tier ) ],
-					} )
-				}
-			/>
-		);
-	};
-	const controlsPanel = CONTROLS.controls.flatMap( ( control ) => {
-		const element = render( control );
-		if ( ! element ) {
-			return [];
-		}
-		if ( control.attribute === 'arrows' && attributes.arrows && ! isTicker( attributes ) ) {
-			return [ element, showOnRow( 'Arrows', __( 'Arrows on', 'glidepress-slider' ) ) ];
-		}
-		if ( control.attribute === 'pagination' && attributes.pagination && ! isTicker( attributes ) ) {
-			return [ element, showOnRow( 'Pagination', __( 'Indicator on', 'glidepress-slider' ) ) ];
-		}
-		return [ element ];
-	} );
 
 	const checks = useMemo(
 		() =>
@@ -376,101 +292,31 @@ export default function Edit( props ) {
 		select: ( { target } ) => selectBlock( target ),
 	};
 
-	// The Settings panels, each with the 2.x slot names it took over.
 	const panels = [
-		{
-			key: 'layout',
-			title: __( 'Layout', 'glidepress-slider' ),
-			slots: [ 'responsive', 'layout' ],
-			children: [
-				<FirstRunTip
-					key="tip"
-					isDismissed={ tipDismissed || ! setPreference }
-					onDismiss={ () =>
-						setPreference( 'glidepress-slider', 'firstRunTipDismissed', true )
-					}
-				/>,
-				<SliderTypeControl
-					key="type"
-					value={ sliderType }
-					onChange={ ( type ) => update( attributesForType( type, attributes ) ) }
-				/>,
-				...CONTROLS.layout.map( render ),
-				<SliderCheck key="check" checks={ checks } handlers={ checkHandlers } />,
-			],
-		},
-		{
-			key: 'slides',
-			title: sprintf(
-				/* translators: %d: number of slides */
-				__( 'Slides (%d)', 'glidepress-slider' ),
-				track.length,
-			),
-			slots: [],
-			children: [
-				<SlidesPanel
-					key="slides"
-					track={ track }
-					offset={ offset }
-					perView={ perView }
-					selected={ selectedChild }
-					actions={ {
-						select: ( id ) => selectBlock( id ),
-						moveUp: ( id ) => moveBlocksUp( [ id ], clientId ),
-						moveDown: ( id ) => moveBlocksDown( [ id ], clientId ),
-						// Track positions skip fixed content; the block list counts it.
-						moveTo: ( id, index ) =>
-							moveBlocksToPosition(
-								[ id ],
-								clientId,
-								clientId,
-								innerBlocks.findIndex(
-									( inner ) => inner.clientId === track[ index ].clientId,
-								),
-							),
-						duplicate: ( id ) => duplicateBlocks( [ id ] ),
-						remove: ( id ) => removeBlock( id, false ),
-						add: addSlide,
-						layouts: SLIDE_LAYOUTS,
-						addImages: addSlidesFromMedia,
-					} }
-				/>,
-			],
-		},
-		{
-			key: 'motion',
-			title: __( 'Motion', 'glidepress-slider' ),
-			slots: [ 'transition', 'autoplay', 'motion' ],
-			children: CONTROLS.motion.map( render ),
-		},
-		{
-			key: 'controls',
-			title: __( 'Controls', 'glidepress-slider' ),
-			slots: [ 'navigation', 'controls' ],
-			children: controlsPanel,
-		},
-		{
-			key: 'advanced',
-			title: __( 'More settings', 'glidepress-slider' ),
-			slots: [ 'general', 'advanced' ],
-			children: [
-				...CONTROLS.advanced.map( render ),
-				<ResetSettings key="reset" onReset={ resetSettings } />,
-			],
-		},
-	]
-		.map( ( panel ) => ( {
-			...panel,
-			children: [
-				...panel.children.filter( Boolean ),
-				...panel.slots.flatMap( ( name ) =>
-					slot( name, slotProps ).map( ( element, i ) => (
-						<Fragment key={ `${ name }-${ i }` }>{ element }</Fragment>
-					) ),
-				),
-			],
-		} ) )
-		.filter( ( panel ) => panel.children.length > 0 );
+		layoutPanel( {
+			context,
+			render,
+			tipDismissed: tipDismissed || ! setPreference,
+			onDismissTip: () =>
+				setPreference( 'glidepress-slider', 'firstRunTipDismissed', true ),
+			checks,
+			handlers: checkHandlers,
+		} ),
+		slidesPanel( {
+			clientId,
+			innerBlocks,
+			track,
+			offset,
+			perView,
+			selected: selectedChild,
+			editor,
+			addSlide,
+			addImages: addSlidesFromMedia,
+		} ),
+		motionPanel( { render } ),
+		controlsPanel( { context, render } ),
+		morePanel( { context, render } ),
+	];
 
 	const minHeight = minHeightFor( attributes, deviceType );
 
@@ -725,71 +571,20 @@ export default function Edit( props ) {
 			) }
 
 			<InspectorControls>
-				{ panels.map( ( panel ) => (
-					<PanelBody
-						key={ panel.key }
-						title={ panel.title }
-						initialOpen={ panel.key === 'layout' }
-					>
-						{ panel.children }
-					</PanelBody>
-				) ) }
+				<SettingsPanels
+					panels={ panels }
+					slotProps={ { ...props, device: deviceType } }
+				/>
 			</InspectorControls>
 
 			<InspectorControls group="styles">
-				{ ( arrows || pagination ) && ! isTicker( attributes ) && (
-					<PanelBody title={ __( 'Quick style', 'glidepress-slider' ) }>
-						<ColorSchemeControl
-							value={ colorSchemeOf( attributes ) }
-							onChange={ ( scheme ) =>
-								update( colorSchemeAttributes( scheme, attributes ) )
-							}
-						/>
-					</PanelBody>
-				) }
-				{ arrows && ! isTicker( attributes ) && (
-					<ToolsPanel
-						label={ __( 'Arrows', 'glidepress-slider' ) }
-						panelId={ stylePanelId }
-						resetAll={ resetAll( CONTROLS.arrows ) }
-					>
-						<div className="glidepress-slider-editor__panel-preview">
-							<ArrowPreview
-								placement={ arrowPlacement }
-								size={ arrowSize }
-								radius={ arrowBorderRadius }
-								color={ arrowColor }
-								background={ arrowBackground }
-							/>
-						</div>
-						<ArrowStyleControl
-							value={ arrowStyleOf( attributes ) }
-							onChange={ ( style ) =>
-								update( arrowStyleAttributes( style, attributes ) )
-							}
-						/>
-						{ CONTROLS.arrows.map( renderStyle ) }
-					</ToolsPanel>
-				) }
-
-				{ pagination && ! isTicker( attributes ) && (
-					<ToolsPanel
-						label={ __( 'Position indicator', 'glidepress-slider' ) }
-						panelId={ stylePanelId }
-						resetAll={ resetAll( CONTROLS.pagination ) }
-					>
-						<div className="glidepress-slider-editor__panel-preview">
-							<PaginationPreview
-								type={ paginationType }
-								size={ paginationSize }
-								color={ paginationColor }
-								colorInactive={ paginationColorInactive }
-								count={ slideCount || 3 }
-							/>
-						</div>
-						{ CONTROLS.pagination.map( renderStyle ) }
-					</ToolsPanel>
-				) }
+				{ /* The appearance panels sit in the Styles tab as ToolsPanels, as
+				     core's own style tools do, keyed on this block. */ }
+				<StylePanels
+					context={ context }
+					panelId={ clientId }
+					slideCount={ track.length }
+				/>
 			</InspectorControls>
 
 			<div { ...blockProps }>
