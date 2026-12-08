@@ -5,6 +5,9 @@
  * which packages the plugin, creates the GitHub Release, and publishes to the
  * private Composer repo.
  *
+ * The release commit is then merged back into dev, so dev's version and changelog
+ * (and the `<version>-dev.<run>` builds stamped from them) start from this release.
+ *
  * Usage:
  *   node bin/release.mjs patch|minor|major     Bump from the current version
  *   node bin/release.mjs 2.3.0                 Set an explicit version
@@ -173,9 +176,48 @@ git(["commit", "-m", `chore(release): bump version to ${next}`], { capture: fals
 git(["tag", "-a", `v${next}`, "-m", `v${next}`]);
 
 if (noPush) {
-	console.log(`\nTagged v${next}. Push when ready:\n  git push origin main --follow-tags`);
+	console.log(`\nTagged v${next}. Push when ready, then merge it into dev:\n  git push origin main --follow-tags\n  git switch dev && git merge main && git push origin dev`);
 } else {
 	git(["push", "origin", "main", "--follow-tags"], { capture: false });
 	console.log(`\nPushed v${next}. Once CI passes on it, release.yml creates the GitHub Release and deploys to WordPress.org.`);
 	console.log("Watch it: gh run watch");
+	mergeBackIntoDev();
+}
+
+// ---- Back into dev -----------------------------------------------------------
+
+/**
+ * Merge the release into dev. Left to a person, with the steps printed, when
+ * it conflicts or when dev's CHANGELOG.md has moved on since the release was
+ * cut: git then merges cleanly but files dev's newer entries under the new
+ * version's heading instead of Unreleased. The release itself is already out.
+ */
+function mergeBackIntoDev() {
+	const steps = `  git switch dev && git pull\n  git merge main   # then move entries newer than v${next} back under Unreleased\n  git push origin dev && git switch main`;
+	try {
+		git(["fetch", "origin", "dev"]);
+		const base = git(["merge-base", "main", "origin/dev"]).trim();
+		if (git(["diff", "--name-only", base, "origin/dev", "--", "CHANGELOG.md"]).trim() !== "") {
+			console.error(`\ndev has changelog entries newer than v${next}; merge it into dev by hand:\n${steps}`);
+			return;
+		}
+		const hasLocalDev = git(["branch", "--list", "dev"]).trim() !== "";
+		git(hasLocalDev ? ["switch", "dev"] : ["switch", "--create", "dev", "--track", "origin/dev"]);
+		git(["merge", "--ff-only", "origin/dev"]);
+	} catch {
+		git(["switch", "main"]);
+		console.error(`\nCould not bring dev up to date. Merge v${next} into it by hand:\n${steps}`);
+		return;
+	}
+	try {
+		git(["merge", "--no-edit", "-m", `chore(release): merge v${next} back into dev`, "main"]);
+	} catch {
+		git(["merge", "--abort"]);
+		git(["switch", "main"]);
+		console.error(`\nMerging v${next} into dev conflicts. Finish it by hand:\n${steps}`);
+		return;
+	}
+	git(["push", "origin", "dev"], { capture: false });
+	git(["switch", "main"]);
+	console.log(`Merged v${next} back into dev.`);
 }

@@ -5,6 +5,20 @@ shorter version of each entry.
 
 ## Unreleased
 
+**Fixed**
+
+- Pagination dots are easier to tap: each now takes clicks across 24px and the dots
+  sit further apart, meeting the WCAG 2.2 target size minimum. On a narrow slider
+  with a pause button, the dots no longer run under the button.
+- Screen readers no longer announce every slide a Ticker glides past, and once an
+  autoplaying slider is paused (or held by hover, focus or reduced motion) they
+  announce the slide each arrow or dot brings up.
+- The pause button is now the first thing the keyboard reaches in an autoplaying
+  slider, so it can be stopped before tabbing into moving slides. It stays where
+  it was on screen.
+
+## 2.14.0
+
 **Added**
 
 - A **Focal point** picker for a slide's background image, in the Slide panel, to
@@ -20,15 +34,6 @@ shorter version of each entry.
 - Clicking a link or Button block in the live preview no longer loads that page
   inside the preview; links and forms there do nothing, and the slider's own
   controls keep working.
-- Pagination dots are easier to tap: each now takes clicks across 24px and the dots
-  sit further apart, meeting the WCAG 2.2 target size minimum. On a narrow slider
-  with a pause button, the dots no longer run under the button.
-- Screen readers no longer announce every slide a Ticker glides past, and once an
-  autoplaying slider is paused (or held by hover, focus or reduced motion) they
-  announce the slide each arrow or dot brings up.
-- The pause button is now the first thing the keyboard reaches in an autoplaying
-  slider, so it can be stopped before tabbing into moving slides. It stays where
-  it was on screen.
 
 **Changed**
 

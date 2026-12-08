@@ -37,7 +37,7 @@ Plugin Check plugin (`wp plugin check`, run on the package by CI's Plugin Check 
 | `npm run makepot` | Regenerate `languages/glidepress-slider.pot` |
 | `npm run makejson` | Build the per-script translation JSON from any `.po` in `languages/` |
 | `npm run site` | Build the website into `site/dist/` and serve it at localhost:4321 (needs `npm run build`) |
-| `npm run release -- patch\|minor\|major\|<x.y.z>` | Bump, changelog, commit, tag, push (tag triggers `release.yml`); `main` only |
+| `npm run release -- patch\|minor\|major\|<x.y.z>` | Bump, changelog, commit, tag, push (tag triggers `release.yml`), merge back into `dev`; `main` only |
 
 **Branches:** feature branches merge into `dev` by pull request; every green push to `dev`
 replaces the `dev-build` GitHub prerelease (`ci.yml`'s `dev-build` job, version stamped
