@@ -84,7 +84,8 @@ export function slideAttributesFromCover( cover = {} ) {
 export function sliderFromCovers( covers, innerBlocks ) {
 	return createBlock(
 		'glidepress/slider',
-		{},
+		// A new slider, so it starts with equal heights as an inserted one does (variations.js).
+		{ equalHeight: true },
 		covers.map( ( cover, i ) =>
 			createBlock(
 				'glidepress/slide',

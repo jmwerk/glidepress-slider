@@ -51,6 +51,30 @@ describe.each( VARIATIONS.map( ( variation ) => [ variation.name, variation ] ) 
 	},
 );
 
+describe( 'new sliders', () => {
+	const sliderVariations = () =>
+		select( blocksStore ).getBlockVariations( 'glidepress/slider', 'inserter' );
+
+	it( 'insert through a default variation, the block’s own name and icon', () => {
+		const type = select( blocksStore ).getBlockType( 'glidepress/slider' );
+		const fallback = select( blocksStore ).getDefaultBlockVariation( 'glidepress/slider', 'inserter' );
+
+		expect( fallback ).toMatchObject( { name: 'slider', title: type.title, icon: 'slides' } );
+	} );
+
+	it( 'all start with equal heights, which block.json leaves off for saved posts', () => {
+		expect(
+			select( blocksStore ).getBlockType( 'glidepress/slider' ).attributes.equalHeight.default,
+		).toBe( false );
+		for ( const variation of sliderVariations() ) {
+			expect( [ variation.name, variation.attributes.equalHeight ] ).toEqual( [
+				variation.name,
+				true,
+			] );
+		}
+	} );
+} );
+
 describe( 'active variation', () => {
 	const activeFor = ( attributes ) =>
 		select( blocksStore ).getActiveBlockVariation( 'glidepress/slider', attributes )

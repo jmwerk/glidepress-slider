@@ -28,6 +28,9 @@ shorter version of each entry.
 
 **Changed**
 
+- New sliders start with **Equal height slides** on, so slides of different heights no
+  longer make the page below jump as they change. Sliders already on your pages are
+  unchanged.
 - Pages with a slider load less CSS: the main stylesheet is about a quarter smaller
   (17.5 kB to 12.8 kB), leaving more of WordPress's room for inlining block styles.
   The fraction and progress bar indicators and the pause button now have small

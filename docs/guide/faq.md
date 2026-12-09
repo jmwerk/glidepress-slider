@@ -20,7 +20,8 @@ Accessibility → Remove animations). Autoplay respects that setting unless you 
 ## Slides are different heights and the page jumps
 
 Turn on **Equal height slides** (More settings), or give the slides a **Minimum height**
-(Layout panel).
+(Layout panel). New sliders start with equal heights; an older one keeps the height of the
+slide on screen until you turn it on.
 
 ## Can I put a slider inside a slide?
 
