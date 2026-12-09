@@ -40,9 +40,11 @@
   "sizeBudget": {
     "blocks/slider/view.js": 39000,
     "blocks/slider/index.js": 21000,
-    "blocks/slider/style-index.css": 3200,
+    "blocks/slider/style-index.css": 2700,
     "blocks/slider/thumbnails.css": 450,
     "blocks/slider/effects.css": 350,
+    "blocks/slider/pagination.css": 400,
+    "blocks/slider/pause-button.css": 670,
     "blocks/slider/features/effects.js": 3000,
     "blocks/slider/features/thumbnails.js": 1450,
     "blocks/slider/features/marquee.js": 900,

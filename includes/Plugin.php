@@ -36,6 +36,16 @@ class Plugin {
 	public const EFFECTS_STYLE = 'glidepress-slider-effects';
 
 	/**
+	 * Style handle for the fraction and progress bar indicators, likewise loaded only where used.
+	 */
+	public const PAGINATION_STYLE = 'glidepress-slider-pagination';
+
+	/**
+	 * Style handle for the autoplay pause button, likewise loaded only where shown.
+	 */
+	public const PAUSE_BUTTON_STYLE = 'glidepress-slider-pause-button';
+
+	/**
 	 * The frontend's opt-in feature scripts, which view.js loads only for a slider using one.
 	 */
 	private const FEATURES = [ 'effects', 'thumbnails', 'marquee', 'hash', 'track' ];
@@ -44,8 +54,10 @@ class Plugin {
 	 * Each optional stylesheet by handle, relative to the plugin directory.
 	 */
 	private const OPTIONAL_STYLES = [
-		self::THUMBNAILS_STYLE => 'build/blocks/slider/thumbnails.css',
-		self::EFFECTS_STYLE    => 'build/blocks/slider/effects.css',
+		self::THUMBNAILS_STYLE   => 'build/blocks/slider/thumbnails.css',
+		self::EFFECTS_STYLE      => 'build/blocks/slider/effects.css',
+		self::PAGINATION_STYLE   => 'build/blocks/slider/pagination.css',
+		self::PAUSE_BUTTON_STYLE => 'build/blocks/slider/pause-button.css',
 	];
 
 	/**
@@ -185,6 +197,16 @@ class Plugin {
 
 		if ( in_array( $effect, [ 'fade', 'flip', 'creative' ], true ) ) {
 			wp_enqueue_style( self::EFFECTS_STYLE );
+		}
+
+		if ( in_array( $config['paginationType'] ?? '', [ 'fraction', 'progressbar' ], true ) ) {
+			wp_enqueue_style( self::PAGINATION_STYLE );
+		}
+
+		// As config.js reads it: a ticker always has the button's setting, and only `false` hides it.
+		$autoplay = $config['autoplay'] ?? ( empty( $config['marquee'] ) ? null : [] );
+		if ( is_array( $autoplay ) && false !== ( $autoplay['showPauseButton'] ?? true ) ) {
+			wp_enqueue_style( self::PAUSE_BUTTON_STYLE );
 		}
 
 		return $block_content;

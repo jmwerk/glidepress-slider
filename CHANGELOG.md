@@ -26,6 +26,13 @@ shorter version of each entry.
   slider, so it can be stopped before tabbing into moving slides. It stays where
   it was on screen.
 
+**Changed**
+
+- Pages with a slider load less CSS: the main stylesheet is about a quarter smaller
+  (17.5 kB to 12.8 kB), leaving more of WordPress's room for inlining block styles.
+  The fraction and progress bar indicators and the pause button now have small
+  stylesheets of their own, loaded only for sliders that show them.
+
 ## 2.14.0
 
 **Added**

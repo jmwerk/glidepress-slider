@@ -150,10 +150,14 @@ synchronously. URLs come from `Plugin::feature_urls()` (printed inline as
 `plainData()` in `config.js`); their exports stay under `features.extensions` so none can replace a
 built-in, and view.js calls each one's `setup()` per build. Not webpack's `import()`: its chunk runtime costs `view.js` about what the split
 saves. Media handling stays in `view.js`, because media can arrive after the build. Their CSS
-follows the same rule: `effects.scss` and `thumbnails.scss` are separate handles
-(`Plugin::OPTIONAL_STYLES`) enqueued per slider, and they load *after* the main sheet, so a Swiper
-rule that ties ours on specificity now wins. Restate the clip in the optional sheet, as
-`effects.scss` does for flip.
+follows the same rule: `effects.scss`, `thumbnails.scss`, `pagination.scss` (fraction, progress
+bar) and `pause-button.scss` are separate handles (`Plugin::OPTIONAL_STYLES`) enqueued per slider
+from its rendered config, and they load *after* the main sheet, so a rule that ties one there on
+specificity now wins. Restate the main rule in the optional sheet, as `effects.scss` does for
+flip's clip. Only what view.js draws can move out: a sheet enqueued mid-render prints in the
+footer on a classic theme, too late for anything visible before the script runs.
+`postcss.config.js` restates wp-scripts' PostCSS setup to drop Swiper CSS for options
+`config.js` never passes (`cssMode`, the lazy preloader).
 
 The wiring that feeds those Swiper's numbers and writes the answers back — `overflow-runtime.js`
 (the whole overflow/peek presentation: the breakout properties and the observer keeping them in
