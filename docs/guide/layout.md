@@ -36,9 +36,11 @@ slides on top of each other.
 
 ## Equal height slides
 
-By default each slide is as tall as its content, and the slider follows the slide on
-screen. **Equal height slides** (More settings) makes every slide as tall as the tallest
-one, which suits cards with buttons that should line up.
+**Equal height slides** (More settings) makes every slide as tall as the tallest one, so
+the page below never moves as the slides change, and cards with buttons line up. A new
+slider starts with it on. Turned off, each slide is as tall as its content and the slider
+follows the slide on screen, which is how sliders added before this default keep working
+until you turn it on.
 
 ## Width
 
