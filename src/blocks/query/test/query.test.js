@@ -9,7 +9,7 @@
 
 import { createBlock, parse, serialize } from '@wordpress/blocks';
 
-import { restQuery } from '../edit';
+import { previewPosts, previewQueries, restQuery } from '../edit';
 import { taxTerms } from '../limits';
 import {
 	registerBlocks,
@@ -27,6 +27,8 @@ const DEFAULTS = {
 	categories: [],
 	excludeCurrent: true,
 	taxQuery: {},
+	postType: 'post',
+	stickyFirst: false,
 };
 
 /** The post type's taxonomies, as the REST API lists them. */
@@ -155,5 +157,60 @@ describe( 'taxonomy filters', () => {
 				[ 'post_tag', 'genre' ],
 			),
 		).toEqual( { post_tag: [ 3 ] } );
+	} );
+} );
+
+describe( 'order', () => {
+	it( 'passes the REST API every order it knows', () => {
+		for ( const orderBy of [ 'date', 'modified', 'title', 'menu_order' ] ) {
+			expect( restQuery( { ...DEFAULTS, orderBy }, null ).orderby ).toBe(
+				orderBy,
+			);
+		}
+	} );
+
+	it( 'previews a random order as newest first', () => {
+		expect(
+			restQuery( { ...DEFAULTS, orderBy: 'rand' }, null ),
+		).toMatchObject( { orderby: 'date' } );
+	} );
+} );
+
+describe( 'sticky posts first', () => {
+	const sticky = { ...DEFAULTS, stickyFirst: true, perPage: 3, offset: 1 };
+
+	it( 'takes one query unless it applies', () => {
+		expect( previewQueries( DEFAULTS, null ) ).toHaveLength( 1 );
+		expect(
+			previewQueries( { ...sticky, postType: 'page' }, null ),
+		).toHaveLength( 1 );
+	} );
+
+	it( 'asks for stickies and the rest, each from the start', () => {
+		expect( previewQueries( sticky, null ) ).toEqual( [
+			expect.objectContaining( { sticky: true, offset: 0, per_page: 4 } ),
+			expect.objectContaining( { sticky: false, offset: 0, per_page: 4 } ),
+		] );
+
+		expect(
+			previewQueries( { ...sticky, offset: 95, perPage: 20 }, null )[ 0 ]
+				.per_page,
+		).toBe( 100 );
+	} );
+
+	it( 'puts stickies first, then applies offset and count', () => {
+		expect(
+			previewPosts(
+				[
+					[ { id: 1 }, { id: 2 } ],
+					[ { id: 3 }, { id: 4 }, { id: 5 } ],
+				],
+				sticky,
+			),
+		).toEqual( [ { id: 2 }, { id: 3 }, { id: 4 } ] );
+	} );
+
+	it( 'waits for both queries', () => {
+		expect( previewPosts( [ [], null ], sticky ) ).toBeNull();
 	} );
 } );

@@ -26,7 +26,7 @@
 		"orderBy": {
 			"type": "string",
 			"default": "date",
-			"enum": [ "date", "title" ]
+			"enum": [ "date", "modified", "title", "menu_order", "rand" ]
 		},
 		"order": {
 			"type": "string",
@@ -43,6 +43,10 @@
 		"taxQuery": {
 			"type": "object",
 			"default": {}
+		},
+		"stickyFirst": {
+			"type": "boolean",
+			"default": false
 		},
 		"excludeCurrent": {
 			"type": "boolean",

@@ -36,10 +36,29 @@ class QuerySlides {
 	];
 
 	/**
+	 * `orderBy` values, as block.json's enum lists them (php-mirrors.test.js); others mean `date`.
+	 *
+	 * @var string[]
+	 */
+	private const ORDER_BY = [
+		'date',
+		'modified',
+		'title',
+		'menu_order',
+		'rand',
+	];
+
+	/**
+	 * WP_Query variable carrying the sticky post IDs to put first.
+	 */
+	public const STICKY_FIRST = 'glidepress_sticky_first';
+
+	/**
 	 * Attach WordPress hooks.
 	 */
 	public function init(): void {
 		add_filter( 'block_type_metadata_settings', [ $this, 'add_render_callback' ], 10, 2 );
+		add_filter( 'posts_orderby', [ $this, 'sticky_first' ], 10, 2 );
 	}
 
 	/**
@@ -122,11 +141,19 @@ class QuerySlides {
 			'post_status'         => 'publish',
 			'posts_per_page'      => $this->clamp( $attributes['perPage'] ?? 6, 'perPage' ),
 			'offset'              => $this->clamp( $attributes['offset'] ?? 0, 'offset' ),
-			'orderby'             => 'title' === ( $attributes['orderBy'] ?? null ) ? 'title' : 'date',
+			'orderby'             => $this->order_by( $attributes ),
 			'order'               => 'asc' === ( $attributes['order'] ?? null ) ? 'ASC' : 'DESC',
 			'ignore_sticky_posts' => true,
 			'no_found_rows'       => true,
 		];
+
+		$sticky = 'post' === $post_type && ! empty( $attributes['stickyFirst'] ) ? $this->sticky_ids() : [];
+
+		// WP_Query's own sticky handling is skipped deliberately: it only runs for an
+		// unfiltered query and fetches stickies past the filters and the post count.
+		if ( $sticky ) {
+			$args[ self::STICKY_FIRST ] = $sticky;
+		}
 
 		$terms = $this->tax_terms( $attributes, $post_type );
 
@@ -167,6 +194,72 @@ class QuerySlides {
 		 * @return array Query arguments.
 		 */
 		return (array) apply_filters( 'glidepress_slider_query_args', $args, $attributes, $block );
+	}
+
+	/**
+	 * Put sticky posts ahead of the rest in a query built by query_args().
+	 *
+	 * Done in ORDER BY rather than with a second query, so the filters, the offset
+	 * and the post count apply to stickies and the rest alike.
+	 *
+	 * @param string    $orderby ORDER BY clause.
+	 * @param \WP_Query $query   The query.
+	 * @return string ORDER BY clause.
+	 */
+	public function sticky_first( $orderby, $query ) {
+		$ids = $query instanceof \WP_Query ? $query->get( self::STICKY_FIRST ) : null;
+
+		if ( ! is_array( $ids ) ) {
+			return $orderby;
+		}
+
+		$ids = array_filter( array_map( 'intval', $ids ) );
+
+		if ( ! $ids ) {
+			return $orderby;
+		}
+
+		global $wpdb;
+
+		$sticky = "{$wpdb->posts}.ID IN (" . implode( ',', $ids ) . ') DESC';
+
+		return '' === (string) $orderby ? $sticky : $sticky . ', ' . $orderby;
+	}
+
+	/**
+	 * WP_Query `orderby` for the block's `orderBy`.
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return string|array Order.
+	 */
+	private function order_by( array $attributes ) {
+		$order_by = in_array( $attributes['orderBy'] ?? null, self::ORDER_BY, true ) ? $attributes['orderBy'] : 'date';
+
+		// Most posts share menu order 0; title keeps their order stable from one load to the next.
+		if ( 'menu_order' === $order_by ) {
+			return [
+				'menu_order' => 'asc' === ( $attributes['order'] ?? null ) ? 'ASC' : 'DESC',
+				'title'      => 'ASC',
+			];
+		}
+
+		return $order_by;
+	}
+
+	/**
+	 * IDs of the site's sticky posts.
+	 *
+	 * @return int[] Post IDs.
+	 */
+	private function sticky_ids(): array {
+		return array_values(
+			array_filter(
+				array_map( 'intval', (array) get_option( 'sticky_posts', [] ) ),
+				static function ( int $id ): bool {
+					return $id > 0;
+				}
+			)
+		);
 	}
 
 	/**

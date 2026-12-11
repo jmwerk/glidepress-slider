@@ -10,6 +10,8 @@ shorter version of each entry.
 - Query Slides can filter by any taxonomy the post type has, not only categories:
   tags, a custom post type's own taxonomies, WooCommerce product categories and tags.
   Each gets its own field, and you type to find terms rather than scrolling a list.
+- Query Slides can order posts by when they were last updated, by menu order (pages and
+  other post types that have one) or at random, and can show sticky posts first.
 - Developers: each slider dispatches `glidepress-slider:change` with the slide's
   index whenever a visitor lands on a different slide, so analytics and other scripts
   need no Swiper code and keep working when the slider rebuilds.

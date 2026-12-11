@@ -55,7 +55,8 @@ export function restQuery( attributes, currentId, taxonomies = [] ) {
 	return {
 		per_page: perPage,
 		offset,
-		orderby: orderBy,
+		// The REST API has no random order; the preview shows the newest instead.
+		orderby: orderBy === 'rand' ? 'date' : orderBy,
 		order,
 		status: 'publish',
 		...Object.fromEntries(
@@ -68,6 +69,98 @@ export function restQuery( attributes, currentId, taxonomies = [] ) {
 		),
 		...( excludeCurrent && currentId && { exclude: [ currentId ] } ),
 	};
+}
+
+/** The REST API's ceiling on `per_page`. */
+const REST_MAX = 100;
+
+/**
+ * The REST queries the preview needs. Sticky posts first takes two, stickies
+ * and the rest, since REST cannot order by stickiness; `previewPosts()` joins
+ * them and applies the offset as `QuerySlides::sticky_first()` does.
+ *
+ * @param {Object}      attributes Block attributes.
+ * @param {number|null} currentId  Post being edited, if any.
+ * @param {Object[]}    taxonomies The post type's taxonomies, from REST.
+ * @return {Object[]} Queries for getEntityRecords().
+ */
+export function previewQueries( attributes, currentId, taxonomies = [] ) {
+	const query = restQuery( attributes, currentId, taxonomies );
+
+	if ( ! attributes.stickyFirst || attributes.postType !== 'post' ) {
+		return [ query ];
+	}
+
+	const head = {
+		...query,
+		offset: 0,
+		per_page: Math.min( REST_MAX, attributes.offset + attributes.perPage ),
+	};
+
+	return [
+		{ ...head, sticky: true },
+		{ ...head, sticky: false },
+	];
+}
+
+/**
+ * Posts the preview shows, from the results of `previewQueries()`.
+ *
+ * @param {Array<Object[]|null>} results    Each query's posts, null while loading.
+ * @param {Object}               attributes Block attributes.
+ * @return {Object[]|null} Posts, or null while any query is loading.
+ */
+export function previewPosts( results, attributes ) {
+	if ( results.some( ( posts ) => ! posts ) ) {
+		return null;
+	}
+
+	if ( results.length === 1 ) {
+		return results[ 0 ];
+	}
+
+	return results
+		.flat()
+		.slice( attributes.offset, attributes.offset + attributes.perPage );
+}
+
+/**
+ * The Order by choices, each an `orderBy/order` pair as QueryControls takes them.
+ *
+ * @param {string}  order         Current order, kept by Random, which has none.
+ * @param {boolean} withMenuOrder Whether the post type has a menu order.
+ * @return {Object[]} Options.
+ */
+function orderOptions( order, withMenuOrder ) {
+	return [
+		{ label: __( 'Newest to oldest', 'glidepress-slider' ), value: 'date/desc' },
+		{ label: __( 'Oldest to newest', 'glidepress-slider' ), value: 'date/asc' },
+		{
+			label: __( 'Recently updated first', 'glidepress-slider' ),
+			value: 'modified/desc',
+		},
+		{
+			label: __( 'Least recently updated first', 'glidepress-slider' ),
+			value: 'modified/asc',
+		},
+		/* translators: Order posts by title, ascending. */
+		{ label: __( 'A → Z', 'glidepress-slider' ), value: 'title/asc' },
+		/* translators: Order posts by title, descending. */
+		{ label: __( 'Z → A', 'glidepress-slider' ), value: 'title/desc' },
+		...( withMenuOrder
+			? [
+				{
+					label: __( 'Menu order', 'glidepress-slider' ),
+					value: 'menu_order/asc',
+				},
+				{
+					label: __( 'Menu order, reversed', 'glidepress-slider' ),
+					value: 'menu_order/desc',
+				},
+			]
+			: [] ),
+		{ label: __( 'Random', 'glidepress-slider' ), value: `rand/${ order }` },
+	];
 }
 
 /** Terms offered while typing, per request. */
@@ -150,9 +243,10 @@ function TermPicker( { taxonomy, value, onChange } ) {
 }
 
 export default function Edit( { attributes, setAttributes } ) {
-	const { postType, perPage, offset, orderBy, order } = attributes;
+	const { postType, perPage, offset, orderBy, order, stickyFirst } =
+		attributes;
 
-	const { postTypes, posts, taxonomies } = useSelect(
+	const { postTypes, posts, taxonomies, withMenuOrder } = useSelect(
 		( select ) => {
 			const core = select( coreStore );
 			const currentId =
@@ -170,13 +264,24 @@ export default function Edit( { attributes, setAttributes } ) {
 				),
 				// Held back until the taxonomies arrive, so no unfiltered list flashes up.
 				posts: typeTaxonomies
-					? core.getEntityRecords(
-						'postType',
-						postType,
-						restQuery( attributes, currentId, typeTaxonomies ),
+					? previewPosts(
+						previewQueries(
+							attributes,
+							currentId,
+							typeTaxonomies,
+						).map( ( query ) =>
+							core.getEntityRecords( 'postType', postType, query ),
+						),
+						attributes,
 					)
 					: null,
 				taxonomies: typeTaxonomies ?? [],
+				// The REST API only orders by menu order where WordPress keeps one.
+				withMenuOrder: Boolean(
+					core.getPostType( postType )?.supports?.[
+						'page-attributes'
+					],
+				),
 			};
 		},
 		[ attributes, postType ],
@@ -253,6 +358,12 @@ export default function Edit( { attributes, setAttributes } ) {
 								postType: value,
 								categories: [],
 								taxQuery: {},
+								// The REST preview would reject a menu order the new type lacks.
+								...( orderBy === 'menu_order' &&
+									! postTypes.find( ( item ) => item.slug === value )
+										?.supports?.[ 'page-attributes' ] && {
+									orderBy: 'date',
+								} ),
 							} )
 						}
 					/>
@@ -265,6 +376,7 @@ export default function Edit( { attributes, setAttributes } ) {
 						}
 						orderBy={ orderBy }
 						order={ order }
+						orderByOptions={ orderOptions( order, withMenuOrder ) }
 						onOrderByChange={ ( value ) =>
 							setAttributes( { orderBy: value } )
 						}
@@ -280,6 +392,28 @@ export default function Edit( { attributes, setAttributes } ) {
 							onChange={ ( ids ) => setTerms( taxonomy.slug, ids ) }
 						/>
 					) ) }
+					{ orderBy === 'rand' && (
+						<p className="components-base-control__help">
+							{ __(
+								'A page cache keeps showing the order it saved. For a fresh order on every visit, turn on Random order in the slider’s More settings instead.',
+								'glidepress-slider',
+							) }
+						</p>
+					) }
+					{ postType === 'post' && (
+						<ToggleControl
+							__nextHasNoMarginBottom
+							label={ __( 'Sticky posts first', 'glidepress-slider' ) }
+							help={ __(
+								'Matching sticky posts lead, in the order above.',
+								'glidepress-slider',
+							) }
+							checked={ stickyFirst }
+							onChange={ ( value ) =>
+								setAttributes( { stickyFirst: value } )
+							}
+						/>
+					) }
 					<RangeControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
