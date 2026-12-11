@@ -525,6 +525,89 @@ class QuerySlidesTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_shows_hand_picked_posts_in_the_order_picked(): void {
+		$news                       = self::factory()->category->create();
+		[ $first, $second, $third ] = $this->posts( [ 'First', 'Second', 'Third' ] );
+		$this->posts( [ 'Filed, not picked' ], [ 'post_category' => [ $news ] ] );
+
+		// Every other filter is ignored once posts are picked.
+		$html = do_blocks(
+			$this->slider(
+				[
+					'include'     => [ $second, $third, $first ],
+					'perPage'     => 1,
+					'offset'      => 2,
+					'orderBy'     => 'title',
+					'order'       => 'asc',
+					'categories'  => [ $news ],
+					'stickyFirst' => true,
+				]
+			)
+		);
+
+		$this->assertSame( [ 'Static', 'Second', 'Third', 'First' ], $this->track_slides( $html ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_drops_hand_picked_posts_visitors_cannot_see(): void {
+		register_post_type( 'gp_private', [ 'public' => false ] );
+		[ $live ]  = $this->posts( [ 'Live' ] );
+		[ $draft ] = $this->posts( [ 'Draft' ], [ 'post_status' => 'draft' ] );
+		$page      = self::factory()->post->create(
+			[
+				'post_type'  => 'page',
+				'post_title' => 'A page',
+			]
+		);
+		$hidden    = self::factory()->post->create(
+			[
+				'post_type'  => 'gp_private',
+				'post_title' => 'Hidden',
+			]
+		);
+
+		$html = do_blocks( $this->slider( [ 'include' => [ $hidden, $draft, $live, $page ] ] ) );
+		$this->assertSame( [ 'Static', 'Live' ], $this->track_slides( $html ) );
+
+		// A private post type is not queried at all, so its posts stay out too.
+		$html = do_blocks(
+			$this->slider(
+				[
+					'postType' => 'gp_private',
+					'include'  => [ $hidden ],
+				]
+			)
+		);
+		$this->assertSame( [ 'Static' ], $this->track_slides( $html ) );
+
+		unregister_post_type( 'gp_private' );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_validates_hand_picked_ids(): void {
+		$block = new WP_Block( parse_blocks( $this->query_block() )[0], [ 'postId' => 99 ] );
+		$args  = ( new QuerySlides() )->query_args(
+			[ 'include' => array_merge( [ '7', 'x', -2, 7 ], range( 100, 130 ) ) ],
+			$block
+		);
+
+		$this->assertSame( array_merge( [ 7 ], range( 100, 118 ) ), $args['post__in'] );
+		$this->assertSame( 'post__in', $args['orderby'] );
+		$this->assertSame( 20, $args['posts_per_page'] );
+		$this->assertSame( 0, $args['offset'] );
+		// The current post still stays out, as it would without picking.
+		$this->assertSame( [ 99 ], $args['post__not_in'] );
+
+		$this->assertArrayNotHasKey( 'post__in', ( new QuerySlides() )->query_args( [ 'include' => 'nonsense' ], $block ) );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_links_each_slide_to_its_own_post(): void {
 		[ $first, $second ] = $this->posts( [ 'First', 'Second' ] );
 		$html               = do_blocks( $this->query_block( [], '{"linkToPost":true}' ) );

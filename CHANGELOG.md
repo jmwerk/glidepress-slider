@@ -12,6 +12,8 @@ shorter version of each entry.
   Each gets its own field, and you type to find terms rather than scrolling a list.
 - Query Slides can order posts by when they were last updated, by menu order (pages and
   other post types that have one) or at random, and can show sticky posts first.
+- Query Slides can show posts you pick by name, in the order you pick them, instead of
+  the posts its settings find.
 - Developers: each slider dispatches `glidepress-slider:change` with the slide's
   index whenever a visitor lands on a different slide, so analytics and other scripts
   need no Swiper code and keep working when the slider rebuilds.

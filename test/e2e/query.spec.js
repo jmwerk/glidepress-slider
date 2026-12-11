@@ -119,6 +119,18 @@ test.describe( 'query slides', () => {
 			},
 			{ label: LABEL, category: categoryId },
 		);
+
+		// A fresh page opens the starter patterns modal, which hides the
+		// sidebar, once its preferences settle: give it the time to, then close it.
+		const patterns = page.getByRole( 'dialog', { name: 'Choose a pattern' } );
+		const opened = await patterns
+			.waitFor( { timeout: 5_000 } )
+			.then( () => true )
+			.catch( () => false );
+		if ( opened ) {
+			await page.keyboard.press( 'Escape' );
+			await patterns.waitFor( { state: 'hidden' } );
+		}
 	} );
 
 	test.afterAll( async () => {
@@ -152,14 +164,12 @@ test.describe( 'query slides', () => {
 		);
 	} );
 
-	test( 'the sidebar offers term, order and sticky controls', async () => {
-		// A new page opens the starter patterns modal, which hides the sidebar.
-		const patterns = page.getByRole( 'dialog', { name: 'Choose a pattern' } );
-		if ( await patterns.isVisible() ) {
-			await page.keyboard.press( 'Escape' );
-			await patterns.waitFor( { state: 'hidden' } );
-		}
-
+	/**
+	 * Select the Query Slides block, so the sidebar shows its settings.
+	 *
+	 * @return {Promise<import('@playwright/test').Locator>} The sidebar.
+	 */
+	async function selectQueryBlock() {
 		await page.evaluate( () => {
 			const { select, dispatch } = window.wp.data;
 			const [ root ] = select( 'core/block-editor' ).getBlocks();
@@ -168,7 +178,11 @@ test.describe( 'query slides', () => {
 			);
 		} );
 
-		const sidebar = page.getByRole( 'region', { name: 'Editor settings' } );
+		return page.getByRole( 'region', { name: 'Editor settings' } );
+	}
+
+	test( 'the sidebar offers term, order and sticky controls', async () => {
+		const sidebar = await selectQueryBlock();
 
 		// The 2.x categories attribute shows as the Categories field's token.
 		await expect(
@@ -231,6 +245,45 @@ test.describe( 'query slides', () => {
 		expect( await activeTitle( el ) ).toBe( TITLES[ 2 ] );
 		await el.locator( '.glidepress-slider__next' ).click();
 		await expect.poll( () => activeTitle( el ) ).toBe( TITLES[ 1 ] );
+
+		await visitor.close();
+	} );
+
+	test( 'posts picked by hand replace the query, in the order picked', async ( {
+		browser,
+	} ) => {
+		const sidebar = await selectQueryBlock();
+		const picker = sidebar.getByRole( 'combobox', { name: 'Choose posts' } );
+
+		for ( const title of [ TITLES[ 0 ], TITLES[ 2 ] ] ) {
+			await picker.fill( title );
+			await sidebar.getByRole( 'option', { name: title } ).click();
+		}
+
+		// The filters give way to the picks.
+		await expect(
+			sidebar.getByRole( 'combobox', { name: 'Order by' } ),
+		).toHaveCount( 0 );
+		await expect(
+			canvas().locator( '.glidepress-query-editor__label' ),
+		).toHaveText( 'Repeats this slide for 2 posts' );
+
+		await page.evaluate( () =>
+			window.wp.data.dispatch( 'core/editor' ).savePost(),
+		);
+		await page.waitForFunction(
+			() =>
+				! window.wp.data.select( 'core/editor' ).isSavingPost() &&
+				! window.wp.data.select( 'core/editor' ).isEditedPostDirty(),
+		);
+
+		const visitor = await browser.newPage();
+		await visitor.goto( pageUrl );
+
+		const el = slider( visitor, LABEL );
+		await el.scrollIntoViewIfNeeded();
+		await expect( el ).toHaveAttribute( READY, 'true' );
+		await expect( slides( el ) ).toHaveText( [ TITLES[ 0 ], TITLES[ 2 ] ] );
 
 		await visitor.close();
 	} );

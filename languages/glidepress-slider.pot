@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-11T16:47:21+00:00\n"
+"POT-Creation-Date: 2026-12-11T17:19:41+00:00\n"
 "Project-Id-Version: GlidePress Slider 2.14.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/glidepress-slider\n"
 "X-Domain: glidepress-slider\n"
@@ -424,89 +424,101 @@ msgstr ""
 msgid "Change content position"
 msgstr ""
 
-#: src/blocks/query/edit.js:136
+#: src/blocks/query/edit.js:154
 msgid "Newest to oldest"
 msgstr ""
 
-#: src/blocks/query/edit.js:137
+#: src/blocks/query/edit.js:155
 msgid "Oldest to newest"
 msgstr ""
 
-#: src/blocks/query/edit.js:139
+#: src/blocks/query/edit.js:157
 msgid "Recently updated first"
 msgstr ""
 
-#: src/blocks/query/edit.js:143
+#: src/blocks/query/edit.js:161
 msgid "Least recently updated first"
 msgstr ""
 
 #. translators: Order posts by title, ascending.
-#: src/blocks/query/edit.js:147
+#: src/blocks/query/edit.js:165
 msgid "A → Z"
 msgstr ""
 
 #. translators: Order posts by title, descending.
-#: src/blocks/query/edit.js:149
+#: src/blocks/query/edit.js:167
 msgid "Z → A"
 msgstr ""
 
-#: src/blocks/query/edit.js:153
+#: src/blocks/query/edit.js:171
 msgid "Menu order"
 msgstr ""
 
-#: src/blocks/query/edit.js:157
+#: src/blocks/query/edit.js:175
 msgid "Menu order, reversed"
 msgstr ""
 
-#: src/blocks/query/edit.js:162
+#: src/blocks/query/edit.js:180
 msgid "Random"
 msgstr ""
 
-#: src/blocks/query/edit.js:313
+#: src/blocks/query/edit.js:291
+msgid "(no title)"
+msgstr ""
+
+#: src/blocks/query/edit.js:378
 msgid "Loading posts…"
 msgstr ""
 
-#: src/blocks/query/edit.js:315
+#: src/blocks/query/edit.js:380
 msgid "No posts match this query, so it adds no slides."
 msgstr ""
 
 #. translators: %d: number of posts.
-#: src/blocks/query/edit.js:322
+#: src/blocks/query/edit.js:387
 #, js-format
 msgid "Repeats this slide for %d post"
 msgid_plural "Repeats this slide for %d posts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/blocks/query/edit.js:346
+#: src/blocks/query/edit.js:411
 msgid "Query"
 msgstr ""
 
-#: src/blocks/query/edit.js:350
+#: src/blocks/query/edit.js:415
 msgid "Post type"
 msgstr ""
 
-#: src/blocks/query/edit.js:391
+#: src/blocks/query/edit.js:439
+msgid "Choose posts"
+msgstr ""
+
+#: src/blocks/query/edit.js:440
+msgid "Shows exactly these, in this order. Leave empty to choose by the settings below."
+msgstr ""
+
+#: src/blocks/query/edit.js:481
 msgid "A page cache keeps showing the order it saved. For a fresh order on every visit, turn on Random order in the slider’s More settings instead."
 msgstr ""
 
-#: src/blocks/query/edit.js:400
+#: src/blocks/query/edit.js:490
 msgid "Sticky posts first"
 msgstr ""
 
-#: src/blocks/query/edit.js:401
+#: src/blocks/query/edit.js:491
 msgid "Matching sticky posts lead, in the order above."
 msgstr ""
 
-#: src/blocks/query/edit.js:414
+#: src/blocks/query/edit.js:504
 msgid "Offset"
 msgstr ""
 
-#: src/blocks/query/edit.js:415
+#: src/blocks/query/edit.js:505
 msgid "Skip this many posts from the start."
 msgstr ""
 
-#: src/blocks/query/edit.js:428
+#: src/blocks/query/edit.js:520
 msgid "Exclude the current post"
 msgstr ""
 

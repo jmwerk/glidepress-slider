@@ -44,6 +44,13 @@
 			"type": "object",
 			"default": {}
 		},
+		"include": {
+			"type": "array",
+			"default": [],
+			"items": {
+				"type": "integer"
+			}
+		},
 		"stickyFirst": {
 			"type": "boolean",
 			"default": false

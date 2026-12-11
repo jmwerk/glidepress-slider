@@ -16,6 +16,7 @@ or any public post type.
 | Setting | Effect |
 | --- | --- |
 | **Post type** | Posts, pages or any public custom post type |
+| **Choose posts** | Pick posts by name instead of by the settings below (see below) |
 | Number of items | 1 to 20 |
 | Order by | Newest or oldest first, recently updated first (or last), by title (A→Z or Z→A), menu order (for post types that have one, such as pages), or random |
 | **Offset** | Skip this many posts from the start, up to 100 |
@@ -24,6 +25,18 @@ or any public post type.
 | **Exclude the current post** | Leave out the post the slider is on (on by default) |
 
 Only published posts are shown.
+
+### Choose posts by hand
+
+Type in **Choose posts** to find a post of the chosen post type by its title, and pick
+it from the list. Up to 20 posts can be picked. The slider then shows exactly those
+posts, in the order you picked them, and the number of items, order, taxonomy, sticky
+and offset settings are hidden because they no longer apply. **Exclude the current
+post** still does. To change the order, remove a post and pick it again: it moves to
+the end. Clear the field to go back to choosing posts by settings.
+
+A picked post that is unpublished or deleted later simply drops out. Changing the post
+type clears the picks.
 
 ### Filter by category, tag or any taxonomy
 
