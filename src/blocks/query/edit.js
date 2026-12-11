@@ -18,7 +18,7 @@ import { useSelect } from '@wordpress/data';
 import { useEffect, useState } from '@wordpress/element';
 import { decodeEntities } from '@wordpress/html-entities';
 
-import { OFFSET, PER_PAGE, includeIds, taxTerms } from './limits';
+import { OFFSET, PER_PAGE, includeIds, maxPosts, taxTerms } from './limits';
 
 const ALLOWED_BLOCKS = [ 'glidepress/slide' ];
 
@@ -417,10 +417,16 @@ export default function Edit( { attributes, setAttributes } ) {
 		} );
 
 	const count = posts?.length ?? 0;
+	const isEmpty = Boolean( posts ) && ! count;
 	let label = __( 'Loading posts…', 'glidepress-slider' );
-	if ( posts && ! count ) {
+	if ( isEmpty && include.length && ! inherit ) {
 		label = __(
-			'No posts match this query, so it adds no slides.',
+			'None of the chosen posts is published, so this adds no slides.',
+			'glidepress-slider',
+		);
+	} else if ( isEmpty ) {
+		label = __(
+			'No posts match these settings, so this adds no slides. With no other slides, the slider is left off the page.',
 			'glidepress-slider',
 		);
 	} else if ( posts && inherit ) {
@@ -504,7 +510,7 @@ export default function Edit( { attributes, setAttributes } ) {
 									'Shows exactly these, in this order. Leave empty to choose by the settings below.',
 									'glidepress-slider',
 								) }
-								maxLength={ PER_PAGE.max }
+								maxLength={ maxPosts() }
 								value={ include }
 								onChange={ ( ids ) => setAttributes( { include: ids } ) }
 							/>
@@ -513,7 +519,7 @@ export default function Edit( { attributes, setAttributes } ) {
 									<QueryControls
 										numberOfItems={ perPage }
 										minItems={ PER_PAGE.min }
-										maxItems={ PER_PAGE.max }
+										maxItems={ maxPosts() }
 										onNumberOfItemsChange={ ( value ) =>
 											setAttributes( { perPage: value } )
 										}
@@ -591,7 +597,11 @@ export default function Edit( { attributes, setAttributes } ) {
 				</PanelBody>
 			</InspectorControls>
 			<div { ...blockProps }>
-				<span className="glidepress-query-editor__label">
+				<span
+					className={ `glidepress-query-editor__label${
+						isEmpty ? ' is-empty' : ''
+					}` }
+				>
 					{ label }
 				</span>
 				{ /* The template previews the first post; the rest repeat it. */ }

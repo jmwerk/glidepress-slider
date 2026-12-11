@@ -17,7 +17,7 @@ or any public post type.
 | --- | --- |
 | **Post type** | Posts, pages or any public custom post type |
 | **Choose posts** | Pick posts by name instead of by the settings below (see below) |
-| Number of items | 1 to 20 |
+| Number of items | 1 to 50 |
 | Order by | Newest or oldest first, recently updated first (or last), by title (A→Z or Z→A), menu order (for post types that have one, such as pages), or random |
 | **Offset** | Skip this many posts from the start, up to 100 |
 | Categories, Tags, … | One field per taxonomy the post type has (see below) |
@@ -43,7 +43,7 @@ back to its own settings. The option only appears in templates and template part
 ### Choose posts by hand
 
 Type in **Choose posts** to find a post of the chosen post type by its title, and pick
-it from the list. Up to 20 posts can be picked. The slider then shows exactly those
+it from the list. Up to 50 posts can be picked. The slider then shows exactly those
 posts, in the order you picked them, and the number of items, order, taxonomy, sticky
 and offset settings are hidden because they no longer apply. **Exclude the current
 post** still does. To change the order, remove a post and pick it again: it moves to
@@ -81,6 +81,14 @@ was cached until the cache clears. To shuffle on every visit, turn on **Random o
 in the slider's **More settings** instead: it shuffles the slides in the visitor's
 browser, so it still works on cached pages. Use both to pick random posts and then
 shuffle them.
+
+### When no post matches
+
+If no published post matches, Query Slides adds no slides, and the editor says so
+above the slide you are designing. A slider whose only slides come from Query Slides
+is then left off the page entirely rather than shown empty; slides you added yourself
+still show. A developer can show a message instead (see
+[PHP filters](../developers/php-filters.md#when-no-post-matches)).
 
 ## Link each slide to its post
 
