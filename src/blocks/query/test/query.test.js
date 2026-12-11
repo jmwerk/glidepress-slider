@@ -10,6 +10,7 @@
 import { createBlock, parse, serialize } from '@wordpress/blocks';
 
 import {
+	previewAttributes,
 	previewPosts,
 	previewQueries,
 	recordLabels,
@@ -286,5 +287,42 @@ describe( 'recordLabels', () => {
 				true,
 			),
 		).toEqual( { 1: 'Hello (#1)', 2: 'Hello (#2)', 3: '(no title)' } );
+	} );
+} );
+
+describe( 'previewAttributes', () => {
+	it( 'leaves a block with its own query alone', () => {
+		expect( previewAttributes( DEFAULTS, 4 ) ).toBe( DEFAULTS );
+	} );
+
+	it( 'previews an inheriting block as the blog’s latest posts', () => {
+		expect(
+			previewAttributes(
+				{
+					...DEFAULTS,
+					inherit: true,
+					postType: 'page',
+					include: [ 3 ],
+					taxQuery: { post_tag: [ 1 ] },
+					offset: 4,
+				},
+				4,
+			),
+		).toMatchObject( {
+			postType: 'post',
+			perPage: 4,
+			offset: 0,
+			orderBy: 'date',
+			order: 'desc',
+			include: [],
+			taxQuery: {},
+			excludeCurrent: false,
+		} );
+	} );
+
+	it( 'falls back to 10 posts when the Reading setting is unreadable', () => {
+		expect(
+			previewAttributes( { ...DEFAULTS, inherit: true }, undefined ).perPage,
+		).toBe( 10 );
 	} );
 } );

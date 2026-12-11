@@ -11,6 +11,10 @@
 	"parent": [ "glidepress/slider" ],
 	"textdomain": "glidepress-slider",
 	"attributes": {
+		"inherit": {
+			"type": "boolean",
+			"default": false
+		},
 		"postType": {
 			"type": "string",
 			"default": "post"

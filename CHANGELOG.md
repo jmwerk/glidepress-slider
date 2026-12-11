@@ -14,6 +14,9 @@ shorter version of each entry.
   other post types that have one) or at random, and can show sticky posts first.
 - Query Slides can show posts you pick by name, in the order you pick them, instead of
   the posts its settings find.
+- Query Slides in a Site Editor template can show the posts of the page it is on
+  (**Use the page's posts**), so an archive, category, search or blog template can
+  slide the posts that page lists.
 - Developers: each slider dispatches `glidepress-slider:change` with the slide's
   index whenever a visitor lands on a different slide, so analytics and other scripts
   need no Swiper code and keep working when the slider rebuilds.

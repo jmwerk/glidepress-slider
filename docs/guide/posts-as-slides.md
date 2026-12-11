@@ -26,6 +26,20 @@ or any public post type.
 
 Only published posts are shown.
 
+### Use the page's posts (templates)
+
+In the Site Editor, Query Slides can stand in for a template's post list: turn on
+**Use the page's posts** in a template such as Archive, Category, Search or Blog Home,
+and the slider shows the posts that page lists, the way a Query Loop set to the
+default query does. On a category archive it slides that category's posts; on page 2
+of the archive, that page's posts. How many it shows is the **Blog pages show at
+most** number in **Settings → Reading**, and the other query settings are hidden
+because the page decides.
+
+The editor cannot know which archive the template will show, so it previews your
+latest posts. On a page that lists no posts, such as a single post, the slider falls
+back to its own settings. The option only appears in templates and template parts.
+
 ### Choose posts by hand
 
 Type in **Choose posts** to find a post of the chosen post type by its title, and pick
