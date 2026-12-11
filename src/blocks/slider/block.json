@@ -220,12 +220,42 @@
 		"html": false,
 		"align": [ "wide", "full" ],
 		"color": {
-			"background": false,
-			"text": false
+			"background": true,
+			"gradients": true,
+			"text": false,
+			"__experimentalSkipSerialization": true,
+			"__experimentalDefaultControls": {
+				"background": true
+			}
 		},
 		"spacing": {
 			"margin": true,
-			"padding": false
+			"padding": [ "top", "bottom" ],
+			"__experimentalSkipSerialization": [ "padding" ]
+		},
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true,
+			"__experimentalSkipSerialization": true,
+			"__experimentalDefaultControls": {
+				"color": true,
+				"radius": true,
+				"width": true
+			}
+		},
+		"shadow": {
+			"__experimentalSkipSerialization": true
+		}
+	},
+	"selectors": {
+		"root": ".wp-block-glidepress-slider",
+		"color": ".wp-block-glidepress-slider > .swiper",
+		"border": ".wp-block-glidepress-slider > .swiper",
+		"shadow": ".wp-block-glidepress-slider > .swiper",
+		"spacing": {
+			"padding": ".wp-block-glidepress-slider > .swiper"
 		}
 	},
 	"editorScript": "file:./index.js",

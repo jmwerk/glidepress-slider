@@ -16,6 +16,7 @@ import {
 	minHeightFor,
 	peekStyle,
 } from './canvas';
+import { frameCss } from './frame';
 import { isTicker } from './panels/conditions';
 import { onTier } from './slider-type';
 
@@ -221,6 +222,11 @@ export function CanvasStage( {
 		canvas;
 	const { offset, positions, goTo, step, canPrev, canNext } = paging;
 	const { paginationType } = attributes;
+	// The block list stands in for the published viewport, which carries the frame.
+	const frame = frameCss(
+		attributes,
+		`#block-${ clientId } > .glidepress-slider-editor__stage > .block-editor-inner-blocks`,
+	);
 
 	return (
 		<>
@@ -271,6 +277,7 @@ export function CanvasStage( {
 					onGo={ goTo }
 				/>
 			) }
+			{ frame && <style>{ frame }</style> }
 			{ isCarousel && isPeeking && (
 				<style>
 					{ peekStyle( `#block-${ clientId }`, offset, perView ) }

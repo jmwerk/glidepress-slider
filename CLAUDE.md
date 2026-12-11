@@ -206,7 +206,7 @@ writes the attributes a choice implies. Settings live in five panels (Layout, Sl
 Motion, Controls, More settings), one module each in `panels/` holding its control
 descriptors and builder, with the Styles tab in `panels/styles.js`; `inspector.js` keeps
 the descriptor renderer, defaults and filter slots they share. Slides (`slides-panel.js`) lists the track and acts
-only through block-editor actions, drag-to-reorder included. Styles opens on a Quick
+only through block-editor actions, drag-to-reorder included. Styles has a Quick
 style panel whose colour schemes (`color-schemes.js`) write the four control colours
 together. A first-run tip in Layout is dismissed per user in `core/preferences`, which also holds
 "Copy slider settings" (block options menu) for pasting onto any slider. "Add slide"
@@ -250,6 +250,10 @@ changes that should not cost a deprecation. A slider it leaves alone must come b
 (an English site, no filter), and `RenderTest` asserts exactly that. It also prints
 `--gp-per-view-*`/`--gp-space-*` so a multi-up slider has its layout before Swiper builds, and
 swaps iframes for poster buttons (the iframe kept in `<noscript>`, which `media.js` plays).
+It prints the frame (background, border, shadow, top/bottom padding: supports that skip
+serialization, with block.json `selectors` pointing Global Styles at the same element) on the
+viewport `.swiper`, never the root, whose bottom padding is the thumbnail room and whose box
+peek measures from (`frame_css()`; `frame.js` draws it on the editor canvas).
 `Slides.php` is the per-slide render pass: it tracks sliders as a stack in `render_block_data` and
 gives slide images loading/`sizes` hints, draws a library cover background as a srcset `<img>`,
 adds slide-link ids, the stretched whole-slide link and shape dividers — all at render time, so

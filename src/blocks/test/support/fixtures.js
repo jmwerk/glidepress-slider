@@ -790,4 +790,38 @@ export const FIXTURES = [
 		},
 		slides: slides( 5, 'Logo' ),
 	},
+
+	// ─── Frame ────────────────────────────────────────────────────────────────
+	// After the screenshot cases above, for the same reason as the marquee.
+	{
+		name: 'framed',
+		heading: 'Framed',
+		notes: 'A background, border, rounded corners, shadow and padding around the slides, not the whole block.',
+		attributes: {
+			ariaLabel: 'Framed',
+			style: {
+				color: { background: '#fff4d6' },
+				border: { width: '3px', color: '#1e3a8a', radius: '16px' },
+				shadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
+				spacing: { padding: { top: '24px', bottom: '24px' } },
+			},
+		},
+		slides: slides( 3 ),
+	},
+	{
+		name: 'framed-peek',
+		heading: 'Framed peek',
+		notes: 'A frame on a peeking loop: it stretches with the gutters to the screen edges.',
+		attributes: {
+			ariaLabel: 'Framed peek',
+			overflow: true,
+			loop: true,
+			style: {
+				color: { background: '#fff4d6' },
+				border: { radius: '16px' },
+				spacing: { padding: { top: '16px', bottom: '16px' } },
+			},
+		},
+		slides: slides( 5 ),
+	},
 ];

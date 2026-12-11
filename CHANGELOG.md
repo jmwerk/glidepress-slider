@@ -7,6 +7,9 @@ shorter version of each entry.
 
 **Added**
 
+- Sliders take a background (colour or gradient), border, corner radius, shadow and
+  top and bottom padding from the Styles tab. They frame the slides, not the whole
+  block, and theme.json and the Site Editor's Styles style the same frame.
 - Developers: each slider dispatches `glidepress-slider:change` with the slide's
   index whenever a visitor lands on a different slide, so analytics and other scripts
   need no Swiper code and keep working when the slider rebuilds.

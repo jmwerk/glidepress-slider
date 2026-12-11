@@ -257,4 +257,30 @@ test.describe( 'editor canvas', () => {
 			],
 		} );
 	} );
+
+	test( 'draws the frame around the slides, as it publishes', async () => {
+		const { slider: id } = await seed( 2 );
+		await editor(
+			( clientId ) =>
+				window.wp.data.dispatch( 'core/block-editor' ).updateBlockAttributes( clientId, {
+					style: {
+						color: { background: '#fff4d6' },
+						border: { width: '3px', radius: '16px' },
+						spacing: { padding: { top: '24px', bottom: '24px' } },
+					},
+				} ),
+			id,
+		);
+
+		const list = slider().locator(
+			':scope > .glidepress-slider-editor__stage > .block-editor-inner-blocks',
+		);
+		await expect( list ).toHaveCSS( 'background-color', 'rgb(255, 244, 214)' );
+		await expect( list ).toHaveCSS( 'border-top-width', '3px' );
+		await expect( list ).toHaveCSS( 'border-top-style', 'solid' );
+		await expect( list ).toHaveCSS( 'border-top-left-radius', '16px' );
+		await expect( list ).toHaveCSS( 'padding-top', '24px' );
+		// The block itself stays unframed, as the published root does.
+		await expect( slider() ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
+	} );
 } );

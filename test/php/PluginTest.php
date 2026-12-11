@@ -121,6 +121,48 @@ class PluginTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Global Styles and theme.json put the frame where Render.php does: on the viewport.
+	 *
+	 * @return void
+	 */
+	public function test_global_styles_frame_the_viewport_not_the_root(): void {
+		$slider   = WP_Block_Type_Registry::get_instance()->get_registered( 'glidepress/slider' );
+		$viewport = '.wp-block-glidepress-slider > .swiper';
+
+		$this->assertSame( '.wp-block-glidepress-slider', wp_get_block_css_selector( $slider ) );
+		$this->assertSame( $viewport, wp_get_block_css_selector( $slider, 'border' ) );
+		$this->assertSame( $viewport, wp_get_block_css_selector( $slider, 'shadow' ) );
+		$this->assertSame( $viewport, wp_get_block_css_selector( $slider, [ 'color', 'background' ], true ) );
+		$this->assertSame( $viewport, wp_get_block_css_selector( $slider, [ 'spacing', 'padding' ] ) );
+		// Margin stays on the root, where the block serialises it.
+		$this->assertSame( '.wp-block-glidepress-slider', wp_get_block_css_selector( $slider, [ 'spacing', 'margin' ], true ) );
+
+		$styled = static function ( WP_Theme_JSON_Data $data ): WP_Theme_JSON_Data {
+			return $data->update_with(
+				[
+					'version' => 3,
+					'styles'  => [
+						'blocks' => [
+							'glidepress/slider' => [
+								'color'  => [ 'background' => '#fff4d6' ],
+								'border' => [ 'radius' => '16px' ],
+							],
+						],
+					],
+				]
+			);
+		};
+		add_filter( 'wp_theme_json_data_theme', $styled );
+		wp_clean_theme_json_cache();
+		$css = wp_get_global_stylesheet( [ 'styles' ] );
+		remove_filter( 'wp_theme_json_data_theme', $styled );
+		wp_clean_theme_json_cache();
+
+		$this->assertMatchesRegularExpression( '/\.wp-block-glidepress-slider > \.swiper\)?\s*\{[^}]*background-color:\s*#fff4d6/', $css );
+		$this->assertMatchesRegularExpression( '/\.wp-block-glidepress-slider > \.swiper\)?\s*\{[^}]*border-radius:\s*16px/', $css );
+	}
+
+	/**
 	 * The frontend script is what makes a slider a slider. A block.json that
 	 * stopped declaring viewScript would leave the markup rendering as a static
 	 * stack of slides, which is not an obvious failure to look at.
