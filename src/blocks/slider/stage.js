@@ -9,6 +9,7 @@ import { useMemo } from '@wordpress/element';
 import {
 	CanvasArrows,
 	CanvasPagination,
+	CanvasCountdown,
 	CanvasPause,
 	CanvasThumbs,
 	EditorBar,
@@ -127,6 +128,8 @@ export function useCanvas( {
 	const pauseShown =
 		( isTicker( attributes ) || attributes.autoplay ) &&
 		attributes.autoplayShowPauseButton;
+	const countdownShown =
+		attributes.autoplay && attributes.autoplayCountdown && ! isTicker( attributes );
 	const isPeeking = attributes.overflow && effect === 'slide';
 
 	const blockProps = useBlockProps( {
@@ -159,6 +162,7 @@ export function useCanvas( {
 		paginationShown,
 		paginationBelow,
 		pauseShown,
+		countdownShown,
 		isPeeking,
 	};
 }
@@ -217,8 +221,15 @@ export function CanvasStage( {
 	onAddOverlay,
 	onShowAll,
 } ) {
-	const { isCarousel, arrowsShown, paginationShown, paginationBelow, pauseShown, isPeeking } =
-		canvas;
+	const {
+		isCarousel,
+		arrowsShown,
+		paginationShown,
+		paginationBelow,
+		pauseShown,
+		countdownShown,
+		isPeeking,
+	} = canvas;
 	const { offset, positions, goTo, step, canPrev, canNext } = paging;
 	const { paginationType } = attributes;
 
@@ -253,6 +264,7 @@ export function CanvasStage( {
 					/>
 				) }
 				{ isCarousel && pauseShown && <CanvasPause /> }
+				{ isCarousel && countdownShown && <CanvasCountdown /> }
 				{ isCarousel && attributes.thumbnails && (
 					<CanvasThumbs
 						track={ track }

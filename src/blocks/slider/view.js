@@ -470,6 +470,10 @@ function initSlider( sliderEl ) {
 			fadeThrough( swiper, reducedMotion );
 		}
 
+		if ( userConfig.autoplay?.countdown ) {
+			features.setupCountdown?.( swiper, sliderEl, reducedMotion );
+		}
+
 		if ( userConfig.autoplay ) {
 			autoplaySync = setupAutoplayControl(
 				swiper,

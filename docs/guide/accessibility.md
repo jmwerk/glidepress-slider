@@ -13,7 +13,8 @@ are sensitive to motion. GlidePress handles the mechanics; a few choices are you
   one most on screen.
 - **Motion**: autoplay pauses on hover, while the slider is off screen, while a
   visitor is using the keyboard inside it and while a video in it plays. Visitors who
-  ask their device for less motion get no autoplay and a gentle fade instead of a slide.
+  ask their device for less motion get no autoplay and a gentle fade instead of a slide,
+  and the autoplay countdown bar stays still.
 - **Right-to-left languages** mirror the slider, its arrows and its controls.
 - **Without JavaScript**, every slide stays reachable as a row that scrolls sideways.
 

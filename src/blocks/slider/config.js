@@ -245,6 +245,10 @@ export function sanitizeSwiperConfig( raw ) {
 		if ( toBool( raw.autoplay?.reducedMotion ) ) {
 			config.autoplay.reducedMotion = true;
 		}
+
+		if ( toBool( raw.autoplay?.countdown ) ) {
+			config.autoplay.countdown = true;
+		}
 	}
 
 	// Derived from the validated effect, not copied from `raw` — the stored

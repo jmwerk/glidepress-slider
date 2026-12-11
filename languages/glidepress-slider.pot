@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-11T18:46:13+00:00\n"
+"POT-Creation-Date: 2026-12-11T19:19:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
@@ -143,54 +143,54 @@ msgstr ""
 msgid "GlidePress"
 msgstr ""
 
-#: includes/Plugin.php:248
+#: includes/Plugin.php:259
 #: includes/Render.php:70
 #: src/blocks/slide/navigator.js:48
 #: src/blocks/slider/canvas.js:186
 msgid "Previous slide"
 msgstr ""
 
-#: includes/Plugin.php:249
+#: includes/Plugin.php:260
 #: includes/Render.php:71
 #: src/blocks/slide/navigator.js:64
 #: src/blocks/slider/canvas.js:195
 msgid "Next slide"
 msgstr ""
 
-#: includes/Plugin.php:250
+#: includes/Plugin.php:261
 #: includes/Render.php:229
 msgid "Slider"
 msgstr ""
 
-#: includes/Plugin.php:251
+#: includes/Plugin.php:262
 msgid "This is the first slide"
 msgstr ""
 
-#: includes/Plugin.php:252
+#: includes/Plugin.php:263
 msgid "This is the last slide"
 msgstr ""
 
 #. translators: %s: slide number.
-#: includes/Plugin.php:254
+#: includes/Plugin.php:265
 #, php-format
 msgid "Go to slide %s"
 msgstr ""
 
-#: includes/Plugin.php:255
+#: includes/Plugin.php:266
 msgid "Play slideshow"
 msgstr ""
 
-#: includes/Plugin.php:256
+#: includes/Plugin.php:267
 msgid "Pause slideshow"
 msgstr ""
 
-#: includes/Plugin.php:257
-#: src/blocks/slider/canvas.js:318
+#: includes/Plugin.php:268
+#: src/blocks/slider/canvas.js:327
 msgid "Slide thumbnails"
 msgstr ""
 
 #. translators: %s: the build command to run.
-#: includes/Plugin.php:532
+#: includes/Plugin.php:543
 #, php-format
 msgid "GlidePress Slider: compiled assets are missing, so the slider blocks are not available. Run %s in the plugin directory, or install the packaged release instead of a source checkout."
 msgstr ""
@@ -564,7 +564,7 @@ msgid "What screen readers announce. Left empty, it is the post title or the sli
 msgstr ""
 
 #: src/blocks/slide/edit.js:414
-#: src/blocks/slider/canvas.js:429
+#: src/blocks/slider/canvas.js:438
 #: src/blocks/slider/panels/motion.js:11
 msgid "Slide"
 msgstr ""
@@ -680,7 +680,7 @@ msgstr ""
 #. translators: 1: slide number, 2: number of slides
 #. translators: 1: slide on screen, 2: number of slides
 #: src/blocks/slide/navigator.js:56
-#: src/blocks/slider/canvas.js:392
+#: src/blocks/slider/canvas.js:401
 #, js-format
 msgid "Slide %1$d of %2$d"
 msgstr ""
@@ -695,40 +695,40 @@ msgstr ""
 
 #. translators: %d: slide number
 #: src/blocks/slider/canvas.js:231
-#: src/blocks/slider/canvas.js:329
+#: src/blocks/slider/canvas.js:338
 #, js-format
 msgid "Show slide %d"
 msgstr ""
 
 #. translators: %d: number of slides
-#: src/blocks/slider/canvas.js:377
+#: src/blocks/slider/canvas.js:386
 #, js-format
 msgid "%d slides"
 msgstr ""
 
 #. translators: 1: first slide on screen, 2: last slide on screen, 3: number of slides
-#: src/blocks/slider/canvas.js:385
+#: src/blocks/slider/canvas.js:394
 #, js-format
 msgid "Slides %1$d–%2$d of %3$d"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:405
+#: src/blocks/slider/canvas.js:414
 msgid "Show earlier slides"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:413
+#: src/blocks/slider/canvas.js:422
 msgid "Show later slides"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:436
+#: src/blocks/slider/canvas.js:445
 msgid "Add content that stays put over every slide"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:442
+#: src/blocks/slider/canvas.js:451
 msgid "Fixed content"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:452
+#: src/blocks/slider/canvas.js:461
 msgid "Show all slides"
 msgstr ""
 
@@ -1215,14 +1215,22 @@ msgid "Lets visitors stop the slides moving. Needed for accessibility (WCAG 2.2.
 msgstr ""
 
 #: src/blocks/slider/panels/motion.js:94
-msgid "Play for visitors who prefer less motion"
+msgid "Show countdown"
 msgstr ""
 
 #: src/blocks/slider/panels/motion.js:95
+msgid "A thin bar along the top that fills while each slide waits its turn."
+msgstr ""
+
+#: src/blocks/slider/panels/motion.js:104
+msgid "Play for visitors who prefer less motion"
+msgstr ""
+
+#: src/blocks/slider/panels/motion.js:105
 msgid "Off by default. When on, the slides fade for these visitors instead of moving."
 msgstr ""
 
-#: src/blocks/slider/panels/motion.js:111
+#: src/blocks/slider/panels/motion.js:121
 msgid "Motion"
 msgstr ""
 
