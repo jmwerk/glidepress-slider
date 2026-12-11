@@ -10,6 +10,7 @@
 import { createBlock, parse, serialize } from '@wordpress/blocks';
 
 import { restQuery } from '../edit';
+import { taxTerms } from '../limits';
 import {
 	registerBlocks,
 	unregisterAllBlocks,
@@ -25,7 +26,15 @@ const DEFAULTS = {
 	order: 'desc',
 	categories: [],
 	excludeCurrent: true,
+	taxQuery: {},
 };
+
+/** The post type's taxonomies, as the REST API lists them. */
+const TAXONOMIES = [
+	{ slug: 'category', rest_base: 'categories' },
+	{ slug: 'post_tag', rest_base: 'tags' },
+	{ slug: 'genre', rest_base: '' },
+];
 
 /**
  * @return {Object} A slider holding a static slide and a Query Slides block.
@@ -83,11 +92,68 @@ describe( 'restQuery', () => {
 
 	it( 'passes categories and the excluded post only when set', () => {
 		expect(
-			restQuery( { ...DEFAULTS, categories: [ 4, 9 ] }, 12 ),
+			restQuery( { ...DEFAULTS, categories: [ 4, 9 ] }, 12, TAXONOMIES ),
 		).toMatchObject( { categories: [ 4, 9 ], exclude: [ 12 ] } );
 
 		expect(
 			restQuery( { ...DEFAULTS, excludeCurrent: false }, 12 ),
 		).not.toHaveProperty( 'exclude' );
+	} );
+} );
+
+describe( 'taxonomy filters', () => {
+	it( 'asks REST for each taxonomy under its rest_base', () => {
+		expect(
+			restQuery(
+				{ ...DEFAULTS, taxQuery: { post_tag: [ 3 ], genre: [ 5, 6 ] } },
+				null,
+				TAXONOMIES,
+			),
+		).toMatchObject( { tags: [ 3 ], genre: [ 5, 6 ] } );
+	} );
+
+	it( 'ignores taxonomies the post type does not have', () => {
+		const query = restQuery(
+			{ ...DEFAULTS, taxQuery: { product_cat: [ 3 ] }, categories: [ 4 ] },
+			null,
+			[],
+		);
+
+		expect( query ).not.toHaveProperty( 'product_cat' );
+		expect( query ).not.toHaveProperty( 'categories' );
+	} );
+
+	it( 'reads the 2.x categories as category', () => {
+		expect( taxTerms( { categories: [ 4 ] }, [ 'category' ] ) ).toEqual( {
+			category: [ 4 ],
+		} );
+	} );
+
+	it( 'lets taxQuery override the 2.x categories', () => {
+		expect(
+			taxTerms( { categories: [ 4 ], taxQuery: { category: [ 7 ] } }, [
+				'category',
+			] ),
+		).toEqual( { category: [ 7 ] } );
+
+		expect(
+			taxTerms( { categories: [ 4 ], taxQuery: { category: [] } }, [
+				'category',
+			] ),
+		).toEqual( {} );
+	} );
+
+	it( 'keeps only positive, distinct term IDs', () => {
+		expect(
+			taxTerms(
+				{
+					taxQuery: {
+						post_tag: [ 3, 3, -1, 0, 1.5, '8' ],
+						genre: 'nonsense',
+					},
+				},
+				[ 'post_tag', 'genre' ],
+			),
+		).toEqual( { post_tag: [ 3 ] } );
 	} );
 } );

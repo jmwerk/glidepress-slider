@@ -45,7 +45,10 @@ add_filter( 'glidepress_slider_query_args', function ( array $args, array $attri
 ```
 
 The arguments arrive already validated: a public post type, `publish` status, at most
-20 posts. Whatever you return is used as is.
+20 posts. Category filters arrive as `category__in`, filters on any other taxonomy as
+`tax_query` clauses joined by `AND`, each with `include_children` off; only taxonomies
+registered with `show_in_rest` and attached to the post type get through. Whatever you
+return is used as is.
 
 ## The preloaded image
 

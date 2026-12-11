@@ -218,6 +218,130 @@ class QuerySlidesTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_filters_by_any_taxonomy(): void {
+		register_taxonomy(
+			'gp_genre',
+			'post',
+			[
+				'show_in_rest' => true,
+				'hierarchical' => true,
+			]
+		);
+		$jazz  = self::factory()->term->create( [ 'taxonomy' => 'gp_genre' ] );
+		$bebop = self::factory()->term->create(
+			[
+				'taxonomy' => 'gp_genre',
+				'parent'   => $jazz,
+			]
+		);
+		$live  = self::factory()->tag->create();
+
+		[ $both, $genre, $child ] = $this->posts( [ 'Both', 'Genre only', 'Child genre' ] );
+		wp_set_object_terms( $both, [ $jazz ], 'gp_genre' );
+		wp_set_object_terms( $both, [ $live ], 'post_tag' );
+		wp_set_object_terms( $genre, [ $jazz ], 'gp_genre' );
+		wp_set_object_terms( $child, [ $bebop ], 'gp_genre' );
+
+		$html = do_blocks( $this->slider( [ 'taxQuery' => [ 'gp_genre' => [ $jazz ] ] ] ) );
+		// Children are left out, as the editor's REST preview leaves them out.
+		$this->assertSame( [ 'Static', 'Genre only', 'Both' ], $this->track_slides( $html ) );
+
+		$html = do_blocks(
+			$this->slider(
+				[
+					'taxQuery' => [
+						'gp_genre' => [ $jazz ],
+						'post_tag' => [ $live ],
+					],
+				]
+			)
+		);
+		$this->assertSame( [ 'Static', 'Both' ], $this->track_slides( $html ) );
+
+		unregister_taxonomy( 'gp_genre' );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_drops_taxonomies_the_editor_could_not_offer(): void {
+		register_post_type( 'gp_product', [ 'public' => true ] );
+		register_taxonomy( 'gp_product_cat', 'gp_product', [ 'show_in_rest' => true ] );
+		register_taxonomy( 'gp_hidden', 'gp_product', [ 'show_in_rest' => false ] );
+		$block = new WP_Block( parse_blocks( $this->query_block() )[0] );
+
+		$args = ( new QuerySlides() )->query_args(
+			[
+				'postType' => 'gp_product',
+				'taxQuery' => [
+					'gp_product_cat' => [ '5', 'x', -1, 5, 6 ],
+					'gp_hidden'      => [ 7 ],
+					'post_tag'       => [ 8 ],
+					'gp_unknown'     => [ 9 ],
+					'0'              => [ 10 ],
+				],
+			],
+			$block
+		);
+
+		// A custom post type's own taxonomy needs no special casing; foreign ones go.
+		$this->assertSame(
+			[
+				'relation' => 'AND',
+				[
+					'taxonomy'         => 'gp_product_cat',
+					'terms'            => [ 5, 6 ],
+					'include_children' => false,
+				],
+			],
+			$args['tax_query']
+		);
+
+		$this->assertArrayNotHasKey(
+			'tax_query',
+			( new QuerySlides() )->query_args( [ 'taxQuery' => 'nonsense' ], $block )
+		);
+
+		unregister_taxonomy( 'gp_hidden' );
+		unregister_taxonomy( 'gp_product_cat' );
+		unregister_post_type( 'gp_product' );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_maps_the_2x_categories_to_category(): void {
+		$block = new WP_Block( parse_blocks( $this->query_block() )[0] );
+		$query = new QuerySlides();
+
+		$this->assertSame( [ 3 ], $query->query_args( [ 'categories' => [ 3 ] ], $block )['category__in'] );
+
+		$this->assertSame(
+			[ 4 ],
+			$query->query_args(
+				[
+					'categories' => [ 3 ],
+					'taxQuery'   => [ 'category' => [ 4 ] ],
+				],
+				$block
+			)['category__in']
+		);
+
+		$this->assertArrayNotHasKey(
+			'category__in',
+			$query->query_args(
+				[
+					'categories' => [ 3 ],
+					'taxQuery'   => [ 'category' => [] ],
+				],
+				$block
+			)
+		);
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_links_each_slide_to_its_own_post(): void {
 		[ $first, $second ] = $this->posts( [ 'First', 'Second' ] );
 		$html               = do_blocks( $this->query_block( [], '{"linkToPost":true}' ) );

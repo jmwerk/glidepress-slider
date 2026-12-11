@@ -128,18 +128,25 @@ class QuerySlides {
 			'no_found_rows'       => true,
 		];
 
-		// intval, not absint: absint would turn a nonsense -2 into category 2.
-		$categories = array_values(
-			array_filter(
-				array_map( 'intval', (array) ( $attributes['categories'] ?? [] ) ),
-				static function ( int $id ): bool {
-					return $id > 0;
-				}
-			)
-		);
+		$terms = $this->tax_terms( $attributes, $post_type );
 
-		if ( $categories && is_object_in_taxonomy( $post_type, 'category' ) ) {
-			$args['category__in'] = $categories;
+		// Kept as 2.x built it, so a query_args filter reading category__in still finds it.
+		if ( isset( $terms['category'] ) ) {
+			$args['category__in'] = $terms['category'];
+			unset( $terms['category'] );
+		}
+
+		if ( $terms ) {
+			$args['tax_query'] = [ 'relation' => 'AND' ]; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+
+			foreach ( $terms as $taxonomy => $ids ) {
+				// Children off, as category__in and the editor's REST preview both have it.
+				$args['tax_query'][] = [
+					'taxonomy'         => $taxonomy,
+					'terms'            => $ids,
+					'include_children' => false,
+				];
+			}
 		}
 
 		if ( $attributes['excludeCurrent'] ?? true ) {
@@ -160,6 +167,54 @@ class QuerySlides {
 		 * @return array Query arguments.
 		 */
 		return (array) apply_filters( 'glidepress_slider_query_args', $args, $attributes, $block );
+	}
+
+	/**
+	 * Terms to filter by, per taxonomy. Mirrored by `taxTerms()` in src/blocks/query/limits.js.
+	 *
+	 * `taxQuery`, plus the 2.x `categories` as `category` when `taxQuery` names
+	 * no category. Only taxonomies the editor could have offered survive:
+	 * registered, in the REST API and attached to the post type.
+	 *
+	 * @param array  $attributes Block attributes.
+	 * @param string $post_type  Validated post type.
+	 * @return array<string, int[]> Term IDs by taxonomy; none left empty.
+	 */
+	private function tax_terms( array $attributes, string $post_type ): array {
+		$requested = is_array( $attributes['taxQuery'] ?? null ) ? $attributes['taxQuery'] : [];
+
+		if ( ! array_key_exists( 'category', $requested ) && ! empty( $attributes['categories'] ) ) {
+			$requested['category'] = $attributes['categories'];
+		}
+
+		$terms = [];
+
+		foreach ( $requested as $taxonomy => $ids ) {
+			$taxonomy = (string) $taxonomy;
+			$object   = get_taxonomy( $taxonomy );
+
+			if ( ! $object || ! $object->show_in_rest || ! is_object_in_taxonomy( $post_type, $taxonomy ) ) {
+				continue;
+			}
+
+			// intval, not absint: absint would turn a nonsense -2 into term 2.
+			$ids = array_values(
+				array_unique(
+					array_filter(
+						array_map( 'intval', (array) $ids ),
+						static function ( int $id ): bool {
+							return $id > 0;
+						}
+					)
+				)
+			);
+
+			if ( $ids ) {
+				$terms[ $taxonomy ] = $ids;
+			}
+		}
+
+		return $terms;
 	}
 
 	/**
