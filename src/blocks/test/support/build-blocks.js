@@ -31,6 +31,7 @@ export const SLIDE_ATTRIBUTES = [
 	'linkUrl',
 	'linkOpensInNewTab',
 	'linkLabel',
+	'autoplayDelay',
 ];
 
 /**

@@ -7,6 +7,9 @@ shorter version of each entry.
 
 **Added**
 
+- A slide can stay on screen for its own time while the slider plays automatically
+  (**Own autoplay time** in the slide's panel), and the Slider check warns when a slide
+  with a lot of text moves on in under five seconds.
 - Developers: each slider dispatches `glidepress-slider:change` with the slide's
   index whenever a visitor lands on a different slide, so analytics and other scripts
   need no Swiper code and keep working when the slider rebuilds.

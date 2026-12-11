@@ -240,6 +240,21 @@ class QuerySlidesTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_the_template_slides_autoplay_time_applies_to_every_post(): void {
+		$this->posts( [ 'First', 'Second' ] );
+		$tags   = new WP_HTML_Tag_Processor( do_blocks( $this->query_block( [], '{"autoplayDelay":1500}' ) ) );
+		$delays = [];
+
+		while ( $tags->next_tag( [ 'class_name' => 'swiper-slide' ] ) ) {
+			$delays[] = $tags->get_attribute( 'data-swiper-autoplay' );
+		}
+
+		$this->assertSame( [ '1500', '1500' ], $delays );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_adds_nothing_when_no_post_matches(): void {
 		$this->assertSame( [ 'Static' ], $this->track_slides( do_blocks( $this->slider() ) ) );
 	}

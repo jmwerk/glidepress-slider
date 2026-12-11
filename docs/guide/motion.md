@@ -30,6 +30,17 @@ normal and slow presets, or an exact duration.
 Autoplay also pauses on its own while the slider is scrolled off screen, while a
 visitor is using the keyboard inside it, and while a video in it is playing.
 
+### A different time for one slide
+
+A slide with more to read, or a quick one between longer ones, can have its own time.
+Select the slide and turn on **Own autoplay time** in its **Slide** panel, then set its
+**Seconds on screen**; the other slides keep the slider's time. The setting only shows
+while the slider plays automatically, and not for a ticker, which never stops on a
+slide. On the template slide inside Query Slides it applies to every post's slide.
+
+The Slider check warns when a slide holds more than about 25 words but is on screen for
+under five seconds.
+
 ## Ticker
 
 The **Ticker** type glides continuously without stopping between slides, like a news
