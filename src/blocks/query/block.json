@@ -40,6 +40,10 @@
 				"type": "integer"
 			}
 		},
+		"taxQuery": {
+			"type": "object",
+			"default": {}
+		},
 		"excludeCurrent": {
 			"type": "boolean",
 			"default": true

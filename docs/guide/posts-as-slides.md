@@ -19,10 +19,24 @@ or any public post type.
 | Number of items | 1 to 20 |
 | Order by | Newest or oldest first, or by title (A→Z or Z→A) |
 | **Offset** | Skip this many posts from the start, up to 100 |
-| Categories | Only posts in the chosen categories (for post types that have them) |
+| Categories, Tags, … | One field per taxonomy the post type has (see below) |
 | **Exclude the current post** | Leave out the post the slider is on (on by default) |
 
 Only published posts are shown.
+
+### Filter by category, tag or any taxonomy
+
+The sidebar shows one field for each taxonomy of the chosen post type: Categories and
+Tags for posts, Product categories and Product tags for WooCommerce products, and the
+same for any custom post type. Type to find a term and pick it from the list. A post
+type with no taxonomies shows no fields.
+
+- Terms in one field widen the query: a post in any of them is shown.
+- Fields together narrow it: a post must match every field that has terms.
+- Only posts with the chosen term itself are shown, not those filed under its child
+  terms.
+
+Changing the post type clears these filters.
 
 ## Link each slide to its post
 

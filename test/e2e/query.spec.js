@@ -152,6 +152,33 @@ test.describe( 'query slides', () => {
 		);
 	} );
 
+	test( 'the sidebar offers a term field per taxonomy', async () => {
+		// A new page opens the starter patterns modal, which hides the sidebar.
+		const patterns = page.getByRole( 'dialog', { name: 'Choose a pattern' } );
+		if ( await patterns.isVisible() ) {
+			await page.keyboard.press( 'Escape' );
+			await patterns.waitFor( { state: 'hidden' } );
+		}
+
+		await page.evaluate( () => {
+			const { select, dispatch } = window.wp.data;
+			const [ root ] = select( 'core/block-editor' ).getBlocks();
+			dispatch( 'core/block-editor' ).selectBlock(
+				root.innerBlocks[ 0 ].clientId,
+			);
+		} );
+
+		const sidebar = page.getByRole( 'region', { name: 'Editor settings' } );
+
+		// The 2.x categories attribute shows as the Categories field's token.
+		await expect(
+			sidebar.locator( '.components-form-token-field' ).filter( {
+				hasText: 'Categories',
+			} ),
+		).toContainText( 'GlidePress e2e' );
+		await expect( sidebar.getByLabel( 'Tags' ) ).toBeVisible();
+	} );
+
 	test( 'saves as valid content', async () => {
 		await page.evaluate( () =>
 			window.wp.data.dispatch( 'core/editor' ).editPost( {
