@@ -64,6 +64,11 @@ section next to the slider to make the slide seem to flow into it.
 and **Hide this slide** turns it off everywhere without deleting it. The slider recounts
 its slides, dots and thumbnails for each device.
 
+## Time on screen
+
+When the slider plays automatically, a slide can stay for a time of its own instead of
+the slider's: see [Motion](motion.md#a-different-time-for-one-slide).
+
 ## Video and audio
 
 Slides can hold video, audio and YouTube or Vimeo embeds:

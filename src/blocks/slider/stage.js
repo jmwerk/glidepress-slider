@@ -9,6 +9,7 @@ import { useMemo } from '@wordpress/element';
 import {
 	CanvasArrows,
 	CanvasPagination,
+	CanvasCountdown,
 	CanvasPause,
 	CanvasThumbs,
 	EditorBar,
@@ -16,6 +17,7 @@ import {
 	minHeightFor,
 	peekStyle,
 } from './canvas';
+import { frameCss } from './frame';
 import { isTicker } from './panels/conditions';
 import { onTier } from './slider-type';
 
@@ -127,6 +129,8 @@ export function useCanvas( {
 	const pauseShown =
 		( isTicker( attributes ) || attributes.autoplay ) &&
 		attributes.autoplayShowPauseButton;
+	const countdownShown =
+		attributes.autoplay && attributes.autoplayCountdown && ! isTicker( attributes );
 	const isPeeking = attributes.overflow && effect === 'slide';
 
 	const blockProps = useBlockProps( {
@@ -159,6 +163,7 @@ export function useCanvas( {
 		paginationShown,
 		paginationBelow,
 		pauseShown,
+		countdownShown,
 		isPeeking,
 	};
 }
@@ -217,10 +222,22 @@ export function CanvasStage( {
 	onAddOverlay,
 	onShowAll,
 } ) {
-	const { isCarousel, arrowsShown, paginationShown, paginationBelow, pauseShown, isPeeking } =
-		canvas;
+	const {
+		isCarousel,
+		arrowsShown,
+		paginationShown,
+		paginationBelow,
+		pauseShown,
+		countdownShown,
+		isPeeking,
+	} = canvas;
 	const { offset, positions, goTo, step, canPrev, canNext } = paging;
 	const { paginationType } = attributes;
+	// The block list stands in for the published viewport, which carries the frame.
+	const frame = frameCss(
+		attributes,
+		`#block-${ clientId } > .glidepress-slider-editor__stage > .block-editor-inner-blocks`,
+	);
 
 	return (
 		<>
@@ -253,6 +270,7 @@ export function CanvasStage( {
 					/>
 				) }
 				{ isCarousel && pauseShown && <CanvasPause /> }
+				{ isCarousel && countdownShown && <CanvasCountdown /> }
 				{ isCarousel && attributes.thumbnails && (
 					<CanvasThumbs
 						track={ track }
@@ -271,6 +289,7 @@ export function CanvasStage( {
 					onGo={ goTo }
 				/>
 			) }
+			{ frame && <style>{ frame }</style> }
 			{ isCarousel && isPeeking && (
 				<style>
 					{ peekStyle( `#block-${ clientId }`, offset, perView ) }

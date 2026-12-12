@@ -75,6 +75,10 @@
 		"hideOnDesktop": {
 			"type": "boolean",
 			"default": false
+		},
+		"autoplayDelay": {
+			"type": "number",
+			"default": 0
 		}
 	},
 	"supports": {

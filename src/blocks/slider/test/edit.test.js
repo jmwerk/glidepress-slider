@@ -116,6 +116,7 @@ const LABELS = [
 	'Time on each slide (seconds)',
 	'Pause on hover',
 	'Show pause button',
+	'Show countdown',
 	'Play for visitors who prefer less motion',
 	'Show arrows',
 	'Show position indicator',
@@ -302,6 +303,7 @@ describe( 'Edit inspector', () => {
 		expect( labels ).not.toContain( 'Time on each slide (seconds)' );
 		expect( labels ).not.toContain( 'Pause on hover' );
 		expect( labels ).not.toContain( 'Show pause button' );
+		expect( labels ).not.toContain( 'Show countdown' );
 	} );
 
 	it( 'drops pagination placement for the progress bar and dot size off dots', async () => {
@@ -453,6 +455,7 @@ describe( 'Edit slider type', () => {
 		[
 			'Transition speed',
 			'Play automatically',
+			'Show countdown',
 			'Show arrows',
 			'Show position indicator',
 			'Loop',

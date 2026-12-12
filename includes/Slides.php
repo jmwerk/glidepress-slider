@@ -161,6 +161,7 @@ class Slides {
 
 		$block_content = self::slide_link( $block_content, $attrs, $instance instanceof \WP_Block ? $instance->context : [] );
 		$block_content = self::dividers( $block_content, $attrs );
+		$block_content = self::autoplay_delay( $block_content, $attrs );
 
 		if ( ! is_array( $place ) ) {
 			return $block_content;
@@ -226,6 +227,47 @@ class Slides {
 		$close = strrpos( $html, '</' );
 
 		return '' === $image || false === $close ? $html : substr_replace( $html, $image, $close, 0 );
+	}
+
+	/**
+	 * Bounds of a slide's own autoplay time, in ms: the same as the slider's.
+	 * Mirrors RANGES.autoplayDelay in src/blocks/slider/schema.js; php-mirrors.test.js checks it.
+	 *
+	 * @var array{0: int, 1: int}
+	 */
+	private const AUTOPLAY_DELAY = [
+		500,
+		10000,
+	];
+
+	/**
+	 * Give a slide with its own autoplay time `data-swiper-autoplay`, which
+	 * Swiper reads off the active slide in place of the slider's delay.
+	 *
+	 * Printed here rather than saved, so slides saved before it existed stay valid.
+	 *
+	 * @param string $block_content Rendered slide.
+	 * @param array  $attrs         Slide attributes.
+	 * @return string The markup.
+	 */
+	private static function autoplay_delay( string $block_content, array $attrs ): string {
+		$delay = $attrs['autoplayDelay'] ?? 0;
+
+		// 0 (the default) and anything unreadable leave the slider's delay in charge.
+		if ( ! is_numeric( $delay ) || (int) $delay <= 0 ) {
+			return $block_content;
+		}
+
+		$processor = new \WP_HTML_Tag_Processor( $block_content );
+
+		if ( ! $processor->next_tag() ) {
+			return $block_content;
+		}
+
+		[ $min, $max ] = self::AUTOPLAY_DELAY;
+		$processor->set_attribute( 'data-swiper-autoplay', (string) max( $min, min( $max, (int) $delay ) ) );
+
+		return $processor->get_updated_html();
 	}
 
 	/**

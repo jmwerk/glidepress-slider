@@ -29,6 +29,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - The Swiper config can be filtered (`glidepress_slider_config`). The
  *   frontend still rebuilds it from its allowlist, so a filter can change only
  *   options the block itself offers.
+ * - The frame an author gives the block (background, border, shadow, padding) is
+ *   drawn on the viewport around the slides; its supports skip the saved root.
  *
  * A slider this leaves unchanged is returned byte-for-byte as rendered.
  */
@@ -71,13 +73,25 @@ class Render {
 			'glidepress-slider__next' => [ 'Next slide', __( 'Next slide', 'glidepress-slider' ) ],
 		];
 		$slide  = _x( 'slide', 'aria-roledescription', 'glidepress-slider' );
+		$frame  = self::frame_css( $block['attrs'] ?? [] );
+
+		$has_slide = false;
 
 		// A nested slider is already done (inner blocks render first), so
 		// meeting its controls again here only finds them translated.
 		while ( $processor->next_tag() ) {
+			$has_slide = $has_slide || $processor->has_class( 'swiper-slide' );
+
 			if ( 'IFRAME' === $processor->get_tag() ) {
 				$this->enable_youtube_api( $processor );
 				continue;
+			}
+
+			// The first viewport is this slider's own: a nested one sits inside it.
+			if ( '' !== $frame && $processor->has_class( 'swiper' ) ) {
+				$style = trim( (string) $processor->get_attribute( 'style' ) );
+				$processor->set_attribute( 'style', ( '' === $style ? '' : rtrim( $style, ';' ) . ';' ) . $frame );
+				$frame = '';
 			}
 
 			$this->replace_if_english( $processor, 'aria-roledescription', 'slide', $slide );
@@ -87,6 +101,21 @@ class Render {
 					$this->replace_if_english( $processor, 'aria-label', $english, $translated );
 				}
 			}
+		}
+
+		/**
+		 * Filter whether a slider with no slide at all is left out of the page.
+		 *
+		 * A slider is only ever empty when its Query Slides found no post and
+		 * `glidepress_slider_query_empty` added nothing: arrows and dots over
+		 * an empty track would help no one.
+		 *
+		 * @param bool  $hide  Whether to leave the slider out. Default true.
+		 * @param array $block Parsed block.
+		 * @return bool Whether to leave it out.
+		 */
+		if ( ! $has_slide && apply_filters( 'glidepress_slider_hide_empty', true, $block ) ) {
+			return '';
 		}
 
 		return $this->poster_embeds( $processor->get_updated_html() ) . ( $shuffle ? self::shuffle_script() : '' );
@@ -292,6 +321,79 @@ class Render {
 		if ( in_array( $config['effect'] ?? 'slide', [ 'fade', 'flip', 'creative' ], true ) ) {
 			$processor->remove_class( 'glidepress-slider--overflow' );
 		}
+	}
+
+	/**
+	 * The frame's declarations: background, border, shadow and block-axis padding.
+	 *
+	 * Their supports skip serialization, so the root never carries them; printed on
+	 * the viewport instead, they leave alone the root's bottom padding (the thumbnail
+	 * strip's room) and the box peek measures its breakout from. Inline padding is
+	 * left out: the viewport clips at its padding edge, so it would show the
+	 * neighbouring slides. Mirrors frameStyle() in frame.js.
+	 *
+	 * @param array $attrs Block attributes.
+	 * @return string Declarations, or '' for no frame.
+	 */
+	public static function frame_css( array $attrs ): string {
+		$style = is_array( $attrs['style'] ?? null ) ? $attrs['style'] : [];
+		$frame = [];
+
+		$color = is_array( $style['color'] ?? null ) ? array_intersect_key( $style['color'], array_flip( [ 'background', 'gradient' ] ) ) : [];
+		if ( is_string( $attrs['backgroundColor'] ?? null ) ) {
+			$color['background'] = 'var:preset|color|' . $attrs['backgroundColor'];
+		}
+		if ( is_string( $attrs['gradient'] ?? null ) ) {
+			$color['gradient'] = 'var:preset|gradient|' . $attrs['gradient'];
+		}
+		if ( $color ) {
+			$frame['color'] = $color;
+		}
+
+		$border = is_array( $style['border'] ?? null ) ? $style['border'] : [];
+		if ( is_string( $attrs['borderColor'] ?? null ) ) {
+			$border['color'] = 'var:preset|color|' . $attrs['borderColor'];
+		}
+		// The style engine turns a preset border colour into a class, not a value.
+		array_walk_recursive(
+			$border,
+			static function ( &$value, $key ): void {
+				if ( 'color' === $key && is_string( $value ) && 0 === strpos( $value, 'var:preset|color|' ) ) {
+					$value = 'var(--wp--preset--color--' . _wp_to_kebab_case( substr( $value, 17 ) ) . ')';
+				}
+			}
+		);
+		// A width with no style draws nothing; core's editor and frontend both assume solid.
+		if ( ! empty( $border['width'] ) && empty( $border['style'] ) ) {
+			$border['style'] = 'solid';
+		}
+		foreach ( [ 'top', 'right', 'bottom', 'left' ] as $side ) {
+			if ( is_array( $border[ $side ] ?? null ) && ! empty( $border[ $side ]['width'] ) && empty( $border[ $side ]['style'] ) ) {
+				$border[ $side ]['style'] = 'solid';
+			}
+		}
+		if ( $border ) {
+			$frame['border'] = $border;
+		}
+
+		if ( ! empty( $style['shadow'] ) ) {
+			$frame['shadow'] = $style['shadow'];
+		}
+
+		$padding = $style['spacing']['padding'] ?? null;
+		$padding = is_array( $padding ) ? array_filter( array_intersect_key( $padding, array_flip( [ 'top', 'bottom' ] ) ) ) : [];
+		if ( $padding ) {
+			$frame['spacing'] = [ 'padding' => $padding ];
+		}
+
+		if ( ! $frame ) {
+			return '';
+		}
+
+		// The style engine runs every declaration through safecss_filter_attr().
+		$styles = wp_style_engine_get_styles( $frame );
+
+		return is_string( $styles['css'] ?? null ) ? $styles['css'] : '';
 	}
 
 	/**

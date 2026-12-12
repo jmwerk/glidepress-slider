@@ -288,6 +288,39 @@ export const FIXTURES = [
 	},
 
 	{
+		name: 'autoplay-slide-times',
+		heading: 'Autoplay with a time per slide',
+		notes: 'The slider waits 3s on a slide, but the first slide has its own 1s and the third its own 6s.',
+		attributes: {
+			ariaLabel: 'Autoplay slide times',
+			autoplay: true,
+			autoplayDelay: 3000,
+		},
+		slides: [
+			{ title: 'Slide 1', autoplayDelay: 1000 },
+			{ title: 'Slide 2' },
+			{ title: 'Slide 3', autoplayDelay: 6000 },
+		],
+	},
+
+	{
+		name: 'autoplay-countdown',
+		heading: 'Autoplay countdown',
+		notes: 'A bar along the top fills while each slide waits; the third slide takes 6s.',
+		attributes: {
+			ariaLabel: 'Autoplay countdown',
+			autoplay: true,
+			autoplayDelay: 3000,
+			autoplayCountdown: true,
+		},
+		slides: [
+			{ title: 'Slide 1' },
+			{ title: 'Slide 2' },
+			{ title: 'Slide 3', autoplayDelay: 6000 },
+		],
+	},
+
+	{
 		name: 'slide-links',
 		heading: 'Slide links',
 		notes: 'Every slide has an address: #slide-links-3 opens the third.',
@@ -789,6 +822,40 @@ export const FIXTURES = [
 			autoplayShowPauseButton: false,
 		},
 		slides: slides( 5, 'Logo' ),
+	},
+
+	// ─── Frame ────────────────────────────────────────────────────────────────
+	// After the screenshot cases above, for the same reason as the marquee.
+	{
+		name: 'framed',
+		heading: 'Framed',
+		notes: 'A background, border, rounded corners, shadow and padding around the slides, not the whole block.',
+		attributes: {
+			ariaLabel: 'Framed',
+			style: {
+				color: { background: '#fff4d6' },
+				border: { width: '3px', color: '#1e3a8a', radius: '16px' },
+				shadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
+				spacing: { padding: { top: '24px', bottom: '24px' } },
+			},
+		},
+		slides: slides( 3 ),
+	},
+	{
+		name: 'framed-peek',
+		heading: 'Framed peek',
+		notes: 'A frame on a peeking loop: it stretches with the gutters to the screen edges.',
+		attributes: {
+			ariaLabel: 'Framed peek',
+			overflow: true,
+			loop: true,
+			style: {
+				color: { background: '#fff4d6' },
+				border: { radius: '16px' },
+				spacing: { padding: { top: '16px', bottom: '16px' } },
+			},
+		},
+		slides: slides( 5 ),
 	},
 	{
 		name: 'palette-colors',

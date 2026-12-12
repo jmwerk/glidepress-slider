@@ -20,6 +20,7 @@ export default function Save( { attributes } ) {
 		autoplayPauseOnHover,
 		autoplayShowPauseButton,
 		autoplayReducedMotion,
+		autoplayCountdown,
 		arrows,
 		arrowPlacement,
 		pagination,
@@ -145,6 +146,7 @@ export default function Save( { attributes } ) {
 				// Only when on, so existing saves stay byte-identical. A marquee never takes it.
 				...( autoplayReducedMotion &&
 					! isMarquee && { reducedMotion: true } ),
+				...( autoplayCountdown && ! isMarquee && { countdown: true } ),
 			},
 		} ),
 		// Inert in the payload: sanitizeSwiperConfig rebuilds these from

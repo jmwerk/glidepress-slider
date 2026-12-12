@@ -506,6 +506,84 @@ test.describe( 'gutter arrow placement', () => {
 	} );
 } );
 
+test.describe( 'frame', () => {
+	test( 'is drawn on the viewport around the slides, not on the block', async ( { page } ) => {
+		await gotoKitchenSink( page );
+
+		const el = slider( page, 'Framed' );
+		await el.scrollIntoViewIfNeeded();
+		await expect( el ).toHaveAttribute( 'data-glidepress-slider-ready', 'true' );
+
+		const boxes = await el.evaluate( ( node ) => {
+			const viewport = node.querySelector( ':scope > .swiper' );
+			const slide = viewport.querySelector( ':scope > .swiper-wrapper > .swiper-slide' );
+			const root = getComputedStyle( node );
+			const frame = getComputedStyle( viewport );
+
+			return {
+				root: [ root.backgroundColor, root.borderTopWidth, root.boxShadow ],
+				frame: {
+					background: frame.backgroundColor,
+					border: frame.borderTopWidth,
+					radius: frame.borderTopLeftRadius,
+					padTop: frame.paddingTop,
+					padBottom: frame.paddingBottom,
+					padInline: [ frame.paddingLeft, frame.paddingRight ],
+				},
+				shadow: frame.boxShadow,
+				slideWidth: slide.getBoundingClientRect().width,
+				contentWidth: viewport.clientWidth,
+				slideTop: slide.getBoundingClientRect().top - viewport.getBoundingClientRect().top,
+			};
+		} );
+
+		expect( boxes.root ).toEqual( [ 'rgba(0, 0, 0, 0)', '0px', 'none' ] );
+		expect( boxes.frame ).toEqual( {
+			background: 'rgb(255, 244, 214)',
+			border: '3px',
+			radius: '16px',
+			padTop: '24px',
+			padBottom: '24px',
+			padInline: [ '0px', '0px' ],
+		} );
+		expect( boxes.shadow ).not.toBe( 'none' );
+		// Swiper sizes the slides to the box inside the border; they start below border and padding.
+		expect( Math.abs( boxes.slideWidth - boxes.contentWidth ) ).toBeLessThanOrEqual( 1 );
+		expect( Math.abs( boxes.slideTop - 27 ) ).toBeLessThanOrEqual( 1 );
+	} );
+
+	test( 'leaves a peeking slider’s gutters running to the screen edges', async ( { page } ) => {
+		await page.setViewportSize( { width: 1280, height: 900 } );
+		await gotoKitchenSink( page );
+
+		const el = slider( page, 'Framed peek' );
+		await el.scrollIntoViewIfNeeded();
+		await expect( el ).toHaveAttribute( 'data-glidepress-slider-ready', 'true' );
+
+		const edges = await el.evaluate( ( node ) => {
+			const viewport = node.querySelector( ':scope > .swiper' );
+			const rect = viewport.getBoundingClientRect();
+			const style = getComputedStyle( viewport );
+
+			return {
+				left: rect.left,
+				right: rect.right,
+				pageWidth: document.documentElement.clientWidth,
+				padStart: parseFloat( style.paddingInlineStart ),
+				padTop: style.paddingTop,
+			};
+		} );
+
+		expect( edges.left ).toBeGreaterThanOrEqual( -1 );
+		expect( edges.left ).toBeLessThanOrEqual( 1 );
+		expect( edges.right ).toBeGreaterThanOrEqual( edges.pageWidth - 1 );
+		expect( edges.right ).toBeLessThanOrEqual( edges.pageWidth + 1 );
+		expect( edges.padStart ).toBeGreaterThan( 0 );
+		expect( edges.padTop ).toBe( '16px' );
+		await expectNoHorizontalOverflow( page );
+	} );
+} );
+
 test.describe( 'equal height', () => {
 	test( 'stretches every slide to the tallest', async ( { page } ) => {
 		await gotoKitchenSink( page );

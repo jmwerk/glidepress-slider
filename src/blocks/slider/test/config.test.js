@@ -355,6 +355,21 @@ describe( 'sanitizeSwiperConfig', () => {
 			).not.toHaveProperty( 'reducedMotion' );
 		} );
 
+		it( 'keeps the countdown only when it is true, and never for a ticker', () => {
+			expect(
+				sanitizeSwiperConfig( { autoplay: { countdown: true } } ).autoplay.countdown,
+			).toBe( true );
+			expect(
+				sanitizeSwiperConfig( { autoplay: { countdown: 'yes' } } ).autoplay,
+			).not.toHaveProperty( 'countdown' );
+			expect(
+				sanitizeSwiperConfig( {
+					marquee: { speed: 4000 },
+					autoplay: { countdown: true },
+				} ).autoplay,
+			).not.toHaveProperty( 'countdown' );
+		} );
+
 		it( 'is absent when raw.autoplay is falsy', () => {
 			expect( sanitizeSwiperConfig( {} ).autoplay ).toBeUndefined();
 		} );

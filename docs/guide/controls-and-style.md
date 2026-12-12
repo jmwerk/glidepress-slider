@@ -17,7 +17,7 @@ The pause button for autoplay is in the [Motion](motion.md) panel.
 
 ## Style them
 
-The slider's **Styles** tab opens on **Quick style**: choose **Light** or **Dark**
+The slider's **Styles** tab has a **Quick style** panel: choose **Light** or **Dark**
 controls to suit your slides, and the arrow and indicator colours change together.
 
 Under **Arrows**:
@@ -48,6 +48,21 @@ when one of its colours is in the palette.
 
 The editor draws the controls the way the published slider will, on the device you
 are previewing.
+
+## Frame the slides
+
+**Background**, **Borders** (colour, width, style, corner radius, and **Shadow** from
+the panel's menu) and **Dimensions → Padding** frame the slides rather than the whole
+block: the arrows, indicator and pause button sit over the frame, and the thumbnail
+strip stays below it. Padding is top and bottom only, since padding at the sides
+would show the neighbouring slides. **Margin** still spaces the whole block.
+
+With **Show edges of the next slides** on, the frame stretches with those edges to the
+screen edges.
+
+A theme can set the same styles for every slider in `theme.json`
+(`styles.blocks["glidepress/slider"]`), or in the Site Editor's Styles; they apply to
+the same frame.
 
 ## The name screen readers hear
 

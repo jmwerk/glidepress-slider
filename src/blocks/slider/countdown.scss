@@ -1,0 +1,30 @@
+// The autoplay countdown bar (countdown.js). Its own stylesheet, enqueued only for a slider
+// showing one (Plugin::enqueue_optional_styles): view.js adds the bar, so nothing here is needed
+// before it has run, and the main sheet keeps its room under WordPress's inline-style budget.
+
+// Along the top edge, clear of the pagination, the progress bar indicator and the pause button.
+.glidepress-slider__countdown {
+	position: absolute;
+	top: 0;
+	inset-inline: 0;
+	z-index: 10;
+	height: 3px;
+	overflow: hidden;
+	background: var(--pagination-color-inactive, rgba(0, 0, 0, 0.3));
+	pointer-events: none;
+
+	&::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		transform: scaleX(var(--gp-countdown, 0));
+		// The RTL build flips this, so the bar fills from the start of the reading direction.
+		transform-origin: left center;
+		background: var(--pagination-color, #007aff);
+	}
+}
+
+// Gutter arrows pull the slides in from the edges; keep the bar over the slides.
+.glidepress-slider--arrows-gutter > .glidepress-slider__countdown {
+	inset-inline: var(--gp-arrow-clearance);
+}
