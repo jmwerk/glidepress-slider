@@ -7,6 +7,9 @@ shorter version of each entry.
 
 **Added**
 
+- Sliders take a background (colour or gradient), border, corner radius, shadow and
+  top and bottom padding from the Styles tab. They frame the slides, not the whole
+  block, and theme.json and the Site Editor's Styles style the same frame.
 - A slide can stay on screen for its own time while the slider plays automatically
   (**Own autoplay time** in the slide's panel), and the Slider check warns when a slide
   with a lot of text moves on in under five seconds.

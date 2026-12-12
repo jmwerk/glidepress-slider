@@ -39,7 +39,7 @@
   "_sizeBudget": "Gzipped byte ceilings for the compiled assets, checked by `npm run size`. Paths are relative to build/. Kept ~10% above the current sizes (last reset after the Babel preset change). Raising one is a deliberate, reviewable edit — make it in the same change that grows the asset.",
   "sizeBudget": {
     "blocks/slider/view.js": 39000,
-    "blocks/slider/index.js": 21000,
+    "blocks/slider/index.js": 21500,
     "blocks/slider/style-index.css": 2700,
     "blocks/slider/thumbnails.css": 450,
     "blocks/slider/effects.css": 350,
@@ -78,6 +78,7 @@
     "@wordpress/html-entities": "^5.2.0",
     "@wordpress/i18n": "^7.2.0",
     "@wordpress/scripts": "^34.1.0",
+    "@wordpress/style-engine": "^3.2.0",
     "eslint-import-resolver-typescript": "^4.4.5",
     "jsdom": "^31.0.1",
     "marked": "^18.4.0",

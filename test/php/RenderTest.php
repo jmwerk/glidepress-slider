@@ -285,6 +285,69 @@ class RenderTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_draws_the_frame_on_the_viewport_not_the_root(): void {
+		$attrs = [
+			'backgroundColor' => 'contrast',
+			'borderColor'     => 'accent',
+			'style'           => [
+				'border'  => [
+					'width'  => '2px',
+					'radius' => '16px',
+				],
+				'shadow'  => 'var:preset|shadow|natural',
+				'spacing' => [
+					'padding' => [
+						'top'    => '24px',
+						'bottom' => 'var:preset|spacing|40',
+						'left'   => '99px',
+					],
+					'margin'  => [ 'top' => '8px' ],
+				],
+			],
+		];
+		$html  = do_blocks( $this->slider( $attrs, 'Image Slider', '', '', 'margin-top:8px' ) );
+
+		$this->assertSame( [ 'margin-top:8px' ], $this->attributes( $html, 'glidepress-slider', 'style' ) );
+		$this->assertSame(
+			[
+				'background-color:var(--wp--preset--color--contrast);border-color:var(--wp--preset--color--accent);'
+				. 'border-radius:16px;border-style:solid;border-width:2px;box-shadow:var(--wp--preset--shadow--natural);'
+				. 'padding-top:24px;padding-bottom:var(--wp--preset--spacing--40);',
+			],
+			$this->attributes( $html, 'swiper', 'style' )
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_frames_a_nested_slider_and_its_parent_each_on_its_own_viewport(): void {
+		$parent = [ 'style' => [ 'color' => [ 'background' => '#111111' ] ] ];
+		$child  = [ 'style' => [ 'color' => [ 'gradient' => 'linear-gradient(#000,#fff)' ] ] ];
+
+		$html = do_blocks( $this->slider( $parent, 'Image Slider', $this->slide( $this->slider( $child ) ) ) );
+
+		$this->assertSame(
+			[ 'background-color:#111111;', 'background:linear-gradient(#000,#fff);' ],
+			$this->attributes( $html, 'swiper', 'style' )
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_keeps_a_frame_value_from_breaking_out_of_its_declaration(): void {
+		$attrs = [ 'style' => [ 'color' => [ 'background' => 'red;}</style><script>x()</script>' ] ] ];
+
+		$html = do_blocks( $this->slider( $attrs ) );
+
+		$this->assertStringNotContainsString( '<script>', $html );
+		$this->assertStringNotContainsString( '}', (string) ( $this->attributes( $html, 'swiper', 'style' )[0] ?? '' ) );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_translates_the_saved_english_strings(): void {
 		$this->speak_french();
 
