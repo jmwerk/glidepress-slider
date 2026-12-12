@@ -106,6 +106,15 @@ test.describe( 'saved by an author', () => {
 						slide( 'Two' ),
 						slide( 'Three' ),
 					] ),
+					createBlock(
+						'glidepress/slider',
+						{
+							ariaLabel: 'Author save palette',
+							arrowColor: 'var(--wp--preset--color--base)',
+							paginationColor: 'var(--wp--preset--color--accent-1)',
+						},
+						[ slide( 'Four' ), slide( 'Five' ) ],
+					),
 				];
 
 				window.wp.data.dispatch( 'core/block-editor' ).resetBlocks( blocks );
@@ -119,6 +128,7 @@ test.describe( 'saved by an author', () => {
 
 			expect( sent ).toContain( '<svg' );
 			expect( sent ).toContain( 'rgba(' );
+			expect( sent ).toContain( 'var(--wp--preset--color--accent-1)' );
 			expect( sent ).toContain( 'aria-roledescription' );
 
 			const postId = await page.evaluate( () =>

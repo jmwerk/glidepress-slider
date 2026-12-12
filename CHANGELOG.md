@@ -7,6 +7,9 @@ shorter version of each entry.
 
 **Added**
 
+- Arrow and indicator colours picked from the theme's palette stay linked to it, so
+  changing the palette in the Site Editor recolours them. Quick style does the same
+  for any of its colours the palette holds. Custom colours are unchanged.
 - Developers: each slider dispatches `glidepress-slider:change` with the slide's
   index whenever a visitor lands on a different slide, so analytics and other scripts
   need no Swiper code and keep working when the slider rebuilds.
@@ -16,6 +19,8 @@ shorter version of each entry.
 
 **Fixed**
 
+- Screen readers name each colour palette in the Styles tab ("Arrow color") instead
+  of reading "[object Object]".
 - Pagination dots are easier to tap: each now takes clicks across 24px and the dots
   sit further apart, meeting the WCAG 2.2 target size minimum. On a narrow slider
   with a pause button, the dots no longer run under the button.

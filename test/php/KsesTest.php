@@ -119,6 +119,17 @@ class KsesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A palette swatch is stored as its preset's custom property.
+	 *
+	 * @return void
+	 */
+	public function test_saving_keeps_preset_colors(): void {
+		$markup = '<div class="wp-block-glidepress-slider" style="--arrow-color:var(--wp--preset--color--base);--pagination-color:var(--wp--preset--color--accent-1)"></div>';
+
+		$this->assertSame( $markup, $this->save_as_author( $markup ) );
+	}
+
+	/**
 	 * @return void
 	 */
 	public function test_leaves_other_contexts_alone(): void {

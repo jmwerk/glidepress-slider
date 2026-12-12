@@ -17,6 +17,7 @@ import { applyFilters } from '@wordpress/hooks';
 
 import metadata from './block.json';
 import { DeviceRow, HintLabel, TIER_LABELS, TimingControl } from './controls';
+import { fromPresetColor, toPresetColor, usePalette } from './preset-colors';
 import { COLOR_FALLBACKS, RANGES, rangeProps } from './schema';
 import { TIERS, tierAttribute } from './slider-type';
 import { secondsRange, toMs, toSeconds } from './units';
@@ -90,14 +91,16 @@ export const DEVICES = TIERS.map( ( value ) => ( { value, label: TIER_LABELS[ va
 // BaseControl's `label` prop needs an `id` pointing at a single labellable
 // element, but ColorPalette renders a group of swatch buttons — so label the
 // group itself via `aria-label` and render the visible text separately.
-function LabeledColorPalette( { label, value, onChange } ) {
+function LabeledColorPalette( { label, ariaLabel, value, onChange } ) {
+	const palette = usePalette();
+
 	return (
 		<BaseControl __nextHasNoMarginBottom>
 			<BaseControl.VisualLabel>{ label }</BaseControl.VisualLabel>
 			<ColorPalette
-				aria-label={ label }
-				value={ value }
-				onChange={ onChange }
+				aria-label={ ariaLabel }
+				value={ fromPresetColor( value, palette ) }
+				onChange={ ( color ) => onChange( color && toPresetColor( color, palette ) ) }
 			/>
 		</BaseControl>
 	);
@@ -317,6 +320,7 @@ function renderField( control, context ) {
 				<LabeledColorPalette
 					key={ attribute }
 					{ ...shared }
+					ariaLabel={ label }
 					value={ value }
 					onChange={ ( val ) =>
 						onChange( val || COLOR_FALLBACKS[ attribute ] )
