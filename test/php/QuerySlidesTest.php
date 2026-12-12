@@ -186,7 +186,7 @@ class QuerySlidesTest extends WP_UnitTestCase {
 		// A private type would expose content visitors cannot otherwise reach.
 		$this->assertSame( 'post', $args['post_type'] );
 		$this->assertSame( 'publish', $args['post_status'] );
-		$this->assertSame( 20, $args['posts_per_page'] );
+		$this->assertSame( 50, $args['posts_per_page'] );
 		$this->assertSame( 0, $args['offset'] );
 		$this->assertSame( 'date', $args['orderby'] );
 		$this->assertSame( 'DESC', $args['order'] );
@@ -591,13 +591,13 @@ class QuerySlidesTest extends WP_UnitTestCase {
 	public function test_validates_hand_picked_ids(): void {
 		$block = new WP_Block( parse_blocks( $this->query_block() )[0], [ 'postId' => 99 ] );
 		$args  = ( new QuerySlides() )->query_args(
-			[ 'include' => array_merge( [ '7', 'x', -2, 7 ], range( 100, 130 ) ) ],
+			[ 'include' => array_merge( [ '7', 'x', -2, 7 ], range( 100, 160 ) ) ],
 			$block
 		);
 
-		$this->assertSame( array_merge( [ 7 ], range( 100, 118 ) ), $args['post__in'] );
+		$this->assertSame( array_merge( [ 7 ], range( 100, 148 ) ), $args['post__in'] );
 		$this->assertSame( 'post__in', $args['orderby'] );
-		$this->assertSame( 20, $args['posts_per_page'] );
+		$this->assertSame( 50, $args['posts_per_page'] );
 		$this->assertSame( 0, $args['offset'] );
 		// The current post still stays out, as it would without picking.
 		$this->assertSame( [ 99 ], $args['post__not_in'] );
@@ -662,6 +662,101 @@ class QuerySlidesTest extends WP_UnitTestCase {
 		$this->go_to( home_url( '/' ) );
 		$this->assertInstanceOf( WP_Query::class, $query->inherited_query( [ 'inherit' => true ] ) );
 		$this->assertNull( $query->inherited_query( [] ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_the_post_count_ceiling_is_filterable(): void {
+		$block = new WP_Block( parse_blocks( $this->query_block() )[0] );
+		$query = new QuerySlides();
+		$max   = static function () {
+			return 30;
+		};
+
+		add_filter( 'glidepress_slider_query_max', $max );
+		$this->assertSame( 30, $query->max_posts() );
+		$this->assertSame( 30, $query->query_args( [ 'perPage' => 40 ], $block )['posts_per_page'] );
+		$this->assertCount( 30, $query->query_args( [ 'include' => range( 1, 40 ) ], $block )['post__in'] );
+		remove_filter( 'glidepress_slider_query_max', $max );
+
+		// Raised past the default and the block's own bound follows it, up to
+		// the 100 the editor's preview can fetch; never below one post.
+		$cases = [
+			80  => 80,
+			500 => 100,
+			0   => 1,
+			-4  => 1,
+		];
+
+		foreach ( $cases as $filtered => $expected ) {
+			$cap = static function () use ( $filtered ) {
+				return $filtered;
+			};
+			add_filter( 'glidepress_slider_query_max', $cap );
+			$this->assertSame( $expected, $query->max_posts(), "Filtered to $filtered" );
+			$this->assertSame( $expected, $query->query_args( [ 'perPage' => 200 ], $block )['posts_per_page'] );
+			remove_filter( 'glidepress_slider_query_max', $cap );
+		}
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_tells_the_editor_the_post_count_ceiling(): void {
+		$handle = WP_Block_Type_Registry::get_instance()->get_registered( 'glidepress/query' )->editor_script_handles[0];
+		$max    = static function () {
+			return 35;
+		};
+
+		add_filter( 'glidepress_slider_query_max', $max );
+		( new QuerySlides() )->editor_settings();
+		remove_filter( 'glidepress_slider_query_max', $max );
+
+		$this->assertStringContainsString(
+			'window.glidepressSliderQuery = {"max":35};',
+			implode( '', (array) wp_scripts()->get_data( $handle, 'before' ) )
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_an_empty_query_adds_nothing_and_its_slider_stays_out(): void {
+		$alone = '<!-- wp:glidepress/slider --><div class="wp-block-glidepress-slider glidepress-slider"><div class="swiper"><div class="swiper-wrapper">'
+			. $this->query_block()
+			. '</div></div></div><!-- /wp:glidepress/slider -->';
+
+		$this->assertSame( '', trim( do_blocks( $this->query_block() ) ) );
+		$this->assertSame( '', trim( do_blocks( $alone ) ) );
+
+		// Static slides alongside keep the slider on the page.
+		$this->assertSame( [ 'Static' ], $this->track_slides( do_blocks( $this->slider() ) ) );
+
+		$keep = static function () {
+			return false;
+		};
+		add_filter( 'glidepress_slider_hide_empty', $keep );
+		$this->assertStringContainsString( 'swiper-wrapper', do_blocks( $alone ) );
+		remove_filter( 'glidepress_slider_hide_empty', $keep );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_the_empty_output_is_filterable(): void {
+		$alone   = '<!-- wp:glidepress/slider --><div class="wp-block-glidepress-slider glidepress-slider"><div class="swiper"><div class="swiper-wrapper">'
+			. $this->query_block( [ 'postType' => 'page' ] )
+			. '</div></div></div><!-- /wp:glidepress/slider -->';
+		$message = static function ( string $html, array $attributes ): string {
+			return '<div class="swiper-slide">Nothing in ' . esc_html( $attributes['postType'] ) . '</div>';
+		};
+
+		add_filter( 'glidepress_slider_query_empty', $message, 10, 2 );
+		$html = do_blocks( $alone );
+		remove_filter( 'glidepress_slider_query_empty', $message );
+
+		$this->assertSame( [ 'Nothing in page' ], $this->track_slides( $html ) );
 	}
 
 	/**

@@ -31,7 +31,7 @@ class QuerySlides {
 	 * @var array<string, array{0: int, 1: int}>
 	 */
 	private const LIMITS = [
-		'perPage' => [ 1, 20 ],
+		'perPage' => [ 1, 50 ],
 		'offset'  => [ 0, 100 ],
 	];
 
@@ -54,11 +54,18 @@ class QuerySlides {
 	public const STICKY_FIRST = 'glidepress_sticky_first';
 
 	/**
+	 * Ceiling on what `glidepress_slider_query_max` may raise the post count to:
+	 * the editor previews through the REST API, which serves at most 100 a page.
+	 */
+	private const MAX_CEILING = 100;
+
+	/**
 	 * Attach WordPress hooks.
 	 */
 	public function init(): void {
 		add_filter( 'block_type_metadata_settings', [ $this, 'add_render_callback' ], 10, 2 );
 		add_filter( 'posts_orderby', [ $this, 'sticky_first' ], 10, 2 );
+		add_action( 'enqueue_block_editor_assets', [ $this, 'editor_settings' ] );
 	}
 
 	/**
@@ -87,10 +94,73 @@ class QuerySlides {
 	 * @param array     $attributes Block attributes.
 	 * @param string    $content    Unused: the inner blocks are skipped.
 	 * @param \WP_Block $block      Block instance.
-	 * @return string Slides, or '' when no post matches.
+	 * @return string Slides, or what `glidepress_slider_query_empty` gives when no post matches.
 	 */
 	public function render( array $attributes, string $content, \WP_Block $block ): string {
 		$query  = $this->inherited_query( $attributes ) ?? new \WP_Query( $this->query_args( $attributes, $block ) );
+		$slides = $this->slides( $query, $block );
+
+		if ( '' !== $slides ) {
+			return $slides;
+		}
+
+		/**
+		 * Filter what a Query Slides block shows when no post matches.
+		 *
+		 * Nothing by default: a slider left with no slide at all is then left out
+		 * of the page (see `glidepress_slider_hide_empty`). Return slide markup,
+		 * such as a `<div class="swiper-slide">`, to show a message instead.
+		 *
+		 * @param string    $html       Markup for the empty query.
+		 * @param array     $attributes Block attributes.
+		 * @param \WP_Block $block      Block instance.
+		 * @return string Markup.
+		 */
+		return (string) apply_filters( 'glidepress_slider_query_empty', '', $attributes, $block );
+	}
+
+	/**
+	 * Pass the editor the post count ceiling, as `glidepress_slider_query_max` leaves it.
+	 */
+	public function editor_settings(): void {
+		$type = \WP_Block_Type_Registry::get_instance()->get_registered( 'glidepress/query' );
+
+		foreach ( (array) ( $type->editor_script_handles ?? [] ) as $handle ) {
+			wp_add_inline_script(
+				$handle,
+				'window.glidepressSliderQuery = ' . wp_json_encode( [ 'max' => $this->max_posts() ] ) . ';',
+				'before'
+			);
+		}
+	}
+
+	/**
+	 * Most posts one block may show.
+	 *
+	 * @return int Post count ceiling.
+	 */
+	public function max_posts(): int {
+		/**
+		 * Filter the most posts a Query Slides block may show.
+		 *
+		 * Kept between 1 and 100, the most the editor's preview can fetch.
+		 *
+		 * @param int $max Post count ceiling. Default 50.
+		 * @return int Post count ceiling.
+		 */
+		$max = (int) apply_filters( 'glidepress_slider_query_max', self::LIMITS['perPage'][1] );
+
+		return max( 1, min( self::MAX_CEILING, $max ) );
+	}
+
+	/**
+	 * Render the template slide once per post of a query.
+	 *
+	 * @param \WP_Query $query Query to loop over.
+	 * @param \WP_Block $block Block instance.
+	 * @return string Slides.
+	 */
+	private function slides( \WP_Query $query, \WP_Block $block ): string {
 		$slides = '';
 
 		while ( $query->have_posts() ) {
@@ -268,7 +338,7 @@ class QuerySlides {
 			}
 		);
 
-		return array_slice( array_values( array_unique( $ids ) ), 0, self::LIMITS['perPage'][1] );
+		return array_slice( array_values( array_unique( $ids ) ), 0, $this->max_posts() );
 	}
 
 	/**
@@ -394,6 +464,10 @@ class QuerySlides {
 	 */
 	private function clamp( $value, string $key ): int {
 		[ $min, $max ] = self::LIMITS[ $key ];
+
+		if ( 'perPage' === $key ) {
+			$max = $this->max_posts();
+		}
 
 		return max( $min, min( $max, is_numeric( $value ) ? (int) $value : $min ) );
 	}

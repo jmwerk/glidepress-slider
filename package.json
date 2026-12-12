@@ -53,10 +53,10 @@
     "blocks/slider/index.css": 3200,
     "blocks/slide/index.js": 5550,
     "blocks/slide/style-index.css": 950,
-    "blocks/query/index.js": 3100,
+    "blocks/query/index.js": 3250,
     "blocks/overlay/index.js": 650,
     "blocks/overlay/style-index.css": 400,
-    "blocks/query/index.css": 200,
+    "blocks/query/index.css": 260,
     "blocks/legacy/index.js": 4550
   },
   "devDependencies": {

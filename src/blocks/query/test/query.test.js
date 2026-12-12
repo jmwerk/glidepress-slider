@@ -16,7 +16,7 @@ import {
 	recordLabels,
 	restQuery,
 } from '../edit';
-import { includeIds, taxTerms } from '../limits';
+import { includeIds, maxPosts, taxTerms } from '../limits';
 import {
 	registerBlocks,
 	unregisterAllBlocks,
@@ -255,13 +255,13 @@ describe( 'hand-picked posts', () => {
 		).toHaveLength( 1 );
 	} );
 
-	it( 'keeps positive, distinct IDs, at most 20', () => {
+	it( 'keeps positive, distinct IDs, at most the post count ceiling', () => {
 		expect( includeIds( { include: [ 5, 5, -1, 0, 2.5, '3', 8 ] } ) ).toEqual(
 			[ 5, 8 ],
 		);
 		expect(
-			includeIds( { include: Array.from( { length: 25 }, ( _, i ) => i + 1 ) } ),
-		).toHaveLength( 20 );
+			includeIds( { include: Array.from( { length: 60 }, ( _, i ) => i + 1 ) } ),
+		).toHaveLength( 50 );
 		expect( includeIds( { include: 'nonsense' } ) ).toEqual( [] );
 	} );
 } );
@@ -324,5 +324,29 @@ describe( 'previewAttributes', () => {
 		expect(
 			previewAttributes( { ...DEFAULTS, inherit: true }, undefined ).perPage,
 		).toBe( 10 );
+	} );
+} );
+
+describe( 'maxPosts', () => {
+	afterEach( () => {
+		delete globalThis.glidepressSliderQuery;
+	} );
+
+	it( 'is 50 unless PHP says otherwise', () => {
+		expect( maxPosts() ).toBe( 50 );
+	} );
+
+	it( 'follows glidepress_slider_query_max, kept between 1 and 100', () => {
+		globalThis.glidepressSliderQuery = { max: 30 };
+		expect( maxPosts() ).toBe( 30 );
+		expect(
+			includeIds( { include: Array.from( { length: 40 }, ( _, i ) => i + 1 ) } ),
+		).toHaveLength( 30 );
+
+		globalThis.glidepressSliderQuery = { max: 400 };
+		expect( maxPosts() ).toBe( 100 );
+
+		globalThis.glidepressSliderQuery = { max: 0 };
+		expect( maxPosts() ).toBe( 50 );
 	} );
 } );
