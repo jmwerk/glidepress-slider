@@ -17,9 +17,10 @@ or any public post type.
 | --- | --- |
 | **Post type** | Posts, pages or any public custom post type |
 | Number of items | 1 to 20 |
-| Order by | Newest or oldest first, or by title (A→Z or Z→A) |
+| Order by | Newest or oldest first, recently updated first (or last), by title (A→Z or Z→A), menu order (for post types that have one, such as pages), or random |
 | **Offset** | Skip this many posts from the start, up to 100 |
 | Categories, Tags, … | One field per taxonomy the post type has (see below) |
+| **Sticky posts first** | Posts only: sticky posts that match the query come first (see below) |
 | **Exclude the current post** | Leave out the post the slider is on (on by default) |
 
 Only published posts are shown.
@@ -37,6 +38,22 @@ type with no taxonomies shows no fields.
   terms.
 
 Changing the post type clears these filters.
+
+### Sticky posts first
+
+With **Sticky posts first** on, the sticky posts that match the query come first, in
+the chosen order, followed by the rest. A sticky post outside the chosen terms is not
+added. The number of items and the offset count sticky posts like any others: with
+an offset of 1, the first sticky post is the one skipped.
+
+### Random order and page caching
+
+**Random** picks a new order each time WordPress builds the page. If your site uses a
+page cache (most hosts and caching plugins add one), visitors all see the order that
+was cached until the cache clears. To shuffle on every visit, turn on **Random order**
+in the slider's **More settings** instead: it shuffles the slides in the visitor's
+browser, so it still works on cached pages. Use both to pick random posts and then
+shuffle them.
 
 ## Link each slide to its post
 

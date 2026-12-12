@@ -47,8 +47,10 @@ add_filter( 'glidepress_slider_query_args', function ( array $args, array $attri
 The arguments arrive already validated: a public post type, `publish` status, at most
 20 posts. Category filters arrive as `category__in`, filters on any other taxonomy as
 `tax_query` clauses joined by `AND`, each with `include_children` off; only taxonomies
-registered with `show_in_rest` and attached to the post type get through. Whatever you
-return is used as is.
+registered with `show_in_rest` and attached to the post type get through. With
+**Sticky posts first** on, `ignore_sticky_posts` stays `true` and the sticky post IDs
+arrive as `glidepress_sticky_first` (`QuerySlides::STICKY_FIRST`), which puts them
+first in `ORDER BY`; unset it to turn that off. Whatever you return is used as is.
 
 ## The preloaded image
 

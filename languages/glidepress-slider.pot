@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: GlidePress Slider 2.13.1\n"
+"Project-Id-Version: GlidePress Slider 2.14.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/glidepress-slider\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T20:04:08+00:00\n"
+"POT-Creation-Date: 2026-12-11T17:29:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
@@ -19,6 +19,7 @@ msgstr ""
 #: src/blocks/slider/edit.js:322
 #: src/blocks/slider/edit.js:331
 #: src/blocks/slider/edit.js:519
+#: src/blocks/slider/variations.js:26
 msgid "GlidePress Slider"
 msgstr ""
 
@@ -50,12 +51,12 @@ msgid "hero"
 msgstr ""
 
 #: includes/Patterns.php:77
-#: src/blocks/slider/variations.js:24
+#: src/blocks/slider/variations.js:45
 msgid "banner"
 msgstr ""
 
 #: includes/Patterns.php:78
-#: src/blocks/slider/variations.js:24
+#: src/blocks/slider/variations.js:45
 msgid "header"
 msgstr ""
 
@@ -92,7 +93,7 @@ msgid "logo"
 msgstr ""
 
 #: includes/Patterns.php:100
-#: src/blocks/slider/variations.js:59
+#: src/blocks/slider/variations.js:82
 msgid "clients"
 msgstr ""
 
@@ -109,7 +110,7 @@ msgid "A looping carousel that reveals a sliver of the neighbouring slides, with
 msgstr ""
 
 #: includes/Patterns.php:110
-#: src/blocks/slider/variations.js:39
+#: src/blocks/slider/variations.js:61
 msgid "gallery"
 msgstr ""
 
@@ -130,7 +131,7 @@ msgid "Cards advancing a full row at a time, one up on mobile and three on deskt
 msgstr ""
 
 #: includes/Patterns.php:121
-#: src/blocks/slider/variations.js:39
+#: src/blocks/slider/variations.js:61
 msgid "cards"
 msgstr ""
 
@@ -142,54 +143,54 @@ msgstr ""
 msgid "GlidePress"
 msgstr ""
 
-#: includes/Plugin.php:226
+#: includes/Plugin.php:248
 #: includes/Render.php:70
 #: src/blocks/slide/navigator.js:48
 #: src/blocks/slider/canvas.js:186
 msgid "Previous slide"
 msgstr ""
 
-#: includes/Plugin.php:227
+#: includes/Plugin.php:249
 #: includes/Render.php:71
 #: src/blocks/slide/navigator.js:64
 #: src/blocks/slider/canvas.js:195
 msgid "Next slide"
 msgstr ""
 
-#: includes/Plugin.php:228
+#: includes/Plugin.php:250
 #: includes/Render.php:229
 msgid "Slider"
 msgstr ""
 
-#: includes/Plugin.php:229
+#: includes/Plugin.php:251
 msgid "This is the first slide"
 msgstr ""
 
-#: includes/Plugin.php:230
+#: includes/Plugin.php:252
 msgid "This is the last slide"
 msgstr ""
 
 #. translators: %s: slide number.
-#: includes/Plugin.php:232
+#: includes/Plugin.php:254
 #, php-format
 msgid "Go to slide %s"
 msgstr ""
 
-#: includes/Plugin.php:233
+#: includes/Plugin.php:255
 msgid "Play slideshow"
 msgstr ""
 
-#: includes/Plugin.php:234
+#: includes/Plugin.php:256
 msgid "Pause slideshow"
 msgstr ""
 
-#: includes/Plugin.php:235
+#: includes/Plugin.php:257
 #: src/blocks/slider/canvas.js:318
 msgid "Slide thumbnails"
 msgstr ""
 
 #. translators: %s: the build command to run.
-#: includes/Plugin.php:510
+#: includes/Plugin.php:532
 #, php-format
 msgid "GlidePress Slider: compiled assets are missing, so the slider blocks are not available. Run %s in the plugin directory, or install the packaged release instead of a source checkout."
 msgstr ""
@@ -424,39 +425,89 @@ msgstr ""
 msgid "Change content position"
 msgstr ""
 
-#: src/blocks/query/edit.js:105
+#: src/blocks/query/edit.js:136
+msgid "Newest to oldest"
+msgstr ""
+
+#: src/blocks/query/edit.js:137
+msgid "Oldest to newest"
+msgstr ""
+
+#: src/blocks/query/edit.js:139
+msgid "Recently updated first"
+msgstr ""
+
+#: src/blocks/query/edit.js:143
+msgid "Least recently updated first"
+msgstr ""
+
+#. translators: Order posts by title, ascending.
+#: src/blocks/query/edit.js:147
+msgid "A → Z"
+msgstr ""
+
+#. translators: Order posts by title, descending.
+#: src/blocks/query/edit.js:149
+msgid "Z → A"
+msgstr ""
+
+#: src/blocks/query/edit.js:153
+msgid "Menu order"
+msgstr ""
+
+#: src/blocks/query/edit.js:157
+msgid "Menu order, reversed"
+msgstr ""
+
+#: src/blocks/query/edit.js:162
+msgid "Random"
+msgstr ""
+
+#: src/blocks/query/edit.js:313
 msgid "Loading posts…"
 msgstr ""
 
-#: src/blocks/query/edit.js:107
+#: src/blocks/query/edit.js:315
 msgid "No posts match this query, so it adds no slides."
 msgstr ""
 
 #. translators: %d: number of posts.
-#: src/blocks/query/edit.js:114
+#: src/blocks/query/edit.js:322
 #, js-format
 msgid "Repeats this slide for %d post"
 msgid_plural "Repeats this slide for %d posts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/blocks/query/edit.js:138
+#: src/blocks/query/edit.js:346
 msgid "Query"
 msgstr ""
 
-#: src/blocks/query/edit.js:142
+#: src/blocks/query/edit.js:350
 msgid "Post type"
 msgstr ""
 
-#: src/blocks/query/edit.js:187
+#: src/blocks/query/edit.js:397
+msgid "A page cache keeps showing the order it saved. For a fresh order on every visit, turn on Random order in the slider’s More settings instead."
+msgstr ""
+
+#: src/blocks/query/edit.js:406
+msgid "Sticky posts first"
+msgstr ""
+
+#: src/blocks/query/edit.js:407
+msgid "Matching sticky posts lead, in the order above."
+msgstr ""
+
+#: src/blocks/query/edit.js:420
 msgid "Offset"
 msgstr ""
 
-#: src/blocks/query/edit.js:188
+#: src/blocks/query/edit.js:421
 msgid "Skip this many posts from the start."
 msgstr ""
 
-#: src/blocks/query/edit.js:201
+#: src/blocks/query/edit.js:434
 msgid "Exclude the current post"
 msgstr ""
 
@@ -834,7 +885,7 @@ msgid "One slide at a time."
 msgstr ""
 
 #: src/blocks/slider/controls.js:404
-#: src/blocks/slider/variations.js:36
+#: src/blocks/slider/variations.js:58
 msgid "Carousel"
 msgstr ""
 
@@ -843,12 +894,12 @@ msgid "Several slides side by side."
 msgstr ""
 
 #: src/blocks/slider/controls.js:409
-#: src/blocks/slider/variations.js:50
+#: src/blocks/slider/variations.js:73
 msgid "Ticker"
 msgstr ""
 
 #: src/blocks/slider/controls.js:410
-#: src/blocks/slider/variations.js:51
+#: src/blocks/slider/variations.js:74
 msgid "A row that glides past without stopping, like a logo strip."
 msgstr ""
 
@@ -979,19 +1030,19 @@ msgstr ""
 msgid "Slider settings pasted."
 msgstr ""
 
-#: src/blocks/slider/index.js:143
+#: src/blocks/slider/index.js:145
 msgid "Glide into view"
 msgstr ""
 
-#: src/blocks/slider/index.js:144
+#: src/blocks/slider/index.js:146
 msgid "Any blocks, on every slide."
 msgstr ""
 
-#: src/blocks/slider/index.js:148
+#: src/blocks/slider/index.js:150
 msgid "Second slide"
 msgstr ""
 
-#: src/blocks/slider/index.js:149
+#: src/blocks/slider/index.js:151
 msgid "Swipe, arrows or autoplay."
 msgstr ""
 
@@ -1370,51 +1421,57 @@ msgstr ""
 msgid "Add from images"
 msgstr ""
 
-#: src/blocks/slider/variations.js:18
+#: src/blocks/slider/variations.js:27
+#: src/blocks/slider/block.json
+msgctxt "block description"
+msgid "A responsive, accessible slider powered by Swiper.js."
+msgstr ""
+
+#: src/blocks/slider/variations.js:39
 msgid "Hero slider"
 msgstr ""
 
-#: src/blocks/slider/variations.js:19
+#: src/blocks/slider/variations.js:40
 msgid "Full-width slides that take turns at the top of a page."
 msgstr ""
 
-#: src/blocks/slider/variations.js:26
+#: src/blocks/slider/variations.js:48
 msgid "Highlights"
 msgstr ""
 
-#: src/blocks/slider/variations.js:37
+#: src/blocks/slider/variations.js:59
 msgid "Several slides side by side, such as cards."
 msgstr ""
 
-#: src/blocks/slider/variations.js:57
+#: src/blocks/slider/variations.js:80
 msgid "logos"
 msgstr ""
 
-#: src/blocks/slider/variations.js:58
+#: src/blocks/slider/variations.js:81
 msgid "marquee"
 msgstr ""
 
-#: src/blocks/slider/variations.js:62
+#: src/blocks/slider/variations.js:86
 msgid "Logos"
 msgstr ""
 
-#: src/blocks/slider/variations.js:73
+#: src/blocks/slider/variations.js:97
 msgid "Post slider"
 msgstr ""
 
-#: src/blocks/slider/variations.js:74
+#: src/blocks/slider/variations.js:98
 msgid "One slide per post, filled in automatically from your latest posts."
 msgstr ""
 
-#: src/blocks/slider/variations.js:79
+#: src/blocks/slider/variations.js:103
 msgid "query"
 msgstr ""
 
-#: src/blocks/slider/variations.js:79
+#: src/blocks/slider/variations.js:103
 msgid "latest"
 msgstr ""
 
-#: src/blocks/slider/variations.js:81
+#: src/blocks/slider/variations.js:106
 msgid "Latest posts"
 msgstr ""
 
@@ -1491,11 +1548,6 @@ msgstr ""
 #: src/blocks/slider/block.json
 msgctxt "block title"
 msgid "GlidePress Slider"
-msgstr ""
-
-#: src/blocks/slider/block.json
-msgctxt "block description"
-msgid "A responsive, accessible slider powered by Swiper.js."
 msgstr ""
 
 #: src/blocks/slider/block.json

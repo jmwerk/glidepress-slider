@@ -176,7 +176,7 @@ class QuerySlidesTest extends WP_UnitTestCase {
 				'postType'   => 'gp_private',
 				'perPage'    => 500,
 				'offset'     => -3,
-				'orderBy'    => 'rand',
+				'orderBy'    => 'comment_count',
 				'order'      => 'sideways',
 				'categories' => [ '7', 'x', -2 ],
 			],
@@ -337,6 +337,189 @@ class QuerySlidesTest extends WP_UnitTestCase {
 				$block
 			)
 		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_orders_by_modified_date(): void {
+		[ $old, $new ] = $this->posts( [ 'Edited long ago', 'Edited lately' ] );
+
+		// Reversed against the publish dates, so only the modified order passes.
+		$modified = [
+			$old => '2026-03-02 10:00:00',
+			$new => '2026-03-01 10:00:00',
+		];
+
+		foreach ( $modified as $id => $date ) {
+			$GLOBALS['wpdb']->update(
+				$GLOBALS['wpdb']->posts,
+				[
+					'post_modified'     => $date,
+					'post_modified_gmt' => $date,
+				],
+				[ 'ID' => $id ]
+			);
+			clean_post_cache( $id );
+		}
+
+		$this->assertSame(
+			[ 'Static', 'Edited long ago', 'Edited lately' ],
+			$this->track_slides( do_blocks( $this->slider( [ 'orderBy' => 'modified' ] ) ) )
+		);
+		$this->assertSame(
+			[ 'Static', 'Edited lately', 'Edited long ago' ],
+			$this->track_slides(
+				do_blocks(
+					$this->slider(
+						[
+							'orderBy' => 'modified',
+							'order'   => 'asc',
+						]
+					)
+				)
+			)
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_orders_by_menu_order_then_title(): void {
+		$menu_orders = [
+			'Bravo'   => 1,
+			'Charlie' => 0,
+			'Alpha'   => 1,
+			'Delta'   => 2,
+		];
+
+		foreach ( $menu_orders as $title => $menu_order ) {
+			self::factory()->post->create(
+				[
+					'post_type'  => 'page',
+					'post_title' => $title,
+					'menu_order' => $menu_order,
+				]
+			);
+		}
+
+		$attrs = [
+			'postType' => 'page',
+			'orderBy'  => 'menu_order',
+			'order'    => 'asc',
+		];
+
+		$this->assertSame(
+			[ 'Static', 'Charlie', 'Alpha', 'Bravo', 'Delta' ],
+			$this->track_slides( do_blocks( $this->slider( $attrs ) ) )
+		);
+
+		$attrs['order'] = 'desc';
+		$this->assertSame(
+			[ 'Static', 'Delta', 'Alpha', 'Bravo', 'Charlie' ],
+			$this->track_slides( do_blocks( $this->slider( $attrs ) ) )
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_orders_at_random(): void {
+		$this->posts( [ 'One', 'Two', 'Three' ] );
+		$block = new WP_Block( parse_blocks( $this->query_block() )[0] );
+
+		$this->assertSame( 'rand', ( new QuerySlides() )->query_args( [ 'orderBy' => 'rand' ], $block )['orderby'] );
+
+		$slides = $this->track_slides( do_blocks( $this->slider( [ 'orderBy' => 'rand' ] ) ) );
+		sort( $slides );
+		$this->assertSame( [ 'One', 'Static', 'Three', 'Two' ], $slides );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_puts_sticky_posts_first(): void {
+		[ $oldest, , $middle ] = $this->posts( [ 'Oldest', 'Older', 'Middle', 'Newest' ] );
+		stick_post( $oldest );
+		stick_post( $middle );
+
+		$this->assertSame(
+			[ 'Static', 'Middle', 'Oldest', 'Newest', 'Older' ],
+			$this->track_slides( do_blocks( $this->slider( [ 'stickyFirst' => true ] ) ) )
+		);
+
+		// Offset and count run over the whole list, stickies included.
+		$this->assertSame(
+			[ 'Static', 'Oldest', 'Newest' ],
+			$this->track_slides(
+				do_blocks(
+					$this->slider(
+						[
+							'stickyFirst' => true,
+							'offset'      => 1,
+							'perPage'     => 2,
+						]
+					)
+				)
+			)
+		);
+
+		$this->assertSame(
+			[ 'Static', 'Newest', 'Middle', 'Older', 'Oldest' ],
+			$this->track_slides( do_blocks( $this->slider() ) )
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_keeps_sticky_posts_to_the_query(): void {
+		$news        = self::factory()->category->create();
+		[ $outside ] = $this->posts( [ 'Sticky elsewhere' ] );
+		$this->posts( [ 'Filed' ], [ 'post_category' => [ $news ] ] );
+		stick_post( $outside );
+
+		// WP_Query's own sticky handling would pull this one in past the filter.
+		$this->assertSame(
+			[ 'Static', 'Filed' ],
+			$this->track_slides(
+				do_blocks(
+					$this->slider(
+						[
+							'stickyFirst' => true,
+							'categories'  => [ $news ],
+						]
+					)
+				)
+			)
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_sticky_first_applies_to_posts_only(): void {
+		[ $id ] = $this->posts( [ 'Sticky' ] );
+		stick_post( $id );
+		$block = new WP_Block( parse_blocks( $this->query_block() )[0] );
+		$query = new QuerySlides();
+
+		$this->assertSame( [ $id ], $query->query_args( [ 'stickyFirst' => true ], $block )[ QuerySlides::STICKY_FIRST ] );
+		$this->assertTrue( $query->query_args( [ 'stickyFirst' => true ], $block )['ignore_sticky_posts'] );
+		$this->assertArrayNotHasKey( QuerySlides::STICKY_FIRST, $query->query_args( [], $block ) );
+		$this->assertArrayNotHasKey(
+			QuerySlides::STICKY_FIRST,
+			$query->query_args(
+				[
+					'postType'    => 'page',
+					'stickyFirst' => true,
+				],
+				$block
+			)
+		);
+
+		unstick_post( $id );
+		$this->assertArrayNotHasKey( QuerySlides::STICKY_FIRST, $query->query_args( [ 'stickyFirst' => true ], $block ) );
 	}
 
 	/**

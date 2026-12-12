@@ -152,7 +152,7 @@ test.describe( 'query slides', () => {
 		);
 	} );
 
-	test( 'the sidebar offers a term field per taxonomy', async () => {
+	test( 'the sidebar offers term, order and sticky controls', async () => {
 		// A new page opens the starter patterns modal, which hides the sidebar.
 		const patterns = page.getByRole( 'dialog', { name: 'Choose a pattern' } );
 		if ( await patterns.isVisible() ) {
@@ -177,6 +177,13 @@ test.describe( 'query slides', () => {
 			} ),
 		).toContainText( 'GlidePress e2e' );
 		await expect( sidebar.getByLabel( 'Tags' ) ).toBeVisible();
+
+		await expect(
+			sidebar.getByRole( 'combobox', { name: 'Order by' } ).locator( 'option' ),
+		).toContainText( [ 'Recently updated first', 'Random' ] );
+		await expect(
+			sidebar.getByRole( 'checkbox', { name: 'Sticky posts first' } ),
+		).not.toBeChecked();
 	} );
 
 	test( 'saves as valid content', async () => {
