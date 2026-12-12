@@ -21,5 +21,6 @@
 	"src/blocks/slider/panels/motion.js": "build/blocks/slider/index.js",
 	"src/blocks/slider/panels/controls.js": "build/blocks/slider/index.js",
 	"src/blocks/slider/panels/more.js": "build/blocks/slider/index.js",
-	"src/blocks/slider/panels/styles.js": "build/blocks/slider/index.js"
+	"src/blocks/slider/panels/styles.js": "build/blocks/slider/index.js",
+	"src/blocks/slide/autoplay-time.js": "build/blocks/slide/index.js"
 }

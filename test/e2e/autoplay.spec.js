@@ -58,6 +58,44 @@ test.describe( 'autoplay', () => {
 			.not.toBe( first );
 	} );
 
+	test( 'holds each slide for its own time', async ( { page } ) => {
+		// 1s, then the slider's 3s, then 6s, then round to 1s again.
+		test.setTimeout( 30_000 );
+
+		const el = slider( page, 'Autoplay slide times' );
+		await el.scrollIntoViewIfNeeded();
+		// Pause-on-hover would hold it wherever the scroll left the pointer.
+		await page.mouse.move( 0, 0 );
+		await expect( el ).toHaveAttribute( 'data-glidepress-slider-ready', 'true' );
+
+		await el.evaluate( ( node ) => {
+			window.landings = [];
+			node.addEventListener( 'glidepress-slider:change', ( event ) =>
+				window.landings.push( { index: event.detail.index, at: performance.now() } ),
+			);
+		} );
+		await page.waitForFunction( () => window.landings.length >= 4, null, {
+			timeout: 20_000,
+		} );
+
+		// Each gap is how long the slide landed on before it stayed.
+		const held = await page.evaluate( () =>
+			window.landings.slice( 1, 4 ).map( ( { at }, i ) => ( {
+				index: window.landings[ i ].index,
+				ms: at - window.landings[ i ].at,
+			} ) ),
+		);
+		const byIndex = Object.fromEntries( held.map( ( { index, ms } ) => [ index, ms ] ) );
+
+		expect( Object.keys( byIndex ).sort() ).toEqual( [ '0', '1', '2' ] );
+		expect( byIndex[ 0 ] ).toBeGreaterThan( 700 );
+		expect( byIndex[ 0 ] ).toBeLessThan( 2000 );
+		expect( byIndex[ 1 ] ).toBeGreaterThan( 2500 );
+		expect( byIndex[ 1 ] ).toBeLessThan( 4000 );
+		expect( byIndex[ 2 ] ).toBeGreaterThan( 5500 );
+		expect( byIndex[ 2 ] ).toBeLessThan( 7500 );
+	} );
+
 	test( 'renders a pause button that stops and restarts it', async ( {
 		page,
 	} ) => {

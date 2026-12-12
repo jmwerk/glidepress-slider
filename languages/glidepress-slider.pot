@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-11T18:27:43+00:00\n"
+"POT-Creation-Date: 2026-12-12T06:00:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
@@ -220,7 +220,7 @@ msgstr ""
 msgid "Image Slider"
 msgstr ""
 
-#: includes/Slides.php:317
+#: includes/Slides.php:359
 msgid "Open slide"
 msgstr ""
 
@@ -421,7 +421,7 @@ msgid "Fixed headline…"
 msgstr ""
 
 #: src/blocks/overlay/edit.js:34
-#: src/blocks/slide/edit.js:341
+#: src/blocks/slide/edit.js:342
 msgid "Change content position"
 msgstr ""
 
@@ -539,6 +539,24 @@ msgstr ""
 msgid "Exclude the current post"
 msgstr ""
 
+#: src/blocks/slide/autoplay-time.js:56
+msgid "Own autoplay time"
+msgstr ""
+
+#: src/blocks/slide/autoplay-time.js:59
+msgid "How long this slide stays before the next one."
+msgstr ""
+
+#. translators: %s: number of seconds.
+#: src/blocks/slide/autoplay-time.js:65
+#, js-format
+msgid "Stays as long as the other slides: %s seconds."
+msgstr ""
+
+#: src/blocks/slide/autoplay-time.js:79
+msgid "Seconds on screen"
+msgstr ""
+
 #: src/blocks/slide/dividers.js:21
 msgid "None"
 msgstr ""
@@ -559,181 +577,181 @@ msgstr ""
 msgid "Triangle"
 msgstr ""
 
-#: src/blocks/slide/edit.js:46
+#: src/blocks/slide/edit.js:47
 #: src/blocks/slider/controls.js:23
 msgid "Mobile"
 msgstr ""
 
-#: src/blocks/slide/edit.js:47
+#: src/blocks/slide/edit.js:48
 #: src/blocks/slider/controls.js:24
 msgid "Tablet"
 msgstr ""
 
-#: src/blocks/slide/edit.js:48
+#: src/blocks/slide/edit.js:49
 #: src/blocks/slider/controls.js:25
 msgid "Desktop"
 msgstr ""
 
-#: src/blocks/slide/edit.js:66
+#: src/blocks/slide/edit.js:67
 #: src/blocks/slider/slide-layouts.js:42
 msgid "Slide content…"
 msgstr ""
 
-#: src/blocks/slide/edit.js:200
+#: src/blocks/slide/edit.js:201
 msgid "Height follows the slide’s content."
 msgstr ""
 
-#: src/blocks/slide/edit.js:205
+#: src/blocks/slide/edit.js:206
 msgid "Any CSS unit — 100vh fills the screen."
 msgstr ""
 
-#: src/blocks/slide/edit.js:210
+#: src/blocks/slide/edit.js:211
 msgid "The slide adopts the background image’s aspect ratio so the whole image is visible."
 msgstr ""
 
-#: src/blocks/slide/edit.js:215
+#: src/blocks/slide/edit.js:216
 msgid "Set a background image first (Styles → Background)."
 msgstr ""
 
-#: src/blocks/slide/edit.js:221
+#: src/blocks/slide/edit.js:222
 msgid "Blocks stack from the top with their usual spacing."
 msgstr ""
 
-#: src/blocks/slide/edit.js:226
+#: src/blocks/slide/edit.js:227
 msgid "First block pinned to the very top, last to the very bottom, equal gaps between."
 msgstr ""
 
-#: src/blocks/slide/edit.js:231
+#: src/blocks/slide/edit.js:232
 msgid "Equal gaps above, between and below the blocks."
 msgstr ""
 
-#: src/blocks/slide/edit.js:356
+#: src/blocks/slide/edit.js:357
 msgid "Link the slide"
 msgstr ""
 
-#: src/blocks/slide/edit.js:372
+#: src/blocks/slide/edit.js:373
 msgid "Link each slide to its post"
 msgstr ""
 
-#: src/blocks/slide/edit.js:398
+#: src/blocks/slide/edit.js:399
 msgid "Link name"
 msgstr ""
 
-#: src/blocks/slide/edit.js:399
+#: src/blocks/slide/edit.js:400
 msgid "What screen readers announce. Left empty, it is the post title or the slide’s first heading."
 msgstr ""
 
-#: src/blocks/slide/edit.js:413
+#: src/blocks/slide/edit.js:414
 #: src/blocks/slider/canvas.js:429
 #: src/blocks/slider/panels/motion.js:11
 msgid "Slide"
 msgstr ""
 
-#: src/blocks/slide/edit.js:419
+#: src/blocks/slide/edit.js:420
 msgid "Background image"
 msgstr ""
 
-#: src/blocks/slide/edit.js:433
+#: src/blocks/slide/edit.js:434
 msgid "Replace background image"
 msgstr ""
 
-#: src/blocks/slide/edit.js:445
+#: src/blocks/slide/edit.js:446
 msgid "Replace"
 msgstr ""
 
-#: src/blocks/slide/edit.js:446
+#: src/blocks/slide/edit.js:447
 msgid "Choose image"
 msgstr ""
 
-#: src/blocks/slide/edit.js:455
+#: src/blocks/slide/edit.js:456
 #: src/blocks/slider/slides-panel.js:191
 msgid "Remove"
 msgstr ""
 
-#: src/blocks/slide/edit.js:468
+#: src/blocks/slide/edit.js:469
 msgid "Focal point"
 msgstr ""
 
-#: src/blocks/slide/edit.js:469
+#: src/blocks/slide/edit.js:470
 msgid "The part of the image kept in view when the slide crops it."
 msgstr ""
 
-#: src/blocks/slide/edit.js:488
+#: src/blocks/slide/edit.js:489
 msgid "Height"
 msgstr ""
 
-#: src/blocks/slide/edit.js:494
+#: src/blocks/slide/edit.js:495
 #: src/blocks/slider/controls.js:105
 msgid "Auto"
 msgstr ""
 
-#: src/blocks/slide/edit.js:498
+#: src/blocks/slide/edit.js:499
 msgid "Fixed"
 msgstr ""
 
-#: src/blocks/slide/edit.js:502
+#: src/blocks/slide/edit.js:503
 msgid "Match image"
 msgstr ""
 
-#: src/blocks/slide/edit.js:508
+#: src/blocks/slide/edit.js:509
 msgid "Slide height"
 msgstr ""
 
-#: src/blocks/slide/edit.js:525
+#: src/blocks/slide/edit.js:526
 msgid "Vertical spacing"
 msgstr ""
 
-#: src/blocks/slide/edit.js:539
+#: src/blocks/slide/edit.js:540
 #: src/blocks/slider/panels/motion.js:32
 #: src/blocks/slider/panels/motion.js:44
 msgid "Normal"
 msgstr ""
 
-#: src/blocks/slide/edit.js:543
+#: src/blocks/slide/edit.js:544
 msgid "Between"
 msgstr ""
 
-#: src/blocks/slide/edit.js:547
+#: src/blocks/slide/edit.js:548
 msgid "Evenly"
 msgstr ""
 
-#: src/blocks/slide/edit.js:555
+#: src/blocks/slide/edit.js:556
 msgid "This overrides the vertical half of the content position; the horizontal half still applies."
 msgstr ""
 
-#: src/blocks/slide/edit.js:562
+#: src/blocks/slide/edit.js:563
 msgid "Show on"
 msgstr ""
 
-#: src/blocks/slide/edit.js:570
+#: src/blocks/slide/edit.js:571
 msgid "Mobile is below 768px, tablet 768px to 1023px, desktop 1024px and up."
 msgstr ""
 
-#: src/blocks/slide/edit.js:580
+#: src/blocks/slide/edit.js:581
 msgid "Hide this slide"
 msgstr ""
 
-#: src/blocks/slide/edit.js:581
+#: src/blocks/slide/edit.js:582
 msgid "It stays here, dimmed, so you can bring it back; visitors do not see it."
 msgstr ""
 
-#: src/blocks/slide/edit.js:598
+#: src/blocks/slide/edit.js:606
 msgid "Shape dividers"
 msgstr ""
 
-#: src/blocks/slide/edit.js:602
+#: src/blocks/slide/edit.js:610
 msgid "Top"
 msgstr ""
 
-#: src/blocks/slide/edit.js:607
+#: src/blocks/slide/edit.js:615
 msgid "Bottom"
 msgstr ""
 
-#: src/blocks/slide/edit.js:615
+#: src/blocks/slide/edit.js:623
 msgid "Divider color"
 msgstr ""
 
-#: src/blocks/slide/edit.js:616
+#: src/blocks/slide/edit.js:624
 msgid "Usually the colour of what sits above or below the slider. Left unset, it is the theme’s base colour."
 msgstr ""
 
@@ -792,32 +810,40 @@ msgstr ""
 msgid "Show all slides"
 msgstr ""
 
-#: src/blocks/slider/checks.js:113
+#: src/blocks/slider/checks.js:134
 msgid "Slides that move by themselves need a pause button, so visitors can stop them."
 msgstr ""
 
-#: src/blocks/slider/checks.js:126
+#: src/blocks/slider/checks.js:147
 msgid "Slides change too fast to read. Give each one at least 3 seconds."
 msgstr ""
 
-#: src/blocks/slider/checks.js:138
+#. translators: %d: number of slides
+#: src/blocks/slider/checks.js:170
+#, js-format
+msgid "%d slide has more text than visitors can read before it moves on. Give it at least 5 seconds with its Own autoplay time."
+msgid_plural "%d slides have more text than visitors can read before they move on. Give each at least 5 seconds with its Own autoplay time."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/blocks/slider/checks.js:188
 msgid "Add another slide so there is something to move to."
 msgstr ""
 
 #. translators: %d: number of slides a ticker needs
-#: src/blocks/slider/checks.js:159
+#: src/blocks/slider/checks.js:209
 #, js-format
 msgid "A ticker needs more slides than fit on screen at once. Add slides until there are at least %d, or show fewer at a time."
 msgstr ""
 
 #. translators: %d: number of slides looping needs
-#: src/blocks/slider/checks.js:191
+#: src/blocks/slider/checks.js:241
 #, js-format
 msgid "Looping needs at least %d slides at this many on screen, so the slides stop at the end instead. Add slides, or show fewer at a time."
 msgstr ""
 
 #. translators: %d: number of empty slides
-#: src/blocks/slider/checks.js:211
+#: src/blocks/slider/checks.js:261
 #, js-format
 msgid "%d slide is empty."
 msgid_plural "%d slides are empty."
@@ -825,7 +851,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of images
-#: src/blocks/slider/checks.js:231
+#: src/blocks/slider/checks.js:281
 #, js-format
 msgid "%d image has no alternative text for screen readers."
 msgid_plural "%d images have no alternative text for screen readers."
@@ -833,14 +859,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of slides
-#: src/blocks/slider/checks.js:251
+#: src/blocks/slider/checks.js:301
 #, js-format
 msgid "%d linked slide has no name, so screen readers only say “Open slide”. Give it a Link name or a heading."
 msgid_plural "%d linked slides have no name, so screen readers only say “Open slide”. Give each a Link name or a heading."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/blocks/slider/checks.js:269
+#: src/blocks/slider/checks.js:319
 msgid "Another slider on this page has the same name for screen readers. Give each one its own in More settings, such as “Customer stories”."
 msgstr ""
 

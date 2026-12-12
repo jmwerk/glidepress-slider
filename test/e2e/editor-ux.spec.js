@@ -262,4 +262,41 @@ test.describe( 'editor UX', () => {
 		expect( added ).toEqual( [ true, true ] );
 		expect( after.isValid ).toBe( true );
 	} );
+
+	test( 'a slide of an autoplaying slider can stay on screen for its own time', async () => {
+		const [ { clientId } ] = await sliders();
+		const slideId = await page.evaluate( ( id ) => {
+			const { select, dispatch } = window.wp.data;
+			const slide = select( 'core/block-editor' ).getBlocks( id )[ 0 ];
+			dispatch( 'core/block-editor' ).updateBlockAttributes( id, {
+				autoplay: true,
+				autoplayDelay: 4000,
+				marquee: false,
+			} );
+			dispatch( 'core/block-editor' ).selectBlock( slide.clientId );
+			return slide.clientId;
+		}, clientId );
+		const sidebar = page.getByRole( 'region', { name: 'Editor settings' } );
+		const own = sidebar.getByRole( 'checkbox', { name: 'Own autoplay time' } );
+
+		await expect( sidebar.getByText( 'Stays as long as the other slides: 4 seconds.' ) ).toBeVisible();
+		await own.click();
+
+		// It starts from the slider's time, ready to be moved.
+		await expect( sidebar.getByRole( 'spinbutton', { name: 'Seconds on screen' } ) ).toHaveValue( '4' );
+		expect(
+			await page.evaluate(
+				( id ) => window.wp.data.select( 'core/block-editor' ).getBlockAttributes( id ).autoplayDelay,
+				slideId,
+			),
+		).toBe( 4000 );
+
+		// A ticker never stops on a slide, so the setting goes.
+		await page.evaluate(
+			( id ) =>
+				window.wp.data.dispatch( 'core/block-editor' ).updateBlockAttributes( id, { marquee: true } ),
+			clientId,
+		);
+		await expect( own ).toHaveCount( 0 );
+	} );
 } );

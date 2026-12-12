@@ -33,6 +33,7 @@ The slider's sidebar flags problems as you work, most with a button that fixes t
 
 - a slider that moves by itself without a pause button
 - slides that change faster than three seconds
+- slides with more than about 25 words that move on in under five seconds
 - too few slides to move, to loop, or to fill a ticker
 - empty slides
 - images without alternative text

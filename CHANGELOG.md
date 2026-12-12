@@ -7,6 +7,9 @@ shorter version of each entry.
 
 **Added**
 
+- A slide can stay on screen for its own time while the slider plays automatically
+  (**Own autoplay time** in the slide's panel), and the Slider check warns when a slide
+  with a lot of text moves on in under five seconds.
 - Query Slides can filter by any taxonomy the post type has, not only categories:
   tags, a custom post type's own taxonomies, WooCommerce product categories and tags.
   Each gets its own field, and you type to find terms rather than scrolling a list.
