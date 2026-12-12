@@ -305,20 +305,58 @@ export function recordLabels( records, isPost ) {
 	);
 }
 
+/** Editor post types in which a block can stand in for a page that lists posts. */
+const TEMPLATE_TYPES = [ 'wp_template', 'wp_template_part' ];
+
+/**
+ * The attributes the preview queries with. A block inheriting the page's query
+ * cannot know which archive it will sit on, so it previews the latest posts, as
+ * many as the blog lists per page.
+ *
+ * @param {Object}           attributes  Block attributes.
+ * @param {number|undefined} sitePerPage The Reading setting, when readable.
+ * @return {Object} Attributes to preview.
+ */
+export function previewAttributes( attributes, sitePerPage ) {
+	if ( ! attributes.inherit ) {
+		return attributes;
+	}
+
+	return {
+		...attributes,
+		postType: 'post',
+		perPage: Math.min( REST_MAX, Math.max( 1, sitePerPage || 10 ) ),
+		offset: 0,
+		orderBy: 'date',
+		order: 'desc',
+		categories: [],
+		taxQuery: {},
+		include: [],
+		stickyFirst: false,
+		excludeCurrent: false,
+	};
+}
+
 export default function Edit( { attributes, setAttributes } ) {
-	const { postType, perPage, offset, orderBy, order, stickyFirst } =
+	const { postType, perPage, offset, orderBy, order, stickyFirst, inherit } =
 		attributes;
 	const include = includeIds( attributes );
 	const filtered = ! include.length;
 
-	const { postTypes, posts, taxonomies, withMenuOrder } = useSelect(
+	const { postTypes, posts, taxonomies, withMenuOrder, inTemplate } = useSelect(
 		( select ) => {
 			const core = select( coreStore );
-			const currentId =
-				select( 'core/editor' )?.getCurrentPostId?.() ?? null;
+			const editor = select( 'core/editor' );
+			const currentId = editor?.getCurrentPostId?.() ?? null;
+			const shown = previewAttributes(
+				attributes,
+				inherit
+					? core.getEntityRecord( 'root', 'site' )?.posts_per_page
+					: undefined,
+			);
 			// Only taxonomies in the REST API are listed: QuerySlides.php drops the rest.
 			const typeTaxonomies = core.getTaxonomies( {
-				type: postType,
+				type: shown.postType,
 				per_page: -1,
 				context: 'view',
 			} );
@@ -330,14 +368,15 @@ export default function Edit( { attributes, setAttributes } ) {
 				// Held back until the taxonomies arrive, so no unfiltered list flashes up.
 				posts: typeTaxonomies
 					? previewPosts(
-						previewQueries(
-							attributes,
-							currentId,
-							typeTaxonomies,
-						).map( ( query ) =>
-							core.getEntityRecords( 'postType', postType, query ),
+						previewQueries( shown, currentId, typeTaxonomies ).map(
+							( query ) =>
+								core.getEntityRecords(
+									'postType',
+									shown.postType,
+									query,
+								),
 						),
-						attributes,
+						shown,
 					)
 					: null,
 				taxonomies: typeTaxonomies ?? [],
@@ -347,9 +386,12 @@ export default function Edit( { attributes, setAttributes } ) {
 						'page-attributes'
 					],
 				),
+				inTemplate: TEMPLATE_TYPES.includes(
+					editor?.getCurrentPostType?.(),
+				),
 			};
 		},
-		[ attributes, postType ],
+		[ attributes, postType, inherit ],
 	);
 
 	const terms = taxTerms(
@@ -381,6 +423,11 @@ export default function Edit( { attributes, setAttributes } ) {
 			'No posts match this query, so it adds no slides.',
 			'glidepress-slider',
 		);
+	} else if ( posts && inherit ) {
+		label = __(
+			'Repeats this slide for each post the page lists. Previewing the latest posts.',
+			'glidepress-slider',
+		);
 	} else if ( posts ) {
 		label = sprintf(
 			/* translators: %d: number of posts. */
@@ -409,120 +456,138 @@ export default function Edit( { attributes, setAttributes } ) {
 		<>
 			<InspectorControls>
 				<PanelBody title={ __( 'Query', 'glidepress-slider' ) }>
-					<SelectControl
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
-						label={ __( 'Post type', 'glidepress-slider' ) }
-						value={ postType }
-						options={ postTypes.map( ( item ) => ( {
-							label: item.name,
-							value: item.slug,
-						} ) ) }
-						onChange={ ( value ) =>
-							setAttributes( {
-								postType: value,
-								categories: [],
-								taxQuery: {},
-								include: [],
-								// The REST preview would reject a menu order the new type lacks.
-								...( orderBy === 'menu_order' &&
-									! postTypes.find( ( item ) => item.slug === value )
-										?.supports?.[ 'page-attributes' ] && {
-									orderBy: 'date',
-								} ),
-							} )
-						}
-					/>
-					<RecordPicker
-						kind="postType"
-						name={ postType }
-						label={ __( 'Choose posts', 'glidepress-slider' ) }
-						help={ __(
-							'Shows exactly these, in this order. Leave empty to choose by the settings below.',
-							'glidepress-slider',
-						) }
-						maxLength={ PER_PAGE.max }
-						value={ include }
-						onChange={ ( ids ) => setAttributes( { include: ids } ) }
-					/>
-					{ filtered && (
+					{ ( inTemplate || inherit ) && (
+						<ToggleControl
+							__nextHasNoMarginBottom
+							label={ __( 'Use the page’s posts', 'glidepress-slider' ) }
+							help={ __(
+								'On archive, search and blog pages, show the posts the page lists, as many as it lists.',
+								'glidepress-slider',
+							) }
+							checked={ inherit }
+							onChange={ ( value ) =>
+								setAttributes( { inherit: value } )
+							}
+						/>
+					) }
+					{ ! inherit && (
 						<>
-							<QueryControls
-								numberOfItems={ perPage }
-								minItems={ PER_PAGE.min }
-								maxItems={ PER_PAGE.max }
-								onNumberOfItemsChange={ ( value ) =>
-									setAttributes( { perPage: value } )
-								}
-								orderBy={ orderBy }
-								order={ order }
-								orderByOptions={ orderOptions( order, withMenuOrder ) }
-								onOrderByChange={ ( value ) =>
-									setAttributes( { orderBy: value } )
-								}
-								onOrderChange={ ( value ) =>
-									setAttributes( { order: value } )
-								}
-							/>
-							{ taxonomies.map( ( taxonomy ) => (
-								<RecordPicker
-									key={ taxonomy.slug }
-									kind="taxonomy"
-									name={ taxonomy.slug }
-									label={ taxonomy.name }
-									value={ terms[ taxonomy.slug ] ?? [] }
-									onChange={ ( ids ) =>
-										setTerms( taxonomy.slug, ids )
-									}
-								/>
-							) ) }
-							{ orderBy === 'rand' && (
-								<p className="components-base-control__help">
-									{ __(
-										'A page cache keeps showing the order it saved. For a fresh order on every visit, turn on Random order in the slider’s More settings instead.',
-										'glidepress-slider',
-									) }
-								</p>
-							) }
-							{ postType === 'post' && (
-								<ToggleControl
-									__nextHasNoMarginBottom
-									label={ __( 'Sticky posts first', 'glidepress-slider' ) }
-									help={ __(
-										'Matching sticky posts lead, in the order above.',
-										'glidepress-slider',
-									) }
-									checked={ stickyFirst }
-									onChange={ ( value ) =>
-										setAttributes( { stickyFirst: value } )
-									}
-								/>
-							) }
-							<RangeControl
+							<SelectControl
 								__nextHasNoMarginBottom
 								__next40pxDefaultSize
-								label={ __( 'Offset', 'glidepress-slider' ) }
+								label={ __( 'Post type', 'glidepress-slider' ) }
+								value={ postType }
+								options={ postTypes.map( ( item ) => ( {
+									label: item.name,
+									value: item.slug,
+								} ) ) }
+								onChange={ ( value ) =>
+									setAttributes( {
+										postType: value,
+										categories: [],
+										taxQuery: {},
+										include: [],
+										// The REST preview would reject a menu order the new type lacks.
+										...( orderBy === 'menu_order' &&
+											! postTypes.find( ( item ) => item.slug === value )
+												?.supports?.[ 'page-attributes' ] && {
+											orderBy: 'date',
+										} ),
+									} )
+								}
+							/>
+							<RecordPicker
+								kind="postType"
+								name={ postType }
+								label={ __( 'Choose posts', 'glidepress-slider' ) }
 								help={ __(
-									'Skip this many posts from the start.',
+									'Shows exactly these, in this order. Leave empty to choose by the settings below.',
 									'glidepress-slider',
 								) }
-								value={ offset }
-								min={ OFFSET.min }
-								max={ OFFSET.max }
+								maxLength={ PER_PAGE.max }
+								value={ include }
+								onChange={ ( ids ) => setAttributes( { include: ids } ) }
+							/>
+							{ filtered && (
+								<>
+									<QueryControls
+										numberOfItems={ perPage }
+										minItems={ PER_PAGE.min }
+										maxItems={ PER_PAGE.max }
+										onNumberOfItemsChange={ ( value ) =>
+											setAttributes( { perPage: value } )
+										}
+										orderBy={ orderBy }
+										order={ order }
+										orderByOptions={ orderOptions( order, withMenuOrder ) }
+										onOrderByChange={ ( value ) =>
+											setAttributes( { orderBy: value } )
+										}
+										onOrderChange={ ( value ) =>
+											setAttributes( { order: value } )
+										}
+									/>
+									{ taxonomies.map( ( taxonomy ) => (
+										<RecordPicker
+											key={ taxonomy.slug }
+											kind="taxonomy"
+											name={ taxonomy.slug }
+											label={ taxonomy.name }
+											value={ terms[ taxonomy.slug ] ?? [] }
+											onChange={ ( ids ) =>
+												setTerms( taxonomy.slug, ids )
+											}
+										/>
+									) ) }
+									{ orderBy === 'rand' && (
+										<p className="components-base-control__help">
+											{ __(
+												'A page cache keeps showing the order it saved. For a fresh order on every visit, turn on Random order in the slider’s More settings instead.',
+												'glidepress-slider',
+											) }
+										</p>
+									) }
+									{ postType === 'post' && (
+										<ToggleControl
+											__nextHasNoMarginBottom
+											label={ __( 'Sticky posts first', 'glidepress-slider' ) }
+											help={ __(
+												'Matching sticky posts lead, in the order above.',
+												'glidepress-slider',
+											) }
+											checked={ stickyFirst }
+											onChange={ ( value ) =>
+												setAttributes( { stickyFirst: value } )
+											}
+										/>
+									) }
+									<RangeControl
+										__nextHasNoMarginBottom
+										__next40pxDefaultSize
+										label={ __( 'Offset', 'glidepress-slider' ) }
+										help={ __(
+											'Skip this many posts from the start.',
+											'glidepress-slider',
+										) }
+										value={ offset }
+										min={ OFFSET.min }
+										max={ OFFSET.max }
+										onChange={ ( value ) =>
+											setAttributes( { offset: value ?? 0 } )
+										}
+									/>
+								</>
+							) }
+							<ToggleControl
+								__nextHasNoMarginBottom
+								label={ __( 'Exclude the current post', 'glidepress-slider' ) }
+								checked={ attributes.excludeCurrent }
 								onChange={ ( value ) =>
-									setAttributes( { offset: value ?? 0 } )
+									setAttributes( { excludeCurrent: value } )
 								}
 							/>
 						</>
 					) }
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={ __( 'Exclude the current post', 'glidepress-slider' ) }
-						checked={ attributes.excludeCurrent }
-						onChange={ ( value ) =>
-							setAttributes( { excludeCurrent: value } )
-						}
-					/>
 				</PanelBody>
 			</InspectorControls>
 			<div { ...blockProps }>

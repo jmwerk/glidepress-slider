@@ -90,7 +90,7 @@ class QuerySlides {
 	 * @return string Slides, or '' when no post matches.
 	 */
 	public function render( array $attributes, string $content, \WP_Block $block ): string {
-		$query  = new \WP_Query( $this->query_args( $attributes, $block ) );
+		$query  = $this->inherited_query( $attributes ) ?? new \WP_Query( $this->query_args( $attributes, $block ) );
 		$slides = '';
 
 		while ( $query->have_posts() ) {
@@ -116,6 +116,35 @@ class QuerySlides {
 		wp_reset_postdata();
 
 		return $slides;
+	}
+
+	/**
+	 * The page's own query, for a block set to inherit it on a page that lists posts.
+	 *
+	 * Like core's Query Loop, it reuses the main query rather than running it
+	 * again: no extra database query, and its pagination and `pre_get_posts`
+	 * changes come along. Anywhere else (a single post, the editor's preview,
+	 * which runs in a REST request) the block's own settings apply.
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return \WP_Query|null A copy of the main query, or null to use the block's settings.
+	 */
+	public function inherited_query( array $attributes ): ?\WP_Query {
+		global $wp_query;
+
+		if ( empty( $attributes['inherit'] ) || ! $wp_query instanceof \WP_Query ) {
+			return null;
+		}
+
+		if ( ! $wp_query->is_archive() && ! $wp_query->is_home() && ! $wp_query->is_search() ) {
+			return null;
+		}
+
+		$query = clone $wp_query;
+		// The main loop may already be part way through, or done, by the time this renders.
+		$query->rewind_posts();
+
+		return $query;
 	}
 
 	/**

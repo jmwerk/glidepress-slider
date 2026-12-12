@@ -608,6 +608,65 @@ class QuerySlidesTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_inherits_the_query_of_an_archive(): void {
+		$news                = self::factory()->category->create();
+		[ $older, , $newer ] = $this->posts( [ 'Older news', 'Elsewhere', 'Newer news' ] );
+		wp_set_post_categories( $older, [ $news ] );
+		wp_set_post_categories( $newer, [ $news ] );
+
+		$this->go_to( get_category_link( $news ) );
+		$this->assertTrue( is_category() );
+
+		// The block's own settings would show one post of a different type.
+		$html = do_blocks(
+			$this->slider(
+				[
+					'inherit'  => true,
+					'postType' => 'page',
+					'perPage'  => 1,
+				]
+			)
+		);
+		$this->assertSame( [ 'Static', 'Newer news', 'Older news' ], $this->track_slides( $html ) );
+
+		// The main loop having already run does not leave it empty.
+		while ( have_posts() ) {
+			the_post();
+		}
+		$this->assertSame(
+			[ 'Static', 'Newer news', 'Older news' ],
+			$this->track_slides( do_blocks( $this->slider( [ 'inherit' => true ] ) ) )
+		);
+		$this->assertSame(
+			[ 'Static', 'Newer news', 'Elsewhere', 'Older news' ],
+			$this->track_slides( do_blocks( $this->slider( [ 'excludeCurrent' => false ] ) ) )
+		);
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_uses_its_own_settings_where_the_page_lists_no_posts(): void {
+		[ $first ] = $this->posts( [ 'First', 'Second' ] );
+		$query     = new QuerySlides();
+
+		$this->go_to( get_permalink( $first ) );
+		$this->assertTrue( is_singular() );
+		$this->assertNull( $query->inherited_query( [ 'inherit' => true ] ) );
+		$this->assertSame( [ 'Static', 'Second' ], $this->track_slides( do_blocks( $this->slider( [ 'inherit' => true ] ) ) ) );
+
+		// A REST request, such as the editor's preview, has no main query at all.
+		$GLOBALS['wp_query'] = new WP_Query();
+		$this->assertNull( $query->inherited_query( [ 'inherit' => true ] ) );
+
+		$this->go_to( home_url( '/' ) );
+		$this->assertInstanceOf( WP_Query::class, $query->inherited_query( [ 'inherit' => true ] ) );
+		$this->assertNull( $query->inherited_query( [] ) );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_links_each_slide_to_its_own_post(): void {
 		[ $first, $second ] = $this->posts( [ 'First', 'Second' ] );
 		$html               = do_blocks( $this->query_block( [], '{"linkToPost":true}' ) );

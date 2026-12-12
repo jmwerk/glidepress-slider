@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-11T17:30:09+00:00\n"
+"POT-Creation-Date: 2026-12-11T17:34:22+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
@@ -467,59 +467,71 @@ msgstr ""
 msgid "(no title)"
 msgstr ""
 
-#: src/blocks/query/edit.js:378
+#: src/blocks/query/edit.js:420
 msgid "Loading posts…"
 msgstr ""
 
-#: src/blocks/query/edit.js:380
+#: src/blocks/query/edit.js:422
 msgid "No posts match this query, so it adds no slides."
 msgstr ""
 
+#: src/blocks/query/edit.js:427
+msgid "Repeats this slide for each post the page lists. Previewing the latest posts."
+msgstr ""
+
 #. translators: %d: number of posts.
-#: src/blocks/query/edit.js:387
+#: src/blocks/query/edit.js:434
 #, js-format
 msgid "Repeats this slide for %d post"
 msgid_plural "Repeats this slide for %d posts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/blocks/query/edit.js:411
+#: src/blocks/query/edit.js:458
 msgid "Query"
 msgstr ""
 
-#: src/blocks/query/edit.js:415
+#: src/blocks/query/edit.js:462
+msgid "Use the page’s posts"
+msgstr ""
+
+#: src/blocks/query/edit.js:463
+msgid "On archive, search and blog pages, show the posts the page lists, as many as it lists."
+msgstr ""
+
+#: src/blocks/query/edit.js:478
 msgid "Post type"
 msgstr ""
 
-#: src/blocks/query/edit.js:439
+#: src/blocks/query/edit.js:502
 msgid "Choose posts"
 msgstr ""
 
-#: src/blocks/query/edit.js:440
+#: src/blocks/query/edit.js:503
 msgid "Shows exactly these, in this order. Leave empty to choose by the settings below."
 msgstr ""
 
-#: src/blocks/query/edit.js:481
+#: src/blocks/query/edit.js:544
 msgid "A page cache keeps showing the order it saved. For a fresh order on every visit, turn on Random order in the slider’s More settings instead."
 msgstr ""
 
-#: src/blocks/query/edit.js:490
+#: src/blocks/query/edit.js:553
 msgid "Sticky posts first"
 msgstr ""
 
-#: src/blocks/query/edit.js:491
+#: src/blocks/query/edit.js:554
 msgid "Matching sticky posts lead, in the order above."
 msgstr ""
 
-#: src/blocks/query/edit.js:504
+#: src/blocks/query/edit.js:567
 msgid "Offset"
 msgstr ""
 
-#: src/blocks/query/edit.js:505
+#: src/blocks/query/edit.js:568
 msgid "Skip this many posts from the start."
 msgstr ""
 
-#: src/blocks/query/edit.js:520
+#: src/blocks/query/edit.js:583
 msgid "Exclude the current post"
 msgstr ""
 

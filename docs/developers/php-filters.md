@@ -54,6 +54,10 @@ first in `ORDER BY`; unset it to turn that off. When the author picked posts by 
 the arguments are `post__in` with `orderby => post__in` and no taxonomy, offset or
 sticky arguments. Whatever you return is used as is.
 
+A block set to **Use the page's posts** on an archive, search or blog page runs no query
+of its own: it reuses a copy of the main query, so this filter does not run for it.
+Change those posts with `pre_get_posts`, as for the page itself.
+
 ## The preloaded image
 
 The first slider rendered on a page usually sits at the top, and its first slide's
