@@ -147,6 +147,48 @@ class QuerySlides {
 			'no_found_rows'       => true,
 		];
 
+		$include = $this->include_ids( $attributes );
+
+		if ( $include ) {
+			// Hand-picked posts are the whole query, in the order they were picked.
+			$args['post__in']       = $include;
+			$args['orderby']        = 'post__in';
+			$args['posts_per_page'] = count( $include );
+			$args['offset']         = 0;
+			unset( $args['order'] );
+		} else {
+			$args = $this->filter_args( $args, $attributes, $post_type );
+		}
+
+		if ( $attributes['excludeCurrent'] ?? true ) {
+			$current = (int) ( $block->context['postId'] ?? ( is_singular() ? get_queried_object_id() : 0 ) );
+
+			if ( $current > 0 ) {
+				// One ID, at most 20 posts: dropping it later would shift offset and the filter's args.
+				$args['post__not_in'] = [ $current ]; // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
+			}
+		}
+
+		/**
+		 * Filter the WP_Query arguments behind a Query Slides block.
+		 *
+		 * @param array     $args       Query arguments.
+		 * @param array     $attributes Block attributes.
+		 * @param \WP_Block $block      Block instance.
+		 * @return array Query arguments.
+		 */
+		return (array) apply_filters( 'glidepress_slider_query_args', $args, $attributes, $block );
+	}
+
+	/**
+	 * Add the sticky and taxonomy filters to a query that does not pick its posts by hand.
+	 *
+	 * @param array  $args       Query arguments.
+	 * @param array  $attributes Block attributes.
+	 * @param string $post_type  Validated post type.
+	 * @return array Query arguments.
+	 */
+	private function filter_args( array $args, array $attributes, string $post_type ): array {
 		$sticky = 'post' === $post_type && ! empty( $attributes['stickyFirst'] ) ? $this->sticky_ids() : [];
 
 		// WP_Query's own sticky handling is skipped deliberately: it only runs for an
@@ -176,24 +218,28 @@ class QuerySlides {
 			}
 		}
 
-		if ( $attributes['excludeCurrent'] ?? true ) {
-			$current = (int) ( $block->context['postId'] ?? ( is_singular() ? get_queried_object_id() : 0 ) );
+		return $args;
+	}
 
-			if ( $current > 0 ) {
-				// One ID, at most 20 posts: dropping it later would shift offset and the filter's args.
-				$args['post__not_in'] = [ $current ]; // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
+	/**
+	 * Hand-picked post IDs: positive, distinct, at most the post count's maximum.
+	 * Mirrored by `includeIds()` in src/blocks/query/limits.js.
+	 *
+	 * Only IDs are checked here; the query itself drops any that are not a
+	 * published post of the validated post type.
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return int[] Post IDs, in the order picked.
+	 */
+	private function include_ids( array $attributes ): array {
+		$ids = array_filter(
+			array_map( 'intval', (array) ( $attributes['include'] ?? [] ) ),
+			static function ( int $id ): bool {
+				return $id > 0;
 			}
-		}
+		);
 
-		/**
-		 * Filter the WP_Query arguments behind a Query Slides block.
-		 *
-		 * @param array     $args       Query arguments.
-		 * @param array     $attributes Block attributes.
-		 * @param \WP_Block $block      Block instance.
-		 * @return array Query arguments.
-		 */
-		return (array) apply_filters( 'glidepress_slider_query_args', $args, $attributes, $block );
+		return array_slice( array_values( array_unique( $ids ) ), 0, self::LIMITS['perPage'][1] );
 	}
 
 	/**

@@ -9,8 +9,13 @@
 
 import { createBlock, parse, serialize } from '@wordpress/blocks';
 
-import { previewPosts, previewQueries, restQuery } from '../edit';
-import { taxTerms } from '../limits';
+import {
+	previewPosts,
+	previewQueries,
+	recordLabels,
+	restQuery,
+} from '../edit';
+import { includeIds, taxTerms } from '../limits';
 import {
 	registerBlocks,
 	unregisterAllBlocks,
@@ -29,6 +34,7 @@ const DEFAULTS = {
 	taxQuery: {},
 	postType: 'post',
 	stickyFirst: false,
+	include: [],
 };
 
 /** The post type's taxonomies, as the REST API lists them. */
@@ -212,5 +218,73 @@ describe( 'sticky posts first', () => {
 
 	it( 'waits for both queries', () => {
 		expect( previewPosts( [ [], null ], sticky ) ).toBeNull();
+	} );
+} );
+
+describe( 'hand-picked posts', () => {
+	it( 'asks for exactly those posts, in the order picked', () => {
+		expect(
+			restQuery(
+				{
+					...DEFAULTS,
+					include: [ 9, 4, 7 ],
+					offset: 3,
+					orderBy: 'title',
+					stickyFirst: true,
+					taxQuery: { post_tag: [ 3 ] },
+				},
+				12,
+				TAXONOMIES,
+			),
+		).toEqual( {
+			include: [ 9, 4, 7 ],
+			orderby: 'include',
+			per_page: 3,
+			status: 'publish',
+			exclude: [ 12 ],
+		} );
+	} );
+
+	it( 'takes one query even with sticky posts first on', () => {
+		expect(
+			previewQueries(
+				{ ...DEFAULTS, include: [ 2 ], stickyFirst: true },
+				null,
+			),
+		).toHaveLength( 1 );
+	} );
+
+	it( 'keeps positive, distinct IDs, at most 20', () => {
+		expect( includeIds( { include: [ 5, 5, -1, 0, 2.5, '3', 8 ] } ) ).toEqual(
+			[ 5, 8 ],
+		);
+		expect(
+			includeIds( { include: Array.from( { length: 25 }, ( _, i ) => i + 1 ) } ),
+		).toHaveLength( 20 );
+		expect( includeIds( { include: 'nonsense' } ) ).toEqual( [] );
+	} );
+} );
+
+describe( 'recordLabels', () => {
+	it( 'names posts by title and terms by name, decoded', () => {
+		expect(
+			recordLabels( [ { id: 1, title: { rendered: 'Tea &amp; cake' } } ], true ),
+		).toEqual( { 1: 'Tea & cake' } );
+		expect( recordLabels( [ { id: 2, name: 'News' } ], false ) ).toEqual( {
+			2: 'News',
+		} );
+	} );
+
+	it( 'tells apart records that share a name', () => {
+		expect(
+			recordLabels(
+				[
+					{ id: 1, title: { rendered: 'Hello' } },
+					{ id: 2, title: { rendered: 'Hello' } },
+					{ id: 3, title: { rendered: '' } },
+				],
+				true,
+			),
+		).toEqual( { 1: 'Hello (#1)', 2: 'Hello (#2)', 3: '(no title)' } );
 	} );
 } );

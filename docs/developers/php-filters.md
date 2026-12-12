@@ -50,7 +50,9 @@ The arguments arrive already validated: a public post type, `publish` status, at
 registered with `show_in_rest` and attached to the post type get through. With
 **Sticky posts first** on, `ignore_sticky_posts` stays `true` and the sticky post IDs
 arrive as `glidepress_sticky_first` (`QuerySlides::STICKY_FIRST`), which puts them
-first in `ORDER BY`; unset it to turn that off. Whatever you return is used as is.
+first in `ORDER BY`; unset it to turn that off. When the author picked posts by hand,
+the arguments are `post__in` with `orderby => post__in` and no taxonomy, offset or
+sticky arguments. Whatever you return is used as is.
 
 ## The preloaded image
 

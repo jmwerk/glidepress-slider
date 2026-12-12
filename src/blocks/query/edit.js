@@ -18,7 +18,7 @@ import { useSelect } from '@wordpress/data';
 import { useEffect, useState } from '@wordpress/element';
 import { decodeEntities } from '@wordpress/html-entities';
 
-import { OFFSET, PER_PAGE, taxTerms } from './limits';
+import { OFFSET, PER_PAGE, includeIds, taxTerms } from './limits';
 
 const ALLOWED_BLOCKS = [ 'glidepress/slide' ];
 
@@ -47,6 +47,20 @@ const TEMPLATE = [
  */
 export function restQuery( attributes, currentId, taxonomies = [] ) {
 	const { perPage, offset, orderBy, order, excludeCurrent } = attributes;
+	const include = includeIds( attributes );
+	const exclude = excludeCurrent && currentId && { exclude: [ currentId ] };
+
+	// Hand-picked posts are the whole query, in the order they were picked.
+	if ( include.length ) {
+		return {
+			include,
+			orderby: 'include',
+			per_page: include.length,
+			status: 'publish',
+			...exclude,
+		};
+	}
+
 	const terms = taxTerms(
 		attributes,
 		taxonomies.map( ( taxonomy ) => taxonomy.slug ),
@@ -67,7 +81,7 @@ export function restQuery( attributes, currentId, taxonomies = [] ) {
 					terms[ taxonomy.slug ],
 				] ),
 		),
-		...( excludeCurrent && currentId && { exclude: [ currentId ] } ),
+		...exclude,
 	};
 }
 
@@ -87,7 +101,11 @@ const REST_MAX = 100;
 export function previewQueries( attributes, currentId, taxonomies = [] ) {
 	const query = restQuery( attributes, currentId, taxonomies );
 
-	if ( ! attributes.stickyFirst || attributes.postType !== 'post' ) {
+	if (
+		! attributes.stickyFirst ||
+		attributes.postType !== 'post' ||
+		query.include
+	) {
 		return [ query ];
 	}
 
@@ -163,20 +181,32 @@ function orderOptions( order, withMenuOrder ) {
 	];
 }
 
-/** Terms offered while typing, per request. */
+/** Records offered while typing, per request. */
 const SUGGESTIONS = 20;
 
 /**
- * Picks terms of one taxonomy by name, searching as the author types rather
- * than loading a taxonomy that may hold thousands of terms.
+ * Picks records of one entity by name, searching as the author types rather
+ * than loading a list that may hold thousands of terms or posts.
  *
  * @param {Object}   props
- * @param {Object}   props.taxonomy Taxonomy, from REST.
- * @param {number[]} props.value    Selected term IDs.
- * @param {Function} props.onChange Called with the new term IDs.
+ * @param {string}   props.kind        Entity kind: `taxonomy` or `postType`.
+ * @param {string}   props.name        Taxonomy or post type slug.
+ * @param {string}   props.label       Field label.
+ * @param {string}   [props.help]      Help text.
+ * @param {number}   [props.maxLength] Most records that can be picked.
+ * @param {number[]} props.value       Picked record IDs, in order.
+ * @param {Function} props.onChange    Called with the new record IDs.
  * @return {Element} Token field.
  */
-function TermPicker( { taxonomy, value, onChange } ) {
+function RecordPicker( {
+	kind,
+	name,
+	label,
+	help,
+	maxLength,
+	value,
+	onChange,
+} ) {
 	const [ input, setInput ] = useState( '' );
 	const [ search, setSearch ] = useState( '' );
 
@@ -185,51 +215,53 @@ function TermPicker( { taxonomy, value, onChange } ) {
 		return () => clearTimeout( timer );
 	}, [ input ] );
 
+	const isPost = kind === 'postType';
+
 	const { suggestions, selected } = useSelect(
 		( select ) => {
 			const { getEntityRecords } = select( coreStore );
-			const query = { context: 'view', _fields: 'id,name' };
+			const query = {
+				context: 'view',
+				_fields: isPost ? 'id,title' : 'id,name',
+				...( isPost && { status: 'publish' } ),
+			};
 
 			return {
 				suggestions:
-					getEntityRecords( 'taxonomy', taxonomy.slug, {
+					getEntityRecords( kind, name, {
 						...query,
 						search,
 						per_page: SUGGESTIONS,
 					} ) ?? [],
 				selected: value.length
-					? getEntityRecords( 'taxonomy', taxonomy.slug, {
+					? getEntityRecords( kind, name, {
 						...query,
 						include: value,
-						per_page: Math.min( value.length, 100 ),
+						per_page: Math.min( value.length, REST_MAX ),
 					} ) ?? []
 					: [],
 			};
 		},
-		[ taxonomy.slug, search, value ],
+		[ kind, name, isPost, search, value ],
 	);
 
-	const names = Object.fromEntries(
-		[ ...selected, ...suggestions ].map( ( term ) => [
-			term.id,
-			decodeEntities( term.name ),
-		] ),
-	);
+	const labels = recordLabels( [ ...selected, ...suggestions ], isPost );
 	const ids = Object.fromEntries(
-		Object.entries( names ).map( ( [ id, name ] ) => [ name, Number( id ) ] ),
+		Object.entries( labels ).map( ( [ id, text ] ) => [ text, Number( id ) ] ),
 	);
 
 	return (
 		<FormTokenField
 			__nextHasNoMarginBottom
 			__next40pxDefaultSize
-			label={ taxonomy.name }
-			// A term still loading shows its ID until its name arrives.
+			label={ label }
+			maxLength={ maxLength }
+			// A record still loading shows its ID until its name arrives.
 			value={ value.map( ( id ) => ( {
 				id,
-				value: names[ id ] ?? String( id ),
+				value: labels[ id ] ?? `#${ id }`,
 			} ) ) }
-			suggestions={ suggestions.map( ( term ) => names[ term.id ] ) }
+			suggestions={ suggestions.map( ( record ) => labels[ record.id ] ) }
 			onInputChange={ setInput }
 			onChange={ ( tokens ) =>
 				onChange(
@@ -238,13 +270,46 @@ function TermPicker( { taxonomy, value, onChange } ) {
 						.filter( Number.isInteger ),
 				)
 			}
+			{ ...( help && { help } ) }
 		/>
+	);
+}
+
+/**
+ * A label per record, telling apart records that share a name by their ID.
+ *
+ * @param {Object[]} records Terms or posts, from REST.
+ * @param {boolean}  isPost  Whether they are posts, named by title.
+ * @return {Object<number, string>} Labels by record ID.
+ */
+export function recordLabels( records, isPost ) {
+	const names = Object.fromEntries(
+		records.map( ( record ) => [
+			record.id,
+			decodeEntities(
+				( isPost ? record.title?.rendered : record.name ) ||
+					__( '(no title)', 'glidepress-slider' ),
+			),
+		] ),
+	);
+	const counts = {};
+	Object.values( names ).forEach( ( text ) => {
+		counts[ text ] = ( counts[ text ] ?? 0 ) + 1;
+	} );
+
+	return Object.fromEntries(
+		Object.entries( names ).map( ( [ id, text ] ) => [
+			id,
+			counts[ text ] > 1 ? `${ text } (#${ id })` : text,
+		] ),
 	);
 }
 
 export default function Edit( { attributes, setAttributes } ) {
 	const { postType, perPage, offset, orderBy, order, stickyFirst } =
 		attributes;
+	const include = includeIds( attributes );
+	const filtered = ! include.length;
 
 	const { postTypes, posts, taxonomies, withMenuOrder } = useSelect(
 		( select ) => {
@@ -358,6 +423,7 @@ export default function Edit( { attributes, setAttributes } ) {
 								postType: value,
 								categories: [],
 								taxQuery: {},
+								include: [],
 								// The REST preview would reject a menu order the new type lacks.
 								...( orderBy === 'menu_order' &&
 									! postTypes.find( ( item ) => item.slug === value )
@@ -367,68 +433,88 @@ export default function Edit( { attributes, setAttributes } ) {
 							} )
 						}
 					/>
-					<QueryControls
-						numberOfItems={ perPage }
-						minItems={ PER_PAGE.min }
-						maxItems={ PER_PAGE.max }
-						onNumberOfItemsChange={ ( value ) =>
-							setAttributes( { perPage: value } )
-						}
-						orderBy={ orderBy }
-						order={ order }
-						orderByOptions={ orderOptions( order, withMenuOrder ) }
-						onOrderByChange={ ( value ) =>
-							setAttributes( { orderBy: value } )
-						}
-						onOrderChange={ ( value ) =>
-							setAttributes( { order: value } )
-						}
-					/>
-					{ taxonomies.map( ( taxonomy ) => (
-						<TermPicker
-							key={ taxonomy.slug }
-							taxonomy={ taxonomy }
-							value={ terms[ taxonomy.slug ] ?? [] }
-							onChange={ ( ids ) => setTerms( taxonomy.slug, ids ) }
-						/>
-					) ) }
-					{ orderBy === 'rand' && (
-						<p className="components-base-control__help">
-							{ __(
-								'A page cache keeps showing the order it saved. For a fresh order on every visit, turn on Random order in the slider’s More settings instead.',
-								'glidepress-slider',
-							) }
-						</p>
-					) }
-					{ postType === 'post' && (
-						<ToggleControl
-							__nextHasNoMarginBottom
-							label={ __( 'Sticky posts first', 'glidepress-slider' ) }
-							help={ __(
-								'Matching sticky posts lead, in the order above.',
-								'glidepress-slider',
-							) }
-							checked={ stickyFirst }
-							onChange={ ( value ) =>
-								setAttributes( { stickyFirst: value } )
-							}
-						/>
-					) }
-					<RangeControl
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
-						label={ __( 'Offset', 'glidepress-slider' ) }
+					<RecordPicker
+						kind="postType"
+						name={ postType }
+						label={ __( 'Choose posts', 'glidepress-slider' ) }
 						help={ __(
-							'Skip this many posts from the start.',
+							'Shows exactly these, in this order. Leave empty to choose by the settings below.',
 							'glidepress-slider',
 						) }
-						value={ offset }
-						min={ OFFSET.min }
-						max={ OFFSET.max }
-						onChange={ ( value ) =>
-							setAttributes( { offset: value ?? 0 } )
-						}
+						maxLength={ PER_PAGE.max }
+						value={ include }
+						onChange={ ( ids ) => setAttributes( { include: ids } ) }
 					/>
+					{ filtered && (
+						<>
+							<QueryControls
+								numberOfItems={ perPage }
+								minItems={ PER_PAGE.min }
+								maxItems={ PER_PAGE.max }
+								onNumberOfItemsChange={ ( value ) =>
+									setAttributes( { perPage: value } )
+								}
+								orderBy={ orderBy }
+								order={ order }
+								orderByOptions={ orderOptions( order, withMenuOrder ) }
+								onOrderByChange={ ( value ) =>
+									setAttributes( { orderBy: value } )
+								}
+								onOrderChange={ ( value ) =>
+									setAttributes( { order: value } )
+								}
+							/>
+							{ taxonomies.map( ( taxonomy ) => (
+								<RecordPicker
+									key={ taxonomy.slug }
+									kind="taxonomy"
+									name={ taxonomy.slug }
+									label={ taxonomy.name }
+									value={ terms[ taxonomy.slug ] ?? [] }
+									onChange={ ( ids ) =>
+										setTerms( taxonomy.slug, ids )
+									}
+								/>
+							) ) }
+							{ orderBy === 'rand' && (
+								<p className="components-base-control__help">
+									{ __(
+										'A page cache keeps showing the order it saved. For a fresh order on every visit, turn on Random order in the slider’s More settings instead.',
+										'glidepress-slider',
+									) }
+								</p>
+							) }
+							{ postType === 'post' && (
+								<ToggleControl
+									__nextHasNoMarginBottom
+									label={ __( 'Sticky posts first', 'glidepress-slider' ) }
+									help={ __(
+										'Matching sticky posts lead, in the order above.',
+										'glidepress-slider',
+									) }
+									checked={ stickyFirst }
+									onChange={ ( value ) =>
+										setAttributes( { stickyFirst: value } )
+									}
+								/>
+							) }
+							<RangeControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __( 'Offset', 'glidepress-slider' ) }
+								help={ __(
+									'Skip this many posts from the start.',
+									'glidepress-slider',
+								) }
+								value={ offset }
+								min={ OFFSET.min }
+								max={ OFFSET.max }
+								onChange={ ( value ) =>
+									setAttributes( { offset: value ?? 0 } )
+								}
+							/>
+						</>
+					) }
 					<ToggleControl
 						__nextHasNoMarginBottom
 						label={ __( 'Exclude the current post', 'glidepress-slider' ) }

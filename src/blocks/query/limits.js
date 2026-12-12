@@ -39,3 +39,21 @@ export function taxTerms( { taxQuery = {}, categories = [] }, taxonomies ) {
 			.filter( ( [ , ids ] ) => ids.length ),
 	);
 }
+
+/**
+ * Hand-picked post IDs as `QuerySlides::include_ids()` reads them: positive,
+ * distinct, in the order picked, at most `PER_PAGE.max`.
+ *
+ * @param {Object}   attributes         Block attributes.
+ * @param {number[]} attributes.include Picked post IDs.
+ * @return {number[]} Post IDs.
+ */
+export function includeIds( { include = [] } ) {
+	return [
+		...new Set(
+			( Array.isArray( include ) ? include : [] ).filter(
+				( id ) => Number.isInteger( id ) && id > 0,
+			),
+		),
+	].slice( 0, PER_PAGE.max );
+}
