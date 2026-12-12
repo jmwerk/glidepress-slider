@@ -7,6 +7,9 @@ re-saving any post.
 | --- | --- |
 | [`glidepress_slider_config`](#slider-options) | A slider's Swiper options |
 | [`glidepress_slider_query_args`](#query-slides) | The posts a Query Slides block shows |
+| [`glidepress_slider_query_max`](#how-many-posts) | The most posts one Query Slides block may show |
+| [`glidepress_slider_query_empty`](#when-no-post-matches) | What a Query Slides block shows when no post matches |
+| [`glidepress_slider_hide_empty`](#when-no-post-matches) | Whether a slider with no slides is left off the page |
 | [`glidepress_slider_preload_image`](#the-preloaded-image) | The image preloaded for the first slider |
 | [`glidepress_slider_feature_urls`](javascript.md#add-on-features) | Scripts for add-on features |
 
@@ -45,7 +48,46 @@ add_filter( 'glidepress_slider_query_args', function ( array $args, array $attri
 ```
 
 The arguments arrive already validated: a public post type, `publish` status, at most
-20 posts. Whatever you return is used as is.
+50 posts (see below). Category filters arrive as `category__in`, filters on any other taxonomy as
+`tax_query` clauses joined by `AND`, each with `include_children` off; only taxonomies
+registered with `show_in_rest` and attached to the post type get through. With
+**Sticky posts first** on, `ignore_sticky_posts` stays `true` and the sticky post IDs
+arrive as `glidepress_sticky_first` (`QuerySlides::STICKY_FIRST`), which puts them
+first in `ORDER BY`; unset it to turn that off. When the author picked posts by hand,
+the arguments are `post__in` with `orderby => post__in` and no taxonomy, offset or
+sticky arguments. Whatever you return is used as is.
+
+A block set to **Use the page's posts** on an archive, search or blog page runs no query
+of its own: it reuses a copy of the main query, so this filter does not run for it.
+Change those posts with `pre_get_posts`, as for the page itself.
+
+### How many posts
+
+A Query Slides block shows at most 50 posts, whether counted by **Number of items** or
+picked by hand. `glidepress_slider_query_max` changes that ceiling for every block,
+and the editor's controls follow it. It is kept between 1 and 100, the most the
+editor's preview can fetch at once:
+
+```php
+add_filter( 'glidepress_slider_query_max', fn () => 12 );
+```
+
+### When no post matches
+
+A Query Slides block that finds no post adds nothing to the slider, and a slider left
+with no slides at all is left off the page rather than shown as empty arrows and dots.
+Return slide markup from `glidepress_slider_query_empty` to show a message instead:
+
+```php
+add_filter( 'glidepress_slider_query_empty', function ( string $html, array $attributes ) {
+	return '<div class="wp-block-glidepress-slide swiper-slide"><p>'
+		. esc_html__( 'Nothing here yet.', 'my-theme' )
+		. '</p></div>';
+}, 10, 2 );
+```
+
+Return `false` from `glidepress_slider_hide_empty` (it receives the parsed slider block)
+to keep an empty slider on the page.
 
 ## The preloaded image
 

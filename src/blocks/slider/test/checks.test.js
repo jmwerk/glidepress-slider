@@ -51,6 +51,48 @@ describe( 'sliderChecks', () => {
 		).toEqual( [] );
 	} );
 
+	it( 'warns of a slide with more text than its time allows', () => {
+		const words = ( count ) => Array.from( { length: count }, () => 'word' ).join( ' ' );
+		const wordy = ( attributes = {} ) =>
+			block( 'glidepress/slide', attributes, [
+				block( 'core/heading', { content: '<strong>Big</strong> news' } ),
+				block( 'core/group', {}, [
+					block( 'core/paragraph', { content: words( 24 ) } ),
+				] ),
+			] );
+		const brief = filled();
+		const heavy = wordy();
+
+		const [ check ] = sliderChecks(
+			{ ...DEFAULTS, autoplay: true, autoplayDelay: 4000 },
+			[ brief, heavy ],
+		);
+		expect( check ).toMatchObject( {
+			id: 'text-heavy',
+			status: 'warning',
+			action: 'select',
+			target: heavy.clientId,
+		} );
+
+		// The slide's own time counts in place of the slider's, either way.
+		expect(
+			ids( { autoplay: true, autoplayDelay: 4000 }, [ brief, wordy( { autoplayDelay: 6000 } ) ] ),
+		).toEqual( [] );
+		expect(
+			ids( { autoplay: true, autoplayDelay: 6000 }, [ brief, wordy( { autoplayDelay: 3000 } ) ] ),
+		).toEqual( [ 'text-heavy' ] );
+		expect( ids( { autoplay: true, autoplayDelay: 5000 }, [ brief, wordy() ] ) ).toEqual( [] );
+
+		// Nothing moves on its own: no deadline to read by.
+		expect( ids( { autoplay: false, autoplayDelay: 1000 }, [ brief, wordy() ] ) ).toEqual( [] );
+
+		// A nested slider's text is not this slider's to time.
+		const nesting = block( 'glidepress/slide', {}, [
+			block( 'glidepress/slider', {}, [ wordy() ] ),
+		] );
+		expect( ids( { autoplay: true, autoplayDelay: 4000 }, [ brief, nesting ] ) ).toEqual( [] );
+	} );
+
 	it( 'asks a ticker for its pause button too', () => {
 		expect(
 			ids(

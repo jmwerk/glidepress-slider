@@ -43,6 +43,10 @@
 			"type": "boolean",
 			"default": false
 		},
+		"autoplayCountdown": {
+			"type": "boolean",
+			"default": false
+		},
 		"hideArrowsMobile": {
 			"type": "boolean",
 			"default": false

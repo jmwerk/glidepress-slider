@@ -89,6 +89,16 @@ export const MOTION = [
 			whenAutoplay( attributes ) || isTicker( attributes ),
 	},
 	{
+		attribute: 'autoplayCountdown',
+		type: 'toggle',
+		label: __( 'Show countdown', 'glidepress-slider' ),
+		hint: __(
+			'A thin bar along the top that fills while each slide waits its turn.',
+			'glidepress-slider',
+		),
+		showIf: whenAutoplay,
+	},
+	{
 		attribute: 'autoplayReducedMotion',
 		type: 'toggle',
 		label: __( 'Play for visitors who prefer less motion', 'glidepress-slider' ),

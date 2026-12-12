@@ -319,6 +319,21 @@
 		> .glidepress-slider-editor__pause {
 			inset-inline-end: calc(var(--gp-arrow-clearance) + 12px);
 		}
+
+		> .glidepress-slider-editor__countdown {
+			inset-inline: var(--gp-arrow-clearance);
+		}
+	}
+
+	// The countdown's empty track (countdown.scss), along the top edge as it publishes.
+	&__countdown {
+		position: absolute;
+		top: 0;
+		inset-inline: 0;
+		z-index: 3;
+		block-size: 3px;
+		background: var(--pagination-color-inactive, rgba(0, 0, 0, 0.3));
+		pointer-events: none;
 	}
 
 	// Dots keep clear of the pause button on a narrow slider, as they publish.

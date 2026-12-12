@@ -26,9 +26,25 @@ normal and slow presets, or an exact duration.
 - **Show pause button**: a button visitors can use to stop the motion. Keep it on for
   any slider that moves by itself; accessibility guidelines require a way to stop
   moving content.
+- **Show countdown**: a thin bar along the top of the slider that fills while each
+  slide waits its turn, in the indicator's colours (Styles → **Current slide color**
+  and its inactive pair). It stops where it is whenever autoplay is held, and starts
+  again with the slide's time when autoplay resumes. Screen readers skip it. For a
+  visitor who prefers reduced motion it stays still.
 
 Autoplay also pauses on its own while the slider is scrolled off screen, while a
 visitor is using the keyboard inside it, and while a video in it is playing.
+
+### A different time for one slide
+
+A slide with more to read, or a quick one between longer ones, can have its own time.
+Select the slide and turn on **Own autoplay time** in its **Slide** panel, then set its
+**Seconds on screen**; the other slides keep the slider's time. The setting only shows
+while the slider plays automatically, and not for a ticker, which never stops on a
+slide. On the template slide inside Query Slides it applies to every post's slide.
+
+The Slider check warns when a slide holds more than about 25 words but is on screen for
+under five seconds.
 
 ## Ticker
 

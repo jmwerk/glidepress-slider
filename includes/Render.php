@@ -75,9 +75,13 @@ class Render {
 		$slide  = _x( 'slide', 'aria-roledescription', 'glidepress-slider' );
 		$frame  = self::frame_css( $block['attrs'] ?? [] );
 
+		$has_slide = false;
+
 		// A nested slider is already done (inner blocks render first), so
 		// meeting its controls again here only finds them translated.
 		while ( $processor->next_tag() ) {
+			$has_slide = $has_slide || $processor->has_class( 'swiper-slide' );
+
 			if ( 'IFRAME' === $processor->get_tag() ) {
 				$this->enable_youtube_api( $processor );
 				continue;
@@ -97,6 +101,21 @@ class Render {
 					$this->replace_if_english( $processor, 'aria-label', $english, $translated );
 				}
 			}
+		}
+
+		/**
+		 * Filter whether a slider with no slide at all is left out of the page.
+		 *
+		 * A slider is only ever empty when its Query Slides found no post and
+		 * `glidepress_slider_query_empty` added nothing: arrows and dots over
+		 * an empty track would help no one.
+		 *
+		 * @param bool  $hide  Whether to leave the slider out. Default true.
+		 * @param array $block Parsed block.
+		 * @return bool Whether to leave it out.
+		 */
+		if ( ! $has_slide && apply_filters( 'glidepress_slider_hide_empty', true, $block ) ) {
+			return '';
 		}
 
 		return $this->poster_embeds( $processor->get_updated_html() ) . ( $shuffle ? self::shuffle_script() : '' );

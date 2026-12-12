@@ -6,7 +6,8 @@
  * one platform rarely matches another — so this covers only the handful of
  * layouts that have actually regressed: arrow placement (2.6.0, 2.6.1), peek
  * (2.5.1), equal height (2.7.0) and pagination placement (2.6.1) — plus the
- * frame, which sits on the viewport the peek breakout widens.
+ * autoplay countdown, whose acceptance asked for one, and the frame, which sits
+ * on the viewport the peek breakout widens.
  *
  * Baselines are platform-specific — font rendering differs enough between macOS
  * and Linux that one platform's PNG will never match the other's — and only the
@@ -44,6 +45,7 @@ const CASES = [
 	{ name: 'pagination-progressbar', label: 'Progress pagination' },
 	{ name: 'framed', label: 'Framed' },
 	{ name: 'framed-peek', label: 'Framed peek' },
+	{ name: 'autoplay-countdown', label: 'Autoplay countdown' },
 ];
 
 test.describe( 'visual layout', () => {
