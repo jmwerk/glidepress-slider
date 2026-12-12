@@ -184,6 +184,11 @@ class Plugin {
 	 * @return string The markup.
 	 */
 	public function enqueue_optional_styles( string $block_content, array $block ): string {
+		// Render.php left an empty slider out of the page: there is nothing to style.
+		if ( '' === $block_content ) {
+			return $block_content;
+		}
+
 		$attrs  = $block['attrs'] ?? [];
 		$config = self::rendered_config( $block_content );
 		$effect = [] === $config

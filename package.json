@@ -53,10 +53,10 @@
     "blocks/slider/index.css": 3200,
     "blocks/slide/index.js": 6250,
     "blocks/slide/style-index.css": 950,
-    "blocks/query/index.js": 1600,
+    "blocks/query/index.js": 3250,
     "blocks/overlay/index.js": 650,
     "blocks/overlay/style-index.css": 400,
-    "blocks/query/index.css": 200,
+    "blocks/query/index.css": 260,
     "blocks/legacy/index.js": 4550
   },
   "devDependencies": {
@@ -73,6 +73,7 @@
     "@wordpress/element": "^10.2.0",
     "@wordpress/env": "^12.2.0",
     "@wordpress/hooks": "^5.2.0",
+    "@wordpress/html-entities": "^5.2.0",
     "@wordpress/i18n": "^7.2.0",
     "@wordpress/scripts": "^34.1.0",
     "eslint-import-resolver-typescript": "^4.4.5",
