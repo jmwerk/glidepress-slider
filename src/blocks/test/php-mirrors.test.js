@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { OFFSET, PER_PAGE } from '../query/limits';
+import queryMetadata from '../query/block.json';
 import { DIVIDER_PATHS } from '../slide/dividers';
 import { RANGES } from '../slider/schema';
 
@@ -64,4 +65,12 @@ it( 'bounds a slide’s own autoplay time as the slider’s', () => {
 		min: RANGES.autoplayDelay.min,
 		max: RANGES.autoplayDelay.max,
 	} );
+} );
+
+it( 'orders Query Slides by the values block.json allows', () => {
+	const php = [
+		...phpConstant( 'QuerySlides.php', 'ORDER_BY' ).matchAll( /'(\w+)'/g ),
+	].map( ( [ , value ] ) => value );
+
+	expect( php ).toEqual( queryMetadata.attributes.orderBy.enum );
 } );

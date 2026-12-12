@@ -14,6 +14,19 @@ shorter version of each entry.
   while each slide waits, at each slide's own pace (**Show countdown** in Motion). It
   freezes while autoplay is held and stays still for visitors who prefer reduced
   motion. Its styles load only on pages with a slider that shows one.
+- Query Slides can filter by any taxonomy the post type has, not only categories:
+  tags, a custom post type's own taxonomies, WooCommerce product categories and tags.
+  Each gets its own field, and you type to find terms rather than scrolling a list.
+- Query Slides can order posts by when they were last updated, by menu order (pages and
+  other post types that have one) or at random, and can show sticky posts first.
+- Query Slides can show posts you pick by name, in the order you pick them, instead of
+  the posts its settings find.
+- Query Slides in a Site Editor template can show the posts of the page it is on
+  (**Use the page's posts**), so an archive, category, search or blog template can
+  slide the posts that page lists.
+- Developers: `glidepress_slider_query_max` changes how many posts one Query Slides
+  block may show, `glidepress_slider_query_empty` what it shows when no post matches,
+  and `glidepress_slider_hide_empty` whether an empty slider stays on the page.
 - Developers: each slider dispatches `glidepress-slider:change` with the slide's
   index whenever a visitor lands on a different slide, so analytics and other scripts
   need no Swiper code and keep working when the slider rebuilds.
@@ -35,6 +48,10 @@ shorter version of each entry.
 
 **Changed**
 
+- Query Slides can show up to 50 posts, up from 20.
+- A slider whose only slides come from Query Slides is left off the page when no post
+  matches, instead of showing arrows and dots over an empty track. The editor now says
+  why the query adds no slides.
 - New sliders start with **Equal height slides** on, so slides of different heights no
   longer make the page below jump as they change. Sliders already on your pages are
   unchanged.

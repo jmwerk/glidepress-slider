@@ -729,7 +729,7 @@ class PluginTest extends WP_UnitTestCase {
 	private function render_slider( array $attrs ): void {
 		do_blocks(
 			sprintf(
-				'<!-- wp:glidepress/slider %s --><div class="wp-block-glidepress-slider glidepress-slider"></div><!-- /wp:glidepress/slider -->',
+				'<!-- wp:glidepress/slider %s --><div class="wp-block-glidepress-slider glidepress-slider"><div class="swiper-slide"></div></div><!-- /wp:glidepress/slider -->',
 				wp_json_encode( (object) $attrs )
 			)
 		);
@@ -769,6 +769,17 @@ class PluginTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_a_slider_left_out_of_the_page_loads_no_optional_style(): void {
+		$plugin = $this->installed_plugin();
+		$plugin->register_optional_styles();
+
+		$this->assertSame( '', $plugin->enqueue_optional_styles( '', [ 'attrs' => [ 'thumbnails' => true ] ] ) );
+		$this->assertFalse( wp_style_is( Plugin::THUMBNAILS_STYLE, 'enqueued' ) );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_the_optional_styles_follow_the_filtered_config(): void {
 		remove_all_filters( 'render_block_glidepress/slider' );
 		( new \GlidePressSlider\Render() )->init();
@@ -778,7 +789,7 @@ class PluginTest extends WP_UnitTestCase {
 
 		$slider  = static function ( array $attrs, string $config ): string {
 			return sprintf( '<!-- wp:glidepress/slider %s -->', wp_json_encode( (object) $attrs ) )
-				. '<div class="wp-block-glidepress-slider glidepress-slider" data-swiper-config="' . esc_attr( $config ) . '"></div>'
+				. '<div class="wp-block-glidepress-slider glidepress-slider" data-swiper-config="' . esc_attr( $config ) . '"><div class="swiper-slide"></div></div>'
 				. '<!-- /wp:glidepress/slider -->';
 		};
 		$turn_on = static function ( array $config ): array {
@@ -874,7 +885,7 @@ class PluginTest extends WP_UnitTestCase {
 
 		do_blocks(
 			'<!-- wp:glidepress/slider --><div class="wp-block-glidepress-slider glidepress-slider" data-swiper-config="'
-			. esc_attr( $config ) . '"></div><!-- /wp:glidepress/slider -->'
+			. esc_attr( $config ) . '"><div class="swiper-slide"></div></div><!-- /wp:glidepress/slider -->'
 		);
 
 		$this->assertSame( $pagination, wp_style_is( Plugin::PAGINATION_STYLE, 'enqueued' ) );

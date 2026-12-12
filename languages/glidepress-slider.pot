@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-11T19:19:08+00:00\n"
+"POT-Creation-Date: 2026-12-12T06:01:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
@@ -143,54 +143,54 @@ msgstr ""
 msgid "GlidePress"
 msgstr ""
 
-#: includes/Plugin.php:259
+#: includes/Plugin.php:264
 #: includes/Render.php:70
 #: src/blocks/slide/navigator.js:48
 #: src/blocks/slider/canvas.js:186
 msgid "Previous slide"
 msgstr ""
 
-#: includes/Plugin.php:260
+#: includes/Plugin.php:265
 #: includes/Render.php:71
 #: src/blocks/slide/navigator.js:64
 #: src/blocks/slider/canvas.js:195
 msgid "Next slide"
 msgstr ""
 
-#: includes/Plugin.php:261
-#: includes/Render.php:229
+#: includes/Plugin.php:266
+#: includes/Render.php:248
 msgid "Slider"
 msgstr ""
 
-#: includes/Plugin.php:262
+#: includes/Plugin.php:267
 msgid "This is the first slide"
 msgstr ""
 
-#: includes/Plugin.php:263
+#: includes/Plugin.php:268
 msgid "This is the last slide"
 msgstr ""
 
 #. translators: %s: slide number.
-#: includes/Plugin.php:265
+#: includes/Plugin.php:270
 #, php-format
 msgid "Go to slide %s"
 msgstr ""
 
-#: includes/Plugin.php:266
+#: includes/Plugin.php:271
 msgid "Play slideshow"
 msgstr ""
 
-#: includes/Plugin.php:267
+#: includes/Plugin.php:272
 msgid "Pause slideshow"
 msgstr ""
 
-#: includes/Plugin.php:268
+#: includes/Plugin.php:273
 #: src/blocks/slider/canvas.js:327
 msgid "Slide thumbnails"
 msgstr ""
 
 #. translators: %s: the build command to run.
-#: includes/Plugin.php:543
+#: includes/Plugin.php:548
 #, php-format
 msgid "GlidePress Slider: compiled assets are missing, so the slider blocks are not available. Run %s in the plugin directory, or install the packaged release instead of a source checkout."
 msgstr ""
@@ -206,17 +206,17 @@ msgid "slide"
 msgstr ""
 
 #. translators: %s: the video's title.
-#: includes/Render.php:180
+#: includes/Render.php:199
 msgid "Play video"
 msgstr ""
 
 #. translators: %s: the video's title.
-#: includes/Render.php:180
+#: includes/Render.php:199
 #, php-format
 msgid "Play video: %s"
 msgstr ""
 
-#: includes/Render.php:227
+#: includes/Render.php:246
 msgid "Image Slider"
 msgstr ""
 
@@ -425,39 +425,117 @@ msgstr ""
 msgid "Change content position"
 msgstr ""
 
-#: src/blocks/query/edit.js:105
+#: src/blocks/query/edit.js:154
+msgid "Newest to oldest"
+msgstr ""
+
+#: src/blocks/query/edit.js:155
+msgid "Oldest to newest"
+msgstr ""
+
+#: src/blocks/query/edit.js:157
+msgid "Recently updated first"
+msgstr ""
+
+#: src/blocks/query/edit.js:161
+msgid "Least recently updated first"
+msgstr ""
+
+#. translators: Order posts by title, ascending.
+#: src/blocks/query/edit.js:165
+msgid "A → Z"
+msgstr ""
+
+#. translators: Order posts by title, descending.
+#: src/blocks/query/edit.js:167
+msgid "Z → A"
+msgstr ""
+
+#: src/blocks/query/edit.js:171
+msgid "Menu order"
+msgstr ""
+
+#: src/blocks/query/edit.js:175
+msgid "Menu order, reversed"
+msgstr ""
+
+#: src/blocks/query/edit.js:180
+msgid "Random"
+msgstr ""
+
+#: src/blocks/query/edit.js:291
+msgid "(no title)"
+msgstr ""
+
+#: src/blocks/query/edit.js:421
 msgid "Loading posts…"
 msgstr ""
 
-#: src/blocks/query/edit.js:107
-msgid "No posts match this query, so it adds no slides."
+#: src/blocks/query/edit.js:423
+msgid "None of the chosen posts is published, so this adds no slides."
+msgstr ""
+
+#: src/blocks/query/edit.js:428
+msgid "No posts match these settings, so this adds no slides. With no other slides, the slider is left off the page."
+msgstr ""
+
+#: src/blocks/query/edit.js:433
+msgid "Repeats this slide for each post the page lists. Previewing the latest posts."
 msgstr ""
 
 #. translators: %d: number of posts.
-#: src/blocks/query/edit.js:114
+#: src/blocks/query/edit.js:440
 #, js-format
 msgid "Repeats this slide for %d post"
 msgid_plural "Repeats this slide for %d posts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/blocks/query/edit.js:138
+#: src/blocks/query/edit.js:464
 msgid "Query"
 msgstr ""
 
-#: src/blocks/query/edit.js:142
+#: src/blocks/query/edit.js:468
+msgid "Use the page’s posts"
+msgstr ""
+
+#: src/blocks/query/edit.js:469
+msgid "On archive, search and blog pages, show the posts the page lists, as many as it lists."
+msgstr ""
+
+#: src/blocks/query/edit.js:484
 msgid "Post type"
 msgstr ""
 
-#: src/blocks/query/edit.js:187
+#: src/blocks/query/edit.js:508
+msgid "Choose posts"
+msgstr ""
+
+#: src/blocks/query/edit.js:509
+msgid "Shows exactly these, in this order. Leave empty to choose by the settings below."
+msgstr ""
+
+#: src/blocks/query/edit.js:550
+msgid "A page cache keeps showing the order it saved. For a fresh order on every visit, turn on Random order in the slider’s More settings instead."
+msgstr ""
+
+#: src/blocks/query/edit.js:559
+msgid "Sticky posts first"
+msgstr ""
+
+#: src/blocks/query/edit.js:560
+msgid "Matching sticky posts lead, in the order above."
+msgstr ""
+
+#: src/blocks/query/edit.js:573
 msgid "Offset"
 msgstr ""
 
-#: src/blocks/query/edit.js:188
+#: src/blocks/query/edit.js:574
 msgid "Skip this many posts from the start."
 msgstr ""
 
-#: src/blocks/query/edit.js:201
+#: src/blocks/query/edit.js:589
 msgid "Exclude the current post"
 msgstr ""
 
