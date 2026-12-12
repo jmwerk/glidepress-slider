@@ -92,6 +92,27 @@ test.describe( 'editor UX', () => {
 		).toBeVisible();
 	} );
 
+	test( 'a palette swatch is stored as its preset', async () => {
+		const sidebar = page.locator( '.interface-complementary-area' );
+		const swatch = sidebar
+			.getByRole( 'listbox', { name: 'Arrow color' } )
+			.getByRole( 'option', { name: 'Contrast' } );
+		await swatch.click();
+
+		const arrowColor = () =>
+			page.evaluate(
+				() =>
+					window.wp.data
+						.select( 'core/block-editor' )
+						.getBlocks()
+						.find( ( block ) => block.name === 'glidepress/slider' )
+						.attributes.arrowColor,
+			);
+		expect( await arrowColor() ).toBe( 'var(--wp--preset--color--contrast)' );
+		// Read back through the palette, so the swatch shows as chosen.
+		await expect( swatch ).toHaveAttribute( 'aria-selected', 'true' );
+	} );
+
 	test( 'a fresh slider can start from a pattern', async () => {
 		const toggle = page.getByRole( 'button', { name: 'Start from a pattern' } );
 		await expect( toggle.first() ).toBeVisible();

@@ -9,6 +9,7 @@ import { arrowStyleAttributes, arrowStyleOf } from '../arrow-styles';
 import { colorSchemeAttributes, colorSchemeOf } from '../color-schemes';
 import { ArrowStyleControl, ColorSchemeControl } from '../controls';
 import { DEFAULTS, renderControl } from '../inspector';
+import { fromPresetColor, usePalette } from '../preset-colors';
 import { ArrowPreview, PaginationPreview } from '../style-previews';
 import { ToolsPanel } from '../wp';
 import { isTicker } from './conditions';
@@ -123,6 +124,8 @@ export function StylePanels( { context, panelId, slideCount } ) {
 		paginationColorInactive,
 	} = attributes;
 
+	const palette = usePalette();
+	const shown = ( color ) => fromPresetColor( color, palette );
 	const renderStyle = ( control ) => renderControl( control, context, panelId );
 	const resetAll = ( controls ) => () =>
 		update(
@@ -136,9 +139,9 @@ export function StylePanels( { context, panelId, slideCount } ) {
 			{ ( arrows || pagination ) && ! isTicker( attributes ) && (
 				<PanelBody title={ __( 'Quick style', 'glidepress-slider' ) }>
 					<ColorSchemeControl
-						value={ colorSchemeOf( attributes ) }
+						value={ colorSchemeOf( attributes, palette ) }
 						onChange={ ( scheme ) =>
-							update( colorSchemeAttributes( scheme, attributes ) )
+							update( colorSchemeAttributes( scheme, attributes, palette ) )
 						}
 					/>
 				</PanelBody>
@@ -154,8 +157,8 @@ export function StylePanels( { context, panelId, slideCount } ) {
 							placement={ arrowPlacement }
 							size={ arrowSize }
 							radius={ arrowBorderRadius }
-							color={ arrowColor }
-							background={ arrowBackground }
+							color={ shown( arrowColor ) }
+							background={ shown( arrowBackground ) }
 						/>
 					</div>
 					<ArrowStyleControl
@@ -177,8 +180,8 @@ export function StylePanels( { context, panelId, slideCount } ) {
 						<PaginationPreview
 							type={ paginationType }
 							size={ paginationSize }
-							color={ paginationColor }
-							colorInactive={ paginationColorInactive }
+							color={ shown( paginationColor ) }
+							colorInactive={ shown( paginationColorInactive ) }
 							count={ slideCount || 3 }
 						/>
 					</div>

@@ -3,9 +3,11 @@
  * in one click, for slides that are mostly light or mostly dark. A scheme
  * writes the four ordinary colour attributes, and a slider whose colours match
  * none simply shows none chosen. The arrow backdrop is only written when the
- * arrows have one, so a Minimal arrow style stays minimal.
+ * arrows have one, so a Minimal arrow style stays minimal. A scheme colour the
+ * palette holds is written as that preset, as a swatch picked from it would be.
  */
 import { CLEAR } from './arrow-styles';
+import { fromPresetColor, toPresetColor } from './preset-colors';
 
 export const COLOR_SCHEMES = {
 	// The block.json defaults.
@@ -37,16 +39,17 @@ const normal = ( value ) => String( value ?? '' ).replace( /\s+/g, '' ).toLowerC
  * The scheme a slider's colours match. A minimal arrow's clear backdrop is
  * left out of the comparison, since a scheme never writes it.
  *
- * @param {Object} attributes Slider attributes.
+ * @param {Object}   attributes Slider attributes.
+ * @param {Object[]} [palette]  The editor's palette, to read presets back.
  * @return {string|undefined} Scheme name, if any.
  */
-export function colorSchemeOf( attributes ) {
+export function colorSchemeOf( attributes, palette = [] ) {
 	return Object.keys( COLOR_SCHEMES ).find( ( name ) =>
 		Object.entries( COLOR_SCHEMES[ name ] ).every(
 			( [ attribute, value ] ) =>
 				( attribute === 'arrowBackground' &&
 					normal( attributes.arrowBackground ) === CLEAR ) ||
-				normal( attributes[ attribute ] ) === normal( value ),
+				normal( fromPresetColor( attributes[ attribute ], palette ) ) === normal( value ),
 		),
 	);
 }
@@ -54,12 +57,18 @@ export function colorSchemeOf( attributes ) {
 /**
  * The attribute changes for a scheme.
  *
- * @param {string} name       Scheme name.
- * @param {Object} attributes Slider attributes.
+ * @param {string}   name       Scheme name.
+ * @param {Object}   attributes Slider attributes.
+ * @param {Object[]} [palette]  The editor's palette.
  * @return {Object} Attribute changes.
  */
-export function colorSchemeAttributes( name, attributes ) {
-	const { arrowBackground, ...rest } = COLOR_SCHEMES[ name ];
+export function colorSchemeAttributes( name, attributes, palette = [] ) {
+	const { arrowBackground, ...rest } = Object.fromEntries(
+		Object.entries( COLOR_SCHEMES[ name ] ).map( ( [ attribute, value ] ) => [
+			attribute,
+			toPresetColor( value, palette ),
+		] ),
+	);
 	return normal( attributes.arrowBackground ) === CLEAR
 		? rest
 		: { ...rest, arrowBackground };

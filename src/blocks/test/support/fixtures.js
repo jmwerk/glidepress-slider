@@ -857,4 +857,17 @@ export const FIXTURES = [
 		},
 		slides: slides( 5 ),
 	},
+	{
+		name: 'palette-colors',
+		heading: 'Controls in palette colours',
+		notes: 'Arrows and dots use the theme palette (base, contrast, accent 1) as presets, so editing the palette in the Site Editor recolours them.',
+		attributes: {
+			ariaLabel: 'Palette colours',
+			arrowColor: 'var(--wp--preset--color--base)',
+			arrowBackground: 'var(--wp--preset--color--contrast)',
+			paginationColor: 'var(--wp--preset--color--accent-1)',
+			paginationColorInactive: 'var(--wp--preset--color--contrast)',
+		},
+		slides: slides( 3 ),
+	},
 ];

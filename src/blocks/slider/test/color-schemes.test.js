@@ -38,4 +38,15 @@ describe( 'colour schemes', () => {
 			COLOR_SCHEMES.dark.arrowBackground,
 		);
 	} );
+
+	it( 'writes a colour the palette holds as its preset, and reads it back', () => {
+		const palette = [ { slug: 'contrast', color: '#111111' } ];
+		const light = colorSchemeAttributes( 'light', {}, palette );
+
+		expect( light.arrowColor ).toBe( 'var(--wp--preset--color--contrast)' );
+		expect( light.paginationColor ).toBe( '#ffffff' );
+		expect( colorSchemeOf( light, palette ) ).toBe( 'light' );
+		expect( colorSchemeOf( light ) ).toBeUndefined();
+		expect( toColor( light.arrowColor, 'nope' ) ).toBe( light.arrowColor );
+	} );
 } );

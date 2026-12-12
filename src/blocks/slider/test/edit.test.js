@@ -32,6 +32,8 @@ jest.mock( '@wordpress/block-editor', () => ( {
 	store: 'core/block-editor',
 	MediaUploadCheck: ( { children } ) => <>{ children }</>,
 	useBlockProps: ( props ) => props,
+	getColorClassName: ( context, slug ) => `has-${ slug }-${ context }`,
+	useSettings: () => [],
 	ColorPalette: ( { 'aria-label': label } ) => (
 		<div data-color-palette={ label } />
 	),

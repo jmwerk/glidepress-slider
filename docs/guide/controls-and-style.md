@@ -41,6 +41,11 @@ Under **Position indicator**:
 
 Each group has a reset in its menu that puts its settings back to the defaults.
 
+A colour picked from your theme's palette stays linked to it: change that palette
+colour in the Site Editor (**Styles → Colors → Palette**) and every slider using it
+follows. A custom colour stays exactly as picked. **Quick style** links the same way
+when one of its colours is in the palette.
+
 The editor draws the controls the way the published slider will, on the device you
 are previewing.
 

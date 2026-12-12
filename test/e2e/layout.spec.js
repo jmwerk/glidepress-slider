@@ -712,3 +712,35 @@ test.describe( 'wide screens', () => {
 		} );
 	}
 } );
+
+test.describe( 'palette colours', () => {
+	test( 'follow the theme palette', async ( { page } ) => {
+		await gotoKitchenSink( page );
+
+		const el = slider( page, 'Palette colours' );
+		await el.scrollIntoViewIfNeeded();
+		const arrow = el.locator( ':scope > .glidepress-slider__next' );
+		const colors = () =>
+			arrow.evaluate( ( node ) => {
+				const style = getComputedStyle( node );
+				return { color: style.color, background: style.backgroundColor };
+			} );
+
+		const before = await colors();
+		const theme = await page.evaluate( () => {
+			const probe = document.createElement( 'span' );
+			probe.style.color = 'var(--wp--preset--color--base)';
+			probe.style.backgroundColor = 'var(--wp--preset--color--contrast)';
+			document.body.append( probe );
+			const style = getComputedStyle( probe );
+			return { color: style.color, background: style.backgroundColor };
+		} );
+		expect( before ).toEqual( theme );
+
+		// What editing the palette in the Site Editor does to the page's presets.
+		await page.evaluate( () =>
+			document.body.style.setProperty( '--wp--preset--color--contrast', 'rgb(200, 0, 0)' ),
+		);
+		expect( ( await colors() ).background ).toBe( 'rgb(200, 0, 0)' );
+	} );
+} );
