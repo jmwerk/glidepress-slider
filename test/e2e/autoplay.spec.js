@@ -96,6 +96,34 @@ test.describe( 'autoplay', () => {
 		expect( byIndex[ 2 ] ).toBeLessThan( 7500 );
 	} );
 
+	test( 'fills a countdown that freezes while held', async ( { page } ) => {
+		const el = slider( page, 'Autoplay countdown' );
+		await el.scrollIntoViewIfNeeded();
+		await page.mouse.move( 0, 0 );
+		await expect( el ).toHaveAttribute( 'data-glidepress-slider-ready', 'true' );
+
+		const bar = el.locator( '> .glidepress-slider__countdown' );
+		await expect( bar ).toHaveAttribute( 'aria-hidden', 'true' );
+		// Its sheet loads only for a slider that shows one.
+		await expect( bar ).toHaveCSS( 'position', 'absolute' );
+
+		const elapsed = () =>
+			bar.evaluate( ( node ) => Number( node.style.getPropertyValue( '--gp-countdown' ) || 0 ) );
+		await expect.poll( elapsed ).toBeGreaterThan( 0.2 );
+
+		await el.locator( '.glidepress-slider__autoplay-toggle' ).click();
+		await expect.poll( () => isRunning( el ) ).toBe( false );
+		const held = await elapsed();
+		await page.waitForTimeout( 1000 );
+		expect( await elapsed() ).toBe( held );
+	} );
+
+	test( 'leaves the countdown out where it is not asked for', async ( { page } ) => {
+		await expect( slider( page, 'Autoplay' ).locator( '.glidepress-slider__countdown' ) ).toHaveCount(
+			0,
+		);
+	} );
+
 	test( 'renders a pause button that stops and restarts it', async ( {
 		page,
 	} ) => {

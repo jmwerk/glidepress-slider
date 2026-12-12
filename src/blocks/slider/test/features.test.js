@@ -52,6 +52,13 @@ describe( 'featuresFor', () => {
 		).toEqual( [ 'effects', 'thumbnails', 'marquee', 'hash' ] );
 	} );
 
+	it( 'draws the countdown only for an autoplay that asks for it', () => {
+		expect( featuresFor( { autoplay: { delay: 3000, countdown: true } } ) ).toEqual( [
+			'countdown',
+		] );
+		expect( featuresFor( { autoplay: { delay: 3000 } } ) ).toEqual( [] );
+	} );
+
 	it( 'fills the track of a loop with peek, the one config carrying a loop buffer', () => {
 		expect( featuresFor( { loop: true, loopAdditionalSlides: 1 } ) ).toEqual( [ 'track' ] );
 		expect( featuresFor( { loop: true } ) ).toEqual( [] );

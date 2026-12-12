@@ -302,6 +302,15 @@ export function CanvasPause() {
 }
 
 /**
+ * The autoplay countdown bar, drawn empty where it publishes: the canvas never plays.
+ *
+ * @return {Element} The bar's look.
+ */
+export function CanvasCountdown() {
+	return <span className="glidepress-slider-editor__countdown" aria-hidden="true" />;
+}
+
+/**
  * The thumbnail strip, built from the track as the frontend builds it.
  *
  * @param {Object}   props

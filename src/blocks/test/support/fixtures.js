@@ -304,6 +304,23 @@ export const FIXTURES = [
 	},
 
 	{
+		name: 'autoplay-countdown',
+		heading: 'Autoplay countdown',
+		notes: 'A bar along the top fills while each slide waits; the third slide takes 6s.',
+		attributes: {
+			ariaLabel: 'Autoplay countdown',
+			autoplay: true,
+			autoplayDelay: 3000,
+			autoplayCountdown: true,
+		},
+		slides: [
+			{ title: 'Slide 1' },
+			{ title: 'Slide 2' },
+			{ title: 'Slide 3', autoplayDelay: 6000 },
+		],
+	},
+
+	{
 		name: 'slide-links',
 		heading: 'Slide links',
 		notes: 'Every slide has an address: #slide-links-3 opens the third.',

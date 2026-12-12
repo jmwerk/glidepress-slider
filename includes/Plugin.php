@@ -46,9 +46,14 @@ class Plugin {
 	public const PAUSE_BUTTON_STYLE = 'glidepress-slider-pause-button';
 
 	/**
+	 * Style handle for the autoplay countdown bar, likewise loaded only where shown.
+	 */
+	public const COUNTDOWN_STYLE = 'glidepress-slider-countdown';
+
+	/**
 	 * The frontend's opt-in feature scripts, which view.js loads only for a slider using one.
 	 */
-	private const FEATURES = [ 'effects', 'thumbnails', 'marquee', 'hash', 'track' ];
+	private const FEATURES = [ 'effects', 'thumbnails', 'marquee', 'hash', 'track', 'countdown' ];
 
 	/**
 	 * Each optional stylesheet by handle, relative to the plugin directory.
@@ -58,6 +63,7 @@ class Plugin {
 		self::EFFECTS_STYLE      => 'build/blocks/slider/effects.css',
 		self::PAGINATION_STYLE   => 'build/blocks/slider/pagination.css',
 		self::PAUSE_BUTTON_STYLE => 'build/blocks/slider/pause-button.css',
+		self::COUNTDOWN_STYLE    => 'build/blocks/slider/countdown.css',
 	];
 
 	/**
@@ -212,6 +218,11 @@ class Plugin {
 		$autoplay = $config['autoplay'] ?? ( empty( $config['marquee'] ) ? null : [] );
 		if ( is_array( $autoplay ) && false !== ( $autoplay['showPauseButton'] ?? true ) ) {
 			wp_enqueue_style( self::PAUSE_BUTTON_STYLE );
+		}
+
+		// A ticker has no countdown: it never waits on a slide.
+		if ( empty( $config['marquee'] ) && ! empty( $config['autoplay']['countdown'] ) ) {
+			wp_enqueue_style( self::COUNTDOWN_STYLE );
 		}
 
 		return $block_content;

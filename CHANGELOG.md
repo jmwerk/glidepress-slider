@@ -10,6 +10,10 @@ shorter version of each entry.
 - A slide can stay on screen for its own time while the slider plays automatically
   (**Own autoplay time** in the slide's panel), and the Slider check warns when a slide
   with a lot of text moves on in under five seconds.
+- An autoplaying slider can show a countdown: a thin bar along its top that fills
+  while each slide waits, at each slide's own pace (**Show countdown** in Motion). It
+  freezes while autoplay is held and stays still for visitors who prefer reduced
+  motion. Its styles load only on pages with a slider that shows one.
 - Query Slides can filter by any taxonomy the post type has, not only categories:
   tags, a custom post type's own taxonomies, WooCommerce product categories and tags.
   Each gets its own field, and you type to find terms rather than scrolling a list.

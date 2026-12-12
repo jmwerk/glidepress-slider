@@ -26,6 +26,11 @@ normal and slow presets, or an exact duration.
 - **Show pause button**: a button visitors can use to stop the motion. Keep it on for
   any slider that moves by itself; accessibility guidelines require a way to stop
   moving content.
+- **Show countdown**: a thin bar along the top of the slider that fills while each
+  slide waits its turn, in the indicator's colours (Styles → **Current slide color**
+  and its inactive pair). It stops where it is whenever autoplay is held, and starts
+  again with the slide's time when autoplay resumes. Screen readers skip it. For a
+  visitor who prefers reduced motion it stays still.
 
 Autoplay also pauses on its own while the slider is scrolled off screen, while a
 visitor is using the keyboard inside it, and while a video in it is playing.
