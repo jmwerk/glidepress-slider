@@ -7,7 +7,7 @@ shorter version of each entry.
 
 **Added**
 
-- Slider presets: **Save as a preset…** and **Apply preset** in a slider's block menu
+- Slider presets: **Save as a preset…** and **Apply preset: …** in a slider's block menu
   keep named settings for you, and themes can add their own through the
   `glidepress_slider_presets` filter.
 

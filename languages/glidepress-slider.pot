@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T16:35:54+00:00\n"
+"POT-Creation-Date: 2026-12-14T20:38:44+00:00\n"
 "Project-Id-Version: GlidePress Slider 2.14.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/glidepress-slider\n"
 "X-Domain: glidepress-slider\n"
@@ -18,7 +18,7 @@ msgstr ""
 #: glidepress-slider.php:5
 #: src/blocks/slider/edit.js:327
 #: src/blocks/slider/edit.js:336
-#: src/blocks/slider/edit.js:555
+#: src/blocks/slider/edit.js:568
 #: src/blocks/slider/variations.js:26
 msgid "GlidePress Slider"
 msgstr ""
@@ -663,7 +663,7 @@ msgid "Choose image"
 msgstr ""
 
 #: src/blocks/slide/edit.js:456
-#: src/blocks/slider/presets.js:188
+#: src/blocks/slider/presets.js:220
 #: src/blocks/slider/slides-panel.js:191
 msgid "Remove"
 msgstr ""
@@ -1034,8 +1034,8 @@ msgid "Drop images here or choose them: each one becomes a slide. Or start with 
 msgstr ""
 
 #: src/blocks/slider/edit.js:357
-#: src/blocks/slider/edit.js:483
-#: src/blocks/slider/edit.js:493
+#: src/blocks/slider/edit.js:496
+#: src/blocks/slider/edit.js:506
 msgid "Start from a pattern"
 msgstr ""
 
@@ -1055,32 +1055,38 @@ msgstr ""
 msgid "Save as a preset…"
 msgstr ""
 
-#: src/blocks/slider/edit.js:404
-msgid "Apply preset"
+#: src/blocks/slider/edit.js:410
+msgid "Manage presets…"
 msgstr ""
 
-#: src/blocks/slider/edit.js:434
+#. translators: %s: preset name
+#: src/blocks/slider/edit.js:426
+#, js-format
+msgid "Apply preset: %s"
+msgstr ""
+
+#: src/blocks/slider/edit.js:447
 msgid "Content position of every slide"
 msgstr ""
 
-#: src/blocks/slider/edit.js:453
+#: src/blocks/slider/edit.js:466
 msgid "Show this slider as it will appear and behave on the published page. Editing is paused while it runs."
 msgstr ""
 
-#: src/blocks/slider/edit.js:458
-#: src/blocks/slider/edit.js:539
+#: src/blocks/slider/edit.js:471
+#: src/blocks/slider/edit.js:552
 msgid "Live preview"
 msgstr ""
 
-#: src/blocks/slider/edit.js:469
+#: src/blocks/slider/edit.js:482
 msgid "Add slides from images"
 msgstr ""
 
-#: src/blocks/slider/edit.js:502
+#: src/blocks/slider/edit.js:515
 msgid "Slider patterns"
 msgstr ""
 
-#: src/blocks/slider/edit.js:546
+#: src/blocks/slider/edit.js:559
 msgid "Resume editing"
 msgstr ""
 
@@ -1415,36 +1421,46 @@ msgstr ""
 msgid "Position indicator"
 msgstr ""
 
-#: src/blocks/slider/presets.js:113
+#: src/blocks/slider/presets.js:114
 msgid "Preset saved."
 msgstr ""
 
-#: src/blocks/slider/presets.js:137
-msgid "Save as a preset"
+#. translators: %s: preset name
+#: src/blocks/slider/presets.js:124
+#, js-format
+msgid "Preset “%s” applied."
 msgstr ""
 
-#: src/blocks/slider/presets.js:148
-msgid "Preset name"
-msgstr ""
-
-#: src/blocks/slider/presets.js:151
-msgid "Replaces your preset of that name."
-msgstr ""
-
-#: src/blocks/slider/presets.js:152
-msgid "Saved for you, in every post. The slider’s name is not included."
-msgstr ""
-
-#: src/blocks/slider/presets.js:166
-msgid "Save preset"
-msgstr ""
-
-#: src/blocks/slider/presets.js:172
+#: src/blocks/slider/presets.js:149
 msgid "Your presets"
 msgstr ""
 
+#: src/blocks/slider/presets.js:150
+msgid "Save as a preset"
+msgstr ""
+
+#: src/blocks/slider/presets.js:167
+msgid "Preset name"
+msgstr ""
+
+#: src/blocks/slider/presets.js:170
+msgid "Replaces your preset of that name."
+msgstr ""
+
+#: src/blocks/slider/presets.js:171
+msgid "Saved for you, in every post. The slider’s name is not included."
+msgstr ""
+
+#: src/blocks/slider/presets.js:185
+msgid "Save preset"
+msgstr ""
+
+#: src/blocks/slider/presets.js:202
+msgid "You have no presets of your own."
+msgstr ""
+
 #. translators: %s: preset name
-#: src/blocks/slider/presets.js:183
+#: src/blocks/slider/presets.js:215
 #, js-format
 msgid "Remove %s"
 msgstr ""

@@ -91,7 +91,8 @@ export function withPreset( mine, title, attributes ) {
 /**
  * The theme's presets and the author's, and saving and removing the author's.
  *
- * @return {Object} theme, mine, available, save( title, attributes ), remove( title ).
+ * @return {Object} theme, mine, available, save( title, attributes ), remove( title ),
+ *                  applied( title ).
  */
 export function usePresets() {
 	const mine = useSelect(
@@ -117,81 +118,109 @@ export function usePresets() {
 		remove( title ) {
 			store( mine.filter( ( preset ) => preset.title !== title ) );
 		},
+		applied( title ) {
+			createSuccessNotice?.(
+				/* translators: %s: preset name */
+				sprintf( __( 'Preset “%s” applied.', 'glidepress-slider' ), title ),
+				{ type: 'snackbar' },
+			);
+		},
 	};
 }
 
 /**
- * Saving the slider's settings under a name, and removing the author's presets.
+ * Saving the slider's settings under a name, or managing the author's presets.
  *
  * @param {Object}   props
  * @param {Object}   props.presets    From usePresets().
  * @param {Object}   props.attributes The slider's attributes.
+ * @param {boolean}  [props.manage]   Only list the author's presets, to remove them.
  * @param {Function} props.onClose    Closes the dialog.
  * @return {Element} The dialog.
  */
-export function PresetsModal( { presets, attributes, onClose } ) {
+export function PresetsModal( { presets, attributes, manage = false, onClose } ) {
 	const [ title, setTitle ] = useState( '' );
 	const replaces = presets.mine.some( ( preset ) => preset.title === title.trim() );
 
 	return (
-		<Modal title={ __( 'Save as a preset', 'glidepress-slider' ) } onRequestClose={ onClose }>
-			<form
-				onSubmit={ ( event ) => {
-					event.preventDefault();
-					presets.save( title, attributes );
-					onClose();
-				} }
-			>
-				<TextControl
-					__next40pxDefaultSize
-					__nextHasNoMarginBottom
-					label={ __( 'Preset name', 'glidepress-slider' ) }
-					help={
-						replaces
-							? __( 'Replaces your preset of that name.', 'glidepress-slider' )
-							: __(
-								'Saved for you, in every post. The slider’s name is not included.',
-								'glidepress-slider',
-							)
-					}
-					value={ title }
-					onChange={ setTitle }
-				/>
-				<Button
-					variant="primary"
-					type="submit"
-					disabled={ title.trim() === '' }
-					style={ { marginTop: 16 } }
+		<Modal
+			title={
+				manage
+					? __( 'Your presets', 'glidepress-slider' )
+					: __( 'Save as a preset', 'glidepress-slider' )
+			}
+			onRequestClose={ onClose }
+		>
+			{ manage ? (
+				<PresetList presets={ presets } />
+			) : (
+				<form
+					onSubmit={ ( event ) => {
+						event.preventDefault();
+						presets.save( title, attributes );
+						onClose();
+					} }
 				>
-					{ __( 'Save preset', 'glidepress-slider' ) }
-				</Button>
-			</form>
-			{ presets.mine.length > 0 && (
-				<>
-					<h2 style={ { fontSize: 13, marginTop: 24 } }>
-						{ __( 'Your presets', 'glidepress-slider' ) }
-					</h2>
-					<ul>
-						{ presets.mine.map( ( preset ) => (
-							<li key={ preset.title }>
-								{ preset.title }{ ' ' }
-								<Button
-									variant="link"
-									isDestructive
-									label={ sprintf(
-										/* translators: %s: preset name */
-										__( 'Remove %s', 'glidepress-slider' ),
-										preset.title,
-									) }
-									onClick={ () => presets.remove( preset.title ) }
-								>
-									{ __( 'Remove', 'glidepress-slider' ) }
-								</Button>
-							</li>
-						) ) }
-					</ul>
-				</>
+					<TextControl
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+						label={ __( 'Preset name', 'glidepress-slider' ) }
+						help={
+							replaces
+								? __( 'Replaces your preset of that name.', 'glidepress-slider' )
+								: __(
+									'Saved for you, in every post. The slider’s name is not included.',
+									'glidepress-slider',
+								)
+						}
+						value={ title }
+						onChange={ setTitle }
+					/>
+					<Button
+						variant="primary"
+						type="submit"
+						disabled={ title.trim() === '' }
+						style={ { marginTop: 16 } }
+					>
+						{ __( 'Save preset', 'glidepress-slider' ) }
+					</Button>
+				</form>
 			) }
 		</Modal>
+	);
+}
+
+/**
+ * The author's presets, each with a way to remove it.
+ *
+ * @param {Object} props
+ * @param {Object} props.presets From usePresets().
+ * @return {Element} The list.
+ */
+function PresetList( { presets } ) {
+	if ( presets.mine.length === 0 ) {
+		return <p>{ __( 'You have no presets of your own.', 'glidepress-slider' ) }</p>;
+	}
+
+	return (
+		<ul>
+			{ presets.mine.map( ( preset ) => (
+				<li key={ preset.title }>
+					{ preset.title }{ ' ' }
+					<Button
+						variant="link"
+						isDestructive
+						label={ sprintf(
+							/* translators: %s: preset name */
+							__( 'Remove %s', 'glidepress-slider' ),
+							preset.title,
+						) }
+						onClick={ () => presets.remove( preset.title ) }
+					>
+						{ __( 'Remove', 'glidepress-slider' ) }
+					</Button>
+				</li>
+			) ) }
+		</ul>
 	);
 }

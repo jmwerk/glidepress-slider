@@ -1,4 +1,4 @@
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import {
 	BlockControls,
 	BlockSettingsMenuControls,
@@ -10,7 +10,6 @@ import {
 } from '@wordpress/block-editor';
 import {
 	Button,
-	MenuGroup,
 	MenuItem,
 	Modal,
 	Placeholder,
@@ -190,7 +189,8 @@ export default function Edit( props ) {
 	const clipboard = useSettingsClipboard( attributes, update );
 	const presets = usePresets();
 	const presetList = [ ...presets.theme, ...presets.mine ];
-	const [ isSavingPreset, setIsSavingPreset ] = useState( false );
+	// 'save', 'manage' or false.
+	const [ presetsDialog, setPresetsDialog ] = useState( false );
 
 	const [ isChoosingPattern, setIsChoosingPattern ] = useState( false );
 	const applyPattern = ( pattern ) =>
@@ -394,38 +394,51 @@ export default function Edit( props ) {
 								</MenuItem>
 								<MenuItem
 									onClick={ () => {
-										setIsSavingPreset( true );
+										setPresetsDialog( 'save' );
 										onClose();
 									} }
 								>
 									{ __( 'Save as a preset…', 'glidepress-slider' ) }
 								</MenuItem>
-								{ presetList.length > 0 && (
-									<MenuGroup label={ __( 'Apply preset', 'glidepress-slider' ) }>
-										{ presetList.map( ( preset, index ) => (
-											<MenuItem
-												key={ index }
-												onClick={ () => {
-													// Through correct(), as every write is.
-													setAttributes( presetChange( preset, attributes ) );
-													onClose();
-												} }
-											>
-												{ preset.title }
-											</MenuItem>
-										) ) }
-									</MenuGroup>
+								{ presets.mine.length > 0 && (
+									<MenuItem
+										onClick={ () => {
+											setPresetsDialog( 'manage' );
+											onClose();
+										} }
+									>
+										{ __( 'Manage presets…', 'glidepress-slider' ) }
+									</MenuItem>
 								) }
+								{ /* Not a MenuGroup: nested in the slot's own group, it indents. */ }
+								{ presetList.map( ( preset, index ) => (
+									<MenuItem
+										key={ index }
+										onClick={ () => {
+											// Through correct(), as every write is.
+											setAttributes( presetChange( preset, attributes ) );
+											presets.applied( preset.title );
+											onClose();
+										} }
+									>
+										{ sprintf(
+											/* translators: %s: preset name */
+											__( 'Apply preset: %s', 'glidepress-slider' ),
+											preset.title,
+										) }
+									</MenuItem>
+								) ) }
 							</>
 						)
 					}
 				</BlockSettingsMenuControls>
 			) }
-			{ isSavingPreset && (
+			{ presetsDialog && (
 				<PresetsModal
 					presets={ presets }
 					attributes={ attributes }
-					onClose={ () => setIsSavingPreset( false ) }
+					manage={ presetsDialog === 'manage' }
+					onClose={ () => setPresetsDialog( false ) }
 				/>
 			) }
 			<BlockControls group="block">

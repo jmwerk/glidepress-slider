@@ -37,8 +37,8 @@ editor ([Editor extensions](editor-extensions.md)).
 
 ## Slider presets
 
-`glidepress_slider_presets` gives authors named sets of slider settings, listed under
-**Apply preset** in a slider's block menu. A theme can ship its house styles this way;
+`glidepress_slider_presets` gives authors named sets of slider settings, each listed as
+**Apply preset: …** in a slider's block menu. A theme can ship its house styles this way;
 nothing is stored in the database. Each preset is a title and the block attributes it
 sets:
 
