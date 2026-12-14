@@ -52,6 +52,8 @@
     "blocks/slider/features/hash.js": 850,
     "blocks/slider/features/track.js": 1500,
     "blocks/slider/features/countdown.js": 600,
+    "blocks/slider/features/free.js": 1650,
+    "blocks/slider/features/wheel.js": 2200,
     "blocks/slider/index.css": 3200,
     "blocks/slide/index.js": 6250,
     "blocks/slide/style-index.css": 950,
