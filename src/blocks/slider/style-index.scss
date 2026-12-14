@@ -502,6 +502,33 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		transform: translateX(calc((100% + var(--gp-space)) * (var(--gp-per-view) - 1) / var(--gp-per-view) / 2));
 	}
 
+	// Vertical: Swiper pages through a fixed height, so the viewport takes one. Each slide is
+	// the tier's minimum height (480px when none is set), the viewport a screenful of them.
+	&--vertical {
+		--gp-slide-height: var(--gp-min-height-m, 480px);
+
+		@media (min-width: 768px) {
+			--gp-slide-height: var(--gp-min-height-t, var(--gp-min-height-m, 480px));
+		}
+
+		@media (min-width: 1024px) {
+			--gp-slide-height: var(--gp-min-height-d, var(--gp-min-height-t, var(--gp-min-height-m, 480px)));
+		}
+	}
+
+	&--vertical #{$viewport} {
+		height: calc(var(--gp-slide-height) * var(--gp-per-view) + var(--gp-space) * (var(--gp-per-view) - 1));
+	}
+
+	&--vertical #{$viewport}:not(.swiper-initialized) > .swiper-wrapper {
+		flex-direction: column;
+
+		> .swiper-slide {
+			width: 100%;
+			height: var(--gp-slide-height);
+		}
+	}
+
 	// ─── Per-device height and controls ───────────────────────────────────────
 
 	// A minimum height per device, each tier inheriting the narrower one's.

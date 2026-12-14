@@ -305,6 +305,12 @@ export function sanitizeSwiperConfig( raw ) {
 		if ( toBool( raw.mousewheel ) ) {
 			config.mousewheel = { forceToAxis: true, releaseOnEdges: true };
 		}
+		// Slides share the height the stylesheet gives the viewport, so none sets it.
+		if ( isSlideEffect && raw.direction === 'vertical' ) {
+			config.direction = 'vertical';
+			config.autoHeight = false;
+			delete config.watchSlidesProgress;
+		}
 	}
 
 	if ( toBool( raw.thumbnails ) ) {

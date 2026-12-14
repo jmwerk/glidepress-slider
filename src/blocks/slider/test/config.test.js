@@ -617,6 +617,32 @@ describe( 'sanitizeSwiperConfig: centring, free scrolling, wheel paging', () => 
 	} );
 } );
 
+describe( 'sanitizeSwiperConfig: vertical', () => {
+	it( 'pages a sliding row up and down at a fixed height, without peeking', () => {
+		const config = sanitizeSwiperConfig( {
+			direction: 'vertical',
+			autoHeight: true,
+			loop: true,
+			watchSlidesProgress: true,
+			loopAdditionalSlides: 1,
+		} );
+		expect( config.direction ).toBe( 'vertical' );
+		expect( config.autoHeight ).toBe( false );
+		expect( config ).not.toHaveProperty( 'watchSlidesProgress' );
+		expect( config ).not.toHaveProperty( 'loopAdditionalSlides' );
+	} );
+
+	it( 'ignores any other direction, another effect and a ticker', () => {
+		expect( sanitizeSwiperConfig( { direction: 'diagonal' } ) ).not.toHaveProperty( 'direction' );
+		expect( sanitizeSwiperConfig( { direction: 'vertical', effect: 'fade' } ) ).not.toHaveProperty(
+			'direction',
+		);
+		expect(
+			sanitizeSwiperConfig( { direction: 'vertical', marquee: { speed: 4000 } } ),
+		).not.toHaveProperty( 'direction' );
+	} );
+} );
+
 describe( 'toColor', () => {
 	it.each( [
 		[ '#fff', '#fff' ],
