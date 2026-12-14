@@ -14,6 +14,9 @@ shorter version of each entry.
   between slides.
 - **Trackpad and mouse wheel move the slides** (More settings): sideways trackpad
   swipes page through, while scrolling up and down still scrolls the page.
+- **Slide up and down** (Layout) stacks the slides and pages through them vertically, each
+  slide as tall as the minimum height. The up and down keys move it only while it has
+  the focus.
 
 - Arrow and indicator colours picked from the theme's palette stay linked to it, so
   changing the palette in the Site Editor recolours them. Quick style does the same
