@@ -10,6 +10,7 @@ import {
 } from '@wordpress/block-editor';
 import {
 	Button,
+	MenuGroup,
 	MenuItem,
 	Modal,
 	Placeholder,
@@ -42,6 +43,7 @@ import {
 	motionPanel,
 	slidesPanel,
 } from './panels';
+import { PresetsModal, presetChange, usePresets } from './presets';
 import { onTier } from './slider-type';
 import { CanvasShield, CanvasStage, useCanvas } from './stage';
 import { BlockAlignmentMatrixControl, BlockPatternsList } from './wp';
@@ -186,6 +188,9 @@ export default function Edit( props ) {
 	const { set: setPreference } = useDispatch( 'core/preferences' ) ?? {};
 
 	const clipboard = useSettingsClipboard( attributes, update );
+	const presets = usePresets();
+	const presetList = [ ...presets.theme, ...presets.mine ];
+	const [ isSavingPreset, setIsSavingPreset ] = useState( false );
 
 	const [ isChoosingPattern, setIsChoosingPattern ] = useState( false );
 	const applyPattern = ( pattern ) =>
@@ -387,10 +392,41 @@ export default function Edit( props ) {
 								>
 									{ __( 'Paste slider settings', 'glidepress-slider' ) }
 								</MenuItem>
+								<MenuItem
+									onClick={ () => {
+										setIsSavingPreset( true );
+										onClose();
+									} }
+								>
+									{ __( 'Save as a preset…', 'glidepress-slider' ) }
+								</MenuItem>
+								{ presetList.length > 0 && (
+									<MenuGroup label={ __( 'Apply preset', 'glidepress-slider' ) }>
+										{ presetList.map( ( preset, index ) => (
+											<MenuItem
+												key={ index }
+												onClick={ () => {
+													// Through correct(), as every write is.
+													setAttributes( presetChange( preset, attributes ) );
+													onClose();
+												} }
+											>
+												{ preset.title }
+											</MenuItem>
+										) ) }
+									</MenuGroup>
+								) }
 							</>
 						)
 					}
 				</BlockSettingsMenuControls>
+			) }
+			{ isSavingPreset && (
+				<PresetsModal
+					presets={ presets }
+					attributes={ attributes }
+					onClose={ () => setIsSavingPreset( false ) }
+				/>
 			) }
 			<BlockControls group="block">
 				{ slides.length > 0 && (
