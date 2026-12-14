@@ -7,6 +7,9 @@ shorter version of each entry.
 
 **Added**
 
+- Documented: a paragraph, heading, image or button in Query Slides bound to a custom
+  field (block bindings) shows each post's own value. See Slides from posts.
+
 - Arrow and indicator colours picked from the theme's palette stay linked to it, so
   changing the palette in the Site Editor recolours them. Quick style does the same
   for any of its colours the palette holds. Custom colours are unchanged.
