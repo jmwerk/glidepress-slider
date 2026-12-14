@@ -109,6 +109,7 @@ const ATTRIBUTES = {
 const LABELS = [
 	'Slides on screen',
 	'Space between (px)',
+	'Centre the current slide',
 	'Show edges of the next slides',
 	'Minimum height',
 	'Transition speed',
@@ -127,7 +128,9 @@ const LABELS = [
 	'Equal height slides',
 	'Slides to move at a time',
 	'Drag and swipe',
+	'Glide freely',
 	'Arrow keys move the slides',
+	'Trackpad and mouse wheel move the slides',
 	'Name for screen readers',
 	'Size (px)',
 	'Corner rounding (%)',
