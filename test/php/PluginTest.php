@@ -320,6 +320,66 @@ class PluginTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_presets_keep_a_title_and_scalar_attributes(): void {
+		$this->assertSame(
+			[
+				[
+					'title'      => 'Brand cards',
+					'attributes' => [
+						'loop'  => true,
+						'speed' => 600,
+					],
+				],
+			],
+			Plugin::presets(
+				[
+					[
+						'title'      => '<b>Brand</b> cards',
+						'attributes' => [
+							'loop'  => true,
+							'speed' => 600,
+							'style' => [ 'nested' => true ],
+							0       => 'positional',
+						],
+					],
+					[ 'title' => 'No settings' ],
+					[ 'attributes' => [ 'loop' => true ] ],
+					'Not a preset',
+				]
+			)
+		);
+		$this->assertSame( [], Plugin::presets( 'nonsense' ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_presets_reach_the_editor_script(): void {
+		$filter = static function ( array $presets ): array {
+			$presets[] = [
+				'title'      => 'Hero',
+				'attributes' => [ 'loop' => true ],
+			];
+			return $presets;
+		};
+		$handle = generate_block_asset_handle( 'glidepress/slider', 'editorScript' );
+		// Inline data accumulates across tests; start this one clean (see preview_data()).
+		wp_scripts()->add_data( $handle, 'before', [] );
+
+		add_filter( 'glidepress_slider_presets', $filter );
+		$this->installed_plugin()->enqueue_presets();
+		remove_filter( 'glidepress_slider_presets', $filter );
+
+		$before = wp_scripts()->get_data( $handle, 'before' );
+		$this->assertStringContainsString(
+			'window.glidepressSliderPresets = [{"title":"Hero","attributes":{"loop":true}}];',
+			implode( "\n", (array) $before )
+		);
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_view_strings_are_translated(): void {
 		$filter = static function ( $translation, $text, $domain ) {
 			return 'glidepress-slider' === $domain && 'Pause slideshow' === $text
