@@ -35,5 +35,6 @@ For contributors to this repository.
 - [How it works](contributing/architecture.md): the data flow, the PHP render passes, the runtime
 - [Tests](contributing/testing.md): unit, block validity, PHP and end-to-end tests
 - [Releasing](contributing/releasing.md): branches, CI, development builds and releases
+- [ADR 0001: Scroll-snap engine](contributing/decisions/0001-scroll-snap-engine.md): why sliders stay on Swiper
 
 The [changelog](../CHANGELOG.md) lists every release.
