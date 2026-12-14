@@ -79,5 +79,10 @@ Visitors can ask their device to reduce motion. For them:
 
 - **Drag and swipe**: on by default. Turn it off for a slider whose slides hold
   controls that are dragged, such as a map.
+- **Glide freely**: a swipe carries on with its momentum and can come to rest between
+  slides, as a row of cards scrolls on a phone. Only for the slide transition.
 - **Arrow keys move the slides**: on by default. With several sliders on a page, the
   keys go to the one with focus, or else the one most on screen, never to all of them.
+- **Trackpad and mouse wheel move the slides**: a sideways swipe on a trackpad, or a
+  tilt of the mouse wheel, pages through. Scrolling up and down always scrolls the page,
+  and at either end of a slider that does not loop the page takes over again.

@@ -7,6 +7,14 @@ shorter version of each entry.
 
 **Added**
 
+- A Carousel can keep the current slide in the middle (**Centre the current slide** in
+  Layout), opening that way before the page's scripts run. With loop and peek it keeps
+  slides on both sides.
+- **Glide freely** (More settings): a swipe carries on with its momentum and can rest
+  between slides.
+- **Trackpad and mouse wheel move the slides** (More settings): sideways trackpad
+  swipes page through, while scrolling up and down still scrolls the page.
+
 - Arrow and indicator colours picked from the theme's palette stay linked to it, so
   changing the palette in the Site Editor recolours them. Quick style does the same
   for any of its colours the palette holds. Custom colours are unchanged.
