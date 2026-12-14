@@ -210,6 +210,7 @@ msgstr ""
 msgid "Play video"
 msgstr ""
 
+#. translators: %s: the video's title.
 #: includes/Render.php:209
 #, php-format
 msgid "Play video: %s"
