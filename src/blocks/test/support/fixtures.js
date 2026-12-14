@@ -370,6 +370,22 @@ export const FIXTURES = [
 		} ) ),
 	},
 	{
+		// Few slides, wide gutters: track.js repeats the run, so the lightbox
+		// has to open from a copy as well as from an original.
+		name: 'image-lightbox-peek',
+		heading: 'Expand on click: peeking loop',
+		notes: 'The lightbox inside a peeking loop, whose wide-screen gutters are fed by copies of the slides.',
+		attributes: { ariaLabel: 'Image lightbox peek', loop: true, overflow: true },
+		slides: [ 1, 2, 3 ].map( ( n ) => ( {
+			title: `Lightbox peek ${ n }`,
+			image: {
+				url: BACKDROP_IMAGE_URL,
+				alt: `Lightbox peek image ${ n }`,
+				lightbox: { enabled: true },
+			},
+		} ) ),
+	},
+	{
 		name: 'fixed-overlay',
 		heading: 'Fixed content',
 		notes: 'A headline and button stay put, bottom left, while the slides change beneath them.',
