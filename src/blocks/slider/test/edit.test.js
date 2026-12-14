@@ -299,6 +299,21 @@ describe( 'Edit inspector', () => {
 		expect( hintLabels() ).toContain( 'Show edges of the next slides' );
 	} );
 
+	it( 'explains the minimum height as the slide height while vertical', async () => {
+		const hintOf = ( label ) =>
+			[ ...container.querySelectorAll( '.glidepress-hint' ) ]
+				.find( ( el ) => el.firstChild?.textContent?.trim() === label )
+				?.querySelector( '.glidepress-hint__icon' )
+				?.getAttribute( 'aria-label' );
+
+		await setup();
+		expect( hintOf( 'Minimum height' ) ).toMatch( /^The least height/ );
+		await act( async () => root.unmount() );
+		container.remove();
+		await setup( { vertical: true } );
+		expect( hintOf( 'Minimum height' ) ).toMatch( /^The height of every slide/ );
+	} );
+
 	it( 'hides the autoplay detail controls when autoplay is off', async () => {
 		await setup( { autoplay: false } );
 		const labels = hintLabels();

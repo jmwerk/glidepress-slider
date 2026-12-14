@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T17:07:22+00:00\n"
+"POT-Creation-Date: 2026-12-14T20:33:36+00:00\n"
 "Project-Id-Version: GlidePress Slider 2.14.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/glidepress-slider\n"
 "X-Domain: glidepress-slider\n"
@@ -641,7 +641,7 @@ msgid "What screen readers announce. Left empty, it is the post title or the sli
 msgstr ""
 
 #: src/blocks/slide/edit.js:414
-#: src/blocks/slider/canvas.js:451
+#: src/blocks/slider/canvas.js:457
 #: src/blocks/slider/panels/motion.js:11
 msgid "Slide"
 msgstr ""
@@ -757,7 +757,7 @@ msgstr ""
 #. translators: 1: slide number, 2: number of slides
 #. translators: 1: slide on screen, 2: number of slides
 #: src/blocks/slide/navigator.js:56
-#: src/blocks/slider/canvas.js:414
+#: src/blocks/slider/canvas.js:420
 #, js-format
 msgid "Slide %1$d of %2$d"
 msgstr ""
@@ -778,34 +778,34 @@ msgid "Show slide %d"
 msgstr ""
 
 #. translators: %d: number of slides
-#: src/blocks/slider/canvas.js:399
+#: src/blocks/slider/canvas.js:405
 #, js-format
 msgid "%d slides"
 msgstr ""
 
 #. translators: 1: first slide on screen, 2: last slide on screen, 3: number of slides
-#: src/blocks/slider/canvas.js:407
+#: src/blocks/slider/canvas.js:413
 #, js-format
 msgid "Slides %1$d–%2$d of %3$d"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:427
+#: src/blocks/slider/canvas.js:433
 msgid "Show earlier slides"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:435
+#: src/blocks/slider/canvas.js:441
 msgid "Show later slides"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:458
+#: src/blocks/slider/canvas.js:464
 msgid "Add content that stays put over every slide"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:464
+#: src/blocks/slider/canvas.js:470
 msgid "Fixed content"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:474
+#: src/blocks/slider/canvas.js:480
 msgid "Show all slides"
 msgstr ""
 
@@ -1177,11 +1177,15 @@ msgstr ""
 msgid "Minimum height"
 msgstr ""
 
-#: src/blocks/slider/panels/layout.js:61
+#: src/blocks/slider/panels/layout.js:63
+msgid "The height of every slide, such as 60vh or 480px. Left empty, a device uses the next smaller one’s, or 480px."
+msgstr ""
+
+#: src/blocks/slider/panels/layout.js:67
 msgid "The least height of every slide, such as 60vh or 480px. Left empty, a device uses the next smaller one’s."
 msgstr ""
 
-#: src/blocks/slider/panels/layout.js:83
+#: src/blocks/slider/panels/layout.js:89
 msgid "Layout"
 msgstr ""
 

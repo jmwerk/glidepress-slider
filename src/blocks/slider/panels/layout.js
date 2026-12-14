@@ -58,10 +58,16 @@ export const LAYOUT = [
 		type: 'devices',
 		input: 'length',
 		label: __( 'Minimum height', 'glidepress-slider' ),
-		hint: __(
-			'The least height of every slide, such as 60vh or 480px. Left empty, a device uses the next smaller one’s.',
-			'glidepress-slider',
-		),
+		hint: ( attributes ) =>
+			attributes.vertical
+				? __(
+					'The height of every slide, such as 60vh or 480px. Left empty, a device uses the next smaller one’s, or 480px.',
+					'glidepress-slider',
+				)
+				: __(
+					'The least height of every slide, such as 60vh or 480px. Left empty, a device uses the next smaller one’s.',
+					'glidepress-slider',
+				),
 	},
 ];
 
