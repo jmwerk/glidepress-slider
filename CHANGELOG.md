@@ -42,6 +42,9 @@ shorter version of each entry.
 
 **Fixed**
 
+- A slide's or fixed content's background image with Inset arrows now fills the
+  whole slide, as the background colour does, instead of starting inside the arrows'
+  room and repeating into it.
 - Screen readers name each colour palette in the Styles tab ("Arrow color") instead
   of reading "[object Object]".
 - Pagination dots are easier to tap: each now takes clicks across 24px and the dots
