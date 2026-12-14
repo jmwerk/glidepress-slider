@@ -7,6 +7,10 @@ shorter version of each entry.
 
 **Added**
 
+- Slider presets: **Save as a preset…** and **Apply preset** in a slider's block menu
+  keep named settings for you, and themes can add their own through the
+  `glidepress_slider_presets` filter.
+
 - Arrow and indicator colours picked from the theme's palette stay linked to it, so
   changing the palette in the Site Editor recolours them. Quick style does the same
   for any of its colours the palette holds. Custom colours are unchanged.

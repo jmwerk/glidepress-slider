@@ -27,6 +27,13 @@ layout, motion, controls and styling, but not its slides or its name. Select ano
 this page or any other, and choose **Paste slider settings**. Your copied settings stay
 available until you copy again.
 
+## Presets
+
+Choose **Save as a preset…** in a slider's block menu and name it: its settings, without
+its slides or name, are saved for you and offered under **Apply preset** on every slider
+you edit. Saving under a name you already use replaces that preset, and the same dialog
+removes the ones you no longer want. Presets your theme provides are listed there too.
+
 ## Link to one slide
 
 Turn on **Link to each slide** (More settings) and every slide gets its own address, so
