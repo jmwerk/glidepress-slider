@@ -83,9 +83,22 @@ export function minHeightFor( attributes, device ) {
 export function peekStyle( scope, offset, perView ) {
 	const item = `:not(.wp-block-${ OVERLAY.replace( '/', '-' ) })`;
 	const list = `${ scope } > .glidepress-slider-editor__stage > .block-editor-inner-blocks > .block-editor-block-list__layout > .block-editor-block-list__block${ item }`;
-	return `${ list }:is(:nth-child(-n+${ offset } of ${ item }), :nth-child(n+${
+	return `${ list }:is(:nth-child(-n+${ Math.max( 0, offset ) } of ${ item }), :nth-child(n+${
 		offset + perView + 1
 	} of ${ item })) { opacity: 0.7; }`;
+}
+
+/**
+ * The slides wholly on screen when the slider centres its current one: the one
+ * at `offset` and as many whole slides as fit either side of it.
+ *
+ * @param {number} offset  The centred slide.
+ * @param {number} perView Slides per screenful.
+ * @return {{first: number, count: number}} First slide wholly on screen, and how many are.
+ */
+export function centredScreenful( offset, perView ) {
+	const side = Math.floor( ( perView - 1 ) / 2 );
+	return { first: offset - side, count: ( side * 2 ) + 1 };
 }
 
 /**

@@ -14,6 +14,7 @@ import {
 	CanvasThumbs,
 	EditorBar,
 	canvasOffset,
+	centredScreenful,
 	minHeightFor,
 	peekStyle,
 } from './canvas';
@@ -46,6 +47,7 @@ const TEMPLATE = [
  * @param {boolean}  canvas.isPreviewing    Whether the live preview runs instead.
  * @param {boolean}  canvas.showAll         Whether every slide shows, in a grid.
  * @param {boolean}  canvas.showPlaceholder Whether the placeholder covers it.
+ * @param {boolean}  canvas.centered        Whether the current slide sits in the middle.
  * @return {Object} blockProps, plus the flags CanvasStage draws from.
  */
 export function useCanvas( {
@@ -58,6 +60,7 @@ export function useCanvas( {
 	isPreviewing,
 	showAll,
 	showPlaceholder,
+	centered = false,
 } ) {
 	const {
 		effect,
@@ -93,8 +96,12 @@ export function useCanvas( {
 			'--gp-editor-gap': `${ perViewGap }px`,
 			'--gp-editor-count': Math.max( track.length, 1 ),
 			'--gp-editor-offset': offset,
-			// Grid lines count from 1.
-			'--gp-editor-overlay-start': offset + 1,
+			// Centred, the track sits back by half a screenful less the one slide.
+			'--gp-editor-center': centered ? ( perView - 1 ) / 2 : undefined,
+			// Grid lines count from 1; centred, the fixed content starts at the
+			// first whole slide on screen.
+			'--gp-editor-overlay-start':
+				Math.max( 0, centered ? centredScreenful( offset, perView ).first : offset ) + 1,
 		} ),
 		[
 			arrowColor,
@@ -110,6 +117,7 @@ export function useCanvas( {
 			perViewGap,
 			track.length,
 			offset,
+			centered,
 		],
 	);
 
@@ -165,6 +173,7 @@ export function useCanvas( {
 		pauseShown,
 		countdownShown,
 		isPeeking,
+		centered,
 	};
 }
 
@@ -230,7 +239,13 @@ export function CanvasStage( {
 		pauseShown,
 		countdownShown,
 		isPeeking,
+		centered,
 	} = canvas;
+	// Centred, every slide is a position of its own.
+	const pagingPerView = centered ? 1 : perView;
+	const screenful = centered
+		? centredScreenful( paging.offset, perView )
+		: { first: paging.offset, count: perView };
 	const { offset, positions, goTo, step, canPrev, canNext } = paging;
 	const { paginationType } = attributes;
 	// The block list stands in for the published viewport, which carries the frame.
@@ -276,7 +291,7 @@ export function CanvasStage( {
 						track={ track }
 						offset={ offset }
 						onGo={ ( index ) =>
-							goTo( canvasOffset( index, track.length, perView ) )
+							goTo( canvasOffset( index, track.length, pagingPerView ) )
 						}
 					/>
 				) }
@@ -292,7 +307,7 @@ export function CanvasStage( {
 			{ frame && <style>{ frame }</style> }
 			{ isCarousel && isPeeking && (
 				<style>
-					{ peekStyle( `#block-${ clientId }`, offset, perView ) }
+					{ peekStyle( `#block-${ clientId }`, screenful.first, screenful.count ) }
 				</style>
 			) }
 			{ ! showPlaceholder && (
