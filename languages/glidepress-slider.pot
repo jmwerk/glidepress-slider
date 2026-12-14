@@ -2,20 +2,20 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-14T20:41:23+00:00\n"
 "Project-Id-Version: GlidePress Slider 2.14.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/glidepress-slider\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T06:01:42+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: glidepress-slider\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: glidepress-slider.php
+#: glidepress-slider.php:5
 #: src/blocks/slider/edit.js:322
 #: src/blocks/slider/edit.js:331
 #: src/blocks/slider/edit.js:519
@@ -24,17 +24,17 @@ msgid "GlidePress Slider"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: glidepress-slider.php
+#: glidepress-slider.php:7
 msgid "https://jmwerk.github.io/glidepress-slider/"
 msgstr ""
 
 #. Description of the plugin
-#: glidepress-slider.php
+#: glidepress-slider.php:9
 msgid "A responsive, accessible Swiper-powered slider block for the WordPress Block Editor."
 msgstr ""
 
 #. Author of the plugin
-#: glidepress-slider.php
+#: glidepress-slider.php:17
 msgid "Joe Werkheiser"
 msgstr ""
 
@@ -144,21 +144,21 @@ msgid "GlidePress"
 msgstr ""
 
 #: includes/Plugin.php:264
-#: includes/Render.php:70
+#: includes/Render.php:72
 #: src/blocks/slide/navigator.js:48
 #: src/blocks/slider/canvas.js:186
 msgid "Previous slide"
 msgstr ""
 
 #: includes/Plugin.php:265
-#: includes/Render.php:71
+#: includes/Render.php:73
 #: src/blocks/slide/navigator.js:64
 #: src/blocks/slider/canvas.js:195
 msgid "Next slide"
 msgstr ""
 
 #: includes/Plugin.php:266
-#: includes/Render.php:248
+#: includes/Render.php:258
 msgid "Slider"
 msgstr ""
 
@@ -195,28 +195,27 @@ msgstr ""
 msgid "GlidePress Slider: compiled assets are missing, so the slider blocks are not available. Run %s in the plugin directory, or install the packaged release instead of a source checkout."
 msgstr ""
 
-#: includes/Render.php:59
+#: includes/Render.php:61
 msgctxt "aria-roledescription"
 msgid "carousel"
 msgstr ""
 
-#: includes/Render.php:73
+#: includes/Render.php:75
 msgctxt "aria-roledescription"
 msgid "slide"
 msgstr ""
 
 #. translators: %s: the video's title.
-#: includes/Render.php:199
+#: includes/Render.php:209
 msgid "Play video"
 msgstr ""
 
-#. translators: %s: the video's title.
-#: includes/Render.php:199
+#: includes/Render.php:209
 #, php-format
 msgid "Play video: %s"
 msgstr ""
 
-#: includes/Render.php:246
+#: includes/Render.php:256
 msgid "Image Slider"
 msgstr ""
 
@@ -912,116 +911,124 @@ msgstr ""
 msgid "%s in seconds"
 msgstr ""
 
-#: src/blocks/slider/controls.js:354
+#: src/blocks/slider/controls.js:362
 #: src/blocks/slider/slides-panel.js:209
 msgid "Add slide"
 msgstr ""
 
-#: src/blocks/slider/controls.js:355
+#: src/blocks/slider/controls.js:363
 #: src/blocks/slider/panels/motion.js:83
 msgid "Show pause button"
 msgstr ""
 
-#: src/blocks/slider/controls.js:356
+#: src/blocks/slider/controls.js:364
 msgid "Use 5 seconds"
 msgstr ""
 
-#: src/blocks/slider/controls.js:357
+#: src/blocks/slider/controls.js:365
 msgid "Show me"
 msgstr ""
 
-#: src/blocks/slider/controls.js:399
+#. translators: %d: number of dismissed Slider check warnings
+#: src/blocks/slider/controls.js:395
+#, js-format
+msgid "Show %d dismissed warning"
+msgid_plural "Show %d dismissed warnings"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/blocks/slider/controls.js:417
 msgid "Single"
 msgstr ""
 
-#: src/blocks/slider/controls.js:400
+#: src/blocks/slider/controls.js:418
 msgid "One slide at a time."
 msgstr ""
 
-#: src/blocks/slider/controls.js:404
+#: src/blocks/slider/controls.js:422
 #: src/blocks/slider/variations.js:58
 msgid "Carousel"
 msgstr ""
 
-#: src/blocks/slider/controls.js:405
+#: src/blocks/slider/controls.js:423
 msgid "Several slides side by side."
 msgstr ""
 
-#: src/blocks/slider/controls.js:409
+#: src/blocks/slider/controls.js:427
 #: src/blocks/slider/variations.js:73
 msgid "Ticker"
 msgstr ""
 
-#: src/blocks/slider/controls.js:410
+#: src/blocks/slider/controls.js:428
 #: src/blocks/slider/variations.js:74
 msgid "A row that glides past without stopping, like a logo strip."
 msgstr ""
 
-#: src/blocks/slider/controls.js:422
+#: src/blocks/slider/controls.js:440
 msgid "Slider type"
 msgstr ""
 
-#: src/blocks/slider/controls.js:449
+#: src/blocks/slider/controls.js:467
 msgid "Circle"
 msgstr ""
 
-#: src/blocks/slider/controls.js:450
+#: src/blocks/slider/controls.js:468
 msgid "Square"
 msgstr ""
 
-#: src/blocks/slider/controls.js:451
+#: src/blocks/slider/controls.js:469
 msgid "Minimal"
 msgstr ""
 
-#: src/blocks/slider/controls.js:460
+#: src/blocks/slider/controls.js:478
 msgid "Arrow style"
 msgstr ""
 
-#: src/blocks/slider/controls.js:486
+#: src/blocks/slider/controls.js:504
 msgid "Control colours"
 msgstr ""
 
-#: src/blocks/slider/controls.js:487
+#: src/blocks/slider/controls.js:505
 msgid "Light controls suit dark photos; dark controls suit light slides. Fine-tune below."
 msgstr ""
 
-#: src/blocks/slider/controls.js:494
+#: src/blocks/slider/controls.js:512
 msgid "Standard"
 msgstr ""
 
-#: src/blocks/slider/controls.js:495
+#: src/blocks/slider/controls.js:513
 msgid "Light"
 msgstr ""
 
-#: src/blocks/slider/controls.js:496
+#: src/blocks/slider/controls.js:514
 msgid "Dark"
 msgstr ""
 
-#: src/blocks/slider/controls.js:526
+#: src/blocks/slider/controls.js:544
 msgid "Click again to reset"
 msgstr ""
 
-#: src/blocks/slider/controls.js:527
+#: src/blocks/slider/controls.js:545
 msgid "Reset all settings"
 msgstr ""
 
-#: src/blocks/slider/controls.js:530
+#: src/blocks/slider/controls.js:548
 msgid "Puts every slider setting back to its default. Your slides stay as they are."
 msgstr ""
 
-#: src/blocks/slider/controls.js:554
+#: src/blocks/slider/controls.js:572
 msgid "Three steps to a slider"
 msgstr ""
 
-#: src/blocks/slider/controls.js:556
+#: src/blocks/slider/controls.js:574
 msgid "Pick the slider type below."
 msgstr ""
 
-#: src/blocks/slider/controls.js:558
+#: src/blocks/slider/controls.js:576
 msgid "Add and arrange slides in the Slides panel, or straight on the canvas."
 msgstr ""
 
-#: src/blocks/slider/controls.js:564
+#: src/blocks/slider/controls.js:582
 msgid "Press Live preview in the toolbar to see it move."
 msgstr ""
 
@@ -1076,11 +1083,11 @@ msgstr ""
 msgid "Resume editing"
 msgstr ""
 
-#: src/blocks/slider/hooks.js:62
+#: src/blocks/slider/hooks.js:65
 msgid "Slider settings copied."
 msgstr ""
 
-#: src/blocks/slider/hooks.js:75
+#: src/blocks/slider/hooks.js:78
 msgid "Slider settings pasted."
 msgstr ""
 
@@ -1101,7 +1108,7 @@ msgid "Swipe, arrows or autoplay."
 msgstr ""
 
 #. translators: %s: a saved setting value
-#: src/blocks/slider/inspector.js:81
+#: src/blocks/slider/inspector.js:82
 #, js-format
 msgid "%s (saved value)"
 msgstr ""
@@ -1318,92 +1325,92 @@ msgstr ""
 msgid "Slides (%d)"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:17
+#: src/blocks/slider/panels/styles.js:18
 msgid "Dots"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:18
+#: src/blocks/slider/panels/styles.js:19
 msgid "Numbers"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:19
+#: src/blocks/slider/panels/styles.js:20
 msgid "Progress bar"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:23
+#: src/blocks/slider/panels/styles.js:24
 msgid "Over slides"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:24
+#: src/blocks/slider/panels/styles.js:25
 msgid "Below slides"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:28
+#: src/blocks/slider/panels/styles.js:29
 msgid "Over"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:29
+#: src/blocks/slider/panels/styles.js:30
 msgid "Inset"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:30
+#: src/blocks/slider/panels/styles.js:31
 msgid "Outside"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:38
-#: src/blocks/slider/panels/styles.js:79
+#: src/blocks/slider/panels/styles.js:39
+#: src/blocks/slider/panels/styles.js:80
 msgid "Placement"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:39
+#: src/blocks/slider/panels/styles.js:40
 msgid "Over: on top of the slides. Inset: slides stay full width and their content moves in to clear the arrows. Outside: slides narrow so the arrows sit beside them."
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:48
+#: src/blocks/slider/panels/styles.js:49
 msgid "Size (px)"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:53
+#: src/blocks/slider/panels/styles.js:54
 msgid "Corner rounding (%)"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:54
+#: src/blocks/slider/panels/styles.js:55
 msgid "50% makes a circle."
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:59
+#: src/blocks/slider/panels/styles.js:60
 msgid "Arrow color"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:64
+#: src/blocks/slider/panels/styles.js:65
 msgid "Background color"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:73
+#: src/blocks/slider/panels/styles.js:74
 msgid "Style"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:88
+#: src/blocks/slider/panels/styles.js:89
 msgid "Dot size (px)"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:94
+#: src/blocks/slider/panels/styles.js:95
 msgid "Current slide color"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:99
+#: src/blocks/slider/panels/styles.js:100
 msgid "Other slides color"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:137
+#: src/blocks/slider/panels/styles.js:140
 msgid "Quick style"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:148
+#: src/blocks/slider/panels/styles.js:151
 msgid "Arrows"
 msgstr ""
 
-#: src/blocks/slider/panels/styles.js:172
+#: src/blocks/slider/panels/styles.js:175
 msgid "Position indicator"
 msgstr ""
 

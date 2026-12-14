@@ -691,6 +691,41 @@ describe( 'Edit slider check', () => {
 		);
 	} );
 
+	it( 'lets a warning be dismissed for this slider', async () => {
+		global.innerBlocks = [ slide( 'One' ) ];
+		const setAttributes = await setup();
+		const close = container.querySelector(
+			'.glidepress-slider-check .components-notice__dismiss',
+		);
+
+		await act( async () => close.click() );
+
+		expect( setAttributes ).toHaveBeenCalledWith( { dismissedChecks: [ 'few-slides' ] } );
+	} );
+
+	it( 'hides dismissed warnings and offers them back', async () => {
+		global.innerBlocks = [ slide( 'One' ) ];
+		const setAttributes = await setup( { dismissedChecks: [ 'few-slides' ] } );
+		const check = container.querySelector( '.glidepress-slider-check' );
+
+		expect( check.textContent ).not.toContain( 'Add another slide' );
+		const restore = [ ...check.querySelectorAll( 'button' ) ].find(
+			( button ) => button.textContent === 'Show 1 dismissed warning',
+		);
+		await act( async () => restore.click() );
+
+		expect( setAttributes ).toHaveBeenCalledWith( { dismissedChecks: undefined } );
+	} );
+
+	it( 'keeps an error on screen', async () => {
+		global.innerBlocks = [ slide( 'One' ), slide( 'Two' ) ];
+		await setup( { autoplayShowPauseButton: false, dismissedChecks: [ 'pause-button' ] } );
+		const check = container.querySelector( '.glidepress-slider-check' );
+
+		expect( check.textContent ).toContain( 'pause button' );
+		expect( check.querySelector( '.components-notice__dismiss' ) ).toBeNull();
+	} );
+
 	it( 'says nothing when all is well', async () => {
 		global.innerBlocks = [ slide( 'One' ), slide( 'Two' ) ];
 		await setup();

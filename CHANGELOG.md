@@ -7,6 +7,8 @@ shorter version of each entry.
 
 **Added**
 
+- A Slider check warning can be dismissed for one slider, and brought back with **Show
+  N dismissed warnings**. A missing pause button, an accessibility failure, stays.
 - Arrow and indicator colours picked from the theme's palette stay linked to it, so
   changing the palette in the Site Editor recolours them. Quick style does the same
   for any of its colours the palette holds. Custom colours are unchanged.
