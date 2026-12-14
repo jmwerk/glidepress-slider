@@ -31,6 +31,11 @@ normal and slow presets, or an exact duration.
   and its inactive pair). It stops where it is whenever autoplay is held, and starts
   again with the slide's time when autoplay resumes. Screen readers skip it. For a
   visitor who prefers reduced motion it stays still.
+- **Slow zoom**: the background image of the slide on screen grows a little while it
+  waits, over that slide's own time, and freezes whenever autoplay is held. It zooms a
+  slide's [background image](slides.md#background-image) chosen from the Media Library
+  and covering the slide; one set by address, or tiled, stays still. Never for visitors
+  who prefer reduced motion.
 
 Autoplay also pauses on its own while the slider is scrolled off screen, while a
 visitor is using the keyboard inside it, and while a video in it is playing.
