@@ -370,6 +370,16 @@ describe( 'sanitizeSwiperConfig', () => {
 			).not.toHaveProperty( 'countdown' );
 		} );
 
+		it( 'keeps slow zoom only when it is true, and never for a ticker', () => {
+			expect( sanitizeSwiperConfig( { autoplay: { zoom: true } } ).autoplay.zoom ).toBe( true );
+			expect( sanitizeSwiperConfig( { autoplay: { zoom: 1 } } ).autoplay ).not.toHaveProperty(
+				'zoom',
+			);
+			expect(
+				sanitizeSwiperConfig( { marquee: { speed: 4000 }, autoplay: { zoom: true } } ).autoplay,
+			).not.toHaveProperty( 'zoom' );
+		} );
+
 		it( 'is absent when raw.autoplay is falsy', () => {
 			expect( sanitizeSwiperConfig( {} ).autoplay ).toBeUndefined();
 		} );

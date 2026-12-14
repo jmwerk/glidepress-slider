@@ -47,6 +47,10 @@
 			"type": "boolean",
 			"default": false
 		},
+		"slowZoom": {
+			"type": "boolean",
+			"default": false
+		},
 		"hideArrowsMobile": {
 			"type": "boolean",
 			"default": false

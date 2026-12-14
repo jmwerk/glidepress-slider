@@ -3,7 +3,8 @@
  *
  * view.js loads for every visitor on a page with a slider, so code most sliders
  * never run stays out of it: the fade/flip/creative effects, the thumbnail
- * strip, marquee mode, slide links, wide-screen peek loops and the autoplay countdown are each their own script (see webpack.config.js),
+ * strip, marquee mode, slide links, wide-screen peek loops, the autoplay countdown
+ * and slow zoom are each their own script (see webpack.config.js),
  * added to the page when a slider that needs one is about to build. A slider
  * needing none builds synchronously, exactly as before.
  *
@@ -40,6 +41,7 @@ export function featuresFor( config ) {
 		// Loop plus peek: the only config that carries a loop buffer (see config.js).
 		config.loopAdditionalSlides !== undefined && 'track',
 		config.autoplay?.countdown && 'countdown',
+		config.autoplay?.zoom && 'zoom',
 		...Object.keys( config.extensions ?? {} ).filter(
 			( name ) => window.glidepressSliderFeatureUrls?.[ name ],
 		),

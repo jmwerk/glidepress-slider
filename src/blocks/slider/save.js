@@ -21,6 +21,7 @@ export default function Save( { attributes } ) {
 		autoplayShowPauseButton,
 		autoplayReducedMotion,
 		autoplayCountdown,
+		slowZoom,
 		arrows,
 		arrowPlacement,
 		pagination,
@@ -147,6 +148,7 @@ export default function Save( { attributes } ) {
 				...( autoplayReducedMotion &&
 					! isMarquee && { reducedMotion: true } ),
 				...( autoplayCountdown && ! isMarquee && { countdown: true } ),
+				...( slowZoom && ! isMarquee && { zoom: true } ),
 			},
 		} ),
 		// Inert in the payload: sanitizeSwiperConfig rebuilds these from

@@ -59,6 +59,10 @@ describe( 'featuresFor', () => {
 		expect( featuresFor( { autoplay: { delay: 3000 } } ) ).toEqual( [] );
 	} );
 
+	it( 'zooms only for an autoplay that asks for it', () => {
+		expect( featuresFor( { autoplay: { delay: 3000, zoom: true } } ) ).toEqual( [ 'zoom' ] );
+	} );
+
 	it( 'fills the track of a loop with peek, the one config carrying a loop buffer', () => {
 		expect( featuresFor( { loop: true, loopAdditionalSlides: 1 } ) ).toEqual( [ 'track' ] );
 		expect( featuresFor( { loop: true } ) ).toEqual( [] );
