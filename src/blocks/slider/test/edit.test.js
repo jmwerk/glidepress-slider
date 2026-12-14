@@ -111,6 +111,7 @@ const LABELS = [
 	'Space between (px)',
 	'Centre the current slide',
 	'Show edges of the next slides',
+	'Slide up and down',
 	'Minimum height',
 	'Transition speed',
 	'Play automatically',

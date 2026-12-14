@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T16:25:49+00:00\n"
+"POT-Creation-Date: 2026-12-14T17:07:22+00:00\n"
 "Project-Id-Version: GlidePress Slider 2.14.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/glidepress-slider\n"
 "X-Domain: glidepress-slider\n"
@@ -1165,15 +1165,23 @@ msgstr ""
 msgid "A sliver of the slides on either side peeks in, hinting there is more."
 msgstr ""
 
+#: src/blocks/slider/panels/layout.js:49
+msgid "Slide up and down"
+msgstr ""
+
 #: src/blocks/slider/panels/layout.js:50
+msgid "Each slide is as tall as the minimum height below, or 480px if that is empty."
+msgstr ""
+
+#: src/blocks/slider/panels/layout.js:60
 msgid "Minimum height"
 msgstr ""
 
-#: src/blocks/slider/panels/layout.js:51
+#: src/blocks/slider/panels/layout.js:61
 msgid "The least height of every slide, such as 60vh or 480px. Left empty, a device uses the next smaller one’s."
 msgstr ""
 
-#: src/blocks/slider/panels/layout.js:73
+#: src/blocks/slider/panels/layout.js:83
 msgid "Layout"
 msgstr ""
 
