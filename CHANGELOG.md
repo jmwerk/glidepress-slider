@@ -42,6 +42,9 @@ shorter version of each entry.
 
 **Fixed**
 
+- In a looping slider with edges showing, an image set to **Expand on click** now opens
+  from every slide. On a wide screen some of those slides are copies, and clicking one
+  did nothing.
 - Screen readers name each colour palette in the Styles tab ("Arrow color") instead
   of reading "[object Object]".
 - Pagination dots are easier to tap: each now takes clicks across 24px and the dots
