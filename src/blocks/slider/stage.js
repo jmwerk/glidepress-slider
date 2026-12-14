@@ -315,6 +315,7 @@ export function CanvasStage( {
 					offset={ offset }
 					count={ track.length }
 					perView={ perView }
+					centered={ centered }
 					showAll={ showAll }
 					hasOverlay={ hasOverlay }
 					onAddSlide={ onAddSlide }
