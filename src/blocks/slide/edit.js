@@ -103,7 +103,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 
 	const media = useSelect(
 		( select ) =>
-			imageId ? select( coreStore ).getMedia( imageId ) : null,
+			imageId ? select( coreStore ).getEntityRecord( 'postType', 'attachment', imageId ) : null,
 		[ imageId ],
 	);
 
