@@ -96,6 +96,31 @@ for ( const [ width, perView ] of [ [ 1280, 3 ], [ 800, 2 ] ] ) {
 	} );
 }
 
+// Wider screens repeat the slides (track.js), which rebuilds the loop under Swiper.
+for ( const width of [ 1280, 2400 ] ) {
+	test( `a centred peeking loop opens on its first slide, ${ width }px wide`, async ( { page } ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.addInitScript( () => {
+			window.gpChanges = 0;
+			document.addEventListener( 'glidepress-slider:change', ( event ) => {
+				if ( event.target.matches( '[aria-label="Centred peek loop"]' ) ) {
+					window.gpChanges++;
+				}
+			} );
+		} );
+		await gotoKitchenSink( page );
+		const el = slider( page, 'Centred peek loop' );
+		await el.scrollIntoViewIfNeeded();
+
+		expect( await realIndex( el ) ).toBe( 0 );
+		expect( Math.abs( await activeOffCentre( el ) ) ).toBeLessThan( 2 );
+		await expect( el.locator( '.swiper-pagination-bullet' ).first() ).toHaveClass(
+			/swiper-pagination-bullet-active/,
+		);
+		expect( await page.evaluate( () => window.gpChanges ) ).toBe( 0 );
+	} );
+}
+
 test( 'free scrolling lets a drag come to rest between slides', async ( { page } ) => {
 	await gotoKitchenSink( page );
 	const el = slider( page, 'Free scrolling' );
