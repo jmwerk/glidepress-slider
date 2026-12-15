@@ -118,25 +118,34 @@ const lab = Object.fromEntries(
 	] ),
 );
 
+/*
+ * Four words a slide, each row as long as the next (19.9em, give or take 0.04) so one gap
+ * fits them all. Swapping a word means rebalancing: see `.more-things` in site.css.
+ */
+const MORE_THINGS = [
+	[ 'Luges', 'Air hockey', 'Drawers', 'Ice cubes' ],
+	[ 'Socks', 'Bolts', 'Barn doors', 'Shuffleboard' ],
+	[ 'Sardines', 'Sash windows', 'Seals', 'Otters' ],
+	[ 'Trays', 'Soap', 'Hockey pucks', 'Toboggans' ],
+];
+
 const ticker = createBlock(
 	'glidepress/slider',
 	{
 		ariaLabel: 'More things that slide',
 		align: 'full',
 		marquee: true,
-		marqueeSpeed: 5000,
+		marqueeSpeed: 14000,
 		arrowBackground: '#ffb92e',
 		arrowColor: INK,
-		slidesPerViewMobile: 1,
+		slidesPerViewMobile: 2,
 		slidesPerViewTablet: 2,
-		slidesPerViewDesktop: 3,
+		slidesPerViewDesktop: 2,
 		spaceBetweenMobile: 0,
 		spaceBetweenTablet: 0,
 		spaceBetweenDesktop: 0,
 	},
-	[ 'Drawers', 'Otters', 'Toboggans', 'Hockey pucks', 'Sardines', 'Barn doors', 'Shuffleboard', 'Socks' ].map(
-		( name ) => createBlock( 'glidepress/slide', {}, [ text( name ) ] ),
-	),
+	MORE_THINGS.map( ( names ) => createBlock( 'glidepress/slide', {}, names.map( ( name ) => text( name ) ) ) ),
 );
 
 process.stdout.write(

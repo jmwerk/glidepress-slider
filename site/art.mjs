@@ -30,7 +30,8 @@ const ART = {
 			<path d="M430 188C590 184 690 150 752 62V348C690 260 590 226 430 222Z" fill="var(--coral)"/>
 			<ellipse cx="752" cy="205" rx="36" ry="146" fill="var(--ink)"/>
 			<path d="M300 440l34 12v20l-34 12z" fill="var(--ink)"/>
-		</g>` ),
+		</g>
+		<g fill="var(--ink)"><g class="note" opacity="0"><ellipse cx="800" cy="150" rx="19" ry="14" transform="rotate(-20 800 150)"/><path d="M816 146V76c6 20 30 22 28 46" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/></g><g class="note" opacity="0"><ellipse cx="830" cy="190" rx="19" ry="14" transform="rotate(-20 830 190)"/><path d="M846 186V116c6 20 30 22 28 46" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/></g><g class="note" opacity="0"><ellipse cx="790" cy="120" rx="19" ry="14" transform="rotate(-20 790 120)"/><path d="M806 116V46c6 20 30 22 28 46" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/></g><g class="note" opacity="0"><ellipse cx="820" cy="170" rx="19" ry="14" transform="rotate(-20 820 170)"/><path d="M836 166V96c6 20 30 22 28 46" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/></g></g>` ),
 
 	penguin: svg( 'penguin', '0 0 1000 700', `
 		<g stroke="var(--pool)" stroke-width="10" stroke-linecap="round">

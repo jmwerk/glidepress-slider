@@ -361,6 +361,25 @@ a {
 	transform: translateX(calc(max(0, 0 - var(--p)) * 100vw));
 }
 
+.scene .art > *,
+.finish .art > * {
+	cursor: pointer;
+}
+
+/* Safari and Chrome ring a pressed SVG as well; the ring is for the keyboard. */
+.art:focus:not(:focus-visible) {
+	outline: none;
+}
+
+.scene .art:focus-visible {
+	outline-offset: -5.5rem;
+}
+
+.scene .note {
+	transform-box: fill-box;
+	transform-origin: center;
+}
+
 .art--trombone .move {
 	transform: translateX(calc((0.2 - var(--p)) * 150px));
 }
@@ -488,6 +507,10 @@ a {
 		width: min(104vw, 44rem);
 	}
 
+	.scene .art:focus-visible {
+		outline-offset: -1.5rem;
+	}
+
 	.scene::before {
 		height: 20%;
 	}
@@ -577,8 +600,9 @@ a {
 }
 
 .more-things .glidepress-slider {
+	--gp-per-view-m: 2;
 	--gp-per-view-t: 2;
-	--gp-per-view-d: 3;
+	--gp-per-view-d: 2;
 }
 
 .lab .card {
@@ -650,29 +674,32 @@ a {
 
 .more-things {
 	padding: 1.75rem 0 2rem;
+	overflow: hidden;
 	background: var(--ink);
 	color: var(--marigold);
 }
 
+/*
+ * Two slides of four words each, sized by the words rather than the window, so every gap
+ * is the same (about 0.9em). Wider than any window; the clip leaves room for the button.
+ */
 .more-things .swiper {
-	width: calc(100% - 5.5rem);
-	margin-inline: 0 5.5rem;
+	width: 47em;
+	margin: 0;
+	clip-path: inset(0 calc(47em - 100vw + 5.5rem) 0 0);
+	font: italic 900 clamp(2.4rem, 4vw, max(3.6rem, 2.3vw)) / 1.4 var(--display);
+	letter-spacing: -0.04em;
+}
+
+.more-things .wp-block-glidepress-slide {
+	display: flex;
+	justify-content: space-around;
+	white-space: nowrap;
 }
 
 .more-things .wp-block-glidepress-slide p {
 	margin: 0;
-	font: italic 900 clamp(2.4rem, 4vw, 3.6rem) / 1.4 var(--display);
-	letter-spacing: -0.04em;
-	text-align: center;
-	white-space: nowrap;
-}
-
-.more-things .wp-block-glidepress-slide:nth-child(3n + 2) {
-	color: var(--pink);
-}
-
-.more-things .wp-block-glidepress-slide:nth-child(3n) {
-	color: var(--pool);
+	font: inherit;
 }
 
 .more-things .glidepress-slider__autoplay-toggle {

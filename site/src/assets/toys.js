@@ -1,16 +1,23 @@
 /**
- * The drawings in the lab's slides are toys. Each is one tab stop: press it with a
- * pointer, or use Enter and the arrow keys. What happened goes in the slide's own line
- * of text, which is announced.
+ * The home page's drawings are toys. Each is one tab stop: press it with a pointer, or
+ * use Enter and the arrow keys. What happened goes in the slide's own line of text,
+ * which is announced.
  *
  * State lives in data attributes, so a slide the slider copies brings its own along.
  */
 
+import { trombone } from './eggs.js';
+
 const calm = window.matchMedia( '(prefers-reduced-motion: reduce)' );
+
+const lineOf = ( svg ) => svg.closest( '.card, .scene' )?.querySelector( 'p' );
 
 /** Say what happened, in place of the slide's text. */
 function say( svg, words ) {
-	const line = svg.closest( '.card' ).querySelector( 'p' );
+	const line = lineOf( svg );
+	if ( ! line ) {
+		return;
+	}
 	svg.dataset.line ??= line.textContent;
 	line.textContent = words ?? svg.dataset.line;
 }
@@ -27,6 +34,81 @@ function next( svg, lines ) {
 }
 
 const isBusy = ( element ) => element.getAnimations().some( ( { playState } ) => playState === 'running' );
+
+/* ---- The hero: trombone, penguin, cat and curling stone ---- */
+
+/** Back to the slide's own words; without the motion, after time to read the others. */
+function settle( svg ) {
+	window.setTimeout( () => say( svg ), calm.matches ? 3000 : 0 );
+}
+
+/** Out a little further for each lower note, as the real thing goes. Timed to trombone(). */
+async function wah( svg ) {
+	const slide = svg.querySelector( '.move' );
+	if ( isBusy( slide ) ) {
+		return;
+	}
+	say( svg, next( svg, [ 'Wah, wah, wah, waaaah.', 'That was a B flat. Probably.', 'The neighbours love it.' ] ) );
+	if ( document.querySelector( '.sound--on' ) ) {
+		trombone();
+	}
+	svg.querySelectorAll( '.note' ).forEach( ( note, i ) => animate( note, [
+		{ opacity: 0, translate: '0 30px', scale: 0.6 },
+		{ opacity: 1, offset: 0.2 },
+		{ opacity: 1, offset: 0.6 },
+		{ opacity: 0, translate: `${ 50 + ( i * 25 ) }px ${ -150 - ( i * 20 ) }px`, scale: 1.2 },
+	], { duration: 1400, delay: 120 + ( i * 410 ), easing: 'ease-out' } ) );
+	await animate( slide, [
+		{ '--p': 0 },
+		{ '--p': -0.25, offset: 0.06 }, { '--p': -0.25, offset: 0.16 },
+		{ '--p': -0.55, offset: 0.2 }, { '--p': -0.55, offset: 0.32 },
+		{ '--p': -0.85, offset: 0.36 }, { '--p': -0.85, offset: 0.48 },
+		{ '--p': -1.15, offset: 0.53 }, { '--p': -1.25, offset: 0.84 },
+		{ '--p': 0 },
+	], { duration: 2900 } );
+	settle( svg );
+}
+
+/** Three flaps and off it goes; back feet first, since the headline is on the other side. */
+async function toboggan( svg ) {
+	const bird = svg.querySelector( '.move' );
+	if ( isBusy( bird ) ) {
+		return;
+	}
+	say( svg, next( svg, [ 'It does have a reverse gear.', 'No brakes. No regrets.', 'Forgot something.' ] ) );
+	animate( svg.querySelector( '.flap' ), [ { rotate: 0 }, { rotate: '42deg' }, { rotate: 0 } ], { duration: 220, iterations: 3 } );
+	await animate( bird, [ { translate: 0 }, { translate: '-50px 0', offset: 0.5 }, { translate: '1100px 0' } ], { duration: 1300, easing: 'ease-in' } );
+	animate( svg.querySelector( '.scarf' ), [ { rotate: '24deg' }, { rotate: '8deg' }, { rotate: '20deg' }, { rotate: 0 } ], 1500 );
+	await animate( bird, [ { translate: '1100px 0' }, { translate: 0 } ], { duration: 1500, easing: 'cubic-bezier(.1,.7,.3,1)' } );
+	settle( svg );
+}
+
+/** Down the rest of the slide, up the ladder, and back to where it likes to sit. */
+async function slideCat( svg ) {
+	const cat = svg.querySelector( '.rider' );
+	if ( isBusy( cat ) ) {
+		return;
+	}
+	say( svg, next( svg, [ 'It meant to do that.', 'Only because you asked.', 'Last one. (It isn’t.)' ] ) );
+	await animate( cat, [ { offsetDistance: '46%', translate: 0 }, { offsetDistance: '100%', translate: 0, offset: 0.7 }, { offsetDistance: '100%', translate: '560px 0' } ], { duration: 1000, easing: 'cubic-bezier(.5,0,.9,.8)' } );
+	await animate( cat, [ 0, 1, 2, 3, 4, 5 ].map( ( rung ) => ( { offsetDistance: '0%', translate: `0 ${ 650 - ( rung * 130 ) }px`, easing: 'ease-out' } ) ), 1300 );
+	await animate( cat, [ { offsetDistance: '0%' }, { offsetDistance: '46%' } ], { duration: 700, easing: 'cubic-bezier(.5,0,.4,1.3)' } );
+	settle( svg );
+}
+
+/** The stone leaves and the next one is thrown. Some throws are better than others. */
+async function curl( svg ) {
+	const stone = svg.querySelector( '.move' );
+	if ( isBusy( stone ) ) {
+		return;
+	}
+	const [ stop, verdict ] = next( svg, [ [ 190, 'A bit short. Sweep harder.' ], [ -230, 'Too much sweeping.' ], [ 0, 'Right on the button!' ] ] );
+	say( svg, 'Sweep! Sweep!' );
+	await animate( stone, [ { translate: stone.style.translate || 0 }, { translate: '1100px 0' } ], { duration: 700, easing: 'ease-in' } );
+	stone.style.translate = `${ stop }px 0`;
+	await animate( stone, [ { translate: '1100px 0' }, { translate: `${ stop }px 0` } ], { duration: 2400, easing: 'cubic-bezier(.1,.6,.3,1)' } );
+	say( svg, verdict );
+}
 
 /* ---- Banana: slips, and another one turns up ---- */
 
@@ -105,9 +187,12 @@ async function sledge( svg ) {
 		return;
 	}
 	say( svg, 'Wheeeeee!' );
+	// On a card the drawing's edge hides it; at the foot of the page it crosses the window.
+	const away = svg.closest( '.card' ) ? 230 : ( window.innerWidth / svg.getBoundingClientRect().width * 200 ) + 200;
 	// 5°, the slope of the hill.
-	await animate( ride, [ { translate: 0 }, { translate: '-12px -1px', offset: 0.25 }, { translate: '230px 20px' } ], { duration: 900, easing: 'ease-in' } );
-	await animate( ride, [ { translate: '-230px -20px' }, { translate: 0 } ], { duration: 1100, easing: 'ease-out' } );
+	const at = ( x ) => ( { translate: `${ x }px ${ x * 0.0875 }px` } );
+	await animate( ride, [ at( 0 ), { ...at( -12 ), offset: 0.25 }, at( away ) ], { duration: 900, easing: 'ease-in' } );
+	await animate( ride, [ at( -away ), at( 0 ) ], { duration: 1100, easing: 'ease-out' } );
 	say( svg, next( svg, [ 'Now carry it back up.', 'Again?', 'One more. Then dinner.' ] ) );
 }
 
@@ -183,6 +268,10 @@ function puzzleKeys( svg, key ) {
 /* ---- Wiring ---- */
 
 const TOYS = {
+	trombone: { label: 'Play the trombone', press: wah },
+	penguin: { label: 'Push the penguin', press: toboggan },
+	playground: { label: 'Send the cat down the slide', press: slideCat },
+	curling: { label: 'Throw the curling stone', press: curl },
 	banana: { label: 'Step on the banana peel', press: slip },
 	butter: { label: 'Melt the butter', press: melt },
 	abacus: { label: 'Abacus. Up and down choose a rod, left and right slide a bead.', press: pressAbacus, keys: abacusKeys },
@@ -191,20 +280,20 @@ const TOYS = {
 	puzzle: { label: 'Sliding puzzle. Arrow keys slide a tile into the gap, Enter starts a new game once it’s solved.', press: pressPuzzle, keys: puzzleKeys },
 };
 const toyOf = ( svg ) => TOYS[ Object.keys( TOYS ).find( ( name ) => svg.classList.contains( `art--${ name }` ) ) ];
-const lab = document.querySelector( '.lab' );
+const TOY = '.scene .art, .card .art, .finish .art';
 
-for ( const svg of lab.querySelectorAll( '.card .art' ) ) {
+for ( const svg of document.querySelectorAll( TOY ) ) {
 	const { label, keys } = toyOf( svg );
 	svg.removeAttribute( 'aria-hidden' );
 	svg.removeAttribute( 'focusable' );
 	svg.setAttribute( 'role', keys ? 'application' : 'button' );
 	svg.setAttribute( 'aria-label', label );
 	svg.setAttribute( 'tabindex', '0' );
-	svg.closest( '.card' ).querySelector( 'p' ).setAttribute( 'aria-live', 'polite' );
+	lineOf( svg )?.setAttribute( 'aria-live', 'polite' );
 }
 
-lab.addEventListener( 'click', ( { target } ) => {
-	const svg = target.closest( '.card .art' );
+document.addEventListener( 'click', ( { target } ) => {
+	const svg = target.closest( TOY );
 	if ( svg ) {
 		toyOf( svg ).press( svg, target );
 	}
@@ -212,7 +301,7 @@ lab.addEventListener( 'click', ( { target } ) => {
 
 // Captured, so the arrow keys play with the toy instead of moving the slider.
 document.addEventListener( 'keydown', ( event ) => {
-	const svg = event.target.closest?.( '.lab .card .art' );
+	const svg = event.target.closest?.( TOY );
 	if ( ! svg || event.ctrlKey || event.metaKey || event.altKey ) {
 		return;
 	}

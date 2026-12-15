@@ -46,7 +46,7 @@ function penguin( count = 1 ) {
 let context = null;
 
 /** Wah, wah, wah, waaaah. Notes are [ frequency, seconds ], each sliding down a little. */
-async function trombone( notes = [ [ 294, 0.35 ], [ 277, 0.35 ], [ 262, 0.35 ], [ 247, 1.3 ] ] ) {
+export async function trombone( notes = [ [ 294, 0.35 ], [ 277, 0.35 ], [ 262, 0.35 ], [ 247, 1.3 ] ] ) {
 	context ??= new window.AudioContext();
 	// Without a click on the page first, browsers leave this waiting rather than refuse.
 	context.resume();
@@ -134,13 +134,12 @@ document.addEventListener( 'click', ( { target } ) => {
 		return;
 	}
 
-	// Anything else that slides gives a wobble.
-	const poked = target.closest( '.scene .art, .finish .art, .slippery .art' );
+	const poked = target.closest( '.slippery .art' );
 	if ( poked ) {
 		poked.classList.remove( 'poked' );
 		poked.getBoundingClientRect();
 		poked.classList.add( 'poked' );
-		poked.closest( '.slippery' )?.classList.add( 'slippery--gone' );
+		poked.closest( '.slippery' ).classList.add( 'slippery--gone' );
 	}
 } );
 

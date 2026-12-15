@@ -12,6 +12,7 @@ const still = window.matchMedia( '(prefers-reduced-motion: reduce)' );
 let frame = 0;
 let quietFrames = 0;
 let lastLead = 0;
+let pushedFrom = null;
 
 /** Give each slide `--p`: 1 entering on the right, 0 at rest, -1 gone. */
 function follow() {
@@ -26,12 +27,22 @@ function follow() {
 		}
 	}
 
+	// A pressed drawing slides by itself (toys.js): the sound follows it just the same.
+	const part = lead.scene?.querySelector( '.art:not(.art--trombone) :is(.move, .rider)' );
+	if ( part?.getAnimations().some( ( { playState } ) => playState === 'running' ) ) {
+		const x = part.getBoundingClientRect().left / width;
+		pushedFrom ??= x;
+		lead.p += Math.max( -1, Math.min( 1, pushedFrom - x ) );
+	} else {
+		pushedFrom = null;
+	}
+
 	const moved = Math.abs( lead.p - lastLead );
 	lastLead = lead.p;
 	play( lead, moved );
 
 	// Swiper moves the track with a CSS transition, so keep looking until it settles.
-	quietFrames = moved < 0.0005 ? quietFrames + 1 : 0;
+	quietFrames = moved < 0.0005 && pushedFrom === null ? quietFrames + 1 : 0;
 	frame = quietFrames < 20 ? window.requestAnimationFrame( follow ) : 0;
 }
 
@@ -54,6 +65,9 @@ hero.addEventListener( 'glidepress-slider:ready', ( { detail: { swiper } } ) => 
 	soundButton.hidden = false;
 	wake();
 } );
+
+hero.addEventListener( 'click', wake );
+hero.addEventListener( 'keydown', wake );
 
 /* ---- The sound: pitch follows the drag, volume follows its speed ---- */
 
