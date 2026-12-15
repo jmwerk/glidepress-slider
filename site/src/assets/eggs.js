@@ -127,6 +127,55 @@ function pokeSnail( snail ) {
 	hush = window.setTimeout( () => bubble.remove(), 2600 );
 }
 
+/*
+ * The sliding puzzle really slides. Tiles are in order in the markup, so tile n is at
+ * index n - 1; `data-cell` is the square it sits on, 0 to 8, and the gap is the one left.
+ */
+const TILE = 42;
+const isNextTo = ( a, b ) =>
+	Math.abs( ( a % 3 ) - ( b % 3 ) ) + Math.abs( Math.floor( a / 3 ) - Math.floor( b / 3 ) ) === 1;
+
+function puzzle( svg ) {
+	const tiles = [ ...svg.querySelectorAll( '.tile' ) ];
+	const cellOf = ( tile ) => Number( tile.dataset.cell );
+	return {
+		tiles,
+		cellOf,
+		gap: () => [ 0, 1, 2, 3, 4, 5, 6, 7, 8 ].find( ( cell ) => ! tiles.some( ( tile ) => cellOf( tile ) === cell ) ),
+		solved: () => tiles.every( ( tile, index ) => cellOf( tile ) === index ),
+		move( tile, cell ) {
+			tile.dataset.home ??= tile.dataset.cell;
+			const home = Number( tile.dataset.home );
+			tile.dataset.cell = cell;
+			tile.style.translate = `${ ( ( cell % 3 ) - ( home % 3 ) ) * TILE }px ${ ( Math.floor( cell / 3 ) - Math.floor( home / 3 ) ) * TILE }px`;
+		},
+	};
+}
+
+function playTile( tile ) {
+	const { tiles, cellOf, gap, solved, move } = puzzle( tile.closest( 'svg' ) );
+	const line = tile.closest( '.card' ).querySelector( 'p' );
+
+	if ( solved() ) {
+		// Shuffled by sliding, since half of all random orders can't be solved.
+		let last = null;
+		for ( let i = 0; i < 80 || solved(); i++ ) {
+			const movable = tiles.filter( ( other ) => other !== last && isNextTo( cellOf( other ), gap() ) );
+			last = movable[ Math.floor( Math.random() * movable.length ) ];
+			move( last, gap() );
+		}
+		line.textContent = 'Right. Now do it properly.';
+	} else if ( isNextTo( cellOf( tile ), gap() ) ) {
+		move( tile, gap() );
+		if ( solved() ) {
+			line.textContent = 'You did it! Press any tile to play again.';
+		}
+	} else if ( ! calm.matches ) {
+		// Stuck, and it says so.
+		tile.animate( [ { rotate: 0 }, { rotate: '-7deg' }, { rotate: '7deg' }, { rotate: 0 } ], 220 );
+	}
+}
+
 document.addEventListener( 'click', ( { target } ) => {
 	const snail = target.closest( '.reading-snail' );
 	if ( snail ) {
@@ -134,14 +183,9 @@ document.addEventListener( 'click', ( { target } ) => {
 		return;
 	}
 
-	// One move from finished since 1880. Somebody had to.
-	const tile = target.closest( '.last-tile' );
-	if ( tile && ! tile.classList.contains( 'last-tile--home' ) ) {
-		tile.classList.add( 'last-tile--home' );
-		const line = tile.closest( '.card' )?.querySelector( 'p' );
-		if ( line ) {
-			line.textContent = 'You did it. It’s been a long time.';
-		}
+	const tile = target.closest( '.tile' );
+	if ( tile ) {
+		playTile( tile );
 		return;
 	}
 
