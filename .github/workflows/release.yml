@@ -44,9 +44,11 @@ jobs:
             return 1
           }
 
+          # main's run only: bin/release.mjs pushes the same commit to dev, whose run skips
+          # the e2e and PHP suites, and 2.15.0 was published on the strength of that one.
           RUN=""
           for attempt in $(seq 1 30); do
-            RUN=$(api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push" \
+            RUN=$(api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&branch=main" \
               --jq '.workflow_runs[0].id // empty') || true
             [ -n "$RUN" ] && break
             sleep 10
