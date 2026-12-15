@@ -474,6 +474,10 @@ function initSlider( sliderEl ) {
 			features.setupCountdown?.( swiper, sliderEl, reducedMotion );
 		}
 
+		if ( userConfig.autoplay?.zoom ) {
+			features.setupZoom?.( swiper, reducedMotion );
+		}
+
 		if ( userConfig.autoplay ) {
 			autoplaySync = setupAutoplayControl(
 				swiper,

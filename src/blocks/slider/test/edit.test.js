@@ -119,6 +119,7 @@ const LABELS = [
 	'Pause on hover',
 	'Show pause button',
 	'Show countdown',
+	'Slow zoom',
 	'Play for visitors who prefer less motion',
 	'Show arrows',
 	'Show position indicator',
@@ -323,6 +324,7 @@ describe( 'Edit inspector', () => {
 		expect( labels ).not.toContain( 'Pause on hover' );
 		expect( labels ).not.toContain( 'Show pause button' );
 		expect( labels ).not.toContain( 'Show countdown' );
+		expect( labels ).not.toContain( 'Slow zoom' );
 	} );
 
 	it( 'drops pagination placement for the progress bar and dot size off dots', async () => {
@@ -475,6 +477,7 @@ describe( 'Edit slider type', () => {
 			'Transition speed',
 			'Play automatically',
 			'Show countdown',
+			'Slow zoom',
 			'Show arrows',
 			'Show position indicator',
 			'Loop',
@@ -708,6 +711,41 @@ describe( 'Edit slider check', () => {
 		expect( container.querySelector( '.glidepress-slider-check' )?.textContent ).toContain(
 			'Add another slide',
 		);
+	} );
+
+	it( 'lets a warning be dismissed for this slider', async () => {
+		global.innerBlocks = [ slide( 'One' ) ];
+		const setAttributes = await setup();
+		const close = container.querySelector(
+			'.glidepress-slider-check .components-notice__dismiss',
+		);
+
+		await act( async () => close.click() );
+
+		expect( setAttributes ).toHaveBeenCalledWith( { dismissedChecks: [ 'few-slides' ] } );
+	} );
+
+	it( 'hides dismissed warnings and offers them back', async () => {
+		global.innerBlocks = [ slide( 'One' ) ];
+		const setAttributes = await setup( { dismissedChecks: [ 'few-slides' ] } );
+		const check = container.querySelector( '.glidepress-slider-check' );
+
+		expect( check.textContent ).not.toContain( 'Add another slide' );
+		const restore = [ ...check.querySelectorAll( 'button' ) ].find(
+			( button ) => button.textContent === 'Show 1 dismissed warning',
+		);
+		await act( async () => restore.click() );
+
+		expect( setAttributes ).toHaveBeenCalledWith( { dismissedChecks: undefined } );
+	} );
+
+	it( 'keeps an error on screen', async () => {
+		global.innerBlocks = [ slide( 'One' ), slide( 'Two' ) ];
+		await setup( { autoplayShowPauseButton: false, dismissedChecks: [ 'pause-button' ] } );
+		const check = container.querySelector( '.glidepress-slider-check' );
+
+		expect( check.textContent ).toContain( 'pause button' );
+		expect( check.querySelector( '.components-notice__dismiss' ) ).toBeNull();
 	} );
 
 	it( 'says nothing when all is well', async () => {

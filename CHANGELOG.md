@@ -14,10 +14,18 @@ shorter version of each entry.
   between slides.
 - **Trackpad and mouse wheel move the slides** (More settings): sideways trackpad
   swipes page through, while scrolling up and down still scrolls the page.
+- Documented: a paragraph, heading, image or button in Query Slides bound to a custom
+  field (block bindings) shows each post's own value. See Slides from posts.
+- A Slider check warning can be dismissed for one slider, and brought back with **Show
+  N dismissed warnings**. A missing pause button, an accessibility failure, stays.
+- Slider presets: **Save as a preset…** and **Apply preset: …** in a slider's block menu
+  keep named settings for you, and themes can add their own through the
+  `glidepress_slider_presets` filter.
+- **Slow zoom** (Motion): an autoplaying slider's current slide can grow its background
+  image a little over its time on screen. Never for visitors who prefer reduced motion.
 - **Slide up and down** (Layout) stacks the slides and pages through them vertically, each
   slide as tall as the minimum height. The up and down keys move it only while it has
   the focus.
-
 - Arrow and indicator colours picked from the theme's palette stay linked to it, so
   changing the palette in the Site Editor recolours them. Quick style does the same
   for any of its colours the palette holds. Custom colours are unchanged.
@@ -53,6 +61,12 @@ shorter version of each entry.
 
 **Fixed**
 
+- A slide's or fixed content's background image with Inset arrows now fills the
+  whole slide, as the background colour does, instead of starting inside the arrows'
+  room and repeating into it.
+- In a looping slider with edges showing, an image set to **Expand on click** now opens
+  from every slide. On a wide screen some of those slides are copies, and clicking one
+  did nothing.
 - Screen readers name each colour palette in the Styles tab ("Arrow color") instead
   of reading "[object Object]".
 - Pagination dots are easier to tap: each now takes clicks across 24px and the dots

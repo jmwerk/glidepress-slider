@@ -188,6 +188,8 @@
 		> .wp-block-glidepress-query > * > .wp-block-glidepress-slide {
 			--gp-slide-bleed: var(--gp-inset-slide);
 			border-inline: var(--gp-inset-slide) solid transparent;
+			// A background image sizes and starts from the border box, not inside the arrows' room.
+			background-origin: border-box;
 		}
 	}
 

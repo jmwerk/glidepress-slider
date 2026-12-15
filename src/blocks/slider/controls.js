@@ -3,7 +3,7 @@
  * covers. Each is built from core components and writes plain attribute values,
  * so none of them can store anything the slider did not already accept.
  */
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { BaseControl, Button, Notice, RangeControl, TextControl } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 
@@ -337,15 +337,23 @@ export function TimingControl( { label, hint, value, option, presets, names, onC
 }
 
 /**
- * The slider's problems, each with its fix where there is one. Nothing here
- * can be dismissed: each notice goes once its problem does.
+ * The slider's problems, each with its fix where there is one. Each notice goes
+ * once its problem does; a warning can also be dismissed for this slider, an
+ * error (a WCAG failure) cannot.
  *
  * @param {Object}   props
- * @param {Object[]} props.checks   From sliderChecks().
- * @param {Object}   props.handlers Action name to handler; given the check.
+ * @param {Object[]} props.checks      From sliderChecks().
+ * @param {Object}   props.handlers    Action name to handler; given the check.
+ * @param {string[]} [props.dismissed] Ids of the warnings dismissed.
+ * @param {Function} [props.onDismiss] Given a check's id.
+ * @param {Function} [props.onRestore] Brings every dismissed warning back.
  * @return {Element|null} The notices.
  */
-export function SliderCheck( { checks, handlers } ) {
+export function SliderCheck( { checks, handlers, dismissed = [], onDismiss, onRestore } ) {
+	const isHidden = ( check ) => check.status !== 'error' && dismissed.includes( check.id );
+	const shown = checks.filter( ( check ) => ! isHidden( check ) );
+	const hidden = checks.length - shown.length;
+
 	if ( ! checks.length ) {
 		return null;
 	}
@@ -359,11 +367,12 @@ export function SliderCheck( { checks, handlers } ) {
 
 	return (
 		<div className="glidepress-slider-check" aria-live="polite">
-			{ checks.map( ( check ) => (
+			{ shown.map( ( check ) => (
 				<Notice
 					key={ check.id }
 					status={ check.status }
-					isDismissible={ false }
+					isDismissible={ Boolean( onDismiss ) && check.status !== 'error' }
+					onRemove={ () => onDismiss?.( check.id ) }
 					actions={
 						check.action && handlers[ check.action ]
 							? [
@@ -379,6 +388,15 @@ export function SliderCheck( { checks, handlers } ) {
 					{ check.message }
 				</Notice>
 			) ) }
+			{ hidden > 0 && onRestore && (
+				<Button variant="link" onClick={ onRestore }>
+					{ sprintf(
+						/* translators: %d: number of dismissed Slider check warnings */
+						_n( 'Show %d dismissed warning', 'Show %d dismissed warnings', hidden, 'glidepress-slider' ),
+						hidden,
+					) }
+				</Button>
+			) }
 		</div>
 	);
 }

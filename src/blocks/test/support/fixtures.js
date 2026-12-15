@@ -321,6 +321,34 @@ export const FIXTURES = [
 	},
 
 	{
+		name: 'slow-zoom',
+		heading: 'Slow zoom',
+		notes: 'The background image of the slide on screen grows a little while it waits; the second slide takes 6s. Plays for reduced-motion visitors, but never zooms for them.',
+		attributes: {
+			ariaLabel: 'Slow zoom',
+			autoplay: true,
+			autoplayDelay: 3000,
+			autoplayReducedMotion: true,
+			slowZoom: true,
+		},
+		slides: [
+			{
+				title: 'Zoom 1',
+				backgroundImage: { url: BACKDROP_IMAGE_URL, id: 42, source: 'file' },
+			},
+			{
+				title: 'Zoom 2',
+				autoplayDelay: 6000,
+				backgroundImage: { url: BACKDROP_IMAGE_URL, id: 42, source: 'file' },
+			},
+			{
+				title: 'Zoom 3',
+				backgroundImage: { url: BACKDROP_IMAGE_URL, id: 42, source: 'file' },
+			},
+		],
+	},
+
+	{
 		name: 'slide-links',
 		heading: 'Slide links',
 		notes: 'Every slide has an address: #slide-links-3 opens the third.',
@@ -365,6 +393,22 @@ export const FIXTURES = [
 			image: {
 				url: BACKDROP_IMAGE_URL,
 				alt: `Lightbox image ${ n }`,
+				lightbox: { enabled: true },
+			},
+		} ) ),
+	},
+	{
+		// Few slides, wide gutters: track.js repeats the run, so the lightbox
+		// has to open from a copy as well as from an original.
+		name: 'image-lightbox-peek',
+		heading: 'Expand on click: peeking loop',
+		notes: 'The lightbox inside a peeking loop, whose wide-screen gutters are fed by copies of the slides.',
+		attributes: { ariaLabel: 'Image lightbox peek', loop: true, overflow: true },
+		slides: [ 1, 2, 3 ].map( ( n ) => ( {
+			title: `Lightbox peek ${ n }`,
+			image: {
+				url: BACKDROP_IMAGE_URL,
+				alt: `Lightbox peek image ${ n }`,
 				lightbox: { enabled: true },
 			},
 		} ) ),

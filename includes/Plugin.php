@@ -53,7 +53,7 @@ class Plugin {
 	/**
 	 * The frontend's opt-in feature scripts, which view.js loads only for a slider using one.
 	 */
-	private const FEATURES = [ 'effects', 'thumbnails', 'marquee', 'hash', 'track', 'countdown', 'free', 'wheel' ];
+	private const FEATURES = [ 'effects', 'thumbnails', 'marquee', 'hash', 'track', 'countdown', 'free', 'wheel', 'zoom' ];
 
 	/**
 	 * Each optional stylesheet by handle, relative to the plugin directory.
@@ -112,6 +112,7 @@ class Plugin {
 		add_filter( 'render_block_jw/slider', [ $this, 'enqueue_optional_styles' ], 15, 2 );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_legacy_support' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_preview_data' ] );
+		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_presets' ] );
 		add_action( 'wp_enqueue_scripts', [ $this, 'localize_view_script' ] );
 		add_action( 'admin_notices', [ $this, 'render_missing_build_notice' ] );
 		add_filter( 'wp_theme_json_data_theme', [ $this, 'inherit_group_padding' ] );
@@ -517,6 +518,57 @@ class Plugin {
 			'window.glidepressSliderPreview = ' . wp_json_encode( $data ) . ';',
 			'before'
 		);
+	}
+
+	/**
+	 * Hand the editor the theme's slider presets.
+	 *
+	 * Each is a name and a set of slider attributes, offered under "Apply
+	 * preset" in the block's options menu. Only their shape is checked here;
+	 * presets.js keeps the attributes this version knows, of the right type.
+	 */
+	public function enqueue_presets(): void {
+		/**
+		 * Filters the named slider presets the editor offers.
+		 *
+		 * @param array $presets Each `[ 'title' => string, 'attributes' => array ]`.
+		 */
+		$presets = apply_filters( 'glidepress_slider_presets', [] );
+
+		wp_add_inline_script(
+			generate_block_asset_handle( 'glidepress/slider', 'editorScript' ),
+			'window.glidepressSliderPresets = ' . wp_json_encode( self::presets( $presets ) ) . ';',
+			'before'
+		);
+	}
+
+	/**
+	 * Presets with a title and scalar attributes; anything else is dropped.
+	 *
+	 * @param mixed $presets What the filter returned.
+	 * @return array<int, array{title: string, attributes: array<string, scalar>}> Presets.
+	 */
+	public static function presets( $presets ): array {
+		$valid = [];
+
+		foreach ( is_array( $presets ) ? $presets : [] as $preset ) {
+			if ( ! is_array( $preset ) ) {
+				continue;
+			}
+
+			$title      = is_string( $preset['title'] ?? null ) ? sanitize_text_field( $preset['title'] ) : '';
+			$attributes = is_array( $preset['attributes'] ?? null ) ? array_filter( $preset['attributes'], 'is_scalar' ) : [];
+			$attributes = array_filter( $attributes, 'is_string', ARRAY_FILTER_USE_KEY );
+
+			if ( '' !== $title && [] !== $attributes ) {
+				$valid[] = [
+					'title'      => $title,
+					'attributes' => $attributes,
+				];
+			}
+		}
+
+		return $valid;
 	}
 
 	/**

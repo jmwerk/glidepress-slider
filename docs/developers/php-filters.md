@@ -1,7 +1,7 @@
 # PHP filters
 
-All of these run when a page is rendered, so they change what visitors get without
-re-saving any post.
+All of these but `glidepress_slider_presets` run when a page is rendered, so they change
+what visitors get without re-saving any post. That one runs in the editor.
 
 | Filter | Changes |
 | --- | --- |
@@ -12,6 +12,7 @@ re-saving any post.
 | [`glidepress_slider_hide_empty`](#when-no-post-matches) | Whether a slider with no slides is left off the page |
 | [`glidepress_slider_preload_image`](#the-preloaded-image) | The image preloaded for the first slider |
 | [`glidepress_slider_feature_urls`](javascript.md#add-on-features) | Scripts for add-on features |
+| [`glidepress_slider_presets`](#slider-presets) | Named settings the editor offers to apply |
 
 ## Slider options
 
@@ -33,6 +34,34 @@ the block doesn't know are dropped rather than passed to Swiper. The exception i
 
 `$block['attrs']` holds the slider's block attributes, including any you add from the
 editor ([Editor extensions](editor-extensions.md)).
+
+## Slider presets
+
+`glidepress_slider_presets` gives authors named sets of slider settings, each listed as
+**Apply preset: …** in a slider's block menu. A theme can ship its house styles this way;
+nothing is stored in the database. Each preset is a title and the block attributes it
+sets:
+
+```php
+add_filter( 'glidepress_slider_presets', function ( array $presets ) {
+	$presets[] = [
+		'title'      => 'Brand cards',
+		'attributes' => [
+			'slidesPerViewMobile'  => 1,
+			'slidesPerViewTablet'  => 2,
+			'slidesPerViewDesktop' => 3,
+			'loop'                 => true,
+			'arrowColor'           => 'var(--wp--preset--color--contrast)',
+		],
+	];
+	return $presets;
+} );
+```
+
+Attribute names are the slider block's (`src/blocks/slider/block.json`). A name the block
+doesn't know, a value of the wrong type and the slider's name (`ariaLabel`) are ignored.
+Applying a preset adds the settings it implies, as changing them in the sidebar does: a
+fade preset brings the slider back to one slide at a time.
 
 ## Query Slides
 

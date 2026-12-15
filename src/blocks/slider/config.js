@@ -249,6 +249,10 @@ export function sanitizeSwiperConfig( raw ) {
 		if ( toBool( raw.autoplay?.countdown ) ) {
 			config.autoplay.countdown = true;
 		}
+
+		if ( toBool( raw.autoplay?.zoom ) ) {
+			config.autoplay.zoom = true;
+		}
 	}
 
 	// Derived from the validated effect, not copied from `raw` — the stored
