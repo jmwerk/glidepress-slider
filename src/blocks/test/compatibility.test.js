@@ -105,9 +105,12 @@ describe( 'pre-2.6.0 arrow placement', () => {
 	} );
 } );
 
+const GRADIENT = /(?:linear|radial|conic)-gradient\((?:[^()]|\([^()]*\))*\)/g;
+
 /**
  * What kses left of a slider an author saved before includes/Kses.php: no
- * arrow SVG, no aria-roledescription, no style declaration holding rgba().
+ * arrow SVG, no aria-roledescription, no style declaration holding rgba(),
+ * unless inside a gradient, which core allows (KsesTest checks the real thing).
  * Checked once against real wp_filter_post_kses output for the whole kitchen
  * sink; mimicked here so the case follows save.js instead of rotting.
  *
@@ -121,7 +124,7 @@ function ksesStrip( markup ) {
 		.replace( / style="([^"]*)"/g, ( whole, css ) => {
 			const kept = css
 				.split( ';' )
-				.filter( ( rule ) => ! /\b(?:rgba?|hsla?)\(/.test( rule ) );
+				.filter( ( rule ) => ! /\b(?:rgba?|hsla?)\(/.test( rule.replace( GRADIENT, '' ) ) );
 			return kept.length ? ` style="${ kept.join( ';' ) }"` : '';
 		} );
 }
@@ -136,7 +139,7 @@ describe.each(
 
 		expect( stripped ).not.toBe( saved() );
 		expect( stripped ).not.toContain( 'aria-roledescription' );
-		expect( stripped ).not.toMatch( /style="[^"]*rgba\(/ );
+		expect( stripped.replace( GRADIENT, '' ) ).not.toMatch( /style="[^"]*rgba\(/ );
 	} );
 
 	it( 'parses valid, slides included, and re-saves in full', () => {
