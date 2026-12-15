@@ -36,6 +36,7 @@ Plugin Check plugin (`wp plugin check`, run on the package by CI's Plugin Check 
 | `npm run size` | Gzip each compiled asset against its `sizeBudget` ceiling in `package.json` |
 | `npm run audit` | Dependency audit at the runtime/dev severity thresholds CI uses |
 | `npm run i18n` | Check the `.pot` still covers every translatable string (needs WP-CLI) |
+| `npm run blueprint` | Regenerate the Playground demo behind WordPress.org's Preview button |
 | `npm run makepot` | Regenerate `languages/glidepress-slider.pot` |
 | `npm run makejson` | Build the per-script translation JSON from any `.po` in `languages/` |
 | `npm run site` | Build the website into `site/dist/` and serve it at localhost:4321 (needs `npm run build`) |

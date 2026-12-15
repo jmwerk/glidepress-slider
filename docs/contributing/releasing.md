@@ -53,6 +53,16 @@ and choosing **Replace current with uploaded**.
 
 `npm run release -- patch --dry-run` shows what would change without touching anything.
 
+## Updating the listing without a release
+
+`gh workflow run listing.yml --ref main` uploads `readme.txt` and `.wordpress-org/` (icon,
+banner, screenshots, and the demo behind the Preview button) as they are on `main`. The
+plugin's own files are untouched.
+
+The demo, `.wordpress-org/blueprints/blueprint.json`, is generated: after changing
+`site/playground.mjs` or its page in `site/demos.cjs`, run `npm run blueprint`. It runs the
+version on WordPress.org, so keep it to settings that version has.
+
 ## Translations
 
 Translations come from WordPress.org's language packs. `npm run makepot` regenerates

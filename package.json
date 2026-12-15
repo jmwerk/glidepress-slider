@@ -24,6 +24,7 @@
     "release": "node bin/release.mjs",
     "seed:kitchen-sink": "node bin/seed-kitchen-sink.mjs",
     "site": "node site/build.mjs --serve",
+    "blueprint": "node site/playground.mjs",
     "site:build": "node site/build.mjs",
     "size": "node bin/check-size.mjs",
     "start": "wp-scripts start",
