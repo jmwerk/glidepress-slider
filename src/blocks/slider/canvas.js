@@ -184,10 +184,10 @@ function Chevron( { direction } ) {
 /**
  * Previous / next over the canvas, drawn with the slider's own arrow styles.
  *
- * @param {Object}   props
- * @param {boolean}  props.canPrev Whether there is somewhere to go back to.
- * @param {boolean}  props.canNext Whether there is somewhere to go on to.
- * @param {Function} props.onStep  Given -1 or +1.
+ * @param {Object}                      props
+ * @param {boolean}                     props.canPrev Whether there is somewhere to go back to.
+ * @param {boolean}                     props.canNext Whether there is somewhere to go on to.
+ * @param {(direction: number) => void} props.onStep  Given -1 or +1.
  * @return {Element} The two buttons.
  */
 export function CanvasArrows( { canPrev, canNext, onStep } ) {
@@ -218,10 +218,10 @@ export function CanvasArrows( { canPrev, canNext, onStep } ) {
 /**
  * One dot per position the track can stop at.
  *
- * @param {Object}   props
- * @param {number}   props.positions How many positions there are.
- * @param {number}   props.offset    The current one.
- * @param {Function} props.onGo      Given a position.
+ * @param {Object}                     props
+ * @param {number}                     props.positions How many positions there are.
+ * @param {number}                     props.offset    The current one.
+ * @param {(position: number) => void} props.onGo      Given a position.
  * @return {Element|null} The dots, or nothing for a single position.
  */
 export function CanvasDots( { positions, offset, onGo } ) {
@@ -255,11 +255,11 @@ export function CanvasDots( { positions, offset, onGo } ) {
 /**
  * The position indicator as it publishes: dots, "2 / 5" or a progress bar.
  *
- * @param {Object}   props
- * @param {string}   props.type      bullets, fraction or progressbar.
- * @param {number}   props.positions How many positions there are.
- * @param {number}   props.offset    The current one.
- * @param {Function} props.onGo      Given a position.
+ * @param {Object}                     props
+ * @param {string}                     props.type      bullets, fraction or progressbar.
+ * @param {number}                     props.positions How many positions there are.
+ * @param {number}                     props.offset    The current one.
+ * @param {(position: number) => void} props.onGo      Given a position.
  * @return {Element|null} The indicator.
  */
 export function CanvasPagination( { type, positions, offset, onGo } ) {
@@ -326,10 +326,10 @@ export function CanvasCountdown() {
 /**
  * The thumbnail strip, built from the track as the frontend builds it.
  *
- * @param {Object}   props
- * @param {Object[]} props.track  Track items.
- * @param {number}   props.offset First item on screen.
- * @param {Function} props.onGo   Given a track index.
+ * @param {Object}                  props
+ * @param {Object[]}                props.track  Track items.
+ * @param {number}                  props.offset First item on screen.
+ * @param {(index: number) => void} props.onGo   Given a track index.
  * @return {Element} The strip.
  */
 export function CanvasThumbs( { track, offset, onGo } ) {
@@ -365,20 +365,20 @@ export function CanvasThumbs( { track, offset, onGo } ) {
 /**
  * Where the canvas is, and the actions that add to it.
  *
- * @param {Object}   props
- * @param {number}   props.offset       First item on screen, from 0.
- * @param {number}   props.count        Track items.
- * @param {number}   props.perView      Items per screenful.
- * @param {boolean}  [props.centered]   Whether `offset` is the slide in the middle.
- * @param {boolean}  props.showAll      Whether every slide is laid out at once.
- * @param {boolean}  props.hasOverlay   Whether the slider has fixed content yet.
- * @param {Function} props.onAddSlide   Adds a slide after the ones on screen.
- * @param {Function} props.onAddOverlay Adds fixed content.
- * @param {Function} props.onShowAll    Given the new showAll value.
- * @param {Function} [props.onStep]     Given -1 or +1; paging works here even
- *                                      when the slider publishes no arrows.
- * @param {boolean}  [props.canPrev]    Whether there is somewhere to go back to.
- * @param {boolean}  [props.canNext]    Whether there is somewhere to go on to.
+ * @param {Object}                      props
+ * @param {number}                      props.offset       First item on screen, from 0.
+ * @param {number}                      props.count        Track items.
+ * @param {number}                      props.perView      Items per screenful.
+ * @param {boolean}                     [props.centered]   Whether `offset` is the slide in the middle.
+ * @param {boolean}                     props.showAll      Whether every slide is laid out at once.
+ * @param {boolean}                     props.hasOverlay   Whether the slider has fixed content yet.
+ * @param {() => void}                  props.onAddSlide   Adds a slide after the ones on screen.
+ * @param {() => void}                  props.onAddOverlay Adds fixed content.
+ * @param {(showAll: boolean) => void}  props.onShowAll    Given the new showAll value.
+ * @param {(direction: number) => void} [props.onStep]     Given -1 or +1; paging works here even
+ *                                                         when the slider publishes no arrows.
+ * @param {boolean}                     [props.canPrev]    Whether there is somewhere to go back to.
+ * @param {boolean}                     [props.canNext]    Whether there is somewhere to go on to.
  * @return {Element} The bar.
  */
 export function EditorBar( {

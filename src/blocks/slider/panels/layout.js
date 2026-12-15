@@ -72,13 +72,13 @@ export const LAYOUT = [
 ];
 
 /**
- * @param {Object}   panel
- * @param {Object}   panel.context      See renderControl().
- * @param {Function} panel.render       Renders one descriptor.
- * @param {boolean}  panel.tipDismissed Whether the first-run tip is gone, or cannot be stored.
- * @param {Function} panel.onDismissTip Hides the tip for good.
- * @param {Object[]} panel.checks       Slider check results.
- * @param {Object}   panel.handlers     Fixes the check offers, by action.
+ * @param {Object}                               panel
+ * @param {Object}                               panel.context      See renderControl().
+ * @param {import('../inspector').RenderControl} panel.render       Renders one descriptor.
+ * @param {boolean}                              panel.tipDismissed Whether the first-run tip is gone, or cannot be stored.
+ * @param {() => void}                           panel.onDismissTip Hides the tip for good.
+ * @param {Object[]}                             panel.checks       Slider check results.
+ * @param {Object}                               panel.handlers     Fixes the check offers, by action.
  * @return {Object} The panel.
  */
 export function layoutPanel( { context, render, tipDismissed, onDismissTip, checks, handlers } ) {

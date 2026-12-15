@@ -38,8 +38,8 @@ export function patternFileName( pattern ) {
 }
 
 /**
- * @param {Object}   pattern A pattern definition.
- * @param {Function} [wrap]  Applied to every visible string.
+ * @param {Object}                   pattern A pattern definition.
+ * @param {(text: string) => string} [wrap]  Applied to every visible string.
  * @return {Object} A glidepress/slider block.
  */
 export function buildPattern( pattern, wrap = ( text ) => text ) {

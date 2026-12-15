@@ -107,9 +107,9 @@ export const MORE = [
 ];
 
 /**
- * @param {Object}   panel
- * @param {Object}   panel.context See renderControl().
- * @param {Function} panel.render  Renders one descriptor.
+ * @param {Object}                               panel
+ * @param {Object}                               panel.context See renderControl().
+ * @param {import('../inspector').RenderControl} panel.render  Renders one descriptor.
  * @return {Object} The panel, keyed `advanced` as in 2.x.
  */
 export function morePanel( { context, render } ) {

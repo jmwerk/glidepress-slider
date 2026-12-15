@@ -47,9 +47,9 @@ export const CONTROLS = [
 ];
 
 /**
- * @param {Object}   panel
- * @param {Object}   panel.context See renderControl().
- * @param {Function} panel.render  Renders one descriptor.
+ * @param {Object}                               panel
+ * @param {Object}                               panel.context See renderControl().
+ * @param {import('../inspector').RenderControl} panel.render  Renders one descriptor.
  * @return {Object} The panel.
  */
 export function controlsPanel( { context, render } ) {

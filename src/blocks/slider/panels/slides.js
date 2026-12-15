@@ -7,16 +7,16 @@ import SlidesPanel from '../slides-panel';
 import { SLIDE_LAYOUTS } from '../slide-layouts';
 
 /**
- * @param {Object}   panel
- * @param {string}   panel.clientId    The slider.
- * @param {Object[]} panel.innerBlocks The slider's children, fixed content included.
- * @param {Object[]} panel.track       The slides, without fixed content.
- * @param {number}   panel.offset      First slide on the canvas.
- * @param {number}   panel.perView     Slides on the canvas.
- * @param {?string}  panel.selected    Selected track item.
- * @param {Object}   panel.editor      core/block-editor actions.
- * @param {Function} panel.addSlide    Adds a slide, in a layout.
- * @param {Function} panel.addImages   Adds a slide per image.
+ * @param {Object}                           panel
+ * @param {string}                           panel.clientId    The slider.
+ * @param {Object[]}                         panel.innerBlocks The slider's children, fixed content included.
+ * @param {Object[]}                         panel.track       The slides, without fixed content.
+ * @param {number}                           panel.offset      First slide on the canvas.
+ * @param {number}                           panel.perView     Slides on the canvas.
+ * @param {?string}                          panel.selected    Selected track item.
+ * @param {Object}                           panel.editor      core/block-editor actions.
+ * @param {(layout?: string) => void}        panel.addSlide    Adds a slide, in a layout.
+ * @param {(media: Object|Object[]) => void} panel.addImages   Adds a slide per image.
  * @return {Object} The panel.
  */
 export function slidesPanel( {

@@ -70,13 +70,13 @@ export function HintLabel( { text, hint } ) {
 /**
  * The field one device's value is typed into.
  *
- * @param {Object}   props
- * @param {string}   props.label       Accessible label.
- * @param {*}        props.value       Current value.
- * @param {string}   props.input       'number' or 'length'.
- * @param {string}   [props.inherited] Placeholder for an empty length.
- * @param {Object}   props.limits      {min, max} for a number.
- * @param {Function} props.onChange    Given the new value.
+ * @param {Object}                   props
+ * @param {string}                   props.label       Accessible label.
+ * @param {unknown}                  props.value       Current value.
+ * @param {string}                   props.input       'number' or 'length'.
+ * @param {string}                   [props.inherited] Placeholder for an empty length.
+ * @param {Object}                   props.limits      {min, max} for a number.
+ * @param {(value: unknown) => void} props.onChange    Given the new value.
  * @return {Element} The field.
  */
 function DeviceField( { label, value, input, inherited, limits, onChange } ) {
@@ -136,16 +136,16 @@ function DeviceField( { label, value, input, inherited, limits, onChange } ) {
  * Whether the row is split is worked out from the values, plus a local flag
  * for a split the author asked for: nothing about it is saved.
  *
- * @param {Object}   props
- * @param {string}   props.label      Setting name.
- * @param {string}   [props.hint]     Explanation.
- * @param {string}   props.attribute  Attribute prefix, completed by the tier.
- * @param {Object}   props.attributes Block attributes.
- * @param {Function} props.onChange   Given { attribute: value } changes.
- * @param {string}   props.device     Device being previewed.
- * @param {Function} props.onDevice   Previews a device.
- * @param {string}   [props.input]    'number' or 'length'.
- * @param {Function} [props.limits]   Given a tier, {min, max} for a number.
+ * @param {Object}                    props
+ * @param {string}                    props.label      Setting name.
+ * @param {string}                    [props.hint]     Explanation.
+ * @param {string}                    props.attribute  Attribute prefix, completed by the tier.
+ * @param {Object}                    props.attributes Block attributes.
+ * @param {(changes: Object) => void} props.onChange   Given { attribute: value } changes.
+ * @param {string}                    props.device     Device being previewed.
+ * @param {(device: string) => void}  props.onDevice   Previews a device.
+ * @param {string}                    [props.input]    'number' or 'length'.
+ * @param {(tier: string) => Object}  [props.limits]   Given a tier, {min, max} for a number.
  * @return {Element} The control.
  */
 export function DeviceRow( {
@@ -286,7 +286,7 @@ export function DeviceRow( {
  * @param {string}                 props.option   Key in RANGES.
  * @param {Object<string, number>} props.presets  Preset name to milliseconds.
  * @param {Object<string, string>} props.names    Preset name to label.
- * @param {Function}               props.onChange Given milliseconds.
+ * @param {(ms: number) => void}   props.onChange Given milliseconds.
  * @return {Element} The control.
  */
 export function TimingControl( { label, hint, value, option, presets, names, onChange } ) {
@@ -341,12 +341,12 @@ export function TimingControl( { label, hint, value, option, presets, names, onC
  * once its problem does; a warning can also be dismissed for this slider, an
  * error (a WCAG failure) cannot.
  *
- * @param {Object}   props
- * @param {Object[]} props.checks      From sliderChecks().
- * @param {Object}   props.handlers    Action name to handler; given the check.
- * @param {string[]} [props.dismissed] Ids of the warnings dismissed.
- * @param {Function} [props.onDismiss] Given a check's id.
- * @param {Function} [props.onRestore] Brings every dismissed warning back.
+ * @param {Object}               props
+ * @param {Object[]}             props.checks      From sliderChecks().
+ * @param {Object}               props.handlers    Action name to handler; given the check.
+ * @param {string[]}             [props.dismissed] Ids of the warnings dismissed.
+ * @param {(id: string) => void} [props.onDismiss] Given a check's id.
+ * @param {() => void}           [props.onRestore] Brings every dismissed warning back.
  * @return {Element|null} The notices.
  */
 export function SliderCheck( { checks, handlers, dismissed = [], onDismiss, onRestore } ) {
@@ -405,9 +405,9 @@ export function SliderCheck( { checks, handlers, dismissed = [], onDismiss, onRe
  * What kind of slider this is: the first choice, and the one that decides which
  * other settings are worth showing.
  *
- * @param {Object}   props
- * @param {string}   props.value    SINGLE, MULTIPLE or TICKER.
- * @param {Function} props.onChange Given the chosen type.
+ * @param {Object}                 props
+ * @param {string}                 props.value    SINGLE, MULTIPLE or TICKER.
+ * @param {(type: string) => void} props.onChange Given the chosen type.
  * @return {Element} The control.
  */
 export function SliderTypeControl( { value, onChange } ) {
@@ -457,9 +457,9 @@ export function SliderTypeControl( { value, onChange } ) {
  * The arrow presets, above the settings they set. Nothing is selected while
  * the arrows match none of them.
  *
- * @param {Object}   props
- * @param {string}   [props.value]  Preset name.
- * @param {Function} props.onChange Given the chosen preset.
+ * @param {Object}                   props
+ * @param {string}                   [props.value]  Preset name.
+ * @param {(preset: string) => void} props.onChange Given the chosen preset.
  * @return {Element} The control.
  */
 export function ArrowStyleControl( { value, onChange } ) {
@@ -490,9 +490,9 @@ export function ArrowStyleControl( { value, onChange } ) {
 /**
  * Colours for the arrows and position indicator together.
  *
- * @param {Object}   props
- * @param {string}   [props.value]  Scheme in use, if any.
- * @param {Function} props.onChange Given the scheme name.
+ * @param {Object}                   props
+ * @param {string}                   [props.value]  Scheme in use, if any.
+ * @param {(scheme: string) => void} props.onChange Given the scheme name.
  * @return {Element} The control.
  */
 export function ColorSchemeControl( { value, onChange } ) {
@@ -520,8 +520,8 @@ export function ColorSchemeControl( { value, onChange } ) {
  * Every setting back to its default, after a second click to confirm: the
  * reset is undoable, but a whole slider's setup is a lot to lose by accident.
  *
- * @param {Object}   props
- * @param {Function} props.onReset Resets.
+ * @param {Object}     props
+ * @param {() => void} props.onReset Resets.
  * @return {Element} The button.
  */
 export function ResetSettings( { onReset } ) {
@@ -558,9 +558,9 @@ export function ResetSettings( { onReset } ) {
  * A first-run tip, until the author dismisses it. Kept in the user's
  * WordPress preferences, so it is dismissed once per person, not per slider.
  *
- * @param {Object}   props
- * @param {boolean}  props.isDismissed Whether it was dismissed.
- * @param {Function} props.onDismiss   Dismisses it.
+ * @param {Object}     props
+ * @param {boolean}    props.isDismissed Whether it was dismissed.
+ * @param {() => void} props.onDismiss   Dismisses it.
  * @return {Element|null} The tip.
  */
 export function FirstRunTip( { isDismissed, onDismiss } ) {

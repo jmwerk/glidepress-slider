@@ -123,20 +123,20 @@ function isKeyboardFocus( el ) {
  * manual-transition speed) and passed in; the caller invokes the returned
  * `sync` on change, so this does not attach its own listener.
  *
- * @param {import('swiper').Swiper}           swiper
- * @param {HTMLElement}                       sliderEl
- * @param {boolean}                           pauseOnHover
- * @param {HTMLButtonElement|null}            pauseButton
- * @param {MediaQueryList}                    reducedMotion
- * @param {Object}                            [options]
- * @param {{start: Function, stop: Function}} [options.runner]         Moves the slides in place
- *                                                                     of `swiper.autoplay` (marquee).
- * @param {Function}                          [options.watchMedia]     media.js's watchMediaPlayback,
- *                                                                     when the slider holds media.
- * @param {boolean}                           [options.paused]         Whether the visitor paused it
- *                                                                     before a rebuild.
- * @param {(paused: boolean) => void}         [options.onPausedChange] Told each time the
- *                                                                     visitor pauses or plays.
+ * @param {import('swiper').Swiper}                     swiper
+ * @param {HTMLElement}                                 sliderEl
+ * @param {boolean}                                     pauseOnHover
+ * @param {HTMLButtonElement|null}                      pauseButton
+ * @param {MediaQueryList}                              reducedMotion
+ * @param {Object}                                      [options]
+ * @param {{start: () => void, stop: () => void}}       [options.runner]         Moves the slides in place
+ *                                                                               of `swiper.autoplay` (marquee).
+ * @param {typeof import('./media').watchMediaPlayback} [options.watchMedia]     media.js's watchMediaPlayback,
+ *                                                                               when the slider holds media.
+ * @param {boolean}                                     [options.paused]         Whether the visitor paused it
+ *                                                                               before a rebuild.
+ * @param {(paused: boolean) => void}                   [options.onPausedChange] Told each time the
+ *                                                                               visitor pauses or plays.
  * @return {() => void} The sync function, to re-run when reduced motion changes.
  */
 export function setupAutoplayControl(

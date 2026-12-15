@@ -25,7 +25,7 @@ const TYPES = {
  * The slider attributes a preset may set: ones this version knows, of the type
  * block.json declares. A theme's or an older copy's strays are dropped.
  *
- * @param {*} raw A preset's attributes.
+ * @param {unknown} raw A preset's attributes.
  * @return {Object} Attributes to apply.
  */
 export function presetAttributes( raw ) {
@@ -59,7 +59,7 @@ export function presetChange( preset, attributes ) {
 /**
  * Presets as a list of `{ title, attributes }`, dropping anything malformed.
  *
- * @param {*} list Presets from the theme or the author's preferences.
+ * @param {unknown} list Presets from the theme or the author's preferences.
  * @return {Object[]} Usable presets.
  */
 export function validPresets( list ) {
@@ -131,11 +131,11 @@ export function usePresets() {
 /**
  * Saving the slider's settings under a name, or managing the author's presets.
  *
- * @param {Object}   props
- * @param {Object}   props.presets    From usePresets().
- * @param {Object}   props.attributes The slider's attributes.
- * @param {boolean}  [props.manage]   Only list the author's presets, to remove them.
- * @param {Function} props.onClose    Closes the dialog.
+ * @param {Object}     props
+ * @param {Object}     props.presets    From usePresets().
+ * @param {Object}     props.attributes The slider's attributes.
+ * @param {boolean}    [props.manage]   Only list the author's presets, to remove them.
+ * @param {() => void} props.onClose    Closes the dialog.
  * @return {Element} The dialog.
  */
 export function PresetsModal( { presets, attributes, manage = false, onClose } ) {

@@ -54,10 +54,10 @@ export function Divider( { shape, edge, color } ) {
 /**
  * The shapes as a grid of pressable previews, each drawn with its real path.
  *
- * @param {Object}   props
- * @param {string}   props.label    Visible label.
- * @param {string}   props.value    A DIVIDER_PATHS key, or '' for none.
- * @param {Function} props.onChange Given the picked key.
+ * @param {Object}                props
+ * @param {string}                props.label    Visible label.
+ * @param {string}                props.value    A DIVIDER_PATHS key, or '' for none.
+ * @param {(key: string) => void} props.onChange Given the picked key.
  * @return {Element} The picker.
  */
 export function ShapePicker( { label, value, onChange } ) {

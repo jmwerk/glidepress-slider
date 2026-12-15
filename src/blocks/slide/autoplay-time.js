@@ -23,10 +23,10 @@ export const takesSlideTimes = ( slider ) =>
 	!! slider?.autoplay && sliderTypeOf( slider ) !== TICKER;
 
 /**
- * @param {Object}   props
- * @param {string}   props.clientId The slide.
- * @param {number}   props.value    Its `autoplayDelay`.
- * @param {Function} props.onChange Given the new `autoplayDelay`.
+ * @param {Object}                  props
+ * @param {string}                  props.clientId The slide.
+ * @param {number}                  props.value    Its `autoplayDelay`.
+ * @param {(delay: number) => void} props.onChange Given the new `autoplayDelay`.
  * @return {?Element} The control, or nothing when the slider does not autoplay.
  */
 export default function AutoplayTime( { clientId, value, onChange } ) {
