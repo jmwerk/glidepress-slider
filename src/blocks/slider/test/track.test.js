@@ -46,6 +46,8 @@ function loopSwiper( { padding, count = 5, perView = 1, pagination = false } ) {
 		),
 		loopFix: jest.fn(),
 		update: jest.fn(),
+		updateSlides: jest.fn(),
+		slideTo: jest.fn(),
 		updateActiveIndex: jest.fn(),
 		getSlideIndexByData( index ) {
 			return swiper.slides.findIndex(
@@ -143,6 +145,25 @@ describe( 'fillTrack', () => {
 		expect( swiper.params.a11y.slideLabelMessage ).toBe( '{{index}} / 5' );
 	} );
 
+	it( 'goes back, silently, to the slide that was active before the rebuild', () => {
+		const swiper = loopSwiper( { padding: 1597 } );
+		swiper.activeIndex = 2;
+		swiper.realIndex = 2;
+		const active = swiper.slides[ 2 ];
+		const ownCreate = swiper.loopCreate;
+		// Swiper's rebuild reorders the slides around the real index.
+		swiper.loopCreate.mockImplementation( () => {
+			swiper.slidesEl.prepend( swiper.slidesEl.lastElementChild );
+			swiper.recalcSlides();
+		} );
+
+		fillTrack( swiper );
+
+		expect( ownCreate ).toHaveBeenCalledWith( 2, undefined );
+		expect( swiper.slideTo ).toHaveBeenCalledWith( swiper.slides.indexOf( active ), 0, false );
+		expect( swiper.slides.indexOf( active ) ).toBe( 3 );
+	} );
+
 	it( 'numbers the run uniquely for Swiper to restore its order, and shares it again after', () => {
 		const swiper = loopSwiper( { padding: 1597 } );
 		const seen = [];
@@ -226,7 +247,9 @@ describe( 'the Swiper internals track.js relies on', () => {
 		'loopFix',
 		'getSlideIndexByData',
 		'recalcSlides',
+		'slideTo',
 		'updateActiveIndex',
+		'updateSlides',
 	] )( '%s is still a Swiper method', ( name ) => {
 		expect( typeof Swiper.prototype[ name ] ).toBe( 'function' );
 	} );

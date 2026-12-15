@@ -125,6 +125,8 @@ function repeat( swiper, count, copies, hide ) {
 			);
 		} );
 
+	const opening = swiper.realIndex;
+	const active = swiper.slides[ swiper.activeIndex ];
 	loopDestroy();
 	swiper.slides.forEach( ( slide, i ) => places.set( slide, i ) );
 	for ( let copy = 1; copy < copies; copy++ ) {
@@ -193,5 +195,9 @@ function repeat( swiper, count, copies, hide ) {
 
 	swiper.on( 'destroy', () => added.forEach( ( clone ) => clone.remove() ) );
 	swiper.recalcSlides();
-	swiper.loopCreate( swiper.realIndex );
+	swiper.loopCreate( opening );
+	// The rebuild reorders the slides without moving the track: go back to the
+	// slide that was active, silently, so the slider still opens where it did.
+	swiper.updateSlides();
+	swiper.slideTo( swiper.slides.indexOf( active ), 0, false );
 }
