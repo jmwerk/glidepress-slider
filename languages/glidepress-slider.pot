@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-15T04:55:56+00:00\n"
+"POT-Creation-Date: 2026-12-15T04:57:05+00:00\n"
 "Project-Id-Version: GlidePress Slider 2.14.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/glidepress-slider\n"
 "X-Domain: glidepress-slider\n"
@@ -1348,14 +1348,22 @@ msgid "A thin bar along the top that fills while each slide waits its turn."
 msgstr ""
 
 #: src/blocks/slider/panels/motion.js:104
-msgid "Play for visitors who prefer less motion"
+msgid "Slow zoom"
 msgstr ""
 
 #: src/blocks/slider/panels/motion.js:105
+msgid "The background image of the slide on screen grows a little while it waits. Never for visitors who prefer less motion."
+msgstr ""
+
+#: src/blocks/slider/panels/motion.js:114
+msgid "Play for visitors who prefer less motion"
+msgstr ""
+
+#: src/blocks/slider/panels/motion.js:115
 msgid "Off by default. When on, the slides fade for these visitors instead of moving."
 msgstr ""
 
-#: src/blocks/slider/panels/motion.js:121
+#: src/blocks/slider/panels/motion.js:131
 msgid "Motion"
 msgstr ""
 

@@ -44,7 +44,7 @@ when a slider is taken down. Everything else is a small module with its own test
   `build/blocks/slider/features/`: transitions (`effects.js`), `thumbnails.js`,
   `marquee.js` (the ticker), `hash.js` (links to slides), `track.js` (wide-screen
   peeking loops), `countdown.js` (the autoplay bar), `free.js` and `wheel.js`
-  (Swiper's FreeMode and Mousewheel modules)
+  (Swiper's FreeMode and Mousewheel modules), `zoom.js` (slow zoom)
 
 `features.js` works out which features a slider needs and loads their scripts before
 building it. Their URLs come from `Plugin::feature_urls()`.

@@ -280,7 +280,7 @@ class PluginTest extends WP_UnitTestCase {
 		preg_match( '/^window\.glidepressSliderFeatureUrls = (\{.*\});$/m', $script, $match );
 		$urls = json_decode( $match[1], true );
 
-		$this->assertSame( [ 'effects', 'thumbnails', 'marquee', 'hash', 'track', 'countdown', 'free', 'wheel' ], array_keys( $urls ) );
+		$this->assertSame( [ 'effects', 'thumbnails', 'marquee', 'hash', 'track', 'countdown', 'free', 'wheel', 'zoom' ], array_keys( $urls ) );
 		$this->assertStringContainsString( 'build/blocks/slider/features/effects.js?ver=', $urls['effects'] );
 	}
 
@@ -303,7 +303,7 @@ class PluginTest extends WP_UnitTestCase {
 			remove_filter( 'glidepress_slider_feature_urls', $filter );
 		}
 
-		$this->assertSame( [ 'effects', 'thumbnails', 'marquee', 'hash', 'track', 'countdown', 'free', 'wheel', 'acme/zoom' ], array_keys( $urls ) );
+		$this->assertSame( [ 'effects', 'thumbnails', 'marquee', 'hash', 'track', 'countdown', 'free', 'wheel', 'zoom', 'acme/zoom' ], array_keys( $urls ) );
 		$this->assertSame( 'https://example.org/zoom.js?ver=1', $urls['acme/zoom'] );
 		$this->assertStringContainsString( 'build/blocks/slider/features/effects.js?ver=', $urls['effects'] );
 	}
@@ -314,7 +314,7 @@ class PluginTest extends WP_UnitTestCase {
 	public function test_preview_data_carries_the_feature_urls(): void {
 		$data = $this->preview_data( $this->installed_plugin() );
 
-		$this->assertSame( [ 'effects', 'thumbnails', 'marquee', 'hash', 'track', 'countdown', 'free', 'wheel' ], array_keys( $data['features'] ?? [] ) );
+		$this->assertSame( [ 'effects', 'thumbnails', 'marquee', 'hash', 'track', 'countdown', 'free', 'wheel', 'zoom' ], array_keys( $data['features'] ?? [] ) );
 	}
 
 	/**

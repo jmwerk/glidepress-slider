@@ -21,6 +21,8 @@ shorter version of each entry.
 - Slider presets: **Save as a preset…** and **Apply preset: …** in a slider's block menu
   keep named settings for you, and themes can add their own through the
   `glidepress_slider_presets` filter.
+- **Slow zoom** (Motion): an autoplaying slider's current slide can grow its background
+  image a little over its time on screen. Never for visitors who prefer reduced motion.
 - Arrow and indicator colours picked from the theme's palette stay linked to it, so
   changing the palette in the Site Editor recolours them. Quick style does the same
   for any of its colours the palette holds. Custom colours are unchanged.
