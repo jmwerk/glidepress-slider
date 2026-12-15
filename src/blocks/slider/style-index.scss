@@ -496,6 +496,12 @@ $slides: '> .swiper > .swiper-wrapper > .swiper-slide';
 		}
 	}
 
+	// Centred: the first slide opens in the middle, half a screenful of steps in.
+	// rtlcss mirrors the shift in the -rtl sheet an RTL locale loads.
+	&--centered #{$viewport}:not(.swiper-initialized) > .swiper-wrapper {
+		transform: translateX(calc((100% + var(--gp-space)) * (var(--gp-per-view) - 1) / var(--gp-per-view) / 2));
+	}
+
 	// ─── Per-device height and controls ───────────────────────────────────────
 
 	// A minimum height per device, each tier inheriting the narrower one's.

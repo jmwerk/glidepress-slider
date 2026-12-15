@@ -29,11 +29,12 @@
 /**
  * The buffer a single breakpoint can afford.
  *
- * @param {Object} options
- * @param {number} options.requested      Buffer asked for by the saved config.
- * @param {number} options.slideCount     Slides actually present.
- * @param {number} options.slidesPerView  That breakpoint's slides per view.
- * @param {number} options.slidesPerGroup That breakpoint's step size.
+ * @param {Object}  options
+ * @param {number}  options.requested      Buffer asked for by the saved config.
+ * @param {number}  options.slideCount     Slides actually present.
+ * @param {number}  options.slidesPerView  That breakpoint's slides per view.
+ * @param {number}  options.slidesPerGroup That breakpoint's step size.
+ * @param {boolean} [options.centered]     Whether the active slide is centred.
  * @return {number} The buffer to use, never below zero.
  */
 export function clampLoopBuffer( {
@@ -41,7 +42,26 @@ export function clampLoopBuffer( {
 	slideCount,
 	slidesPerView,
 	slidesPerGroup,
+	centered = false,
 } ) {
+	if ( centered ) {
+		// Centred, Swiper wraps both ways at once, counting an even view as the odd
+		// one above it and keeping half a view (in whole groups) on each side before
+		// the buffer; past (cols - view) / 2 it shrinks the block itself.
+		const view = slidesPerView % 2 ? slidesPerView : slidesPerView + 1;
+		const half = Math.max( slidesPerGroup, Math.ceil( view / 2 ) );
+		const base = Math.ceil( half / slidesPerGroup ) * slidesPerGroup;
+		const granted = Math.max(
+			0,
+			Math.min(
+				requested,
+				slideCount - view - base,
+				Math.floor( ( slideCount - view ) / 2 ) - base,
+			),
+		);
+		return granted - ( granted % slidesPerGroup );
+	}
+
 	const room = Math.min(
 		// (1) Enough slides left to fill the viewport and still wrap.
 		slideCount - slidesPerView - slidesPerGroup,
@@ -241,6 +261,7 @@ export function applyLoopBuffer( config, requested, slideCount ) {
 			slideCount,
 			slidesPerView: breakpoint.slidesPerView,
 			slidesPerGroup: breakpoint.slidesPerGroup,
+			centered: Boolean( config.centeredSlides ),
 		} );
 	}
 
@@ -249,6 +270,7 @@ export function applyLoopBuffer( config, requested, slideCount ) {
 		slideCount,
 		slidesPerView: config.slidesPerView,
 		slidesPerGroup: config.slidesPerGroup,
+		centered: Boolean( config.centeredSlides ),
 	} );
 
 	return config;

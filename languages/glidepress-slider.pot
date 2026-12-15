@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T20:41:23+00:00\n"
+"POT-Creation-Date: 2026-12-15T00:06:02+00:00\n"
 "Project-Id-Version: GlidePress Slider 2.14.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/glidepress-slider\n"
 "X-Domain: glidepress-slider\n"
@@ -16,9 +16,9 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: glidepress-slider.php:5
-#: src/blocks/slider/edit.js:322
-#: src/blocks/slider/edit.js:331
-#: src/blocks/slider/edit.js:519
+#: src/blocks/slider/edit.js:335
+#: src/blocks/slider/edit.js:344
+#: src/blocks/slider/edit.js:532
 #: src/blocks/slider/variations.js:26
 msgid "GlidePress Slider"
 msgstr ""
@@ -146,14 +146,14 @@ msgstr ""
 #: includes/Plugin.php:264
 #: includes/Render.php:72
 #: src/blocks/slide/navigator.js:48
-#: src/blocks/slider/canvas.js:186
+#: src/blocks/slider/canvas.js:199
 msgid "Previous slide"
 msgstr ""
 
 #: includes/Plugin.php:265
 #: includes/Render.php:73
 #: src/blocks/slide/navigator.js:64
-#: src/blocks/slider/canvas.js:195
+#: src/blocks/slider/canvas.js:208
 msgid "Next slide"
 msgstr ""
 
@@ -185,7 +185,7 @@ msgid "Pause slideshow"
 msgstr ""
 
 #: includes/Plugin.php:273
-#: src/blocks/slider/canvas.js:327
+#: src/blocks/slider/canvas.js:340
 msgid "Slide thumbnails"
 msgstr ""
 
@@ -210,6 +210,7 @@ msgstr ""
 msgid "Play video"
 msgstr ""
 
+#. translators: %s: the video's title.
 #: includes/Render.php:209
 #, php-format
 msgid "Play video: %s"
@@ -641,7 +642,7 @@ msgid "What screen readers announce. Left empty, it is the post title or the sli
 msgstr ""
 
 #: src/blocks/slide/edit.js:414
-#: src/blocks/slider/canvas.js:438
+#: src/blocks/slider/canvas.js:457
 #: src/blocks/slider/panels/motion.js:11
 msgid "Slide"
 msgstr ""
@@ -757,7 +758,7 @@ msgstr ""
 #. translators: 1: slide number, 2: number of slides
 #. translators: 1: slide on screen, 2: number of slides
 #: src/blocks/slide/navigator.js:56
-#: src/blocks/slider/canvas.js:401
+#: src/blocks/slider/canvas.js:420
 #, js-format
 msgid "Slide %1$d of %2$d"
 msgstr ""
@@ -766,46 +767,46 @@ msgstr ""
 msgid "Slider settings"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:222
+#: src/blocks/slider/canvas.js:235
 msgid "Slide positions"
 msgstr ""
 
 #. translators: %d: slide number
-#: src/blocks/slider/canvas.js:231
-#: src/blocks/slider/canvas.js:338
+#: src/blocks/slider/canvas.js:244
+#: src/blocks/slider/canvas.js:351
 #, js-format
 msgid "Show slide %d"
 msgstr ""
 
 #. translators: %d: number of slides
-#: src/blocks/slider/canvas.js:386
+#: src/blocks/slider/canvas.js:405
 #, js-format
 msgid "%d slides"
 msgstr ""
 
 #. translators: 1: first slide on screen, 2: last slide on screen, 3: number of slides
-#: src/blocks/slider/canvas.js:394
+#: src/blocks/slider/canvas.js:413
 #, js-format
 msgid "Slides %1$d–%2$d of %3$d"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:414
+#: src/blocks/slider/canvas.js:433
 msgid "Show earlier slides"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:422
+#: src/blocks/slider/canvas.js:441
 msgid "Show later slides"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:445
+#: src/blocks/slider/canvas.js:464
 msgid "Add content that stays put over every slide"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:451
+#: src/blocks/slider/canvas.js:470
 msgid "Fixed content"
 msgstr ""
 
-#: src/blocks/slider/canvas.js:461
+#: src/blocks/slider/canvas.js:480
 msgid "Show all slides"
 msgstr ""
 
@@ -1032,54 +1033,54 @@ msgstr ""
 msgid "Press Live preview in the toolbar to see it move."
 msgstr ""
 
-#: src/blocks/slider/edit.js:323
+#: src/blocks/slider/edit.js:336
 msgid "Uploading…"
 msgstr ""
 
-#: src/blocks/slider/edit.js:332
+#: src/blocks/slider/edit.js:345
 msgid "Drop images here or choose them: each one becomes a slide. Or start with empty slides and add any blocks to them."
 msgstr ""
 
-#: src/blocks/slider/edit.js:352
-#: src/blocks/slider/edit.js:447
-#: src/blocks/slider/edit.js:457
+#: src/blocks/slider/edit.js:365
+#: src/blocks/slider/edit.js:460
+#: src/blocks/slider/edit.js:470
 msgid "Start from a pattern"
 msgstr ""
 
-#: src/blocks/slider/edit.js:360
+#: src/blocks/slider/edit.js:373
 msgid "Start with empty slides"
 msgstr ""
 
-#: src/blocks/slider/edit.js:379
+#: src/blocks/slider/edit.js:392
 msgid "Copy slider settings"
 msgstr ""
 
-#: src/blocks/slider/edit.js:388
+#: src/blocks/slider/edit.js:401
 msgid "Paste slider settings"
 msgstr ""
 
-#: src/blocks/slider/edit.js:398
+#: src/blocks/slider/edit.js:411
 msgid "Content position of every slide"
 msgstr ""
 
-#: src/blocks/slider/edit.js:417
+#: src/blocks/slider/edit.js:430
 msgid "Show this slider as it will appear and behave on the published page. Editing is paused while it runs."
 msgstr ""
 
-#: src/blocks/slider/edit.js:422
-#: src/blocks/slider/edit.js:503
+#: src/blocks/slider/edit.js:435
+#: src/blocks/slider/edit.js:516
 msgid "Live preview"
 msgstr ""
 
-#: src/blocks/slider/edit.js:433
+#: src/blocks/slider/edit.js:446
 msgid "Add slides from images"
 msgstr ""
 
-#: src/blocks/slider/edit.js:466
+#: src/blocks/slider/edit.js:479
 msgid "Slider patterns"
 msgstr ""
 
-#: src/blocks/slider/edit.js:510
+#: src/blocks/slider/edit.js:523
 msgid "Resume editing"
 msgstr ""
 
@@ -1158,22 +1159,30 @@ msgid "Space between (px)"
 msgstr ""
 
 #: src/blocks/slider/panels/layout.js:29
-msgid "Show edges of the next slides"
+msgid "Centre the current slide"
 msgstr ""
 
 #: src/blocks/slider/panels/layout.js:30
-msgid "A sliver of the slides on either side peeks in, hinting there is more."
+msgid "Keeps the slide being read in the middle, with its neighbours either side."
+msgstr ""
+
+#: src/blocks/slider/panels/layout.js:39
+msgid "Show edges of the next slides"
 msgstr ""
 
 #: src/blocks/slider/panels/layout.js:40
+msgid "A sliver of the slides on either side peeks in, hinting there is more."
+msgstr ""
+
+#: src/blocks/slider/panels/layout.js:50
 msgid "Minimum height"
 msgstr ""
 
-#: src/blocks/slider/panels/layout.js:41
+#: src/blocks/slider/panels/layout.js:51
 msgid "The least height of every slide, such as 60vh or 480px. Left empty, a device uses the next smaller one’s."
 msgstr ""
 
-#: src/blocks/slider/panels/layout.js:63
+#: src/blocks/slider/panels/layout.js:73
 msgid "Layout"
 msgstr ""
 
@@ -1222,18 +1231,34 @@ msgid "Drag and swipe"
 msgstr ""
 
 #: src/blocks/slider/panels/more.js:72
+msgid "Glide freely"
+msgstr ""
+
+#: src/blocks/slider/panels/more.js:73
+msgid "A swipe carries on with its momentum and can come to rest between slides."
+msgstr ""
+
+#: src/blocks/slider/panels/more.js:85
 msgid "Arrow keys move the slides"
 msgstr ""
 
-#: src/blocks/slider/panels/more.js:78
+#: src/blocks/slider/panels/more.js:91
+msgid "Trackpad and mouse wheel move the slides"
+msgstr ""
+
+#: src/blocks/slider/panels/more.js:92
+msgid "A sideways swipe on a trackpad pages through. Scrolling the page up and down is left alone."
+msgstr ""
+
+#: src/blocks/slider/panels/more.js:101
 msgid "Name for screen readers"
 msgstr ""
 
-#: src/blocks/slider/panels/more.js:79
+#: src/blocks/slider/panels/more.js:102
 msgid "Announced for the whole slider, such as “Customer stories”."
 msgstr ""
 
-#: src/blocks/slider/panels/more.js:103
+#: src/blocks/slider/panels/more.js:126
 msgid "More settings"
 msgstr ""
 

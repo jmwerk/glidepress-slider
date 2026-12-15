@@ -67,10 +67,33 @@ export const MORE = [
 		label: __( 'Drag and swipe', 'glidepress-slider' ),
 	},
 	{
+		attribute: 'freeMode',
+		type: 'toggle',
+		label: __( 'Glide freely', 'glidepress-slider' ),
+		hint: __(
+			'A swipe carries on with its momentum and can come to rest between slides.',
+			'glidepress-slider',
+		),
+		showIf: unlessOn(
+			'freeMode',
+			( attributes ) => isSlideEffect( attributes ) && notTicker( attributes ),
+		),
+	},
+	{
 		attribute: 'keyboard',
 		type: 'toggle',
 		label: __( 'Arrow keys move the slides', 'glidepress-slider' ),
 		showIf: unlessOn( 'keyboard', notTicker ),
+	},
+	{
+		attribute: 'mousewheel',
+		type: 'toggle',
+		label: __( 'Trackpad and mouse wheel move the slides', 'glidepress-slider' ),
+		hint: __(
+			'A sideways swipe on a trackpad pages through. Scrolling the page up and down is left alone.',
+			'glidepress-slider',
+		),
+		showIf: unlessOn( 'mousewheel', notTicker ),
 	},
 	{
 		attribute: 'ariaLabel',

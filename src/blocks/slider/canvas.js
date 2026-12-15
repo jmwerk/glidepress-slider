@@ -83,9 +83,22 @@ export function minHeightFor( attributes, device ) {
 export function peekStyle( scope, offset, perView ) {
 	const item = `:not(.wp-block-${ OVERLAY.replace( '/', '-' ) })`;
 	const list = `${ scope } > .glidepress-slider-editor__stage > .block-editor-inner-blocks > .block-editor-block-list__layout > .block-editor-block-list__block${ item }`;
-	return `${ list }:is(:nth-child(-n+${ offset } of ${ item }), :nth-child(n+${
+	return `${ list }:is(:nth-child(-n+${ Math.max( 0, offset ) } of ${ item }), :nth-child(n+${
 		offset + perView + 1
 	} of ${ item })) { opacity: 0.7; }`;
+}
+
+/**
+ * The slides wholly on screen when the slider centres its current one: the one
+ * at `offset` and as many whole slides as fit either side of it.
+ *
+ * @param {number} offset  The centred slide.
+ * @param {number} perView Slides per screenful.
+ * @return {{first: number, count: number}} First slide wholly on screen, and how many are.
+ */
+export function centredScreenful( offset, perView ) {
+	const side = Math.floor( ( perView - 1 ) / 2 );
+	return { first: offset - side, count: ( side * 2 ) + 1 };
 }
 
 /**
@@ -356,6 +369,7 @@ export function CanvasThumbs( { track, offset, onGo } ) {
  * @param {number}   props.offset       First item on screen, from 0.
  * @param {number}   props.count        Track items.
  * @param {number}   props.perView      Items per screenful.
+ * @param {boolean}  [props.centered]   Whether `offset` is the slide in the middle.
  * @param {boolean}  props.showAll      Whether every slide is laid out at once.
  * @param {boolean}  props.hasOverlay   Whether the slider has fixed content yet.
  * @param {Function} props.onAddSlide   Adds a slide after the ones on screen.
@@ -371,6 +385,7 @@ export function EditorBar( {
 	offset,
 	count,
 	perView,
+	centered = false,
 	showAll,
 	hasOverlay,
 	onAddSlide,
@@ -380,7 +395,11 @@ export function EditorBar( {
 	canPrev,
 	canNext,
 } ) {
-	const last = Math.min( count, offset + perView );
+	const screenful = centered
+		? centredScreenful( offset, perView )
+		: { first: offset, count: perView };
+	const first = Math.max( 0, screenful.first );
+	const last = Math.min( count, screenful.first + screenful.count );
 	let position = sprintf(
 		/* translators: %d: number of slides */
 		__( '%d slides', 'glidepress-slider' ),
@@ -388,25 +407,25 @@ export function EditorBar( {
 	);
 	if ( ! showAll && count > 0 ) {
 		position =
-			last - offset > 1
+			last - first > 1
 				? sprintf(
 					/* translators: 1: first slide on screen, 2: last slide on screen, 3: number of slides */
 					__( 'Slides %1$d–%2$d of %3$d', 'glidepress-slider' ),
-					offset + 1,
+					first + 1,
 					last,
 					count,
 				)
 				: sprintf(
 					/* translators: 1: slide on screen, 2: number of slides */
 					__( 'Slide %1$d of %2$d', 'glidepress-slider' ),
-					offset + 1,
+					first + 1,
 					count,
 				);
 	}
 
 	return (
 		<div className="glidepress-slider-editor__bar">
-			{ onStep && ! showAll && count > perView && (
+			{ onStep && ! showAll && count > ( centered ? 1 : perView ) && (
 				<span className="glidepress-slider-editor__paging">
 					<Button
 						size="compact"

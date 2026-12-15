@@ -26,6 +26,15 @@ In the **Layout** panel:
 **Slides to move at a time** (More settings) makes the arrows move a whole group,
 such as three cards, instead of one slide.
 
+## Centre the current slide
+
+**Centre the current slide** keeps the slide being read in the middle of a Carousel,
+with its neighbours either side, instead of at the start of the row. A slider that does
+not loop opens on its first slide in the middle, with empty space to its left. Pair it
+with **Loop** to keep slides on both sides, and with **Show edges of the next slides** for
+a row that runs off both edges of the screen. The editor pages a centred slider one
+slide at a time.
+
 ## Show edges of the next slides
 
 **Show edges of the next slides** lets the neighbouring slides peek in at the sides,

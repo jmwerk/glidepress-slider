@@ -24,6 +24,16 @@ export const LAYOUT = [
 		showIf: typeIs( MULTIPLE, TICKER ),
 	},
 	{
+		attribute: 'centeredSlides',
+		type: 'toggle',
+		label: __( 'Centre the current slide', 'glidepress-slider' ),
+		hint: __(
+			'Keeps the slide being read in the middle, with its neighbours either side.',
+			'glidepress-slider',
+		),
+		showIf: unlessOn( 'centeredSlides', typeIs( MULTIPLE ) ),
+	},
+	{
 		attribute: 'overflow',
 		type: 'toggle',
 		label: __( 'Show edges of the next slides', 'glidepress-slider' ),

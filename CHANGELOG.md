@@ -7,6 +7,13 @@ shorter version of each entry.
 
 **Added**
 
+- A Carousel can keep the current slide in the middle (**Centre the current slide** in
+  Layout), opening that way before the page's scripts run. With loop and peek it keeps
+  slides on both sides.
+- **Glide freely** (More settings): a swipe carries on with its momentum and can rest
+  between slides.
+- **Trackpad and mouse wheel move the slides** (More settings): sideways trackpad
+  swipes page through, while scrolling up and down still scrolls the page.
 - A Slider check warning can be dismissed for one slider, and brought back with **Show
   N dismissed warnings**. A missing pause button, an accessibility failure, stays.
 - Arrow and indicator colours picked from the theme's palette stay linked to it, so

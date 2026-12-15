@@ -59,6 +59,14 @@ describe( 'featuresFor', () => {
 		expect( featuresFor( { autoplay: { delay: 3000 } } ) ).toEqual( [] );
 	} );
 
+	it( 'loads free scrolling and wheel paging only for a slider using them', () => {
+		expect( featuresFor( { freeMode: { enabled: true }, mousewheel: {} } ) ).toEqual( [
+			'free',
+			'wheel',
+		] );
+		expect( featuresFor( { centeredSlides: true } ) ).toEqual( [] );
+	} );
+
 	it( 'fills the track of a loop with peek, the one config carrying a loop buffer', () => {
 		expect( featuresFor( { loop: true, loopAdditionalSlides: 1 } ) ).toEqual( [ 'track' ] );
 		expect( featuresFor( { loop: true } ) ).toEqual( [] );
