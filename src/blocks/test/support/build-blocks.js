@@ -46,7 +46,7 @@ export const SLIDE_ATTRIBUTES = [
  */
 function slideStyle( slide, background ) {
 	return {
-		color: { text: '#ffffff', background },
+		color: { text: '#ffffff', ...( slide.gradient ? { gradient: slide.gradient } : { background } ) },
 		spacing: {
 			padding: {
 				top: '3rem',

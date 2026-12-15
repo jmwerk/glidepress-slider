@@ -506,6 +506,24 @@ test.describe( 'gutter arrow placement', () => {
 	} );
 } );
 
+test.describe( 'inset arrows', () => {
+	test( 'gradients fill the arrows’ room instead of repeating into it', async ( { page } ) => {
+		await gotoKitchenSink( page );
+
+		const origins = await slider( page, 'Inset gradients' ).evaluate( ( el ) =>
+			[ ...el.querySelectorAll( '.swiper-slide, .wp-block-glidepress-overlay' ) ]
+				.map( ( node ) => getComputedStyle( node ) )
+				.filter( ( style ) => style.backgroundImage !== 'none' )
+				.map( ( style ) => [ parseFloat( style.borderLeftWidth ) > 0, style.backgroundOrigin ] ),
+		);
+
+		expect( origins ).toEqual( [
+			[ true, 'border-box' ],
+			[ true, 'border-box' ],
+		] );
+	} );
+} );
+
 test.describe( 'frame', () => {
 	test( 'is drawn on the viewport around the slides, not on the block', async ( { page } ) => {
 		await gotoKitchenSink( page );

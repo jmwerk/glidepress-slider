@@ -61,9 +61,9 @@ shorter version of each entry.
 
 **Fixed**
 
-- A slide's or fixed content's background image with Inset arrows now fills the
-  whole slide, as the background colour does, instead of starting inside the arrows'
-  room and repeating into it.
+- A slide's background image or gradient, and fixed content's gradient, with Inset
+  arrows now fill the whole slide, as the background colour does, instead of starting
+  inside the arrows' room and repeating into it.
 - In a looping slider with edges showing, an image set to **Expand on click** now opens
   from every slide. On a wide screen some of those slides are copies, and clicking one
   did nothing.

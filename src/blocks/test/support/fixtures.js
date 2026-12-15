@@ -986,4 +986,26 @@ export const FIXTURES = [
 		},
 		slides: slides( 3 ),
 	},
+	{
+		name: 'inset-gradients',
+		heading: 'Gradients under Inset arrows',
+		notes: 'Each gradient runs once from edge to edge, under the arrows too: on the second slide, and on the fixed content.',
+		attributes: { ariaLabel: 'Inset gradients', minHeightMobile: '320px' },
+		slides: [
+			{ title: 'Slide 1' },
+			{ title: 'Slide 2', gradient: 'linear-gradient(90deg,#1e3a8a 0%,#9d174d 100%)' },
+		],
+		overlay: {
+			attributes: {
+				contentPosition: 'bottom center',
+				style: {
+					color: {
+						text: '#ffffff',
+						gradient: 'linear-gradient(90deg,#000000b3 0%,#00000000 100%)',
+					},
+				},
+			},
+			title: 'Fixed gradient',
+		},
+	},
 ];
