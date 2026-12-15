@@ -21,6 +21,7 @@ import { gzipSync } from 'node:zlib';
 import { Marked } from 'marked';
 
 import { art, withArt } from './art.mjs';
+import { blueprint } from './playground.mjs';
 
 const SITE = dirname( fileURLToPath( import.meta.url ) );
 const ROOT = resolve( SITE, '..' );
@@ -35,8 +36,19 @@ const SITE_URL = (
 const BASE = new URL( SITE_URL ).pathname;
 const ORIGIN = SITE_URL.slice( 0, -1 );
 const WPORG = 'https://wordpress.org/plugins/glidepress-slider/';
-const PLAYGROUND =
-	'https://playground.wordpress.net/?plugin=glidepress-slider&url=%2Fwp-admin%2Fpost-new.php';
+const PLAYGROUND = 'https://playground.wordpress.net/';
+
+/**
+ * Playground fetches the published blueprint.json; it can't reach one on this machine, so
+ * a local build carries the whole thing in the link.
+ *
+ * @param {Object} plan The blueprint.
+ * @return {string} Where "Try it in your browser" goes.
+ */
+const playgroundUrl = ( plan ) =>
+	new URL( SITE_URL ).hostname === 'localhost'
+		? `${ PLAYGROUND }#${ encodeURIComponent( JSON.stringify( plan ) ) }`
+		: `${ PLAYGROUND }?blueprint-url=${ encodeURIComponent( `${ SITE_URL }blueprint.json` ) }`;
 
 const read = ( path ) => readFileSync( path, 'utf8' ).replace( /\r\n/g, '\n' );
 const escape = ( value ) =>
@@ -265,8 +277,7 @@ const SLIDER_HEAD = `${ SLIDER_STYLES.map( ( [ , name ] ) => `<link rel="stylesh
  */
 const blockHtml = ( markup ) =>
 	withArt( markup.replace( /<!-- \/?wp:[^>]*-->\n?/g, '' ) )
-		.replace( '[wporg]', WPORG )
-		.replace( '[playground]', escape( PLAYGROUND ) );
+		.replace( '[wporg]', WPORG );
 
 /** The lab's buttons: each setup's name, and where its setting is in the sidebar. */
 const LAB = [
@@ -286,7 +297,7 @@ function home( demos ) {
 	const viewSize = Math.round( gzipSync( readFileSync( join( ROOT, 'build/blocks/slider/view.js' ) ) ).length / 1024 );
 	return `
 <section class="hero" aria-label="Introduction">
-	${ blockHtml( demos.hero ) }
+	${ blockHtml( demos.hero ).replace( '[playground]', () => escape( playgroundUrl( blueprint( demos.playground ) ) ) ) }
 	<button class="sound" type="button" hidden>Turn sound on</button>
 </section>
 
@@ -391,6 +402,7 @@ function build() {
 	const demos = JSON.parse(
 		execFileSync( process.execPath, [ join( SITE, 'demos.cjs' ) ], { encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'ignore' ] } ),
 	);
+	writeFileSync( join( OUT, 'blueprint.json' ), JSON.stringify( blueprint( demos.playground ) ) );
 	write( '/', layout( {
 		title: '',
 		description: 'A free, accessible slider block for WordPress: any blocks on any slide, with keyboard, screen-reader and reduced-motion support built in.',
@@ -468,7 +480,15 @@ if ( SERVE ) {
 			file = join( file, 'index.html' );
 		}
 		const found = existsSync( file ) && extname( file );
+		let body;
+		try {
+			body = readFileSync( found ? file : join( OUT, '404.html' ) );
+		} catch {
+			// Another build has just emptied dist/.
+			response.writeHead( 503, { 'retry-after': '1' } ).end( 'Rebuilding. Try again in a second.' );
+			return;
+		}
 		response.writeHead( found ? 200 : 404, { 'content-type': TYPES[ extname( found ? file : '.html' ) ] ?? 'application/octet-stream' } );
-		response.end( readFileSync( found ? file : join( OUT, '404.html' ) ) );
+		response.end( body );
 	} ).listen( 4321, () => console.log( 'Serving http://localhost:4321' ) );
 }
