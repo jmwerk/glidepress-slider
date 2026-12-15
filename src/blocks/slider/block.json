@@ -14,6 +14,10 @@
 			"type": "string",
 			"default": "Image Slider"
 		},
+		"dismissedChecks": {
+			"type": "array",
+			"items": { "type": "string" }
+		},
 		"effect": {
 			"type": "string",
 			"default": "slide",
@@ -44,6 +48,10 @@
 			"default": false
 		},
 		"autoplayCountdown": {
+			"type": "boolean",
+			"default": false
+		},
+		"slowZoom": {
 			"type": "boolean",
 			"default": false
 		},
@@ -127,6 +135,18 @@
 			"default": true
 		},
 		"overflow": {
+			"type": "boolean",
+			"default": false
+		},
+		"centeredSlides": {
+			"type": "boolean",
+			"default": false
+		},
+		"freeMode": {
+			"type": "boolean",
+			"default": false
+		},
+		"mousewheel": {
 			"type": "boolean",
 			"default": false
 		},

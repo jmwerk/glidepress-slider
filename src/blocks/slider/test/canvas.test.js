@@ -1,5 +1,6 @@
 import {
 	canvasOffset,
+	centredScreenful,
 	minHeightFor,
 	peekStyle,
 	revealOffset,
@@ -105,5 +106,20 @@ describe( 'peekStyle', () => {
 		expect( css ).toContain( ':nth-child(-n+2 of :not(.wp-block-glidepress-overlay))' );
 		expect( css ).toContain( ':nth-child(n+6 of :not(.wp-block-glidepress-overlay))' );
 		expect( css ).toContain( 'opacity: 0.7' );
+	} );
+} );
+
+describe( 'centredScreenful', () => {
+	it( 'counts the whole slides either side of the centred one', () => {
+		expect( centredScreenful( 4, 3 ) ).toEqual( { first: 3, count: 3 } );
+		// Two per view leaves half a slide each side: only the centred one is whole.
+		expect( centredScreenful( 4, 2 ) ).toEqual( { first: 4, count: 1 } );
+		expect( centredScreenful( 0, 5 ) ).toEqual( { first: -2, count: 5 } );
+	} );
+
+	it( 'dims nothing before the start when the first whole slide is off the front', () => {
+		expect( peekStyle( '#block-x', -2, 5 ) ).toContain(
+			':nth-child(-n+0 of :not(.wp-block-glidepress-overlay))',
+		);
 	} );
 } );

@@ -24,6 +24,16 @@ export const LAYOUT = [
 		showIf: typeIs( MULTIPLE, TICKER ),
 	},
 	{
+		attribute: 'centeredSlides',
+		type: 'toggle',
+		label: __( 'Centre the current slide', 'glidepress-slider' ),
+		hint: __(
+			'Keeps the slide being read in the middle, with its neighbours either side.',
+			'glidepress-slider',
+		),
+		showIf: unlessOn( 'centeredSlides', typeIs( MULTIPLE ) ),
+	},
+	{
 		attribute: 'overflow',
 		type: 'toggle',
 		label: __( 'Show edges of the next slides', 'glidepress-slider' ),
@@ -70,7 +80,19 @@ export function layoutPanel( { context, render, tipDismissed, onDismissTip, chec
 				onChange={ ( type ) => update( attributesForType( type, attributes ) ) }
 			/>,
 			...LAYOUT.map( render ),
-			<SliderCheck key="check" checks={ checks } handlers={ handlers } />,
+			<SliderCheck
+				key="check"
+				checks={ checks }
+				handlers={ handlers }
+				dismissed={ attributes.dismissedChecks }
+				onDismiss={ ( id ) =>
+					update( {
+						dismissedChecks: [ ...( attributes.dismissedChecks ?? [] ), id ],
+					} )
+				}
+				// Undefined, not [], so a slider with none dismissed saves no trace of it.
+				onRestore={ () => update( { dismissedChecks: undefined } ) }
+			/>,
 		],
 	};
 }

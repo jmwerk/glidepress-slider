@@ -7,6 +7,22 @@ shorter version of each entry.
 
 **Added**
 
+- A Carousel can keep the current slide in the middle (**Centre the current slide** in
+  Layout), opening that way before the page's scripts run. With loop and peek it keeps
+  slides on both sides.
+- **Glide freely** (More settings): a swipe carries on with its momentum and can rest
+  between slides.
+- **Trackpad and mouse wheel move the slides** (More settings): sideways trackpad
+  swipes page through, while scrolling up and down still scrolls the page.
+- Documented: a paragraph, heading, image or button in Query Slides bound to a custom
+  field (block bindings) shows each post's own value. See Slides from posts.
+- A Slider check warning can be dismissed for one slider, and brought back with **Show
+  N dismissed warnings**. A missing pause button, an accessibility failure, stays.
+- Slider presets: **Save as a preset…** and **Apply preset: …** in a slider's block menu
+  keep named settings for you, and themes can add their own through the
+  `glidepress_slider_presets` filter.
+- **Slow zoom** (Motion): an autoplaying slider's current slide can grow its background
+  image a little over its time on screen. Never for visitors who prefer reduced motion.
 - Arrow and indicator colours picked from the theme's palette stay linked to it, so
   changing the palette in the Site Editor recolours them. Quick style does the same
   for any of its colours the palette holds. Custom colours are unchanged.
@@ -42,6 +58,9 @@ shorter version of each entry.
 
 **Fixed**
 
+- A slide's or fixed content's background image with Inset arrows now fills the
+  whole slide, as the background colour does, instead of starting inside the arrows'
+  room and repeating into it.
 - In a looping slider with edges showing, an image set to **Expand on click** now opens
   from every slide. On a wide screen some of those slides are copies, and clicking one
   did nothing.

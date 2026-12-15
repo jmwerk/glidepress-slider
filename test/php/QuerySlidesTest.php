@@ -845,4 +845,43 @@ class QuerySlidesTest extends WP_UnitTestCase {
 
 		$this->assertSame( [ 'Static', 'Kept' ], $this->track_slides( do_blocks( $this->slider() ) ) );
 	}
+
+	/**
+	 * A paragraph bound to post meta (core's `core/post-meta` source) shows each
+	 * post's own value: the source reads `postId` from the context the loop injects.
+	 *
+	 * @return void
+	 */
+	public function test_block_bindings_resolve_per_post(): void {
+		if ( ! function_exists( 'register_block_bindings_source' ) ) {
+			$this->markTestSkipped( 'Block Bindings arrived in WordPress 6.5.' );
+		}
+
+		register_post_meta(
+			'post',
+			'gp_subtitle',
+			[
+				'show_in_rest' => true,
+				'single'       => true,
+				'type'         => 'string',
+			]
+		);
+
+		foreach ( $this->posts( [ 'First', 'Second' ] ) as $index => $id ) {
+			update_post_meta( $id, 'gp_subtitle', 'Subtitle ' . ( $index + 1 ) );
+		}
+
+		$bound = '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"core/post-meta","args":{"key":"gp_subtitle"}}}}} -->'
+			. '<p>Placeholder</p><!-- /wp:paragraph -->';
+		$query = str_replace( '<!-- wp:post-title /-->', $bound, $this->query_block() );
+		$html  = do_blocks(
+			'<!-- wp:glidepress/slider --><div class="wp-block-glidepress-slider glidepress-slider"><div class="swiper"><div class="swiper-wrapper">'
+			. $query
+			. '</div></div></div><!-- /wp:glidepress/slider -->'
+		);
+
+		$this->assertSame( [ 'Subtitle 2', 'Subtitle 1' ], $this->track_slides( $html ) );
+
+		unregister_post_meta( 'post', 'gp_subtitle' );
+	}
 }

@@ -321,6 +321,34 @@ export const FIXTURES = [
 	},
 
 	{
+		name: 'slow-zoom',
+		heading: 'Slow zoom',
+		notes: 'The background image of the slide on screen grows a little while it waits; the second slide takes 6s. Plays for reduced-motion visitors, but never zooms for them.',
+		attributes: {
+			ariaLabel: 'Slow zoom',
+			autoplay: true,
+			autoplayDelay: 3000,
+			autoplayReducedMotion: true,
+			slowZoom: true,
+		},
+		slides: [
+			{
+				title: 'Zoom 1',
+				backgroundImage: { url: BACKDROP_IMAGE_URL, id: 42, source: 'file' },
+			},
+			{
+				title: 'Zoom 2',
+				autoplayDelay: 6000,
+				backgroundImage: { url: BACKDROP_IMAGE_URL, id: 42, source: 'file' },
+			},
+			{
+				title: 'Zoom 3',
+				backgroundImage: { url: BACKDROP_IMAGE_URL, id: 42, source: 'file' },
+			},
+		],
+	},
+
+	{
 		name: 'slide-links',
 		heading: 'Slide links',
 		notes: 'Every slide has an address: #slide-links-3 opens the third.',
@@ -563,6 +591,54 @@ export const FIXTURES = [
 		notes: 'Two slides: the peek can only ever fill the gutter ahead.',
 		attributes: { ariaLabel: 'Peek loop pair', overflow: true, loop: true },
 		slides: slides( 2 ),
+	},
+	{
+		name: 'centered',
+		heading: 'Centred slides',
+		notes: 'Three on screen with the current slide in the middle; it opens on slide 1 with nothing to its left.',
+		attributes: {
+			ariaLabel: 'Centred',
+			centeredSlides: true,
+			slidesPerViewMobile: 1,
+			slidesPerViewTablet: 3,
+			slidesPerViewDesktop: 3,
+		},
+		slides: slides( 6 ),
+	},
+	{
+		name: 'centered-peek-loop',
+		heading: 'Centred slides with peek and loop',
+		notes: 'Centred, looping and peeking: both gutters stay filled on every move.',
+		attributes: {
+			ariaLabel: 'Centred peek loop',
+			centeredSlides: true,
+			overflow: true,
+			loop: true,
+			slidesPerViewMobile: 1,
+			slidesPerViewTablet: 2,
+			slidesPerViewDesktop: 3,
+		},
+		slides: slides( 8 ),
+	},
+	{
+		name: 'free-mode',
+		heading: 'Free scrolling',
+		notes: 'A swipe carries on with its momentum and can stop between slides.',
+		attributes: {
+			ariaLabel: 'Free scrolling',
+			freeMode: true,
+			slidesPerViewMobile: 1,
+			slidesPerViewTablet: 2,
+			slidesPerViewDesktop: 3,
+		},
+		slides: slides( 6 ),
+	},
+	{
+		name: 'mousewheel',
+		heading: 'Trackpad paging',
+		notes: 'A sideways trackpad swipe pages through; scrolling up and down still scrolls the page.',
+		attributes: { ariaLabel: 'Trackpad paging', mousewheel: true },
+		slides: slides( 4 ),
 	},
 	{
 		name: 'equal-height',

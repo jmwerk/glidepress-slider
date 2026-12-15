@@ -370,6 +370,16 @@ describe( 'sanitizeSwiperConfig', () => {
 			).not.toHaveProperty( 'countdown' );
 		} );
 
+		it( 'keeps slow zoom only when it is true, and never for a ticker', () => {
+			expect( sanitizeSwiperConfig( { autoplay: { zoom: true } } ).autoplay.zoom ).toBe( true );
+			expect( sanitizeSwiperConfig( { autoplay: { zoom: 1 } } ).autoplay ).not.toHaveProperty(
+				'zoom',
+			);
+			expect(
+				sanitizeSwiperConfig( { marquee: { speed: 4000 }, autoplay: { zoom: true } } ).autoplay,
+			).not.toHaveProperty( 'zoom' );
+		} );
+
 		it( 'is absent when raw.autoplay is falsy', () => {
 			expect( sanitizeSwiperConfig( {} ).autoplay ).toBeUndefined();
 		} );
@@ -568,6 +578,52 @@ describe( 'sanitizeSwiperConfig', () => {
 				expect( config.breakpoints[ 1024 ].slidesPerGroup ).toBe( 1 );
 			},
 		);
+	} );
+} );
+
+describe( 'sanitizeSwiperConfig: centring, free scrolling, wheel paging', () => {
+	it( 'keeps each only when it is true', () => {
+		const config = sanitizeSwiperConfig( {
+			centeredSlides: true,
+			freeMode: true,
+			mousewheel: true,
+		} );
+		expect( config.centeredSlides ).toBe( true );
+		expect( config.freeMode ).toEqual( { enabled: true } );
+		expect( config.mousewheel ).toEqual( { forceToAxis: true, releaseOnEdges: true } );
+
+		const loose = sanitizeSwiperConfig( {
+			centeredSlides: 'yes',
+			freeMode: { enabled: true, momentumRatio: 100 },
+			mousewheel: { eventsTarget: 'body' },
+		} );
+		expect( loose ).not.toHaveProperty( 'centeredSlides' );
+		expect( loose ).not.toHaveProperty( 'freeMode' );
+		expect( loose ).not.toHaveProperty( 'mousewheel' );
+	} );
+
+	it( 'centres and glides only a sliding row, but pages any effect by wheel', () => {
+		const config = sanitizeSwiperConfig( {
+			effect: 'fade',
+			centeredSlides: true,
+			freeMode: true,
+			mousewheel: true,
+		} );
+		expect( config ).not.toHaveProperty( 'centeredSlides' );
+		expect( config ).not.toHaveProperty( 'freeMode' );
+		expect( config.mousewheel ).toBeDefined();
+	} );
+
+	it( 'gives a ticker none of them', () => {
+		const config = sanitizeSwiperConfig( {
+			marquee: { speed: 4000 },
+			centeredSlides: true,
+			freeMode: true,
+			mousewheel: true,
+		} );
+		expect( config ).not.toHaveProperty( 'centeredSlides' );
+		expect( config ).not.toHaveProperty( 'freeMode' );
+		expect( config ).not.toHaveProperty( 'mousewheel' );
 	} );
 } );
 

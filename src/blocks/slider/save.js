@@ -21,6 +21,7 @@ export default function Save( { attributes } ) {
 		autoplayShowPauseButton,
 		autoplayReducedMotion,
 		autoplayCountdown,
+		slowZoom,
 		arrows,
 		arrowPlacement,
 		pagination,
@@ -53,6 +54,9 @@ export default function Save( { attributes } ) {
 		marqueeReverse,
 		hashNavigation,
 		randomOrder,
+		centeredSlides,
+		freeMode,
+		mousewheel,
 	} = attributes;
 
 	const safeEffect = toEffect( effect );
@@ -63,6 +67,10 @@ export default function Save( { attributes } ) {
 	// it never stops on a slide, so arrows and pagination would only fight it.
 	const isMarquee = Boolean( marquee ) && isSlideEffect;
 	const showArrows = arrows && ! isMarquee;
+	// A marquee sets its own pace and position, so it takes none of these three.
+	const isCentered = Boolean( centeredSlides ) && isSlideEffect && ! isMarquee;
+	const isFree = Boolean( freeMode ) && isSlideEffect && ! isMarquee;
+	const hasWheel = Boolean( mousewheel ) && ! isMarquee;
 	const showPagination = pagination && ! isMarquee;
 
 	// Per device, emitted only where set, so a slider using none saves as before.
@@ -147,6 +155,7 @@ export default function Save( { attributes } ) {
 				...( autoplayReducedMotion &&
 					! isMarquee && { reducedMotion: true } ),
 				...( autoplayCountdown && ! isMarquee && { countdown: true } ),
+				...( slowZoom && ! isMarquee && { zoom: true } ),
 			},
 		} ),
 		// Inert in the payload: sanitizeSwiperConfig rebuilds these from
@@ -165,6 +174,9 @@ export default function Save( { attributes } ) {
 		...( thumbnails && { thumbnails: true } ),
 		...( hashNavigation && { hashNavigation: true } ),
 		...( randomOrder && { shuffle: true } ),
+		...( isCentered && { centeredSlides: true } ),
+		...( isFree && { freeMode: true } ),
+		...( hasWheel && { mousewheel: true } ),
 		...( isMarquee && {
 			marquee: {
 				speed: toNumber( marqueeSpeed, clampArgs( 'marqueeSpeed' ) ),
@@ -231,6 +243,8 @@ export default function Save( { attributes } ) {
 		// Lets the stylesheet hold the strip's room open until view.js builds it.
 		thumbnails && 'glidepress-slider--thumbnails',
 		isMarquee && 'glidepress-slider--marquee',
+		// Lets the stylesheet centre the first slide before Swiper builds.
+		isCentered && 'glidepress-slider--centered',
 		...hiddenControls,
 	]
 		.filter( Boolean )

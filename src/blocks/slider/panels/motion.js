@@ -99,6 +99,16 @@ export const MOTION = [
 		showIf: whenAutoplay,
 	},
 	{
+		attribute: 'slowZoom',
+		type: 'toggle',
+		label: __( 'Slow zoom', 'glidepress-slider' ),
+		hint: __(
+			'The background image of the slide on screen grows a little while it waits. Never for visitors who prefer less motion.',
+			'glidepress-slider',
+		),
+		showIf: whenAutoplay,
+	},
+	{
 		attribute: 'autoplayReducedMotion',
 		type: 'toggle',
 		label: __( 'Play for visitors who prefer less motion', 'glidepress-slider' ),

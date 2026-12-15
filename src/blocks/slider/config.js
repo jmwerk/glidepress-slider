@@ -249,6 +249,10 @@ export function sanitizeSwiperConfig( raw ) {
 		if ( toBool( raw.autoplay?.countdown ) ) {
 			config.autoplay.countdown = true;
 		}
+
+		if ( toBool( raw.autoplay?.zoom ) ) {
+			config.autoplay.zoom = true;
+		}
 	}
 
 	// Derived from the validated effect, not copied from `raw` — the stored
@@ -289,6 +293,22 @@ export function sanitizeSwiperConfig( raw ) {
 			pauseOnMouseEnter: toBool( raw.autoplay?.pauseOnMouseEnter, true ),
 			showPauseButton: toBool( raw.autoplay?.showPauseButton, true ),
 		};
+	}
+
+	// Whole options are built here from a flag, never copied: Swiper reads
+	// nested objects under both keys. A marquee positions the track itself.
+	if ( ! config.marquee ) {
+		if ( isSlideEffect && toBool( raw.centeredSlides ) ) {
+			config.centeredSlides = true;
+		}
+		if ( isSlideEffect && toBool( raw.freeMode ) ) {
+			config.freeMode = { enabled: true };
+		}
+		// Sideways gestures only, so the page still scrolls under the pointer,
+		// and handed back at either end of a slider that does not loop.
+		if ( toBool( raw.mousewheel ) ) {
+			config.mousewheel = { forceToAxis: true, releaseOnEdges: true };
+		}
 	}
 
 	if ( toBool( raw.thumbnails ) ) {
