@@ -72,8 +72,13 @@ test( 'every copy of a peeking loop opens its own image', async ( { page } ) => 
 		);
 		await page.keyboard.press( 'Escape' );
 		await expect( overlay ).not.toHaveClass( /\bactive\b/ );
-		// Opened again mid-way through its closing fade, core's overlay comes up empty.
+		// Core clears the open image 450ms after closing: opened again before then,
+		// the overlay comes up empty. The image's alt going is that moment.
 		await expect( overlay ).toBeHidden();
+		await expect( overlay.locator( 'img' ).first() ).not.toHaveAttribute(
+			'alt',
+			`Lightbox peek image ${ n }`,
+		);
 	}
 
 	expect( await index() ).toBe( before );
