@@ -4,7 +4,7 @@ Tags: slider, carousel, block, swiper, gallery
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.14.0
+Stable tag: 2.15.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -132,17 +132,44 @@ visitor's browser contact YouTube:
 
 == Changelog ==
 
+= 2.15.0 =
+* Added: A Carousel can keep the current slide in the middle (**Centre the current slide** in Layout), opening that way before the page's scripts run. With loop and peek it keeps slides on both sides.
+* Added: **Glide freely** (More settings): a swipe carries on with its momentum and can rest between slides.
+* Added: **Trackpad and mouse wheel move the slides** (More settings): sideways trackpad swipes page through, while scrolling up and down still scrolls the page.
+* Added: Documented: a paragraph, heading, image or button in Query Slides bound to a custom field (block bindings) shows each post's own value. See Slides from posts.
+* Added: A Slider check warning can be dismissed for one slider, and brought back with **Show N dismissed warnings**. A missing pause button, an accessibility failure, stays.
+* Added: Slider presets: **Save as a preset…** and **Apply preset: …** in a slider's block menu keep named settings for you, and themes can add their own through the `glidepress_slider_presets` filter.
+* Added: **Slow zoom** (Motion): an autoplaying slider's current slide can grow its background image a little over its time on screen. Never for visitors who prefer reduced motion.
+* Added: **Slide up and down** (Layout) stacks the slides and pages through them vertically, each slide as tall as the minimum height. The up and down keys move it only while it has the focus.
+* Added: Arrow and indicator colours picked from the theme's palette stay linked to it, so changing the palette in the Site Editor recolours them. Quick style does the same for any of its colours the palette holds. Custom colours are unchanged.
+* Added: Sliders take a background (colour or gradient), border, corner radius, shadow and top and bottom padding from the Styles tab. They frame the slides, not the whole block, and theme.json and the Site Editor's Styles style the same frame.
+* Added: A slide can stay on screen for its own time while the slider plays automatically (**Own autoplay time** in the slide's panel), and the Slider check warns when a slide with a lot of text moves on in under five seconds.
+* Added: An autoplaying slider can show a countdown: a thin bar along its top that fills while each slide waits, at each slide's own pace (**Show countdown** in Motion). It freezes while autoplay is held and stays still for visitors who prefer reduced motion. Its styles load only on pages with a slider that shows one.
+* Added: Query Slides can filter by any taxonomy the post type has, not only categories: tags, a custom post type's own taxonomies, WooCommerce product categories and tags. Each gets its own field, and you type to find terms rather than scrolling a list.
+* Added: Query Slides can order posts by when they were last updated, by menu order (pages and other post types that have one) or at random, and can show sticky posts first.
+* Added: Query Slides can show posts you pick by name, in the order you pick them, instead of the posts its settings find.
+* Added: Query Slides in a Site Editor template can show the posts of the page it is on (**Use the page's posts**), so an archive, category, search or blog template can slide the posts that page lists.
+* Added: Developers: `glidepress_slider_query_max` changes how many posts one Query Slides block may show, `glidepress_slider_query_empty` what it shows when no post matches, and `glidepress_slider_hide_empty` whether an empty slider stays on the page.
+* Added: Developers: each slider dispatches `glidepress-slider:change` with the slide's index whenever a visitor lands on a different slide, so analytics and other scripts need no Swiper code and keep working when the slider rebuilds.
+* Added: The Slider check warns when another slider on the page has the same name for screen readers (two unnamed sliders included), and when a linked slide has neither a Link name nor a heading, so screen readers would only say "Open slide".
+* Fixed: The pause button of an autoplaying slider further down the page has its name and icon from the start. Until someone scrolled near the slider, screen readers and accessibility checks such as Lighthouse found a button with no name.
+* Fixed: A slide's background image or gradient, and fixed content's gradient, with Inset arrows now fill the whole slide, as the background colour does, instead of starting inside the arrows' room and repeating into it.
+* Fixed: In a looping slider with edges showing, an image set to **Expand on click** now opens from every slide. On a wide screen some of those slides are copies, and clicking one did nothing.
+* Fixed: Screen readers name every slider setting in the sidebar ("Transition speed", "Arrow color") instead of reading "[object Object]" for button groups, ranges and palettes.
+* Fixed: Pagination dots are easier to tap: each now takes clicks across 24px and the dots sit further apart, meeting the WCAG 2.2 target size minimum. On a narrow slider with a pause button, the dots no longer run under the button.
+* Fixed: Screen readers no longer announce every slide a Ticker glides past, and once an autoplaying slider is paused (or held by hover, focus or reduced motion) they announce the slide each arrow or dot brings up.
+* Fixed: The pause button is now the first thing the keyboard reaches in an autoplaying slider, so it can be stopped before tabbing into moving slides. It stays where it was on screen.
+* Changed: Query Slides can show up to 50 posts, up from 20.
+* Changed: A slider whose only slides come from Query Slides is left off the page when no post matches, instead of showing arrows and dots over an empty track. The editor now says why the query adds no slides.
+* Changed: New sliders start with **Equal height slides** on, so slides of different heights no longer make the page below jump as they change. Sliders already on your pages are unchanged.
+* Changed: Pages with a slider load less CSS: the main stylesheet is about a quarter smaller (17.5 kB to 12.8 kB), leaving more of WordPress's room for inlining block styles. The fraction and progress bar indicators and the pause button now have small stylesheets of their own, loaded only for sliders that show them.
+
 = 2.14.0 =
 * Added: A **Focal point** picker for a slide's background image, in the Slide panel, to choose the part of the image kept in view when the slide crops it.
 * Fixed: A carousel showing several slides at once with Inset arrows (the default) no longer squeezes each slide's content into a thin column. The arrows now sit beside the slides instead of reserving room inside every one of them; a slider showing one slide at a time is unchanged.
 * Fixed: Fixed content keeps clear of Inset and Gutter arrows instead of sitting under them.
 * Fixed: Clicking a link or Button block in the live preview no longer loads that page inside the preview; links and forms there do nothing, and the slider's own controls keep working.
 * Changed: The "compiled assets are missing" warning, shown only for an unbuilt source checkout, appears on the Plugins screen instead of every admin screen.
-
-= 2.13.1 =
-* Changed: The plugin's homepage link points to the new website.
-* Changed: The WordPress.org listing keeps only the last two versions' changelogs, as the directory asks; the full history stays on the website.
-* Changed: Swiper, the slider library underneath, updates from 14.4.0 to 14.5.0.
 
 The [full changelog](https://jmwerk.github.io/glidepress-slider/changelog/) lists every release.
 

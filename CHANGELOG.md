@@ -5,6 +5,8 @@ shorter version of each entry.
 
 ## Unreleased
 
+## 2.15.0
+
 **Added**
 
 - A Carousel can keep the current slide in the middle (**Centre the current slide** in
