@@ -16,6 +16,8 @@ shorter version of each entry.
   swipes page through, while scrolling up and down still scrolls the page.
 - Documented: a paragraph, heading, image or button in Query Slides bound to a custom
   field (block bindings) shows each post's own value. See Slides from posts.
+- A Slider check warning can be dismissed for one slider, and brought back with **Show
+  N dismissed warnings**. A missing pause button, an accessibility failure, stays.
 - Arrow and indicator colours picked from the theme's palette stay linked to it, so
   changing the palette in the Site Editor recolours them. Quick style does the same
   for any of its colours the palette holds. Custom colours are unchanged.
