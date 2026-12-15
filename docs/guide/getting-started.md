@@ -50,17 +50,21 @@ You can switch type at any time; the settings each type needs are filled in for 
 
 With the slider selected, the **Settings** tab holds five panels:
 
-- **Layout**: type, slides on screen, space between, edges of the next slides,
-  minimum height
+- **Layout**: type, slides on screen, space between, centring the current slide, edges
+  of the next slides, sliding up and down, minimum height
 - **Slides**: every slide in order; click one to select it, drag to reorder, or
   duplicate and remove from its menu
-- **Motion**: transition and its speed, autoplay and its timing, pause button
+- **Motion**: transition and its speed, autoplay and its timing, pause button,
+  countdown, slow zoom
 - **Controls**: arrows, position indicator, thumbnails
 - **More settings**: loop, random order, a link to each slide, equal heights, slides
-  moved at a time, drag and swipe, arrow keys, the name screen readers hear
+  moved at a time, drag and swipe, gliding freely, arrow keys, trackpad and mouse
+  wheel, the name screen readers hear
 
 The **Styles** tab opens on **Quick style** (light or dark controls in one click),
-followed by the arrow and position-indicator styling.
+followed by the arrow and position-indicator styling, and the background, border,
+shadow and padding that frame the slides. Which settings you see depends on the
+slider's type and what is turned on.
 
 ## See it as visitors will
 
@@ -69,8 +73,9 @@ The arrows and dots in the editor page through the slides, and **Show all slides
 them all out at once for reordering.
 
 To see it moving, click **Live preview** in the block toolbar. The preview is rendered
-by your site exactly as the published page would be, so slides animate, autoplay runs
-and links work. **Resume editing** returns to the editor view.
+by your site exactly as the published page would be, so slides animate and autoplay
+runs. Links and forms do nothing there, so a click can't take you away from your work.
+**Resume editing** returns to the editor view.
 
 ## Next
 

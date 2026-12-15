@@ -1274,7 +1274,7 @@ msgid "Trackpad and mouse wheel move the slides"
 msgstr ""
 
 #: src/blocks/slider/panels/more.js:92
-msgid "A sideways swipe on a trackpad pages through. Scrolling the page up and down is left alone."
+msgid "A sideways swipe on a trackpad pages through, and scrolling up and down still scrolls the page. If the slider slides up and down, scrolling over it pages through instead."
 msgstr ""
 
 #: src/blocks/slider/panels/more.js:101

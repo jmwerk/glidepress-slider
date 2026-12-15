@@ -89,5 +89,7 @@ Visitors can ask their device to reduce motion. For them:
 - **Arrow keys move the slides**: on by default. With several sliders on a page, the
   keys go to the one with focus, or else the one most on screen, never to all of them.
 - **Trackpad and mouse wheel move the slides**: a sideways swipe on a trackpad, or a
-  tilt of the mouse wheel, pages through. Scrolling up and down always scrolls the page,
-  and at either end of a slider that does not loop the page takes over again.
+  tilt of the mouse wheel, pages through, and scrolling up and down still scrolls the
+  page. On a slider that [slides up and down](layout.md#slide-up-and-down) it is the
+  other way round: scrolling up and down over it pages through. At either end of a
+  slider that does not loop, the page takes over again.

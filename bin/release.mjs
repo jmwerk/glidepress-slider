@@ -2,8 +2,8 @@
 /**
  * One-command release: bump the version everywhere, update the changelog,
  * commit, tag, and push. Pushing the tag triggers .github/workflows/release.yml,
- * which packages the plugin, creates the GitHub Release, and publishes to the
- * private Composer repo.
+ * which packages the plugin, creates the GitHub Release, and deploys to the
+ * WordPress.org plugin directory.
  *
  * The release commit is then merged back into dev, so dev's version and changelog
  * (and the `<version>-dev.<run>` builds stamped from them) start from this release.

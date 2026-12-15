@@ -238,7 +238,7 @@ bundle in `bin/i18n-map.json`.
 
 ### PHP side (`includes/`)
 
-`Plugin.php` registers both blocks from `build/blocks/*/block.json`, points script translations at
+`Plugin.php` registers the blocks from `build/blocks/*/block.json`, points script translations at
 the bundled `languages/`, shows an admin notice when `build/` is missing, and filters
 `wp_theme_json_data_theme`/`_user` so the Slide block inherits the theme's `core/group` padding.
 `Patterns.php` registers the `glidepress` category and five patterns. Both classes take their
