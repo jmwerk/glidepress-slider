@@ -227,6 +227,18 @@ describe( 'Edit inspector', () => {
 		expect( labels ).toHaveLength( LABELS.length + 2 );
 	} );
 
+	it( 'names every control with text, not an element', async () => {
+		await setup( { speed: 450 } );
+
+		expect( container.querySelectorAll( '[aria-label*="[object"]' ) ).toHaveLength( 0 );
+		expect(
+			container.querySelector( '[role="radiogroup"][aria-label="Transition speed"]' ),
+		).not.toBeNull();
+		expect(
+			container.querySelector( 'input[type="range"][aria-label="Time on each slide (seconds)"]' ),
+		).not.toBeNull();
+	} );
+
 	it( 'groups the settings into Layout, Motion, Controls and More settings', async () => {
 		await setup();
 
