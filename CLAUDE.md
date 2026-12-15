@@ -136,7 +136,9 @@ cache); `overlay.js` lifts `glidepress/overlay` out of the moving track before S
 else the one most on screen), since Swiper's document-wide listener would move them all.
 
 **Opt-in features load on demand.** The fade/flip/creative effects (`effects.js`), the
-thumbnail strip, marquee mode and `track.js` are not in `view.js`. `track.js` keeps a peeking
+thumbnail strip, marquee mode, the countdown, free scrolling (`free.js`), wheel paging
+(`wheel.js`) and `track.js` are not in `view.js`; a Swiper module a feature brings is pushed
+onto the options in `start()`, and its option dropped if the script fails to load. `track.js` keeps a peeking
 loop's gutters fed on wide screens: it raises the loop buffer and repeats the slides, giving each
 copy its original's `data-swiper-slide-index` so pagination and labels count only real slides.
 Each is its own webpack entry under

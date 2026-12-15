@@ -109,6 +109,7 @@ const ATTRIBUTES = {
 const LABELS = [
 	'Slides on screen',
 	'Space between (px)',
+	'Centre the current slide',
 	'Show edges of the next slides',
 	'Minimum height',
 	'Transition speed',
@@ -127,7 +128,9 @@ const LABELS = [
 	'Equal height slides',
 	'Slides to move at a time',
 	'Drag and swipe',
+	'Glide freely',
 	'Arrow keys move the slides',
+	'Trackpad and mouse wheel move the slides',
 	'Name for screen readers',
 	'Size (px)',
 	'Corner rounding (%)',
@@ -900,6 +903,20 @@ describe( 'Edit canvas', () => {
 		expect( position() ).toBe( 'Slides 2–3 of 5' );
 		// Four positions for five slides two at a time.
 		expect( container.querySelectorAll( '.glidepress-slider-editor__dot' ) ).toHaveLength( 4 );
+	} );
+
+	it( 'reports the slides on screen around a centred one', async () => {
+		global.innerBlocks = Array.from( { length: 6 }, () =>
+			block( 'glidepress/slide', { style: { color: { background: '#000' } } } ),
+		);
+		await setup( { slidesPerViewDesktop: 3, centeredSlides: true } );
+		const position = () =>
+			container.querySelector( '.glidepress-slider-editor__position' ).textContent;
+
+		// Slide 1 in the middle leaves nothing before it.
+		expect( position() ).toBe( 'Slides 1–2 of 6' );
+		await act( async () => container.querySelector( '[aria-label="Next slide"]' ).click() );
+		expect( position() ).toBe( 'Slides 1–3 of 6' );
 	} );
 
 	describe( 'mirrors what publishes', () => {
