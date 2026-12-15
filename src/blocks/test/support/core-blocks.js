@@ -5,7 +5,7 @@
  *
  * - The package root cannot be imported. `@wordpress/block-library`'s index
  *   pulls in every block in the library, and the first one that reaches for an
- *   editor-only dependency (core/accordion, via core-data and @wordpress/sync)
+ *   editor-only dependency (core/accordion, via core-data and `@wordpress/sync`)
  *   takes the whole import down.
  * - The per-block files are not in the package's `exports` map, which only
  *   publishes `./build-module/*`. Requiring the CommonJS build by absolute path

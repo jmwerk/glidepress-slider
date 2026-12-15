@@ -5,7 +5,7 @@
  * Almost all of them drive its *frontend* and need no session at all; the
  * editor specs (editor-preview, editor-ux, query) reuse one admin session that
  * `globalSetup` logs in for before anything runs — see support/global-setup.js
- * for why they must not each log in. Still plain @playwright/test rather than
+ * for why they must not each log in. Still plain `@playwright/test` rather than
  * WordPress's own e2e-test-utils-playwright package: a one-off login is a
  * smaller dependency than the whole editor fixture suite, and the rest of the
  * specs would carry it for nothing. Editor-side behaviour

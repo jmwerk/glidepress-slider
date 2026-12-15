@@ -1,12 +1,12 @@
 /**
  * ESLint flat config.
  *
- * Replaces `.eslintrc.json`. ESLint 10 — which arrives with @wordpress/scripts
+ * Replaces `.eslintrc.json`. ESLint 10 — which arrives with `@wordpress/scripts`
  * 33 — dropped eslintrc support entirely, and it does so quietly: the old file
  * is ignored rather than rejected. Left unmigrated, `bin/` and `tools/` would
  * start being linted despite their ignore entries, and the Playwright specs
  * would lose the globals their `page.evaluate()` callbacks depend on, while
- * `lint-js` fell back to @wordpress/scripts' own default config.
+ * `lint-js` fell back to `@wordpress/scripts`' own default config.
  *
  * The WordPress ESLint plugin now ships flat configs directly, so each section
  * below is the flat equivalent of the eslintrc block it replaces.
@@ -14,6 +14,7 @@
 
 const globals = require( 'globals' );
 const wpPlugin = require( '@wordpress/eslint-plugin' );
+const jestPlugin = require( 'eslint-plugin-jest' );
 
 module.exports = [
 	// Was: ignorePatterns. `**/` rather than the old leading-slash form because
@@ -68,18 +69,19 @@ module.exports = [
 	},
 
 	// Was: the test-unit override. Jest globals for the block validity suite
-	// and the helper modules beside it.
-	...wpPlugin.configs[ 'test-unit' ].map( ( config ) => ( {
-		...config,
+	// and the helper modules beside it. The plugin's `test-unit` preset targets
+	// Vitest since @wordpress/eslint-plugin 27, so Jest's own preset is used.
+	{
+		...jestPlugin.configs[ 'flat/recommended' ],
 		files: [ '**/test/**/*.js', '**/*.test.js' ],
-	} ) ),
+	},
 
 	// Was: the hand-rolled test/e2e override, which enabled browser and node
 	// environments together and switched off the Jest rules that misfire on
 	// Playwright. The plugin now ships a preset for exactly this, so the
 	// hand-rolled rule list goes away.
 	//
-	// Ordered after test-unit because `**/test/**/*.js` also matches these
+	// Ordered after the Jest config because `**/test/**/*.js` also matches these
 	// files, and the later config wins.
 	...wpPlugin.configs[ 'test-playwright' ].map( ( config ) => ( {
 		...config,
