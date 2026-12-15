@@ -65,7 +65,10 @@ history in `CHANGELOG.md`; `readme.md` is only a landing page and `readme.txt` t
 WordPress.org listing. `site/build.mjs` renders `docs/` and `CHANGELOG.md` into a static
 site, and its live sliders are serialized by the real save components (`site/demos.cjs`,
 through `bin/lib/block-env.cjs`, which the kitchen sink shares) and run on `build/`'s
-front end, so the site can't drift from the plugin. A new docs page must be linked from
+front end, so the site can't drift from the plugin. The home page's drawings are in
+`site/art.mjs`; the hero's follow its slider through `--p`, set by `site/src/assets/site.js`. "Try it in your browser" opens
+`site/playground.mjs`'s Playground blueprint, which runs the *released* plugin: keep its page to settings
+WordPress.org already has. A new docs page must be linked from
 `docs/README.md` to appear in the site's navigation. `.github/workflows/site.yml` publishes
 it to GitHub Pages (https://jmwerk.github.io/glidepress-slider/) on every push to `dev` that
 touches it; every root-relative link is rewritten under the base path, set by `SITE_URL`.
