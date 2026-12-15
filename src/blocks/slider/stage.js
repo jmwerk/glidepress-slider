@@ -187,8 +187,8 @@ export function useCanvas( {
  * selected, so it selects the slider rather than whatever block sits under the
  * pointer.
  *
- * @param {Object}   props
- * @param {Function} props.onSelect Selects the slider.
+ * @param {Object}     props
+ * @param {() => void} props.onSelect Selects the slider.
  * @return {Element} The shield.
  */
 export function CanvasShield( { onSelect } ) {
@@ -207,19 +207,19 @@ export function CanvasShield( { onSelect } ) {
 /**
  * The slides and the canvas controls, then the editor bar.
  *
- * @param {Object}   props
- * @param {string}   props.clientId        The slider.
- * @param {Object}   props.canvas          From useCanvas().
- * @param {Object}   props.attributes      The slider's attributes.
- * @param {Object[]} props.track           The slides, without fixed content.
- * @param {number}   props.perView         Slides on the canvas.
- * @param {Object}   props.paging          From useCanvasPaging().
- * @param {boolean}  props.showPlaceholder Whether the placeholder covers it.
- * @param {boolean}  props.showAll         Whether every slide shows, in a grid.
- * @param {boolean}  props.hasOverlay      Whether fixed content exists.
- * @param {Function} props.onAddSlide      Adds a slide after the ones on screen.
- * @param {Function} props.onAddOverlay    Adds fixed content.
- * @param {Function} props.onShowAll       Turns the grid of every slide on or off.
+ * @param {Object}                     props
+ * @param {string}                     props.clientId        The slider.
+ * @param {Object}                     props.canvas          From useCanvas().
+ * @param {Object}                     props.attributes      The slider's attributes.
+ * @param {Object[]}                   props.track           The slides, without fixed content.
+ * @param {number}                     props.perView         Slides on the canvas.
+ * @param {Object}                     props.paging          From useCanvasPaging().
+ * @param {boolean}                    props.showPlaceholder Whether the placeholder covers it.
+ * @param {boolean}                    props.showAll         Whether every slide shows, in a grid.
+ * @param {boolean}                    props.hasOverlay      Whether fixed content exists.
+ * @param {() => void}                 props.onAddSlide      Adds a slide after the ones on screen.
+ * @param {() => void}                 props.onAddOverlay    Adds fixed content.
+ * @param {(showAll: boolean) => void} props.onShowAll       Turns the grid of every slide on or off.
  * @return {Element} The stage.
  */
 export function CanvasStage( {

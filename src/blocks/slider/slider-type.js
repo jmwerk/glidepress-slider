@@ -26,7 +26,7 @@ export const tierAttribute = ( base, tier ) => `${ base }${ tier }`;
  * @param {Object} attributes Slider attributes.
  * @param {string} base       Attribute name without its tier.
  * @param {string} tier       Editor device type.
- * @return {*} The value.
+ * @return {unknown} The value.
  */
 export const onTier = ( attributes, base, tier ) =>
 	attributes[ tierAttribute( base, TIERS.includes( tier ) ? tier : 'Desktop' ) ];

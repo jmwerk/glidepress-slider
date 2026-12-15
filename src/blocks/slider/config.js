@@ -47,7 +47,7 @@ export function toPaginationType( value ) {
 /**
  * A CSS length safe to print in a style attribute, or '' for anything else.
  *
- * @param {*} value An author-entered length, such as `60vh` or `480px`.
+ * @param {unknown} value An author-entered length, such as `60vh` or `480px`.
  * @return {string} The length, normalised, or ''.
  */
 export function toLength( value ) {
@@ -108,9 +108,9 @@ export const EXTENSION_NAME = /^[a-z0-9-]+\/[a-z0-9-]+$/;
  * number, boolean, null, array or plain object goes too. Depth is capped so a
  * hostile post cannot hand the runtime something absurd to walk.
  *
- * @param {*}      value
- * @param {number} [depth]
- * @return {*} The copy, or undefined to drop the value.
+ * @param {unknown} value
+ * @param {number}  [depth]
+ * @return {unknown} The copy, or undefined to drop the value.
  */
 function plainData( value, depth = 0 ) {
 	if ( value === null || typeof value === 'string' || typeof value === 'boolean' ) {
@@ -145,7 +145,7 @@ function plainData( value, depth = 0 ) {
 /**
  * Rebuild a Swiper options object from untrusted JSON.
  *
- * @param {*} raw Parsed contents of the config attribute.
+ * @param {unknown} raw Parsed contents of the config attribute.
  * @return {Object|null} Sanitised options, or null if the input was unusable.
  */
 export function sanitizeSwiperConfig( raw ) {

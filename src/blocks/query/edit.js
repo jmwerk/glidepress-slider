@@ -188,14 +188,14 @@ const SUGGESTIONS = 20;
  * Picks records of one entity by name, searching as the author types rather
  * than loading a list that may hold thousands of terms or posts.
  *
- * @param {Object}   props
- * @param {string}   props.kind        Entity kind: `taxonomy` or `postType`.
- * @param {string}   props.name        Taxonomy or post type slug.
- * @param {string}   props.label       Field label.
- * @param {string}   [props.help]      Help text.
- * @param {number}   [props.maxLength] Most records that can be picked.
- * @param {number[]} props.value       Picked record IDs, in order.
- * @param {Function} props.onChange    Called with the new record IDs.
+ * @param {Object}                  props
+ * @param {string}                  props.kind        Entity kind: `taxonomy` or `postType`.
+ * @param {string}                  props.name        Taxonomy or post type slug.
+ * @param {string}                  props.label       Field label.
+ * @param {string}                  [props.help]      Help text.
+ * @param {number}                  [props.maxLength] Most records that can be picked.
+ * @param {number[]}                props.value       Picked record IDs, in order.
+ * @param {(ids: number[]) => void} props.onChange    Called with the new record IDs.
  * @return {Element} Token field.
  */
 function RecordPicker( {

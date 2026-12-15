@@ -62,9 +62,9 @@ function slideStyle( slide, background ) {
 }
 
 /**
- * @param {Object}   slide         Fixture slide.
- * @param {number}   index         Position within its slider.
- * @param {Function} backgroundFor Maps an index to a background colour.
+ * @param {Object}                    slide         Fixture slide.
+ * @param {number}                    index         Position within its slider.
+ * @param {(index: number) => string} backgroundFor Maps an index to a background colour.
  * @return {Object} A glidepress/slide block.
  */
 function buildSlide( slide, index, backgroundFor ) {
@@ -96,8 +96,8 @@ function buildSlide( slide, index, backgroundFor ) {
 }
 
 /**
- * @param {Object}   fixture       A fixture, or a nested slider definition.
- * @param {Function} backgroundFor Maps a slide index to a background colour.
+ * @param {Object}                    fixture       A fixture, or a nested slider definition.
+ * @param {(index: number) => string} backgroundFor Maps a slide index to a background colour.
  * @return {Object} A glidepress/slider block.
  */
 export function buildSlider( fixture, backgroundFor ) {

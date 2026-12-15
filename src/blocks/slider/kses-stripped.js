@@ -18,7 +18,7 @@ const ALLOWED_FUNCTIONS =
 	/\b(?:var|calc|min|max|minmax|clamp|repeat|url|(?:repeating-)?(?:linear|radial|conic)-gradient)\((?:[^()]|\([^()]*\))*\)/g;
 
 /**
- * @param {*} value An inline style value.
+ * @param {unknown} value An inline style value.
  * @return {boolean} Whether core's kses kept the declaration.
  */
 export function keptByKses( value ) {
@@ -28,8 +28,8 @@ export function keptByKses( value ) {
 }
 
 /**
- * @param {*} element A saved element tree.
- * @return {*} The tree without what kses removed.
+ * @param {unknown} element A saved element tree.
+ * @return {unknown} The tree without what kses removed.
  */
 function strip( element ) {
 	if ( ! isValidElement( element ) ) {
@@ -61,8 +61,8 @@ function strip( element ) {
 }
 
 /**
- * @param {Function} Save A block's save component.
- * @return {Function} That save, as kses used to leave it.
+ * @param {(props: Object) => Element} Save A block's save component.
+ * @return {(props: Object) => Element} That save, as kses used to leave it.
  */
 export function ksesStripped( Save ) {
 	return ( props ) => strip( Save( props ) );

@@ -28,7 +28,7 @@ export const LinkControl =
  * Make the next change part of the previous undo step. Unstable in every
  * supported version; a no-op where the action is missing.
  *
- * @return {Function} The marker.
+ * @return {() => void} The marker.
  */
 export function useMarkNotPersistent() {
 	const { __unstableMarkNextChangeAsNotPersistent: mark } =

@@ -20,8 +20,8 @@ export const DEVICE_ICONS = {
  * @param {Object}                             props
  * @param {string}                             props.label    Visible label for the row.
  * @param {Array<{value:string,label:string}>} props.devices  Tiers, in display order.
- * @param {Function}                           props.isShown  Given a tier, whether it is on.
- * @param {Function}                           props.onToggle Given a tier, flips it.
+ * @param {(tier: string) => boolean}          props.isShown  Given a tier, whether it is on.
+ * @param {(tier: string) => void}             props.onToggle Given a tier, flips it.
  * @param {string}                             [props.help]   Help under the row.
  * @return {Element} The control.
  */

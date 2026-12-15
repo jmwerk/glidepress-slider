@@ -1,5 +1,3 @@
-/* eslint-disable-next-line import/no-extraneous-dependencies --
-   `act` has no @wordpress/element re-export; see edit.test.js. */
 import { act } from 'react';
 import { createRoot } from '@wordpress/element';
 

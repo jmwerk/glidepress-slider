@@ -58,7 +58,7 @@ export const slot = ( panel, props ) =>
  *
  * @param {string}   attribute Attribute the control writes.
  * @param {Object[]} options   Built-in choices.
- * @param {*}        value     Current value.
+ * @param {unknown}  value     Current value.
  * @return {Object[]} Choices.
  */
 export function slotOptions( attribute, options, value ) {
@@ -115,17 +115,21 @@ function LabeledColorPalette( { label, ariaLabel, value, onChange } ) {
  * is not rendered at all (`showIf`) rather than shown greyed out.
  *
  * @typedef {Object} ControlDescriptor
- * @property {string}          attribute  Attribute, or its prefix for `devices`.
- * @property {string}          type       text, toggle, select, range, choice, color,
- *                                        timing (presets in ms), seconds or devices.
- * @property {string}          label      Visible label.
- * @property {string|Function} [hint]     Tooltip shown by the label's info icon, or a
- *                                        function giving it from the attributes.
- * @property {Array}           [options]  Choices, for `select` and `choice`.
- * @property {string}          [range]    Key in `RANGES`, where it is not `attribute`.
- * @property {Function}        [showIf]   Given the attributes, whether to render at all.
- * @property {Function}        [onChange] Replaces the default single-attribute write.
- * @property {Object}          [props]    Extra props, applied last so they win.
+ * @property {string}                                  attribute  Attribute, or its prefix for `devices`.
+ * @property {string}                                  type       text, toggle, select, range, choice, color,
+ *                                                                timing (presets in ms), seconds or devices.
+ * @property {string}                                  label      Visible label.
+ * @property {string|((attributes: Object) => string)} [hint]     Tooltip shown by the label's info icon, or a
+ *                                                                function giving it from the attributes.
+ * @property {Array}                                   [options]  Choices, for `select` and `choice`.
+ * @property {string}                                  [range]    Key in `RANGES`, where it is not `attribute`.
+ * @property {(attributes: Object) => boolean}         [showIf]   Given the attributes, whether to render at all.
+ * @property {(value: unknown) => void}                [onChange] Replaces the default single-attribute write.
+ * @property {Object}                                  [props]    Extra props, applied last so they win.
+ */
+
+/**
+ * @typedef {(control: ControlDescriptor) => Element} RenderControl
  */
 
 /**

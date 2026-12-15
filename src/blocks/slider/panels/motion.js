@@ -121,8 +121,8 @@ export const MOTION = [
 ];
 
 /**
- * @param {Object}   panel
- * @param {Function} panel.render Renders one descriptor.
+ * @param {Object}                               panel
+ * @param {import('../inspector').RenderControl} panel.render Renders one descriptor.
  * @return {Object} The panel.
  */
 export function motionPanel( { render } ) {
