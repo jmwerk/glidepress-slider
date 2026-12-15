@@ -1,0 +1,30 @@
+name: Listing
+
+# Updates the WordPress.org listing without a release: readme.txt and .wordpress-org/
+# (icon, banner, screenshots and the Preview button's blueprint). Run by hand, on main:
+#   gh workflow run listing.yml --ref main
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-org
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update the listing
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: 10up/action-wordpress-plugin-asset-update@2480306f6f693672726d08b5917ea114cb2825f7 # 2.2.0
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: glidepress-slider
+          # There is no build/ here: leave the released plugin files alone.
+          IGNORE_OTHER_FILES: true

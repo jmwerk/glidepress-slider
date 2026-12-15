@@ -4,7 +4,14 @@
  *
  * Playground installs the released plugin, not this checkout, so the page (`playground`
  * in demos.cjs) must keep to settings the version on WordPress.org has.
+ *
+ * WordPress.org's own Preview button uses the same one, from a committed copy that each
+ * release uploads. `npm run blueprint` writes it; blueprint.test.js fails when it is stale.
  */
+
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 import { art } from './art.mjs';
 
@@ -80,4 +87,19 @@ update_user_meta( 1, $GLOBALS['wpdb']->get_blog_prefix() . 'persisted_preference
 			},
 		],
 	};
+}
+
+// Run directly: write WordPress.org's copy, or print it with --print.
+if ( process.argv[ 1 ] === fileURLToPath( import.meta.url ) ) {
+	const demos = JSON.parse(
+		execFileSync( process.execPath, [ fileURLToPath( new URL( 'demos.cjs', import.meta.url ) ) ], { encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'ignore' ] } ),
+	);
+	const json = JSON.stringify( blueprint( demos.playground ), null, '\t' ) + '\n';
+	if ( process.argv.includes( '--print' ) ) {
+		process.stdout.write( json );
+	} else {
+		const folder = new URL( '../.wordpress-org/blueprints/', import.meta.url );
+		mkdirSync( folder, { recursive: true } );
+		writeFileSync( new URL( 'blueprint.json', folder ), json );
+	}
 }
