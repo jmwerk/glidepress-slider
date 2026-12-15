@@ -161,20 +161,29 @@ const NAV = [
 	[ '/changelog/', 'Changelog' ],
 ];
 
-/** For whoever opens View Source. */
-const HELLO = `<!--
-
-         __
-       <(o )___        A penguin. Or a duck. It's hard to tell in ASCII.
-        ( ._> /
-    ~~~~~\`---'~~~~~~~~~~~~~~~~
-
-  Hello, source reader. This page is plain HTML, one stylesheet and the slider
-  plugin's own front end. The sliders are the real thing.
-
-  Try the console. Try typing "whee". Try poking things.
-
--->`;
+/**
+ * For whoever opens the inspector, which squashes line breaks and runs of spaces: so one
+ * comment a line and no spaces in the drawing. After the head, where it shows unopened
+ * and can't push the charset past the first 1024 bytes.
+ */
+const HELLO = [
+	'░░░░░░░░░░░░░░░░░░░░░░░░░░░░',
+	'░░░░░░░░░░████████░░░░░░░░░░',
+	'░░░░░░░░████████████░░░░░░░░',
+	'░░░░░░░░██░░████░░██░░░░░░░░',
+	'░░░░░░░░████▒▒▒▒████░░░░░░░░',
+	'░░░░░░████████████████░░░░░░',
+	'░░░░██████░░░░░░░░██████░░░░',
+	'░░████████░░░░░░░░████████░░',
+	'░░████████░░░░░░░░████████░░',
+	'░░░░██████░░░░░░░░██████░░░░',
+	'░░░░░░████████████████░░░░░░',
+	'░░░░░░▒▒▒▒▒▒░░░░▒▒▒▒▒▒░░░░░░',
+	'░░░░░░░░░░░░░░░░░░░░░░░░░░░░',
+	'Hello! You found the penguin. It slides for a living.',
+	'This page is plain HTML, a stylesheet and the slider plugin’s own front end.',
+	'Try the console. Try typing “whee”. Try poking things.',
+].map( ( line ) => `<!-- ${ line } -->` ).join( '\n' );
 
 /**
  * @param {Object}  page
@@ -189,7 +198,6 @@ const HELLO = `<!--
 function layout( { title, description, path, body, sliders = false, current = '' } ) {
 	const fullTitle = title ? `${ title } · GlidePress Slider` : 'GlidePress Slider';
 	return `<!doctype html>
-${ HELLO }
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -208,6 +216,7 @@ ${ sliders ? SLIDER_HEAD : '' }
 <script src="/assets/eggs.js" type="module"></script>
 <link rel="stylesheet" href="/assets/site.css">
 </head>
+${ HELLO }
 <body class="${ sliders ? 'home' : 'page' }">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">

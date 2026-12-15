@@ -175,22 +175,26 @@ window.glidepress = {
 /* eslint-disable no-console -- This one is the point. */
 console.log(
 	`%c
-   |\\__/|
-   ( o.o )
-  __)   (__
- (_________)>
-  ‾‾‾‾‾‾‾‾‾\\___
-               ‾‾‾\\______
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░██░░░░░░░░░░░░░░░░██░░░░
+░░░░████░░░░░░░░░░░░████░░░░
+░░░░████████████████████░░░░
+░░░░████░░████████░░████░░░░
+░░░░████░░████████░░████░░░░
+░░░░████████▒▒▒▒████████░░░░
+░░░░░░████████████████░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░
 %cOh good, someone who looks underneath.`,
-	'color:#f4583c;font:700 13px/1.25 ui-monospace,monospace',
+	'color:#f4583c;font:12px/1 Menlo,Consolas,monospace',
 	'color:#211a66;background:#ffb92e;padding:.35em .7em;border-radius:.4em;font:700 14px sans-serif',
 );
 console.log(
 	`These work here:
 
   glidepress.whee()
-  glidepress.penguin()      or .penguin( 12 )
-  glidepress.trombone()     or bring notes: .trombone( [ [ 196, .4 ], [ 262, .8 ] ] )
+  glidepress.penguin( 12 )
+  glidepress.trombone()
+  glidepress.trombone( [ [ 196, .4 ], [ 262, .8 ] ] )
   glidepress.snail()
 
 In the styles, :root has a --snail you can make bigger.
