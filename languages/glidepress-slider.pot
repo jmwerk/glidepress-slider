@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-15T00:08:31+00:00\n"
+"POT-Creation-Date: 2026-12-15T04:55:56+00:00\n"
 "Project-Id-Version: GlidePress Slider 2.14.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/glidepress-slider\n"
 "X-Domain: glidepress-slider\n"
@@ -913,116 +913,124 @@ msgstr ""
 msgid "%s in seconds"
 msgstr ""
 
-#: src/blocks/slider/controls.js:354
+#: src/blocks/slider/controls.js:362
 #: src/blocks/slider/slides-panel.js:209
 msgid "Add slide"
 msgstr ""
 
-#: src/blocks/slider/controls.js:355
+#: src/blocks/slider/controls.js:363
 #: src/blocks/slider/panels/motion.js:83
 msgid "Show pause button"
 msgstr ""
 
-#: src/blocks/slider/controls.js:356
+#: src/blocks/slider/controls.js:364
 msgid "Use 5 seconds"
 msgstr ""
 
-#: src/blocks/slider/controls.js:357
+#: src/blocks/slider/controls.js:365
 msgid "Show me"
 msgstr ""
 
-#: src/blocks/slider/controls.js:399
+#. translators: %d: number of dismissed Slider check warnings
+#: src/blocks/slider/controls.js:395
+#, js-format
+msgid "Show %d dismissed warning"
+msgid_plural "Show %d dismissed warnings"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/blocks/slider/controls.js:417
 msgid "Single"
 msgstr ""
 
-#: src/blocks/slider/controls.js:400
+#: src/blocks/slider/controls.js:418
 msgid "One slide at a time."
 msgstr ""
 
-#: src/blocks/slider/controls.js:404
+#: src/blocks/slider/controls.js:422
 #: src/blocks/slider/variations.js:58
 msgid "Carousel"
 msgstr ""
 
-#: src/blocks/slider/controls.js:405
+#: src/blocks/slider/controls.js:423
 msgid "Several slides side by side."
 msgstr ""
 
-#: src/blocks/slider/controls.js:409
+#: src/blocks/slider/controls.js:427
 #: src/blocks/slider/variations.js:73
 msgid "Ticker"
 msgstr ""
 
-#: src/blocks/slider/controls.js:410
+#: src/blocks/slider/controls.js:428
 #: src/blocks/slider/variations.js:74
 msgid "A row that glides past without stopping, like a logo strip."
 msgstr ""
 
-#: src/blocks/slider/controls.js:422
+#: src/blocks/slider/controls.js:440
 msgid "Slider type"
 msgstr ""
 
-#: src/blocks/slider/controls.js:449
+#: src/blocks/slider/controls.js:467
 msgid "Circle"
 msgstr ""
 
-#: src/blocks/slider/controls.js:450
+#: src/blocks/slider/controls.js:468
 msgid "Square"
 msgstr ""
 
-#: src/blocks/slider/controls.js:451
+#: src/blocks/slider/controls.js:469
 msgid "Minimal"
 msgstr ""
 
-#: src/blocks/slider/controls.js:460
+#: src/blocks/slider/controls.js:478
 msgid "Arrow style"
 msgstr ""
 
-#: src/blocks/slider/controls.js:486
+#: src/blocks/slider/controls.js:504
 msgid "Control colours"
 msgstr ""
 
-#: src/blocks/slider/controls.js:487
+#: src/blocks/slider/controls.js:505
 msgid "Light controls suit dark photos; dark controls suit light slides. Fine-tune below."
 msgstr ""
 
-#: src/blocks/slider/controls.js:494
+#: src/blocks/slider/controls.js:512
 msgid "Standard"
 msgstr ""
 
-#: src/blocks/slider/controls.js:495
+#: src/blocks/slider/controls.js:513
 msgid "Light"
 msgstr ""
 
-#: src/blocks/slider/controls.js:496
+#: src/blocks/slider/controls.js:514
 msgid "Dark"
 msgstr ""
 
-#: src/blocks/slider/controls.js:526
+#: src/blocks/slider/controls.js:544
 msgid "Click again to reset"
 msgstr ""
 
-#: src/blocks/slider/controls.js:527
+#: src/blocks/slider/controls.js:545
 msgid "Reset all settings"
 msgstr ""
 
-#: src/blocks/slider/controls.js:530
+#: src/blocks/slider/controls.js:548
 msgid "Puts every slider setting back to its default. Your slides stay as they are."
 msgstr ""
 
-#: src/blocks/slider/controls.js:554
+#: src/blocks/slider/controls.js:572
 msgid "Three steps to a slider"
 msgstr ""
 
-#: src/blocks/slider/controls.js:556
+#: src/blocks/slider/controls.js:574
 msgid "Pick the slider type below."
 msgstr ""
 
-#: src/blocks/slider/controls.js:558
+#: src/blocks/slider/controls.js:576
 msgid "Add and arrange slides in the Slides panel, or straight on the canvas."
 msgstr ""
 
-#: src/blocks/slider/controls.js:564
+#: src/blocks/slider/controls.js:582
 msgid "Press Live preview in the toolbar to see it move."
 msgstr ""
 
@@ -1091,11 +1099,11 @@ msgstr ""
 msgid "Resume editing"
 msgstr ""
 
-#: src/blocks/slider/hooks.js:62
+#: src/blocks/slider/hooks.js:65
 msgid "Slider settings copied."
 msgstr ""
 
-#: src/blocks/slider/hooks.js:75
+#: src/blocks/slider/hooks.js:78
 msgid "Slider settings pasted."
 msgstr ""
 

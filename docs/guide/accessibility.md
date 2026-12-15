@@ -40,3 +40,8 @@ The slider's sidebar flags problems as you work, most with a button that fixes t
 - images without alternative text
 - linked slides with no Link name and no heading
 - two sliders on the page with the same name, or both left unnamed
+
+A warning you have weighed and decided to keep can be closed with its ×. It stays hidden
+for that slider, for everyone who edits it, and **Show N dismissed warnings** at the end
+of the list brings them all back. A missing pause button is an error, not a warning, and
+cannot be dismissed.

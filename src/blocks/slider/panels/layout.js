@@ -80,7 +80,19 @@ export function layoutPanel( { context, render, tipDismissed, onDismissTip, chec
 				onChange={ ( type ) => update( attributesForType( type, attributes ) ) }
 			/>,
 			...LAYOUT.map( render ),
-			<SliderCheck key="check" checks={ checks } handlers={ handlers } />,
+			<SliderCheck
+				key="check"
+				checks={ checks }
+				handlers={ handlers }
+				dismissed={ attributes.dismissedChecks }
+				onDismiss={ ( id ) =>
+					update( {
+						dismissedChecks: [ ...( attributes.dismissedChecks ?? [] ), id ],
+					} )
+				}
+				// Undefined, not [], so a slider with none dismissed saves no trace of it.
+				onRestore={ () => update( { dismissedChecks: undefined } ) }
+			/>,
 		],
 	};
 }

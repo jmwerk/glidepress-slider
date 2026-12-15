@@ -14,6 +14,10 @@
 			"type": "string",
 			"default": "Image Slider"
 		},
+		"dismissedChecks": {
+			"type": "array",
+			"items": { "type": "string" }
+		},
 		"effect": {
 			"type": "string",
 			"default": "slide",

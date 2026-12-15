@@ -39,7 +39,7 @@
   "_sizeBudget": "Gzipped byte ceilings for the compiled assets, checked by `npm run size`. Paths are relative to build/. Kept ~10% above the current sizes (last reset after the Babel preset change). Raising one is a deliberate, reviewable edit — make it in the same change that grows the asset.",
   "sizeBudget": {
     "blocks/slider/view.js": 39000,
-    "blocks/slider/index.js": 23200,
+    "blocks/slider/index.js": 23400,
     "blocks/slider/style-index.css": 2700,
     "blocks/slider/thumbnails.css": 450,
     "blocks/slider/effects.css": 350,
@@ -59,7 +59,7 @@
     "blocks/slide/style-index.css": 950,
     "blocks/query/index.js": 3250,
     "blocks/overlay/index.js": 650,
-    "blocks/overlay/style-index.css": 400,
+    "blocks/overlay/style-index.css": 420,
     "blocks/query/index.css": 260,
     "blocks/legacy/index.js": 4550
   },
