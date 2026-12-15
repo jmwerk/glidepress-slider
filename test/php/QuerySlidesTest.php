@@ -586,21 +586,53 @@ class QuerySlidesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Rendered, not just the arguments: WP_Query ignores post__not_in beside post__in.
+	 *
+	 * @return void
+	 */
+	public function test_leaves_the_current_post_out_of_hand_picked_ones(): void {
+		[ $first, $second ] = $this->posts( [ 'First', 'Second' ] );
+
+		$this->go_to( get_permalink( $first ) );
+		$GLOBALS['post'] = get_post( $first ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+
+		$this->assertSame(
+			[ 'Static', 'Second' ],
+			$this->track_slides( do_blocks( $this->slider( [ 'include' => [ $first, $second ] ] ) ) )
+		);
+		$this->assertSame(
+			[ 'Static' ],
+			$this->track_slides( do_blocks( $this->slider( [ 'include' => [ $first ] ] ) ) )
+		);
+		$this->assertSame(
+			[ 'Static', 'First', 'Second' ],
+			$this->track_slides(
+				do_blocks(
+					$this->slider(
+						[
+							'include'        => [ $first, $second ],
+							'excludeCurrent' => false,
+						]
+					)
+				)
+			)
+		);
+	}
+
+	/**
 	 * @return void
 	 */
 	public function test_validates_hand_picked_ids(): void {
-		$block = new WP_Block( parse_blocks( $this->query_block() )[0], [ 'postId' => 99 ] );
+		$block = new WP_Block( parse_blocks( $this->query_block() )[0], [ 'postId' => 100 ] );
 		$args  = ( new QuerySlides() )->query_args(
 			[ 'include' => array_merge( [ '7', 'x', -2, 7 ], range( 100, 160 ) ) ],
 			$block
 		);
 
-		$this->assertSame( array_merge( [ 7 ], range( 100, 148 ) ), $args['post__in'] );
+		$this->assertSame( array_merge( [ 7 ], range( 101, 148 ) ), $args['post__in'] );
 		$this->assertSame( 'post__in', $args['orderby'] );
-		$this->assertSame( 50, $args['posts_per_page'] );
+		$this->assertSame( 49, $args['posts_per_page'] );
 		$this->assertSame( 0, $args['offset'] );
-		// The current post still stays out, as it would without picking.
-		$this->assertSame( [ 99 ], $args['post__not_in'] );
 
 		$this->assertArrayNotHasKey( 'post__in', ( new QuerySlides() )->query_args( [ 'include' => 'nonsense' ], $block ) );
 	}

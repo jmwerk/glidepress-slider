@@ -242,8 +242,16 @@ describe( 'hand-picked posts', () => {
 			orderby: 'include',
 			per_page: 3,
 			status: 'publish',
-			exclude: [ 12 ],
 		} );
+	} );
+
+	it( 'leaves the current post out, which WP_Query would not do beside `include`', () => {
+		const picked = { ...DEFAULTS, include: [ 9, 12 ] };
+
+		expect( restQuery( picked, 12 ) ).toMatchObject( { include: [ 9 ], per_page: 1 } );
+		expect( restQuery( { ...picked, excludeCurrent: false }, 12 ).include ).toEqual( [ 9, 12 ] );
+		// Nothing left: an empty `include` would bring back every post.
+		expect( restQuery( { ...picked, include: [ 12 ] }, 12 ).include ).toEqual( [ 0 ] );
 	} );
 
 	it( 'takes one query even with sticky posts first on', () => {
