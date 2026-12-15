@@ -137,11 +137,44 @@ function docsNav() {
 	return groups;
 }
 
+const HUMANS = `/* HUMANS */
+  Made by: jmwerk
+  Source: https://github.com/jmwerk/glidepress-slider
+
+/* NON-HUMANS */
+  Lead slider: the cat
+  Brass section: one trombone, slightly out of tune
+  Ice consultant: the penguin
+  Quality control: the snail (review still in progress)
+
+/* THANKS */
+  Swiper, for the gliding: https://swiperjs.com/
+  Besley and Archivo, for the letters
+
+/* NOTE */
+  The banana was like that when we got here.
+`;
+
 const NAV = [
 	[ '/docs/guide/getting-started/', 'Guide' ],
 	[ '/docs/#extending-the-plugin', 'Developers' ],
 	[ '/changelog/', 'Changelog' ],
 ];
+
+/** For whoever opens View Source. */
+const HELLO = `<!--
+
+         __
+       <(o )___        A penguin. Or a duck. It's hard to tell in ASCII.
+        ( ._> /
+    ~~~~~\`---'~~~~~~~~~~~~~~~~
+
+  Hello, source reader. This page is plain HTML, one stylesheet and the slider
+  plugin's own front end. The sliders are the real thing.
+
+  Try the console. Try typing "whee". Try poking things.
+
+-->`;
 
 /**
  * @param {Object}  page
@@ -156,6 +189,7 @@ const NAV = [
 function layout( { title, description, path, body, sliders = false, current = '' } ) {
 	const fullTitle = title ? `${ title } · GlidePress Slider` : 'GlidePress Slider';
 	return `<!doctype html>
+${ HELLO }
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -171,6 +205,7 @@ function layout( { title, description, path, body, sliders = false, current = ''
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/besley-var-normal.woff2" as="font" type="font/woff2" crossorigin>
 ${ sliders ? SLIDER_HEAD : '' }
+<script src="/assets/eggs.js" type="module"></script>
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body class="${ sliders ? 'home' : 'page' }">
@@ -183,7 +218,8 @@ ${ sliders ? SLIDER_HEAD : '' }
 			<a class="button button--small" href="${ WPORG }">Get it free</a>
 		</nav>
 	</div>
-	${ sliders ? '' : `<div class="reading-snail">${ art( 'snail' ) }</div>` }
+	${ sliders ? '' : `<!-- The snail finishes the page when you do. It has feelings. -->
+	<div class="reading-snail">${ art( 'snail' ) }</div>` }
 </header>
 <main id="main">
 ${ body }
@@ -198,6 +234,8 @@ ${ body }
 		</nav>
 	</div>
 </footer>
+<!-- Break glass in case of penguin. -->
+<template id="penguin">${ art( 'penguin' ) }</template>
 </body>
 </html>
 `;
@@ -402,10 +440,11 @@ function build() {
 		title: 'Not found',
 		description: 'This page does not exist.',
 		path: '/404.html',
-		body: '<div class="wrap narrow prose"><h1>This page slid away</h1><p>It may have moved when the documentation was reorganised. Try the <a href="/docs/">documentation</a> or the <a href="/">home page</a>.</p></div>',
+		body: '<div class="wrap narrow prose"><div class="slippery"><h1>This page slid away</h1>' + art( 'banana' ) + '</div><p>It may have moved when the documentation was reorganised. Try the <a href="/docs/">documentation</a> or the <a href="/">home page</a>.</p></div>',
 	} ) );
 
-	writeFileSync( join( OUT, 'robots.txt' ), `User-agent: *\nAllow: /\nSitemap: ${ ORIGIN }/sitemap.xml\n` );
+	writeFileSync( join( OUT, 'robots.txt' ), `# Robots are welcome to slide.\nUser-agent: *\nAllow: /\nSitemap: ${ ORIGIN }/sitemap.xml\n` );
+	writeFileSync( join( OUT, 'humans.txt' ), HUMANS );
 	const urls = [ '/', '/changelog/', ...pages.map( urlOf ) ];
 	writeFileSync(
 		join( OUT, 'sitemap.xml' ),

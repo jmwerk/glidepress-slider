@@ -129,7 +129,7 @@ const ART = {
 	puzzle: svg( 'puzzle', '0 0 200 160', `
 		<rect x="28" y="8" width="144" height="144" rx="12" fill="var(--ink)"/>
 		${ [ 1, 2, 3, 4, 5, 6, 7, 0, 8 ].map( ( n, i ) => n
-		? `<g transform="translate(${ 38 + ( ( i % 3 ) * 42 ) } ${ 18 + ( Math.floor( i / 3 ) * 42 ) })"><rect width="40" height="40" rx="6" fill="var(--${ n % 2 ? 'white' : 'marigold' })"/><text x="20" y="29" text-anchor="middle" font-size="26" font-weight="900" fill="var(--ink)">${ n }</text></g>`
+		? `<g${ n === 8 ? ' class="last-tile"' : '' } transform="translate(${ 38 + ( ( i % 3 ) * 42 ) } ${ 18 + ( Math.floor( i / 3 ) * 42 ) })"><rect width="40" height="40" rx="6" fill="var(--${ n % 2 ? 'white' : 'marigold' })"/><text x="20" y="29" text-anchor="middle" font-size="26" font-weight="900" fill="var(--ink)">${ n }</text></g>`
 		: '' ).join( '' ) }` ),
 };
 
