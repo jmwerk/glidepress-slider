@@ -21,7 +21,7 @@ import { useMemo, useState } from '@wordpress/element';
 import { cloneBlock, createBlock, parse } from '@wordpress/blocks';
 import { useDispatch, useSelect } from '@wordpress/data';
 
-import { OVERLAY, selectedChildOf } from './canvas';
+import { OVERLAY, centredScreenful, selectedChildOf } from './canvas';
 import { slideInLayout } from './slide-layouts';
 import SliderPreview from './preview';
 import { sliderChecks, spokenName } from './checks';
@@ -225,13 +225,25 @@ export default function Edit( props ) {
 	const perView =
 		effect === 'slide' ? onTier( attributes, 'slidesPerView', deviceType ) : 1;
 	const perViewGap = onTier( attributes, 'spaceBetween', deviceType );
-	const paging = useCanvasPaging( { track, perView, loop, selectedChild, selectBlock } );
+	// As save.js decides it: centring is for a sliding row, never a ticker.
+	const centered = Boolean( attributes.centeredSlides ) && effect === 'slide' && ! attributes.marquee;
+	const paging = useCanvasPaging( {
+		track,
+		// Centred, every slide is a position of its own.
+		perView: centered ? 1 : perView,
+		loop,
+		selectedChild,
+		selectBlock,
+	} );
 	const { offset, trackIds } = paging;
+	const screenful = centered
+		? centredScreenful( offset, perView )
+		: { first: offset, count: perView };
 
 	// A new slide lands straight after the ones on screen, and is selected, so
 	// the effect above pages to it.
 	const addSlide = ( layout ) => {
-		const after = trackIds[ Math.min( offset + perView, trackIds.length ) - 1 ];
+		const after = trackIds[ Math.min( offset + ( centered ? 1 : perView ), trackIds.length ) - 1 ];
 		const index = after
 			? innerBlocks.findIndex( ( block ) => block.clientId === after ) + 1
 			: innerBlocks.length;
@@ -288,8 +300,8 @@ export default function Edit( props ) {
 			clientId,
 			innerBlocks,
 			track,
-			offset,
-			perView,
+			offset: screenful.first,
+			perView: screenful.count,
 			selected: selectedChild,
 			editor,
 			addSlide,
@@ -310,6 +322,7 @@ export default function Edit( props ) {
 		isPreviewing,
 		showAll,
 		showPlaceholder,
+		centered,
 	} );
 
 	// Until the slider or something in it is selected, the first click selects
