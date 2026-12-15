@@ -166,6 +166,7 @@ const tryPage = [
 			ariaLabel: 'Meant to slide',
 			autoplay: true,
 			autoplayDelay: 6000,
+			autoplayCountdown: true,
 			minHeightMobile: '420px',
 			minHeightTablet: '440px',
 			minHeightDesktop: '480px',
@@ -211,6 +212,29 @@ const tryPage = [
 				heading( title, 3 ),
 				text( line ),
 			] ),
+		),
+	),
+	heading( 'Up and down' ),
+	createBlock(
+		'glidepress/slider',
+		{
+			...tryControls,
+			ariaLabel: 'How to go down a hill',
+			vertical: true,
+			minHeightMobile: '320px',
+			minHeightTablet: '340px',
+			minHeightDesktop: '360px',
+		},
+		[
+			[ '#6fd0ea', 'Climb the hill.', 'This is the slow part.' ],
+			[ '#ffb92e', 'Sit on the sled.', 'Facing forward, ideally.' ],
+			[ '#ffa6cc', 'Regret nothing.', 'Then climb the hill again.' ],
+		].map( ( [ background, title, line ] ) =>
+			createBlock(
+				'glidepress/slide',
+				{ contentPosition: 'center center', style: { color: { background, text: INK }, spacing: pad( '3rem' ) } },
+				[ heading( title ), text( line ) ],
+			),
 		),
 	),
 	heading( 'Never stopping' ),
