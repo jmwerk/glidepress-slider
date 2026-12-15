@@ -43,3 +43,43 @@ test( 'an image in a looping slider expands on click', async ( { page } ) => {
 	await expect( overlay ).not.toHaveClass( /\bactive\b/ );
 	expect( await swiperIndex() ).toBe( 2 );
 } );
+
+test( 'every copy of a peeking loop opens its own image', async ( { page } ) => {
+	// Wide enough for track.js to repeat the three slides to feed the gutters.
+	await page.setViewportSize( { width: 1600, height: 900 } );
+	await gotoKitchenSink( page );
+
+	const el = slider( page, 'Image lightbox peek' );
+	await el.scrollIntoViewIfNeeded();
+	const all = el.locator( ':scope > .swiper > .swiper-wrapper > .swiper-slide' );
+	const count = await all.count();
+	expect( count ).toBeGreaterThan( 3 );
+
+	const index = () =>
+		el.locator( ':scope > .swiper' ).evaluate( ( node ) => node.swiper.realIndex );
+	const before = await index();
+	const overlay = page.locator( '.wp-lightbox-overlay' );
+
+	for ( let i = 0; i < count; i++ ) {
+		const slide = all.nth( i );
+		const n = Number( await slide.getAttribute( 'data-swiper-slide-index' ) ) + 1;
+		// Hidden until hovered, and most slides sit in the gutters: click it directly.
+		await slide.locator( 'button.lightbox-trigger' ).evaluate( ( button ) => button.click() );
+		await expect( overlay ).toHaveClass( /\bactive\b/ );
+		await expect( overlay.locator( 'img' ).first() ).toHaveAttribute(
+			'alt',
+			`Lightbox peek image ${ n }`,
+		);
+		await page.keyboard.press( 'Escape' );
+		await expect( overlay ).not.toHaveClass( /\bactive\b/ );
+		// Core clears the open image 450ms after closing: opened again before then,
+		// the overlay comes up empty. The image's alt going is that moment.
+		await expect( overlay ).toBeHidden();
+		await expect( overlay.locator( 'img' ).first() ).not.toHaveAttribute(
+			'alt',
+			`Lightbox peek image ${ n }`,
+		);
+	}
+
+	expect( await index() ).toBe( before );
+} );
