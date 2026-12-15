@@ -31,6 +31,9 @@ export function useDevice() {
 	return [ editorDevice ?? local, setDeviceType ?? setLocal ];
 }
 
+// A slider's own, never copied: its name, and the checks dismissed for its content.
+const OWN = [ 'ariaLabel', 'dismissedChecks' ];
+
 /**
  * Settings copied from one slider, for pasting onto another in any post.
  * Kept in the user's preferences: no clipboard permission, and it survives
@@ -55,7 +58,7 @@ export function useSettingsClipboard( attributes, update ) {
 			'copiedSettings',
 			Object.fromEntries(
 				Object.keys( DEFAULTS )
-					.filter( ( name ) => name !== 'ariaLabel' )
+					.filter( ( name ) => ! OWN.includes( name ) )
 					.map( ( name ) => [ name, attributes[ name ] ] ),
 			),
 		);
@@ -68,7 +71,7 @@ export function useSettingsClipboard( attributes, update ) {
 		update(
 			Object.fromEntries(
 				Object.entries( copied ).filter(
-					( [ name ] ) => name in DEFAULTS && name !== 'ariaLabel',
+					( [ name ] ) => name in DEFAULTS && ! OWN.includes( name ),
 				),
 			),
 		);

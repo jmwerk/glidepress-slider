@@ -27,7 +27,7 @@ jest.mock( '@wordpress/block-editor', () => ( {
 jest.mock( '@wordpress/data', () => {
 	const actual = jest.requireActual( '@wordpress/data' );
 	const select = () => ( {
-		getMedia: () => null,
+		getEntityRecord: () => null,
 		getDeviceType: () => 'Desktop',
 		getBlocks: () => [ {} ],
 		getBlockParentsByBlockName: ( _id, name ) =>
