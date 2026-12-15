@@ -80,6 +80,7 @@ export function useCanvas( {
 	} = attributes;
 
 	const minHeight = minHeightFor( attributes, device );
+	const isVertical = Boolean( attributes.vertical ) && effect === 'slide' && ! isTicker( attributes );
 
 	const cssVars = useMemo(
 		() => ( {
@@ -92,6 +93,8 @@ export function useCanvas( {
 			'--pagination-size': `${ paginationSize }px`,
 			'--thumb-size': `${ attributes.thumbnailSize }px`,
 			'--gp-editor-min-height': minHeight || undefined,
+			// Each slide's height when stacked, as style-index.scss sets it.
+			'--gp-editor-slide-height': isVertical ? minHeight || '480px' : undefined,
 			'--gp-editor-per-view': perView,
 			'--gp-editor-gap': `${ perViewGap }px`,
 			'--gp-editor-count': Math.max( track.length, 1 ),
@@ -113,6 +116,7 @@ export function useCanvas( {
 			paginationSize,
 			attributes.thumbnailSize,
 			minHeight,
+			isVertical,
 			perView,
 			perViewGap,
 			track.length,
@@ -139,7 +143,7 @@ export function useCanvas( {
 		attributes.autoplayShowPauseButton;
 	const countdownShown =
 		attributes.autoplay && attributes.autoplayCountdown && ! isTicker( attributes );
-	const isPeeking = attributes.overflow && effect === 'slide';
+	const isPeeking = attributes.overflow && effect === 'slide' && ! isVertical;
 
 	const blockProps = useBlockProps( {
 		// Mirrors save.js, which keys the frontend classes off `equalHeight`
@@ -156,6 +160,7 @@ export function useCanvas( {
 			paginationPlacement === 'below' &&
 				'glidepress-slider-editor--pagination-below',
 			isPeeking && 'glidepress-slider-editor--overflow',
+			isVertical && 'glidepress-slider-editor--vertical',
 			pauseShown && 'glidepress-slider-editor--has-pause',
 			attributes.thumbnails && 'glidepress-slider-editor--thumbnails',
 		]

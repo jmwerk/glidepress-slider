@@ -115,16 +115,17 @@ function LabeledColorPalette( { label, ariaLabel, value, onChange } ) {
  * is not rendered at all (`showIf`) rather than shown greyed out.
  *
  * @typedef {Object} ControlDescriptor
- * @property {string}   attribute  Attribute, or its prefix for `devices`.
- * @property {string}   type       text, toggle, select, range, choice, color,
- *                                 timing (presets in ms), seconds or devices.
- * @property {string}   label      Visible label.
- * @property {string}   [hint]     Tooltip shown by the label's info icon.
- * @property {Array}    [options]  Choices, for `select` and `choice`.
- * @property {string}   [range]    Key in `RANGES`, where it is not `attribute`.
- * @property {Function} [showIf]   Given the attributes, whether to render at all.
- * @property {Function} [onChange] Replaces the default single-attribute write.
- * @property {Object}   [props]    Extra props, applied last so they win.
+ * @property {string}          attribute  Attribute, or its prefix for `devices`.
+ * @property {string}          type       text, toggle, select, range, choice, color,
+ *                                        timing (presets in ms), seconds or devices.
+ * @property {string}          label      Visible label.
+ * @property {string|Function} [hint]     Tooltip shown by the label's info icon, or a
+ *                                        function giving it from the attributes.
+ * @property {Array}           [options]  Choices, for `select` and `choice`.
+ * @property {string}          [range]    Key in `RANGES`, where it is not `attribute`.
+ * @property {Function}        [showIf]   Given the attributes, whether to render at all.
+ * @property {Function}        [onChange] Replaces the default single-attribute write.
+ * @property {Object}          [props]    Extra props, applied last so they win.
  */
 
 /**
@@ -170,12 +171,13 @@ export function renderControl( control, context, panelId ) {
  */
 function renderField( control, context ) {
 	const { attributes, update, device, onDevice } = context;
-	const { attribute, type, label, hint, options, range, showIf, props } =
-		control;
+	const { attribute, type, label, options, range, showIf, props } = control;
 
 	if ( showIf && ! showIf( attributes ) ) {
 		return null;
 	}
+
+	const hint = typeof control.hint === 'function' ? control.hint( attributes ) : control.hint;
 
 	const value = attributes[ attribute ];
 	const choices = options && slotOptions( attribute, options, value );

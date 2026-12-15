@@ -103,6 +103,7 @@ describe( 'correct', () => {
 			overflow: false,
 			freeMode: false,
 			centeredSlides: false,
+			vertical: false,
 			slidesPerViewMobile: 1,
 			slidesPerViewTablet: 1,
 			slidesPerViewDesktop: 1,
@@ -127,6 +128,17 @@ describe( 'correct', () => {
 			centeredSlides: false,
 			freeMode: false,
 			mousewheel: false,
+			vertical: false,
+		} );
+	} );
+
+	it( 'slides up and down without peeking edges, on the slide effect', () => {
+		const from = { ...DEFAULTS, effect: 'fade', overflow: true, marquee: true };
+		expect( correct( { vertical: true }, from ) ).toEqual( {
+			vertical: true,
+			overflow: false,
+			marquee: false,
+			effect: 'slide',
 		} );
 	} );
 

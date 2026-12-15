@@ -46,6 +46,7 @@ const CASES = [
 	{ name: 'framed', label: 'Framed' },
 	{ name: 'framed-peek', label: 'Framed peek' },
 	{ name: 'autoplay-countdown', label: 'Autoplay countdown' },
+	{ name: 'vertical-carousel', label: 'Vertical carousel' },
 ];
 
 test.describe( 'visual layout', () => {

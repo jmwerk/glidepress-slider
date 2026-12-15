@@ -43,6 +43,22 @@ even on very wide displays, and a looping slider keeps them filled in both direc
 Peeking is not available with the fade, flip and push-back transitions, which stack
 slides on top of each other.
 
+## Slide up and down
+
+**Slide up and down** stacks the slides and pages through them vertically, for a Single
+slider or a Carousel with the slide transition. A vertical slider needs a fixed height:
+each slide is as tall as **Minimum height** for the device (480px when it is empty), and
+the slider is as tall as the slides on screen plus the space between them. Content taller
+than that is cut off, so set the height to fit the tallest slide.
+
+Edges of the next slides do not peek on a vertical slider, and the slides keep the
+height you set rather than following their content. The up and down arrow keys page it
+only once a visitor has moved into it with Tab or clicked one of its controls;
+otherwise they keep scrolling the page. On a touch screen, a swipe up or down on the
+slider moves its slides, not the page. With **Trackpad and mouse wheel move the slides**
+on, scrolling over the slider pages it until the first or last slide, then hands the
+scroll back to the page.
+
 ## Equal height slides
 
 **Equal height slides** (More settings) makes every slide as tall as the tallest one, so

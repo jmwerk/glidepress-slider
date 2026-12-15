@@ -83,6 +83,19 @@ describe( 'keyboardOwners', () => {
 			keyboardOwners( [ { el: a, visibleArea: 900 }, { el: b, visibleArea: 0 } ], inside ),
 		).toEqual( new Set( [ b ] ) );
 	} );
+
+	it( 'leaves a vertical slider the arrow keys only while it has the focus', () => {
+		const candidates = [
+			{ el: a, visibleArea: 900, vertical: true },
+			{ el: b, visibleArea: 100 },
+		];
+
+		expect( keyboardOwners( candidates, null ) ).toEqual( new Set( [ b ] ) );
+		expect( keyboardOwners( [ candidates[ 0 ] ], null ).size ).toBe( 0 );
+		expect( keyboardOwners( [ { el: b, visibleArea: 900, vertical: true } ], inside ) ).toEqual(
+			new Set( [ b ] ),
+		);
+	} );
 } );
 
 describe( 'shareKeyboard', () => {

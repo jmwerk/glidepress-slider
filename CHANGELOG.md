@@ -23,6 +23,9 @@ shorter version of each entry.
   `glidepress_slider_presets` filter.
 - **Slow zoom** (Motion): an autoplaying slider's current slide can grow its background
   image a little over its time on screen. Never for visitors who prefer reduced motion.
+- **Slide up and down** (Layout) stacks the slides and pages through them vertically, each
+  slide as tall as the minimum height. The up and down keys move it only while it has
+  the focus.
 - Arrow and indicator colours picked from the theme's palette stay linked to it, so
   changing the palette in the Site Editor recolours them. Quick style does the same
   for any of its colours the palette holds. Custom colours are unchanged.

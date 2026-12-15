@@ -138,6 +138,10 @@
 			"type": "boolean",
 			"default": false
 		},
+		"vertical": {
+			"type": "boolean",
+			"default": false
+		},
 		"centeredSlides": {
 			"type": "boolean",
 			"default": false

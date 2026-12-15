@@ -9,7 +9,8 @@
  * The slider holding the focus owns the keys. With the focus elsewhere and more
  * than one slider on screen, the one showing the most of itself does. With at
  * most one on screen nothing is switched off, so a lone slider behaves exactly
- * as Swiper alone would have it.
+ * as Swiper alone would have it. A vertical slider answers only while focused: its keys
+ * are up and down, which otherwise scroll the page.
  */
 
 import { SELECTOR, ownElement } from './dom';
@@ -21,6 +22,7 @@ const MODAL = '[aria-modal="true"], dialog[open]';
  * @typedef {Object} KeyboardCandidate
  * @property {HTMLElement} el          Block root.
  * @property {number}      visibleArea On-screen area in px², 0 when off screen.
+ * @property {boolean}     [vertical]  Pages up and down.
  */
 
 /**
@@ -43,10 +45,11 @@ export function keyboardOwners( candidates, focused ) {
 		return new Set();
 	}
 
-	const onScreen = candidates.filter( ( { visibleArea } ) => visibleArea > 0 );
+	const across = candidates.filter( ( { vertical } ) => ! vertical );
+	const onScreen = across.filter( ( { visibleArea } ) => visibleArea > 0 );
 
 	if ( onScreen.length <= 1 ) {
-		return new Set( candidates.map( ( { el } ) => el ) );
+		return new Set( across.map( ( { el } ) => el ) );
 	}
 
 	// Ties go to the first in the document.
@@ -93,7 +96,11 @@ export function assignKeyboard() {
 	);
 	const focused = ( ordered[ 0 ]?.ownerDocument ?? document ).activeElement;
 	const owners = keyboardOwners(
-		ordered.map( ( el ) => ( { el, visibleArea: registered.get( el ) } ) ),
+		ordered.map( ( el ) => ( {
+			el,
+			visibleArea: registered.get( el ),
+			vertical: swiperOf( el )?.params?.direction === 'vertical',
+		} ) ),
 		focused,
 	);
 

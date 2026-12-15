@@ -5,7 +5,7 @@ import { __ } from '@wordpress/i18n';
 
 import { FirstRunTip, SliderCheck, SliderTypeControl } from '../controls';
 import { MULTIPLE, TICKER, attributesForType, sliderTypeOf } from '../slider-type';
-import { isSlideEffect, typeIs, unlessOn } from './conditions';
+import { isSlideEffect, notTicker, typeIs, unlessOn } from './conditions';
 
 /** @type {import('../inspector').ControlDescriptor[]} */
 export const LAYOUT = [
@@ -41,17 +41,33 @@ export const LAYOUT = [
 			'A sliver of the slides on either side peeks in, hinting there is more.',
 			'glidepress-slider',
 		),
-		showIf: unlessOn( 'overflow', isSlideEffect ),
+		showIf: unlessOn( 'overflow', ( attributes ) => isSlideEffect( attributes ) && ! attributes.vertical ),
+	},
+	{
+		attribute: 'vertical',
+		type: 'toggle',
+		label: __( 'Slide up and down', 'glidepress-slider' ),
+		hint: __(
+			'Each slide is as tall as the minimum height below, or 480px if that is empty.',
+			'glidepress-slider',
+		),
+		showIf: unlessOn( 'vertical', ( attributes ) => isSlideEffect( attributes ) && notTicker( attributes ) ),
 	},
 	{
 		attribute: 'minHeight',
 		type: 'devices',
 		input: 'length',
 		label: __( 'Minimum height', 'glidepress-slider' ),
-		hint: __(
-			'The least height of every slide, such as 60vh or 480px. Left empty, a device uses the next smaller one’s.',
-			'glidepress-slider',
-		),
+		hint: ( attributes ) =>
+			attributes.vertical
+				? __(
+					'The height of every slide, such as 60vh or 480px. Left empty, a device uses the next smaller one’s, or 480px.',
+					'glidepress-slider',
+				)
+				: __(
+					'The least height of every slide, such as 60vh or 480px. Left empty, a device uses the next smaller one’s.',
+					'glidepress-slider',
+				),
 	},
 ];
 

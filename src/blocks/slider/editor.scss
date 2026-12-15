@@ -99,6 +99,33 @@
 		--gp-editor-direction: 1;
 	}
 
+	// Vertical: one column of slides at their published height, paged upward. Fixed content
+	// leaves the grid and sits over the first slide on screen, moving with the track.
+	&--vertical#{&}--carousel > &__stage > .block-editor-inner-blocks {
+		block-size: calc(var(--gp-editor-slide-height) * var(--gp-editor-per-view, 1) + var(--gp-editor-gap, 24px) * (var(--gp-editor-per-view, 1) - 1));
+	}
+
+	&--vertical#{&}--carousel > &__stage > .block-editor-inner-blocks > .block-editor-block-list__layout {
+		--gp-editor-step-y: calc(var(--gp-editor-slide-height) + var(--gp-editor-gap, 24px));
+		grid-template-columns: 100%;
+		grid-auto-rows: var(--gp-editor-slide-height);
+		gap: var(--gp-editor-gap, 24px);
+		align-items: stretch;
+		transform: translateY(calc(-1 * (var(--gp-editor-offset, 0) - var(--gp-editor-center, 0)) * var(--gp-editor-step-y)));
+
+		> .block-editor-block-list__block {
+			grid-row: auto;
+			overflow: clip;
+		}
+
+		> .wp-block-glidepress-overlay {
+			position: absolute;
+			inset-block-start: calc((var(--gp-editor-overlay-start, 1) - 1) * var(--gp-editor-step-y));
+			inset-inline: 0;
+			z-index: 1;
+		}
+	}
+
 	// "Show all slides": every slide at once, in rows of the configured number,
 	// with the overflow wrapping into further rows — the view for reordering.
 	&--all > &__stage > .block-editor-inner-blocks > .block-editor-block-list__layout {
