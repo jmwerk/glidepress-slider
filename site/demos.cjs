@@ -4,136 +4,145 @@
  * components (bin/lib/block-env.cjs), so they are exactly what the plugin saves
  * and run on the plugin's own front-end script.
  *
+ * A paragraph holding `[art:name]` becomes that drawing (site/art.mjs).
+ *
  * Usage: node site/demos.cjs  (prints a JSON object of name → markup)
  */
 
 const { createBlock, serialize } = require( '../bin/lib/block-env.cjs' );
 
+const INK = '#211a66';
+const WHITE = '#ffffff';
+
 const heading = ( content, level = 2 ) => createBlock( 'core/heading', { content, level } );
-const text = ( content ) => createBlock( 'core/paragraph', { content } );
-const button = ( label, url ) =>
-	createBlock( 'core/buttons', {}, [
-		createBlock( 'core/button', {
-			text: label,
-			url,
-			style: { color: { background: '#ffffff', text: '#1e1b4b' } },
-		} ),
-	] );
+const text = ( content, className ) => createBlock( 'core/paragraph', { content, className } );
+const art = ( name ) => text( `[art:${ name }]` );
+const button = ( label, url, className ) => createBlock( 'core/button', { text: label, url, className } );
 
-/**
- * @param {Object}   style     Slide `style` attribute.
- * @param {Object[]} blocks    Inner blocks.
- * @param {Object}   [extra]   Other slide attributes.
- * @return {Object} A glidepress/slide block.
- */
-const slide = ( style, blocks, extra = {} ) =>
-	createBlock( 'glidepress/slide', { style, ...extra }, blocks );
+const slide = ( background, className, blocks ) =>
+	createBlock(
+		'glidepress/slide',
+		{ className, style: { color: { background, text: INK } } },
+		blocks,
+	);
 
-const gradient = ( from, to ) => ( {
-	color: { gradient: `linear-gradient(135deg, ${ from } 0%, ${ to } 100%)`, text: '#ffffff' },
-	spacing: { padding: { top: '3rem', right: '3rem', bottom: '3rem', left: '3rem' } },
-} );
-
-const card = {
-	color: { background: '#eef2ff', text: '#1e1b4b' },
-	spacing: { padding: { top: '1.75rem', right: '1.75rem', bottom: '1.75rem', left: '1.75rem' } },
+const controls = {
+	arrowBackground: INK,
+	arrowColor: WHITE,
+	paginationColor: INK,
+	paginationColorInactive: 'rgba(33,26,102,0.3)',
 };
 
-const demos = {
-	hero: createBlock(
-		'glidepress/slider',
-		{
-			ariaLabel: 'Hero example',
-			effect: 'fade',
-			autoplay: true,
-			autoplayDelay: 6000,
-			loop: true,
-			arrowPlacement: 'overlay',
-			align: 'wide',
-			hideArrowsMobile: true,
-			paginationColor: '#ffffff',
-			paginationColorInactive: 'rgba(255,255,255,0.45)',
-		},
-		[
-			slide(
-				gradient( '#1e1b4b', '#2563eb' ),
-				[
-					heading( 'Slides hold any blocks' ),
-					text( 'Headings, images, buttons, columns, even another slider. If it’s a block, it can go on a slide.' ),
-					button( 'Read the guide', '/docs/guide/getting-started/' ),
-				],
-				{ slideHeight: '420px', contentPosition: 'center left' },
-			),
-			slide(
-				gradient( '#0f766e', '#0ea5e9' ),
-				[
-					heading( 'Built for every visitor' ),
-					text( 'Keyboard, screen readers and reduced motion are handled for you. The pause button is right there.' ),
-					button( 'How it’s accessible', '/docs/guide/accessibility/' ),
-				],
-				{ slideHeight: '420px', contentPosition: 'center left' },
-			),
-			slide(
-				gradient( '#6d28d9', '#db2777' ),
-				[
-					heading( 'Light on the page' ),
-					text( 'The script loads only where a slider is, and only the features each slider uses.' ),
-					button( 'See what’s new', '/changelog/' ),
-				],
-				{ slideHeight: '420px', contentPosition: 'center left' },
-			),
-		],
-	),
-
-	carousel: createBlock(
-		'glidepress/slider',
-		{
-			ariaLabel: 'Carousel example',
-			slidesPerViewMobile: 1,
-			slidesPerViewTablet: 2,
-			slidesPerViewDesktop: 3,
-			equalHeight: true,
-			align: 'wide',
-			loop: true,
-			paginationPlacement: 'below',
-			arrowPlacement: 'gutter',
-			paginationColorInactive: '#94a3b8',
-		},
-		[
-			[ 'Single', 'One slide at a time, for heroes, testimonials and galleries.' ],
-			[ 'Carousel', 'Several side by side, one to six per device, moving one or a group at a time.' ],
-			[ 'Ticker', 'A continuous glide for logos and mentions, with a pause button that stops it on the spot.' ],
-			[ 'Slides from posts', 'Design one slide; Query Slides repeats it for each post.' ],
-			[ 'Fixed content', 'A headline or button that stays put while the slides change beneath it.' ],
-			[ 'Thumbnails', 'A strip of small images under the slider, built from each slide.' ],
-		].map( ( [ title, body ] ) => slide( card, [ heading( title, 3 ), text( body ) ] ) ),
-	),
-
-	ticker: createBlock(
-		'glidepress/slider',
-		{
-			ariaLabel: 'Ticker example',
-			marquee: true,
-			marqueeSpeed: 3500,
-			slidesPerViewMobile: 2,
-			slidesPerViewTablet: 3,
-			slidesPerViewDesktop: 5,
-		},
-		[ 'Northfield', 'Lumen', 'Cobalt & Co', 'Meridian', 'Harbor', 'Brightwell', 'Atlas' ].map(
-			( name ) =>
-				slide(
-					{ color: { text: '#312e81' } },
-					[ createBlock( 'core/paragraph', { content: name, align: 'center' } ) ],
-					{ contentPosition: 'center center' },
-				),
+const hero = createBlock(
+	'glidepress/slider',
+	{
+		...controls,
+		ariaLabel: 'Things that slide',
+		align: 'full',
+		loop: true,
+		speed: 900,
+		equalHeight: true,
+		pagination: false,
+		arrowPlacement: 'overlay',
+		arrowSize: 64,
+		spaceBetweenMobile: 0,
+		spaceBetweenTablet: 0,
+		spaceBetweenDesktop: 0,
+	},
+	[
+		...[
+			[ 'trombone', '#ffb92e', 'Trombones slide.' ],
+			[ 'penguin', '#6fd0ea', 'Penguins slide.' ],
+			[ 'playground', '#ff7f61', 'Cats slide, if they feel like it.' ],
+			[ 'curling', '#ffa6cc', 'Curling stones slide.' ],
+		].map( ( [ name, color, caption ] ) =>
+			slide( color, `scene scene--${ name }`, [ art( name ), text( caption, 'scene__caption' ) ] ),
 		),
-	),
+		createBlock( 'glidepress/overlay', { contentPosition: 'center left' }, [
+			heading( 'Some things are just meant to slide.', 1 ),
+			text( 'GlidePress is a free slider block for WordPress. Put anything you like on a slide, and it works for everyone who visits.' ),
+			createBlock( 'core/buttons', {}, [
+				button( 'Get it on WordPress.org', '[wporg]' ),
+				button( 'Try it in your browser', '[playground]', 'is-style-outline' ),
+			] ),
+		] ),
+	],
+);
+
+const CARDS = [
+	[ 'banana', '#6fd0ea', 'Banana peel', 'Slides once. People remember it.' ],
+	[ 'butter', '#ffa6cc', 'Butter', 'Give it a warm pan and stand back.' ],
+	[ 'abacus', '#ffb92e', 'Abacus beads', 'Slide a few and you’ve done your taxes.' ],
+	[ 'sled', '#6fd0ea', 'Sled', 'Excellent at going down. Less so at going up.' ],
+	[ 'snail', '#ffb92e', 'Snail', 'Technically sliding. Please be patient.' ],
+	[ 'puzzle', '#ff7f61', 'Sliding puzzle', 'One move from finished since 1880.' ],
+];
+
+/** The same six slides under different settings; the page's buttons swap between them. */
+const VARIANTS = {
+	single: {},
+	fade: { effect: 'fade', speed: 700 },
+	flip: { effect: 'flip', speed: 700 },
+	push: { effect: 'creative', speed: 700 },
+	vertical: { vertical: true, minHeightMobile: '440px', minHeightTablet: '460px', minHeightDesktop: '460px' },
+	carousel: { slidesPerViewTablet: 2, slidesPerViewDesktop: 3 },
+	centred: { slidesPerViewTablet: 2, slidesPerViewDesktop: 3, centeredSlides: true },
+	edges: { slidesPerViewTablet: 2, slidesPerViewDesktop: 3, overflow: true },
+	ticker: { marquee: true, marqueeSpeed: 4500, slidesPerViewTablet: 2, slidesPerViewDesktop: 4 },
 };
+
+const lab = Object.fromEntries(
+	Object.entries( VARIANTS ).map( ( [ name, attributes ] ) => [
+		name,
+		createBlock(
+			'glidepress/slider',
+			{
+				...controls,
+				ariaLabel: `Sample slider: ${ name }`,
+				loop: true,
+				speed: 500,
+				equalHeight: true,
+				arrowPlacement: 'overlay',
+				arrowSize: 52,
+				paginationPlacement: 'below',
+				paginationSize: 12,
+				spaceBetweenMobile: 16,
+				spaceBetweenTablet: 20,
+				spaceBetweenDesktop: 24,
+				...attributes,
+			},
+			CARDS.map( ( [ image, color, title, line ] ) =>
+				slide( color, 'card', [ art( image ), heading( title, 3 ), text( line ) ] ),
+			),
+		),
+	] ),
+);
+
+const ticker = createBlock(
+	'glidepress/slider',
+	{
+		ariaLabel: 'More things that slide',
+		align: 'full',
+		marquee: true,
+		marqueeSpeed: 5000,
+		arrowBackground: '#ffb92e',
+		arrowColor: INK,
+		slidesPerViewMobile: 1,
+		slidesPerViewTablet: 2,
+		slidesPerViewDesktop: 3,
+		spaceBetweenMobile: 0,
+		spaceBetweenTablet: 0,
+		spaceBetweenDesktop: 0,
+	},
+	[ 'Drawers', 'Otters', 'Toboggans', 'Hockey pucks', 'Sardines', 'Barn doors', 'Shuffleboard', 'Socks' ].map(
+		( name ) => createBlock( 'glidepress/slide', {}, [ text( name ) ] ),
+	),
+);
 
 process.stdout.write(
-	JSON.stringify(
-		Object.fromEntries(
-			Object.entries( demos ).map( ( [ name, block ] ) => [ name, serialize( block ) ] ),
-		),
-	),
+	JSON.stringify( {
+		hero: serialize( hero ),
+		ticker: serialize( ticker ),
+		lab: Object.fromEntries( Object.entries( lab ).map( ( [ name, block ] ) => [ name, serialize( block ) ] ) ),
+	} ),
 );
