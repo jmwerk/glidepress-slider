@@ -703,6 +703,17 @@ function initSlider( sliderEl ) {
 			if ( effect ) {
 				config.modules.push( effect );
 			}
+			// Swiper reaches for a module's methods whenever its option is on.
+			for ( const [ option, module ] of [
+				[ 'freeMode', loaded.FreeMode ],
+				[ 'mousewheel', loaded.Mousewheel ],
+			] ) {
+				if ( module ) {
+					config.modules.push( module );
+				} else {
+					delete config[ option ];
+				}
+			}
 			build();
 		};
 

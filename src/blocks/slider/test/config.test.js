@@ -581,6 +581,52 @@ describe( 'sanitizeSwiperConfig', () => {
 	} );
 } );
 
+describe( 'sanitizeSwiperConfig: centring, free scrolling, wheel paging', () => {
+	it( 'keeps each only when it is true', () => {
+		const config = sanitizeSwiperConfig( {
+			centeredSlides: true,
+			freeMode: true,
+			mousewheel: true,
+		} );
+		expect( config.centeredSlides ).toBe( true );
+		expect( config.freeMode ).toEqual( { enabled: true } );
+		expect( config.mousewheel ).toEqual( { forceToAxis: true, releaseOnEdges: true } );
+
+		const loose = sanitizeSwiperConfig( {
+			centeredSlides: 'yes',
+			freeMode: { enabled: true, momentumRatio: 100 },
+			mousewheel: { eventsTarget: 'body' },
+		} );
+		expect( loose ).not.toHaveProperty( 'centeredSlides' );
+		expect( loose ).not.toHaveProperty( 'freeMode' );
+		expect( loose ).not.toHaveProperty( 'mousewheel' );
+	} );
+
+	it( 'centres and glides only a sliding row, but pages any effect by wheel', () => {
+		const config = sanitizeSwiperConfig( {
+			effect: 'fade',
+			centeredSlides: true,
+			freeMode: true,
+			mousewheel: true,
+		} );
+		expect( config ).not.toHaveProperty( 'centeredSlides' );
+		expect( config ).not.toHaveProperty( 'freeMode' );
+		expect( config.mousewheel ).toBeDefined();
+	} );
+
+	it( 'gives a ticker none of them', () => {
+		const config = sanitizeSwiperConfig( {
+			marquee: { speed: 4000 },
+			centeredSlides: true,
+			freeMode: true,
+			mousewheel: true,
+		} );
+		expect( config ).not.toHaveProperty( 'centeredSlides' );
+		expect( config ).not.toHaveProperty( 'freeMode' );
+		expect( config ).not.toHaveProperty( 'mousewheel' );
+	} );
+} );
+
 describe( 'toColor', () => {
 	it.each( [
 		[ '#fff', '#fff' ],

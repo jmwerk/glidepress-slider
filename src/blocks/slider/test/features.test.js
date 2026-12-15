@@ -59,6 +59,14 @@ describe( 'featuresFor', () => {
 		expect( featuresFor( { autoplay: { delay: 3000 } } ) ).toEqual( [] );
 	} );
 
+	it( 'loads free scrolling and wheel paging only for a slider using them', () => {
+		expect( featuresFor( { freeMode: { enabled: true }, mousewheel: {} } ) ).toEqual( [
+			'free',
+			'wheel',
+		] );
+		expect( featuresFor( { centeredSlides: true } ) ).toEqual( [] );
+	} );
+
 	it( 'zooms only for an autoplay that asks for it', () => {
 		expect( featuresFor( { autoplay: { delay: 3000, zoom: true } } ) ).toEqual( [ 'zoom' ] );
 	} );

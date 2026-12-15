@@ -72,7 +72,7 @@
 		// equal-height modifier below restores the stretch.
 		align-items: start;
 		transform: translateX(
-			calc(var(--gp-editor-direction, -1) * var(--gp-editor-offset, 0) * var(--gp-editor-step))
+			calc(var(--gp-editor-direction, -1) * (var(--gp-editor-offset, 0) - var(--gp-editor-center, 0)) * var(--gp-editor-step))
 		);
 		transition: transform 0.3s ease;
 

@@ -134,6 +134,18 @@
 			"type": "boolean",
 			"default": false
 		},
+		"centeredSlides": {
+			"type": "boolean",
+			"default": false
+		},
+		"freeMode": {
+			"type": "boolean",
+			"default": false
+		},
+		"mousewheel": {
+			"type": "boolean",
+			"default": false
+		},
 		"equalHeight": {
 			"type": "boolean",
 			"default": false
