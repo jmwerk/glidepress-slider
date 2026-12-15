@@ -411,7 +411,7 @@ a {
 	left: var(--edge);
 	bottom: 2rem;
 	margin: 0;
-	font: italic 700 clamp(1.15rem, 2vw, 1.6rem)/1.2 var(--display);
+	font: italic 700 clamp(1.15rem, 2vw, 1.6rem) / 1.2 var(--display);
 }
 
 .hero .glidepress-slider .wp-block-glidepress-overlay {
@@ -661,7 +661,7 @@ a {
 
 .more-things .wp-block-glidepress-slide p {
 	margin: 0;
-	font: italic 900 clamp(2.4rem, 4vw, 3.6rem)/1.4 var(--display);
+	font: italic 900 clamp(2.4rem, 4vw, 3.6rem) / 1.4 var(--display);
 	letter-spacing: -0.04em;
 	text-align: center;
 	white-space: nowrap;
@@ -700,7 +700,7 @@ a {
 }
 
 .grown-up dt {
-	font: 800 clamp(1.5rem, 2.7vw, 2.15rem)/1.1 var(--display);
+	font: 800 clamp(1.5rem, 2.7vw, 2.15rem) / 1.1 var(--display);
 	letter-spacing: -0.03em;
 	text-wrap: balance;
 }
