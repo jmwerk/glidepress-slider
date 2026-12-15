@@ -123,11 +123,10 @@ jobs:
               --generate-notes
           fi
 
-      # Inert until the directory listing is approved and the SVN_USERNAME and
-      # SVN_PASSWORD secrets hold the plugin committer's credentials. The action
-      # copies the working tree minus .distignore into trunk and tags/<version>,
-      # so build/ ships exactly as in the zip; banners and icons go in
-      # .wordpress-org/ when there are some.
+      # Skipped when the SVN_USERNAME and SVN_PASSWORD secrets (the plugin
+      # committer's credentials) are missing, as on a fork. The action copies
+      # the working tree minus .distignore into trunk and tags/<version>, so
+      # build/ ships exactly as in the zip; .wordpress-org/ goes to assets/.
       - name: Strip the tag's v for the directory
         if: env.HAS_SVN == 'true'
         run: echo "PLUGIN_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"

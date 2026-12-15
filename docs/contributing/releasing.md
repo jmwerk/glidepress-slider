@@ -47,8 +47,9 @@ and choosing **Replace current with uploaded**.
 4. The tag runs `.github/workflows/release.yml`, which:
    - waits for CI to pass on the tagged commit, and stops if it doesn't
    - builds the zip and attaches it to a GitHub Release
-   - deploys to the WordPress.org plugin directory, once the `SVN_USERNAME` and
-     `SVN_PASSWORD` secrets are set
+   - deploys to the WordPress.org plugin directory (trunk, `tags/<version>`, and
+     `assets/` from `.wordpress-org/`) with the `SVN_USERNAME` and `SVN_PASSWORD`
+     secrets; without them the step is skipped
 
 `npm run release -- patch --dry-run` shows what would change without touching anything.
 
