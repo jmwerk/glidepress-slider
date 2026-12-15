@@ -163,25 +163,13 @@ const NAV = [
 
 /**
  * For whoever opens the inspector, which squashes line breaks and runs of spaces: so one
- * comment a line and no spaces in the drawing. After the head, where it shows unopened
- * and can't push the charset past the first 1024 bytes.
+ * comment a line. After the head, where it shows without anything being opened.
  */
 const HELLO = [
-	'░░░░░░░░░░░░░░░░░░░░░░░░░░░░',
-	'░░░░░░░░░░████████░░░░░░░░░░',
-	'░░░░░░░░████████████░░░░░░░░',
-	'░░░░░░░░██░░████░░██░░░░░░░░',
-	'░░░░░░░░████▒▒▒▒████░░░░░░░░',
-	'░░░░░░████████████████░░░░░░',
-	'░░░░██████░░░░░░░░██████░░░░',
-	'░░████████░░░░░░░░████████░░',
-	'░░████████░░░░░░░░████████░░',
-	'░░░░██████░░░░░░░░██████░░░░',
-	'░░░░░░████████████████░░░░░░',
-	'░░░░░░▒▒▒▒▒▒░░░░▒▒▒▒▒▒░░░░░░',
-	'░░░░░░░░░░░░░░░░░░░░░░░░░░░░',
-	'Hello! You found the penguin. It slides for a living.',
-	'This page is plain HTML, a stylesheet and the slider plugin’s own front end.',
+	'(")> oh, hello',
+	'____(")>',
+	'__________(")>',
+	'_________________(")> wheee',
 	'Try the console. Try typing “whee”. Try poking things.',
 ].map( ( line ) => `<!-- ${ line } -->` ).join( '\n' );
 

@@ -173,23 +173,17 @@ window.glidepress = {
 };
 
 /* eslint-disable no-console -- This one is the point. */
-console.log(
-	`%c
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░░░░██░░░░░░░░░░░░░░░░██░░░░
-░░░░████░░░░░░░░░░░░████░░░░
-░░░░████████████████████░░░░
-░░░░████░░████████░░████░░░░
-░░░░████░░████████░░████░░░░
-░░░░████████▒▒▒▒████████░░░░
-░░░░░░████████████████░░░░░░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-%cOh good, someone who looks underneath.`,
-	'color:#f4583c;font:12px/1 Menlo,Consolas,monospace',
-	'color:#211a66;background:#ffb92e;padding:.35em .7em;border-radius:.4em;font:700 14px sans-serif',
-);
-console.log(
-	`These work here:
+async function sayHello() {
+	const cat = await fetch( new URL( 'icon.svg', import.meta.url ) ).then( ( reply ) => reply.text() ).catch( () => '' );
+	// The console only takes images written into the style itself.
+	const picture = encodeURIComponent( cat ).replace( /[()']/g, ( char ) => `%${ char.charCodeAt( 0 ).toString( 16 ) }` );
+	console.log( '%c ', `padding:70px;font-size:1px;line-height:1;background:url("data:image/svg+xml,${ picture }") center/contain no-repeat` );
+	console.log(
+		'%cOh good, someone who looks underneath.',
+		'color:#211a66;background:#ffb92e;padding:.35em .7em;border-radius:.4em;font:700 14px sans-serif',
+	);
+	console.log(
+		`These work here:
 
   glidepress.whee()
   glidepress.penguin( 12 )
@@ -199,4 +193,6 @@ console.log(
 
 In the styles, :root has a --snail you can make bigger.
 The real source is at https://github.com/jmwerk/glidepress-slider`,
-);
+	);
+}
+sayHello();
