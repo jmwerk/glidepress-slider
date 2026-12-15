@@ -130,6 +130,22 @@ class KsesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Core alone keeps rgba() in a gradient but not as a plain colour, as ksesStrip() in
+	 * compatibility.test.js has it, so fixed content with a gradient needs no deprecation.
+	 *
+	 * @return void
+	 */
+	public function test_core_keeps_colors_inside_gradients(): void {
+		$gradient = 'background:linear-gradient(90deg,rgba(0,0,0,0.7) 0%,rgba(0,0,0,0) 100%)';
+
+		$this->assertSame( $gradient, safecss_filter_attr( $gradient ) );
+
+		remove_all_filters( 'safecss_filter_attr_allow_css' );
+		$this->assertSame( $gradient, safecss_filter_attr( $gradient ) );
+		$this->assertSame( '', safecss_filter_attr( 'background-color:rgba(0,0,0,0.5)' ) );
+	}
+
+	/**
 	 * @return void
 	 */
 	public function test_leaves_other_contexts_alone(): void {

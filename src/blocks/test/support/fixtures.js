@@ -1001,7 +1001,7 @@ export const FIXTURES = [
 				style: {
 					color: {
 						text: '#ffffff',
-						gradient: 'linear-gradient(90deg,#000000b3 0%,#00000000 100%)',
+						gradient: 'linear-gradient(90deg,rgba(0,0,0,0.7) 0%,rgba(0,0,0,0) 100%)',
 					},
 				},
 			},

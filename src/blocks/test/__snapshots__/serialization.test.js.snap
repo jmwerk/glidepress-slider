@@ -1328,8 +1328,8 @@ exports[`inset-gradients matches its saved markup 1`] = `
 <!-- /wp:paragraph --></div>
 <!-- /wp:glidepress/slide -->
 
-<!-- wp:glidepress/overlay {"contentPosition":"bottom center","style":{"color":{"text":"#ffffff","gradient":"linear-gradient(90deg,#000000b3 0%,#00000000 100%)"}}} -->
-<div class="wp-block-glidepress-overlay glidepress-overlay glidepress-overlay--position-bottom-center has-text-color has-background" style="color:#ffffff;background:linear-gradient(90deg,#000000b3 0%,#00000000 100%)"><!-- wp:heading -->
+<!-- wp:glidepress/overlay {"contentPosition":"bottom center","style":{"color":{"text":"#ffffff","gradient":"linear-gradient(90deg,rgba(0,0,0,0.7) 0%,rgba(0,0,0,0) 100%)"}}} -->
+<div class="wp-block-glidepress-overlay glidepress-overlay glidepress-overlay--position-bottom-center has-text-color has-background" style="color:#ffffff;background:linear-gradient(90deg,rgba(0,0,0,0.7) 0%,rgba(0,0,0,0) 100%)"><!-- wp:heading -->
 <h2 class="wp-block-heading">Fixed gradient</h2>
 <!-- /wp:heading --></div>
 <!-- /wp:glidepress/overlay --></div></div><button class="glidepress-slider__prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg></button><button class="glidepress-slider__next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg></button><div class="glidepress-slider__pagination"></div></div>
