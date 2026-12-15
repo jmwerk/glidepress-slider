@@ -1,4 +1,4 @@
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import {
 	BlockControls,
 	BlockSettingsMenuControls,
@@ -42,6 +42,7 @@ import {
 	motionPanel,
 	slidesPanel,
 } from './panels';
+import { PresetsModal, presetChange, usePresets } from './presets';
 import { onTier } from './slider-type';
 import { CanvasShield, CanvasStage, useCanvas } from './stage';
 import { BlockAlignmentMatrixControl, BlockPatternsList } from './wp';
@@ -186,6 +187,10 @@ export default function Edit( props ) {
 	const { set: setPreference } = useDispatch( 'core/preferences' ) ?? {};
 
 	const clipboard = useSettingsClipboard( attributes, update );
+	const presets = usePresets();
+	const presetList = [ ...presets.theme, ...presets.mine ];
+	// 'save', 'manage' or false.
+	const [ presetsDialog, setPresetsDialog ] = useState( false );
 
 	const [ isChoosingPattern, setIsChoosingPattern ] = useState( false );
 	const applyPattern = ( pattern ) =>
@@ -400,10 +405,54 @@ export default function Edit( props ) {
 								>
 									{ __( 'Paste slider settings', 'glidepress-slider' ) }
 								</MenuItem>
+								<MenuItem
+									onClick={ () => {
+										setPresetsDialog( 'save' );
+										onClose();
+									} }
+								>
+									{ __( 'Save as a preset…', 'glidepress-slider' ) }
+								</MenuItem>
+								{ presets.mine.length > 0 && (
+									<MenuItem
+										onClick={ () => {
+											setPresetsDialog( 'manage' );
+											onClose();
+										} }
+									>
+										{ __( 'Manage presets…', 'glidepress-slider' ) }
+									</MenuItem>
+								) }
+								{ /* Not a MenuGroup: nested in the slot's own group, it indents. */ }
+								{ presetList.map( ( preset, index ) => (
+									<MenuItem
+										key={ index }
+										onClick={ () => {
+											// Through correct(), as every write is.
+											setAttributes( presetChange( preset, attributes ) );
+											presets.applied( preset.title );
+											onClose();
+										} }
+									>
+										{ sprintf(
+											/* translators: %s: preset name */
+											__( 'Apply preset: %s', 'glidepress-slider' ),
+											preset.title,
+										) }
+									</MenuItem>
+								) ) }
 							</>
 						)
 					}
 				</BlockSettingsMenuControls>
+			) }
+			{ presetsDialog && (
+				<PresetsModal
+					presets={ presets }
+					attributes={ attributes }
+					manage={ presetsDialog === 'manage' }
+					onClose={ () => setPresetsDialog( false ) }
+				/>
 			) }
 			<BlockControls group="block">
 				{ slides.length > 0 && (

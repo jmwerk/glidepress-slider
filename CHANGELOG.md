@@ -18,6 +18,9 @@ shorter version of each entry.
   field (block bindings) shows each post's own value. See Slides from posts.
 - A Slider check warning can be dismissed for one slider, and brought back with **Show
   N dismissed warnings**. A missing pause button, an accessibility failure, stays.
+- Slider presets: **Save as a preset…** and **Apply preset: …** in a slider's block menu
+  keep named settings for you, and themes can add their own through the
+  `glidepress_slider_presets` filter.
 - Arrow and indicator colours picked from the theme's palette stay linked to it, so
   changing the palette in the Site Editor recolours them. Quick style does the same
   for any of its colours the palette holds. Custom colours are unchanged.
