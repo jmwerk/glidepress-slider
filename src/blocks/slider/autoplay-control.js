@@ -23,12 +23,24 @@ function controlSvg( type ) {
 }
 
 /**
+ * Name the control, and draw it, for what pressing it does.
+ *
+ * @param {HTMLButtonElement} button
+ * @param {'pause'|'play'}    action
+ */
+function labelButton( button, action ) {
+	button.setAttribute( 'aria-label', text( action ) );
+	button.innerHTML = controlSvg( action );
+}
+
+/**
  * Render the control that stops an autoplaying slideshow.
  *
  * WCAG 2.2.2: an autoplaying slideshow needs a visible mechanism to stop it.
  * Created here rather than in save.js so posts saved before this existed gain
  * the control without a re-save, and the label lands in the visitor's locale.
- * {@link setupAutoplayControl} gives it its behaviour, glyph and label.
+ * {@link setupAutoplayControl} gives it its behaviour once the slider is built. That waits
+ * until a visitor scrolls near, so it is named here: a screen reader can reach it first.
  *
  * First in the block, so first in tab order (APG carousel pattern): a keyboard
  * visitor can stop the rotation before tabbing into slides that keep moving.
@@ -41,6 +53,7 @@ export function createPauseButton( sliderEl ) {
 	const button = document.createElement( 'button' );
 	button.type = 'button';
 	button.className = 'glidepress-slider__autoplay-toggle';
+	labelButton( button, 'pause' );
 	sliderEl.prepend( button );
 
 	return button;
@@ -155,16 +168,9 @@ export function setupAutoplayControl(
 	state.setReducedMotion( reducedMotion.matches );
 
 	const updateButton = () => {
-		if ( ! pauseButton ) {
-			return;
+		if ( pauseButton ) {
+			labelButton( pauseButton, state.buttonState() );
 		}
-
-		const next = state.buttonState();
-		pauseButton.setAttribute(
-			'aria-label',
-			text( next ),
-		);
-		pauseButton.innerHTML = controlSvg( next );
 	};
 
 	const sync = () => {

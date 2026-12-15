@@ -61,6 +61,9 @@ shorter version of each entry.
 
 **Fixed**
 
+- The pause button of an autoplaying slider further down the page has its name and icon
+  from the start. Until someone scrolled near the slider, screen readers and accessibility
+  checks such as Lighthouse found a button with no name.
 - A slide's background image or gradient, and fixed content's gradient, with Inset
   arrows now fill the whole slide, as the background colour does, instead of starting
   inside the arrows' room and repeating into it.

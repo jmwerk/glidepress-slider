@@ -46,6 +46,21 @@ test.describe( 'lazy initialisation', () => {
 		await expect( viewport ).toHaveClass( /swiper-initialized/ );
 	} );
 
+	test( 'pause buttons are named before their sliders are built', async ( {
+		page,
+	} ) => {
+		await page.goto( KITCHEN_SINK, { waitUntil: 'load' } );
+
+		const waiting = page.locator(
+			`.glidepress-slider:not([${ READY }]) > .glidepress-slider__autoplay-toggle`,
+		);
+
+		expect( await waiting.count() ).toBeGreaterThan( 0 );
+		for ( const button of await waiting.all() ) {
+			await expect( button ).toHaveAccessibleName( 'Pause slideshow' );
+		}
+	} );
+
 	test( 'a multi-up slider has its built layout before Swiper builds it', async ( {
 		page,
 	} ) => {

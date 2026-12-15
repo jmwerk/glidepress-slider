@@ -187,6 +187,14 @@ describe( 'createPauseButton', () => {
 		expect( button.type ).toBe( 'button' );
 		expect( button.className ).toBe( 'glidepress-slider__autoplay-toggle' );
 	} );
+
+	it( 'has its name and glyph before the slider is built', () => {
+		// The build waits until a visitor scrolls near; the button is in the page already.
+		const button = createPauseButton( renderBlock() );
+
+		expect( button.getAttribute( 'aria-label' ) ).toBe( 'Pause slideshow' );
+		expect( button.querySelector( 'svg' ) ).not.toBeNull();
+	} );
 } );
 
 describe( 'setup', () => {
