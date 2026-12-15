@@ -9,7 +9,7 @@
 const svg = ( name, viewBox, body ) =>
 	`<svg class="art art--${ name }" viewBox="${ viewBox }" aria-hidden="true" focusable="false">${ body }</svg>`;
 
-/** Beads of the abacus, one list of x positions per rod. */
+/** Beads of the abacus, one list of x positions per rod: the first sits at 46 or 100, the rest 14 apart. */
 const BEADS = [ [ 46, 60, 74, 142 ], [ 46, 114, 128, 142 ], [ 46, 60, 128, 142 ] ];
 const BEAD_FILLS = [ 'coral', 'white', 'ink' ];
 
@@ -82,6 +82,7 @@ const ART = {
 
 	banana: svg( 'banana', '0 0 200 160', `
 		<ellipse cx="102" cy="142" rx="88" ry="9" fill="var(--ink)" opacity=".18"/>
+		<g class="peel">
 		<path d="M104 40C70 46 58 88 14 104C2 110 6 126 22 126C66 126 98 106 106 72Z" fill="var(--marigold)"/>
 		<path d="M98 40C134 44 144 92 186 112C198 119 192 133 178 132C134 128 104 104 98 72Z" fill="var(--marigold)"/>
 		<path d="M86 44C68 82 66 118 84 142C92 152 106 150 112 140C126 112 126 76 114 44Z" fill="#ffd376"/>
@@ -89,15 +90,16 @@ const ART = {
 		<path d="M84 142C92 152 106 150 112 140L116 131C106 136 90 136 79 133Z" fill="var(--ink)"/>
 		<path d="M86 46C88 34 84 24 88 12H108C108 26 112 34 114 46C106 54 94 54 86 46Z" fill="var(--marigold)"/>
 		<path d="M87 8h22v12H87z" fill="var(--ink)"/>
-		<path d="M92 76v18M104 92v14M60 98l12-9M138 96l10 9" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>` ),
+		<path d="M92 76v18M104 92v14M60 98l12-9M138 96l10 9" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/></g>` ),
 
 	butter: svg( 'butter', '0 0 200 160', `
 		<path d="M140 96l50-27" stroke="var(--coral)" stroke-width="15" stroke-linecap="round"/>
 		<ellipse cx="84" cy="106" rx="78" ry="38" fill="var(--ink)"/>
 		<ellipse cx="84" cy="100" rx="66" ry="28" fill="#3b318f"/>
-		<path d="M34 102c4-16 26-8 44-14s50-6 52 12-30 10-44 18-56 4-52-16z" fill="var(--marigold)"/>
+		<path class="puddle" d="M34 102c4-16 26-8 44-14s50-6 52 12-30 10-44 18-56 4-52-16z" fill="var(--marigold)"/>
+		<g class="pat">
 		<path d="M58 78l38-14 30 12-36 16z" fill="var(--white)"/>
-		<path d="M58 78v16l32 14V92z" fill="#ffe3a1"/><path d="M90 92v16l36-16V76z" fill="#ffd06b"/>
+		<path d="M58 78v16l32 14V92z" fill="#ffe3a1"/><path d="M90 92v16l36-16V76z" fill="#ffd06b"/></g>
 		<path d="M62 46c-8-10 8-14 0-26M90 40c-8-10 8-14 0-26" fill="none" stroke="var(--white)" stroke-width="6" stroke-linecap="round"/>` ),
 
 	abacus: svg( 'abacus', '0 0 200 160', `
@@ -105,24 +107,26 @@ const ART = {
 		${ BEADS.map( ( beads, row ) => {
 			const y = 50 + ( row * 32 );
 			return `<path d="M24 ${ y }H176" stroke="var(--ink)" stroke-width="4"/>` +
-				beads.map( ( x ) => `<rect x="${ x - 6 }" y="${ y - 12 }" width="12" height="24" rx="6" fill="var(--${ BEAD_FILLS[ row ] })"/>` ).join( '' );
+				beads.map( ( x, bead ) => `<rect class="bead" data-rod="${ row }" data-bead="${ bead }" data-side="${ x < 90 ? 'left' : 'right' }" x="${ x - 6 }" y="${ y - 12 }" width="12" height="24" rx="6" fill="var(--${ BEAD_FILLS[ row ] })"/>` ).join( '' );
 		} ).join( '' ) }` ),
 
 	sled: svg( 'sled', '0 0 200 160', `
 		<path class="hill" d="M0 122L200 139.5V160H0Z" fill="var(--white)"/>
-		<g transform="rotate(5 100 110)">
+		<g class="ride"><g transform="rotate(5 100 110)">
 			<path d="M22 126H150C186 126 190 84 160 80C148 80 146 94 156 98" fill="none" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/>
 			<path d="M52 126V92M122 126V92" stroke="var(--ink)" stroke-width="9"/>
 			<rect x="18" y="76" width="130" height="18" rx="5" fill="var(--coral)"/>
 			<path d="M156 82C130 44 96 52 70 72" fill="none" stroke="var(--ink)" stroke-width="4"/>
-		</g>
+		</g></g>
 		<g fill="var(--white)"><circle cx="30" cy="30" r="6"/><circle cx="88" cy="20" r="4"/><circle cx="168" cy="34" r="6"/><circle cx="130" cy="14" r="3"/></g>` ),
 
 	snail: svg( 'snail', '0 0 200 160', `
 		<path d="M8 142H118" stroke="var(--white)" stroke-width="7" stroke-linecap="round"/>
+		<g class="snail-body">
 		<path d="M40 138C70 130 108 130 132 118C142 110 138 84 152 76C170 66 188 82 182 100C176 128 158 144 130 144H46Z" fill="var(--coral)"/>
 		<path d="M158 78L150 48M172 78L180 50" stroke="var(--coral)" stroke-width="7" stroke-linecap="round"/>
 		<circle cx="150" cy="46" r="8" fill="var(--ink)"/><circle cx="181" cy="48" r="8" fill="var(--ink)"/>
+		</g>
 		<circle cx="92" cy="84" r="50" fill="var(--ink)"/>
 		<path d="M92 84c0-8 12-8 12 2s-14 16-24 6-4-32 14-32 32 16 28 34-22 28-40 24" fill="none" stroke="var(--marigold)" stroke-width="8" stroke-linecap="round"/>` ),
 

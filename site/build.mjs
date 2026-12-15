@@ -259,6 +259,7 @@ const SLIDER_HEAD = `${ SLIDER_STYLES.map( ( [ , name ] ) => `<link rel="stylesh
 	Object.fromEntries( FEATURES.map( ( name ) => [ name, `${ BASE }assets/glidepress/features/${ name }.js` ] ) ),
 ) };</script>
 <script src="/assets/site.js" defer></script>
+<script src="/assets/toys.js" type="module"></script>
 <script src="/assets/glidepress/view.js" defer></script>`;
 
 /**
@@ -295,7 +296,7 @@ function home( demos ) {
 <section class="lab">
 	<div class="wrap">
 		<h2>Same six slides. Push the buttons.</h2>
-		<p class="intro">These are real GlidePress sliders, and each button is a setting you’ll find in the block’s sidebar.</p>
+		<p class="intro">These are real GlidePress sliders, and each button is a setting you’ll find in the block’s sidebar. The drawings do things too, so give them a poke.</p>
 		<div class="lab__buttons" role="group" aria-label="Slider setup" hidden>
 			${ LAB.map( ( [ id, label ] ) => `<button type="button" data-setup="${ id }" aria-pressed="${ id === LAB_START }">${ label }</button>` ).join( '\n\t\t\t' ) }
 		</div>

@@ -794,6 +794,10 @@ a {
 	.button,
 	.wp-block-button__link,
 	.tile,
+	.bead,
+	.pat,
+	.puddle,
+	.snail-body,
 	.lab__buttons button,
 	.home .site-header {
 		transition: none;
@@ -1050,18 +1054,64 @@ a {
 }
 
 .tile {
-	cursor: pointer;
 	transform-box: fill-box;
 	transform-origin: center;
 	transition: translate 0.25s cubic-bezier(0.3, 1.3, 0.5, 1);
-	-webkit-user-select: none;
-	user-select: none;
 }
 
 @media (hover: hover) {
 	.tile:hover rect {
 		fill: var(--pink);
 	}
+
+	.bead:hover {
+		opacity: 0.75;
+	}
+}
+
+/* Toys: the drawings in the lab's slides. See toys.js. */
+
+.card .art {
+	border-radius: 0.75rem;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+.card .art--banana {
+	overflow: visible;
+}
+
+.bead {
+	transition: translate 0.3s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.pat,
+.puddle,
+.snail-body {
+	transition: scale 0.5s;
+}
+
+.pat {
+	transform-origin: 90px 106px;
+	scale: calc(1 - var(--melted, 0));
+}
+
+.puddle {
+	transform-origin: 84px 102px;
+	scale: calc(1 + var(--melted, 0) * 0.2);
+}
+
+.snail-body {
+	transform-origin: 92px 92px;
+	transition-duration: 1.4s;
+}
+
+/* Into the shell quickly, out again slowly. */
+.is-hiding .snail-body {
+	scale: 0.35;
+	transition-duration: 0.15s;
 }
 
 .stray-penguin {
