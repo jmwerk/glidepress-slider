@@ -31,15 +31,18 @@ It then shows only the settings that kind uses.
 * Drop in images from the Media Library to get one slide per image.
 * Light or dark controls in one click, Circle, Square or Minimal arrows, and dots, numbers or a progress bar.
 * Live preview shows the slider moving, exactly as the published page will.
-* Copy a slider's settings and paste them onto any other.
+* Copy a slider's settings and paste them onto any other, or save them as a preset to reuse.
 
 = More than a row of slides =
 
-* **Slides from posts**: design one slide and it repeats for each post a query finds.
+* **Slides from posts**: design one slide and it repeats for each post. Filter by any category, tag or other taxonomy, pick posts by hand, or use an archive template's own posts.
 * **Fixed content**: a headline or button that stays put while the slides change beneath it.
 * **Thumbnails**, **whole-slide links**, **shape dividers** and a **link to each slide** for sharing.
 * Per-device settings: slides on screen, spacing, height, and arrows or dots shown or hidden.
-* Fade, flip and push-back transitions, autoplay, loop and random order.
+* Vertical sliders, and carousels that keep the current slide in the middle.
+* A frame around the slides: background, border, rounded corners and shadow.
+* Fade, flip and push-back transitions, loop and random order.
+* Autoplay with a countdown bar, a slow zoom on background images, and a time of its own for any slide.
 * Video-aware: playback pauses when its slide leaves, and autoplay waits while a video plays.
 
 = Accessible by default =
@@ -144,6 +147,9 @@ visitor's browser contact YouTube:
 The [full changelog](https://jmwerk.github.io/glidepress-slider/changelog/) lists every release.
 
 == Upgrade Notice ==
+
+= 2.15.0 =
+A slider filled only by Query Slides is now left off the page when no post matches, instead of showing empty. Adds vertical and centred sliders, presets, a countdown, slow zoom and more ways to choose posts.
 
 = 2.13.0 =
 Requires WordPress 6.6. Adds the type-first sidebar, Query Slides, fixed content, the
