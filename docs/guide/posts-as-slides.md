@@ -95,6 +95,22 @@ still show. A developer can show a message instead (see
 Select the slide inside Query Slides and turn on **Link each slide to its post**. The
 whole slide then opens that post.
 
+## Show custom fields
+
+A paragraph, heading, image or button in the slide can show a custom field of each post
+through WordPress's block bindings: each slide reads the field of its own post. The
+field has to be registered for the REST API (`show_in_rest`), and not be a protected
+one whose name starts with an underscore. In the block's markup that looks like:
+
+```html
+<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"core/post-meta","args":{"key":"subtitle"}}}}} -->
+<p></p>
+<!-- /wp:paragraph -->
+```
+
+A slide's own background image can't be bound to a field: bindings only reach a block's
+top-level attributes, and the background lives inside its style.
+
 ## In the editor
 
 The editor shows the slide you are designing filled in with the first post the query
