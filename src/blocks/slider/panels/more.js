@@ -90,7 +90,7 @@ export const MORE = [
 		type: 'toggle',
 		label: __( 'Trackpad and mouse wheel move the slides', 'glidepress-slider' ),
 		hint: __(
-			'A sideways swipe on a trackpad pages through. Scrolling the page up and down is left alone.',
+			'A sideways swipe on a trackpad pages through, and scrolling up and down still scrolls the page. If the slider slides up and down, scrolling over it pages through instead.',
 			'glidepress-slider',
 		),
 		showIf: unlessOn( 'mousewheel', notTicker ),
