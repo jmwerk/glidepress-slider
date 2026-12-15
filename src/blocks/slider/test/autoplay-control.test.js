@@ -21,6 +21,7 @@ function createSwiper() {
 
 	return {
 		destroyed: false,
+		wrapperEl: document.createElement( 'div' ),
 		autoplay: { start: jest.fn(), stop: jest.fn() },
 		on( name, handler ) {
 			( handlers[ name ] ??= [] ).push( handler );
@@ -172,17 +173,27 @@ afterEach( () => {
 } );
 
 describe( 'createPauseButton', () => {
-	it( 'appends a real button to the block root', () => {
+	it( 'puts a real button first in the block root', () => {
 		// WCAG 2.2.2 wants a visible mechanism to stop an autoplaying
 		// slideshow, and `type` matters — a bare button inside a form submits.
+		// First, so the keyboard reaches it before the moving slides (APG).
 		const sliderEl = renderBlock();
+		sliderEl.innerHTML = '<div class="swiper"></div><button class="glidepress-slider__next"></button>';
 
 		const button = createPauseButton( sliderEl );
 
-		expect( button.parentElement ).toBe( sliderEl );
+		expect( sliderEl.firstElementChild ).toBe( button );
 		expect( button.tagName ).toBe( 'BUTTON' );
 		expect( button.type ).toBe( 'button' );
 		expect( button.className ).toBe( 'glidepress-slider__autoplay-toggle' );
+	} );
+
+	it( 'has its name and glyph before the slider is built', () => {
+		// The build waits until a visitor scrolls near; the button is in the page already.
+		const button = createPauseButton( renderBlock() );
+
+		expect( button.getAttribute( 'aria-label' ) ).toBe( 'Pause slideshow' );
+		expect( button.querySelector( 'svg' ) ).not.toBeNull();
 	} );
 } );
 
@@ -515,6 +526,60 @@ describe( 'pause off screen', () => {
 
 		expect( swiper.autoplay.start ).toHaveBeenCalled();
 		expect( swiper.autoplay.stop ).not.toHaveBeenCalled();
+	} );
+} );
+
+describe( 'live region', () => {
+	const live = ( swiper ) => swiper.wrapperEl.getAttribute( 'aria-live' );
+
+	it( 'stays quiet while the slides rotate, overriding Swiper’s init value', () => {
+		const sliderEl = renderBlock();
+		const swiper = createSwiper();
+		// What Swiper's A11y module leaves for a marquee, which has no Swiper autoplay.
+		swiper.wrapperEl.setAttribute( 'aria-live', 'polite' );
+
+		setupAutoplayControl( swiper, sliderEl, false, null, { matches: false } );
+
+		expect( live( swiper ) ).toBe( 'off' );
+	} );
+
+	it( 'announces slide changes while the visitor has it paused', () => {
+		const { swiper, button } = setup();
+
+		button.click();
+		expect( live( swiper ) ).toBe( 'polite' );
+
+		button.click();
+		expect( live( swiper ) ).toBe( 'off' );
+	} );
+
+	it( 'announces while any hold stops it: hover, focus, reduced motion', () => {
+		const hovered = setup( { pauseOnHover: true } );
+		pointer( hovered.sliderEl, 'pointerenter' );
+		expect( live( hovered.swiper ) ).toBe( 'polite' );
+		pointer( hovered.sliderEl, 'pointerleave' );
+		expect( live( hovered.swiper ) ).toBe( 'off' );
+
+		const focused = setup();
+		moveFocus( null, addArrow( focused.sliderEl ) );
+		expect( live( focused.swiper ) ).toBe( 'polite' );
+
+		expect( live( setup( { reducedMotion: true } ).swiper ) ).toBe( 'polite' );
+	} );
+
+	it( 'treats a marquee runner the same as Swiper’s autoplay', () => {
+		const sliderEl = renderBlock();
+		const swiper = createSwiper();
+		const runner = { start: jest.fn(), stop: jest.fn() };
+		const button = createPauseButton( sliderEl );
+
+		setupAutoplayControl( swiper, sliderEl, false, button, { matches: false }, { runner } );
+		expect( runner.start ).toHaveBeenCalled();
+		expect( live( swiper ) ).toBe( 'off' );
+
+		button.click();
+		expect( runner.stop ).toHaveBeenCalled();
+		expect( live( swiper ) ).toBe( 'polite' );
 	} );
 } );
 

@@ -257,4 +257,66 @@ test.describe( 'editor canvas', () => {
 			],
 		} );
 	} );
+
+	test( 'stacks a vertical slider at its published height and pages it upward', async () => {
+		const { slider: id, slides } = await seed( 3 );
+		await editor(
+			( clientId ) =>
+				window.wp.data
+					.dispatch( 'core/block-editor' )
+					.updateBlockAttributes( clientId, { vertical: true, minHeightMobile: '300px' } ),
+			id,
+		);
+
+		const inView = ( clientId ) =>
+			canvas()
+				.locator( `[data-block="${ clientId }"]` )
+				.evaluate( ( el ) => {
+					const list = el
+						.closest( '.glidepress-slider-editor__stage' )
+						.querySelector( ':scope > .block-editor-inner-blocks' )
+						.getBoundingClientRect();
+					const box = el.getBoundingClientRect();
+					return box.top >= list.top - 1 && box.bottom <= list.bottom + 1;
+				} );
+		const list = slider().locator(
+			':scope > .glidepress-slider-editor__stage > .block-editor-inner-blocks',
+		);
+
+		await expect( list ).toHaveCSS( 'height', '300px' );
+		expect( await inView( slides[ 0 ] ) ).toBe( true );
+		expect( await inView( slides[ 1 ] ) ).toBe( false );
+
+		await slider().click();
+		await slider().getByRole( 'button', { name: 'Next slide' } ).click();
+		await expect( position() ).toHaveText( 'Slide 2 of 3' );
+		await expect.poll( () => inView( slides[ 1 ] ) ).toBe( true );
+		expect( await inView( slides[ 0 ] ) ).toBe( false );
+	} );
+
+	test( 'draws the frame around the slides, as it publishes', async () => {
+		const { slider: id } = await seed( 2 );
+		await editor(
+			( clientId ) =>
+				window.wp.data.dispatch( 'core/block-editor' ).updateBlockAttributes( clientId, {
+					style: {
+						color: { background: '#fff4d6' },
+						border: { width: '3px', radius: '16px' },
+						spacing: { padding: { top: '24px', bottom: '24px' } },
+					},
+				} ),
+			id,
+		);
+
+		const list = slider().locator(
+			':scope > .glidepress-slider-editor__stage > .block-editor-inner-blocks',
+		);
+		await expect( list ).toHaveCSS( 'background-color', 'rgb(255, 244, 214)' );
+		await expect( list ).toHaveCSS( 'border-top-width', '3px' );
+		await expect( list ).toHaveCSS( 'border-top-style', 'solid' );
+		await expect( list ).toHaveCSS( 'border-top-left-radius', '16px' );
+		await expect( list ).toHaveCSS( 'padding-top', '24px' );
+		// The block itself stays unframed, as the published root does.
+		await expect( slider() ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
+	} );
 } );

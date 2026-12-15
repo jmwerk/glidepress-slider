@@ -32,6 +32,8 @@ jest.mock( '@wordpress/block-editor', () => ( {
 	store: 'core/block-editor',
 	MediaUploadCheck: ( { children } ) => <>{ children }</>,
 	useBlockProps: ( props ) => props,
+	getColorClassName: ( context, slug ) => `has-${ slug }-${ context }`,
+	useSettings: () => [],
 	ColorPalette: ( { 'aria-label': label } ) => (
 		<div data-color-palette={ label } />
 	),
@@ -107,13 +109,17 @@ const ATTRIBUTES = {
 const LABELS = [
 	'Slides on screen',
 	'Space between (px)',
+	'Centre the current slide',
 	'Show edges of the next slides',
+	'Slide up and down',
 	'Minimum height',
 	'Transition speed',
 	'Play automatically',
 	'Time on each slide (seconds)',
 	'Pause on hover',
 	'Show pause button',
+	'Show countdown',
+	'Slow zoom',
 	'Play for visitors who prefer less motion',
 	'Show arrows',
 	'Show position indicator',
@@ -124,7 +130,9 @@ const LABELS = [
 	'Equal height slides',
 	'Slides to move at a time',
 	'Drag and swipe',
+	'Glide freely',
 	'Arrow keys move the slides',
+	'Trackpad and mouse wheel move the slides',
 	'Name for screen readers',
 	'Size (px)',
 	'Corner rounding (%)',
@@ -219,6 +227,18 @@ describe( 'Edit inspector', () => {
 		expect( labels ).toHaveLength( LABELS.length + 2 );
 	} );
 
+	it( 'names every control with text, not an element', async () => {
+		await setup( { speed: 450 } );
+
+		expect( container.querySelectorAll( '[aria-label*="[object"]' ) ).toHaveLength( 0 );
+		expect(
+			container.querySelector( '[role="radiogroup"][aria-label="Transition speed"]' ),
+		).not.toBeNull();
+		expect(
+			container.querySelector( 'input[type="range"][aria-label="Time on each slide (seconds)"]' ),
+		).not.toBeNull();
+	} );
+
 	it( 'groups the settings into Layout, Motion, Controls and More settings', async () => {
 		await setup();
 
@@ -292,6 +312,21 @@ describe( 'Edit inspector', () => {
 		expect( hintLabels() ).toContain( 'Show edges of the next slides' );
 	} );
 
+	it( 'explains the minimum height as the slide height while vertical', async () => {
+		const hintOf = ( label ) =>
+			[ ...container.querySelectorAll( '.glidepress-hint' ) ]
+				.find( ( el ) => el.firstChild?.textContent?.trim() === label )
+				?.querySelector( '.glidepress-hint__icon' )
+				?.getAttribute( 'aria-label' );
+
+		await setup();
+		expect( hintOf( 'Minimum height' ) ).toMatch( /^The least height/ );
+		await act( async () => root.unmount() );
+		container.remove();
+		await setup( { vertical: true } );
+		expect( hintOf( 'Minimum height' ) ).toMatch( /^The height of every slide/ );
+	} );
+
 	it( 'hides the autoplay detail controls when autoplay is off', async () => {
 		await setup( { autoplay: false } );
 		const labels = hintLabels();
@@ -300,6 +335,8 @@ describe( 'Edit inspector', () => {
 		expect( labels ).not.toContain( 'Time on each slide (seconds)' );
 		expect( labels ).not.toContain( 'Pause on hover' );
 		expect( labels ).not.toContain( 'Show pause button' );
+		expect( labels ).not.toContain( 'Show countdown' );
+		expect( labels ).not.toContain( 'Slow zoom' );
 	} );
 
 	it( 'drops pagination placement for the progress bar and dot size off dots', async () => {
@@ -451,6 +488,8 @@ describe( 'Edit slider type', () => {
 		[
 			'Transition speed',
 			'Play automatically',
+			'Show countdown',
+			'Slow zoom',
 			'Show arrows',
 			'Show position indicator',
 			'Loop',
@@ -686,6 +725,41 @@ describe( 'Edit slider check', () => {
 		);
 	} );
 
+	it( 'lets a warning be dismissed for this slider', async () => {
+		global.innerBlocks = [ slide( 'One' ) ];
+		const setAttributes = await setup();
+		const close = container.querySelector(
+			'.glidepress-slider-check .components-notice__dismiss',
+		);
+
+		await act( async () => close.click() );
+
+		expect( setAttributes ).toHaveBeenCalledWith( { dismissedChecks: [ 'few-slides' ] } );
+	} );
+
+	it( 'hides dismissed warnings and offers them back', async () => {
+		global.innerBlocks = [ slide( 'One' ) ];
+		const setAttributes = await setup( { dismissedChecks: [ 'few-slides' ] } );
+		const check = container.querySelector( '.glidepress-slider-check' );
+
+		expect( check.textContent ).not.toContain( 'Add another slide' );
+		const restore = [ ...check.querySelectorAll( 'button' ) ].find(
+			( button ) => button.textContent === 'Show 1 dismissed warning',
+		);
+		await act( async () => restore.click() );
+
+		expect( setAttributes ).toHaveBeenCalledWith( { dismissedChecks: undefined } );
+	} );
+
+	it( 'keeps an error on screen', async () => {
+		global.innerBlocks = [ slide( 'One' ), slide( 'Two' ) ];
+		await setup( { autoplayShowPauseButton: false, dismissedChecks: [ 'pause-button' ] } );
+		const check = container.querySelector( '.glidepress-slider-check' );
+
+		expect( check.textContent ).toContain( 'pause button' );
+		expect( check.querySelector( '.components-notice__dismiss' ) ).toBeNull();
+	} );
+
 	it( 'says nothing when all is well', async () => {
 		global.innerBlocks = [ slide( 'One' ), slide( 'Two' ) ];
 		await setup();
@@ -895,6 +969,20 @@ describe( 'Edit canvas', () => {
 		expect( position() ).toBe( 'Slides 2–3 of 5' );
 		// Four positions for five slides two at a time.
 		expect( container.querySelectorAll( '.glidepress-slider-editor__dot' ) ).toHaveLength( 4 );
+	} );
+
+	it( 'reports the slides on screen around a centred one', async () => {
+		global.innerBlocks = Array.from( { length: 6 }, () =>
+			block( 'glidepress/slide', { style: { color: { background: '#000' } } } ),
+		);
+		await setup( { slidesPerViewDesktop: 3, centeredSlides: true } );
+		const position = () =>
+			container.querySelector( '.glidepress-slider-editor__position' ).textContent;
+
+		// Slide 1 in the middle leaves nothing before it.
+		expect( position() ).toBe( 'Slides 1–2 of 6' );
+		await act( async () => container.querySelector( '[aria-label="Next slide"]' ).click() );
+		expect( position() ).toBe( 'Slides 1–3 of 6' );
 	} );
 
 	describe( 'mirrors what publishes', () => {

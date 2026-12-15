@@ -14,6 +14,10 @@
 			"type": "string",
 			"default": "Image Slider"
 		},
+		"dismissedChecks": {
+			"type": "array",
+			"items": { "type": "string" }
+		},
 		"effect": {
 			"type": "string",
 			"default": "slide",
@@ -40,6 +44,14 @@
 			"default": true
 		},
 		"autoplayReducedMotion": {
+			"type": "boolean",
+			"default": false
+		},
+		"autoplayCountdown": {
+			"type": "boolean",
+			"default": false
+		},
+		"slowZoom": {
 			"type": "boolean",
 			"default": false
 		},
@@ -123,6 +135,22 @@
 			"default": true
 		},
 		"overflow": {
+			"type": "boolean",
+			"default": false
+		},
+		"vertical": {
+			"type": "boolean",
+			"default": false
+		},
+		"centeredSlides": {
+			"type": "boolean",
+			"default": false
+		},
+		"freeMode": {
+			"type": "boolean",
+			"default": false
+		},
+		"mousewheel": {
 			"type": "boolean",
 			"default": false
 		},
@@ -220,12 +248,42 @@
 		"html": false,
 		"align": [ "wide", "full" ],
 		"color": {
-			"background": false,
-			"text": false
+			"background": true,
+			"gradients": true,
+			"text": false,
+			"__experimentalSkipSerialization": true,
+			"__experimentalDefaultControls": {
+				"background": true
+			}
 		},
 		"spacing": {
 			"margin": true,
-			"padding": false
+			"padding": [ "top", "bottom" ],
+			"__experimentalSkipSerialization": [ "padding" ]
+		},
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true,
+			"__experimentalSkipSerialization": true,
+			"__experimentalDefaultControls": {
+				"color": true,
+				"radius": true,
+				"width": true
+			}
+		},
+		"shadow": {
+			"__experimentalSkipSerialization": true
+		}
+	},
+	"selectors": {
+		"root": ".wp-block-glidepress-slider",
+		"color": ".wp-block-glidepress-slider > .swiper",
+		"border": ".wp-block-glidepress-slider > .swiper",
+		"shadow": ".wp-block-glidepress-slider > .swiper",
+		"spacing": {
+			"padding": ".wp-block-glidepress-slider > .swiper"
 		}
 	},
 	"editorScript": "file:./index.js",

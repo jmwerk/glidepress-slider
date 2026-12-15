@@ -8,8 +8,10 @@ GlidePress Slider is a WordPress plugin shipping four Gutenberg blocks — `glid
 `glidepress/slide`, the dynamic `glidepress/query` and `glidepress/overlay` (fixed content over
 the slides) — on top of Swiper.js v14. It has no admin screens, no stored options and makes
 no external requests: a slider's entire configuration travels inside post content. It is
-being released free on the WordPress.org directory; releases go to GitHub Releases and, once
-listed, WordPress.org. The private Composer repo (`bin/publish-composer.mjs`) gets no new
+free on the WordPress.org directory (https://wordpress.org/plugins/glidepress-slider/): each
+release tag goes to GitHub Releases and, through `release.yml`'s SVN deploy (the
+`SVN_USERNAME`/`SVN_PASSWORD` secrets), to WordPress.org's trunk, `tags/<version>` and
+`assets/` (from `.wordpress-org/`). The private Composer repo (`bin/publish-composer.mjs`) gets no new
 releases: it keeps serving existing versions until the last client site has moved to WP Packages
 (`wp-plugin/glidepress-slider`), then it is retired. Keep the zip passing the
 Plugin Check plugin (`wp plugin check`, run on the package by CI's Plugin Check job): no
@@ -37,7 +39,7 @@ Plugin Check plugin (`wp plugin check`, run on the package by CI's Plugin Check 
 | `npm run makepot` | Regenerate `languages/glidepress-slider.pot` |
 | `npm run makejson` | Build the per-script translation JSON from any `.po` in `languages/` |
 | `npm run site` | Build the website into `site/dist/` and serve it at localhost:4321 (needs `npm run build`) |
-| `npm run release -- patch\|minor\|major\|<x.y.z>` | Bump, changelog, commit, tag, push (tag triggers `release.yml`); `main` only |
+| `npm run release -- patch\|minor\|major\|<x.y.z>` | Bump, changelog, commit, tag, push (tag triggers `release.yml`), merge back into `dev`; `main` only |
 
 **Branches:** feature branches merge into `dev` by pull request; every green push to `dev`
 replaces the `dev-build` GitHub prerelease (`ci.yml`'s `dev-build` job, version stamped
@@ -63,7 +65,10 @@ history in `CHANGELOG.md`; `readme.md` is only a landing page and `readme.txt` t
 WordPress.org listing. `site/build.mjs` renders `docs/` and `CHANGELOG.md` into a static
 site, and its live sliders are serialized by the real save components (`site/demos.cjs`,
 through `bin/lib/block-env.cjs`, which the kitchen sink shares) and run on `build/`'s
-front end, so the site can't drift from the plugin. A new docs page must be linked from
+front end, so the site can't drift from the plugin. The home page's drawings are in
+`site/art.mjs`; the hero's follow its slider through `--p`, set by `site/src/assets/site.js`. "Try it in your browser" opens
+`site/playground.mjs`'s Playground blueprint, which runs the *released* plugin: keep its page to settings
+WordPress.org already has. A new docs page must be linked from
 `docs/README.md` to appear in the site's navigation. `.github/workflows/site.yml` publishes
 it to GitHub Pages (https://jmwerk.github.io/glidepress-slider/) on every push to `dev` that
 touches it; every root-relative link is rewritten under the base path, set by `SITE_URL`.
@@ -91,7 +96,8 @@ read it; adding an option means adding it here first.
 ### Runtime helpers (`src/blocks/slider/`)
 
 `view.js` is the frontend runtime, and deliberately only that: it decides whether to initialise,
-repairs 1.x markup, builds the Swiper options and owns the teardown list. Everything tricky is
+repairs 1.x markup, hands its config and controls to `swiperOptions()` (`swiper-options.js`)
+and owns the teardown list. Everything tricky is
 factored out and unit-tested. Prefer extending these over growing `view.js`.
 
 Constructing Swiper — laying out every slide and, for autoplay, starting a timer — is deferred
@@ -135,7 +141,10 @@ cache); `overlay.js` lifts `glidepress/overlay` out of the moving track before S
 else the one most on screen), since Swiper's document-wide listener would move them all.
 
 **Opt-in features load on demand.** The fade/flip/creative effects (`effects.js`), the
-thumbnail strip, marquee mode and `track.js` are not in `view.js`. `track.js` keeps a peeking
+thumbnail strip, marquee mode, the countdown, free scrolling (`free.js`), wheel paging
+(`wheel.js`), slow zoom (`zoom.js`, which scales the current slide's `.glidepress-slide__bg`
+from `autoplayTimeLeft`) and `track.js` are not in `view.js`; a Swiper module a feature brings is pushed
+onto the options in `start()`, and its option dropped if the script fails to load. `track.js` keeps a peeking
 loop's gutters fed on wide screens: it raises the loop buffer and repeats the slides, giving each
 copy its original's `data-swiper-slide-index` so pagination and labels count only real slides.
 Each is its own webpack entry under
@@ -149,10 +158,14 @@ synchronously. URLs come from `Plugin::feature_urls()` (printed inline as
 `plainData()` in `config.js`); their exports stay under `features.extensions` so none can replace a
 built-in, and view.js calls each one's `setup()` per build. Not webpack's `import()`: its chunk runtime costs `view.js` about what the split
 saves. Media handling stays in `view.js`, because media can arrive after the build. Their CSS
-follows the same rule: `effects.scss` and `thumbnails.scss` are separate handles
-(`Plugin::OPTIONAL_STYLES`) enqueued per slider, and they load *after* the main sheet, so a Swiper
-rule that ties ours on specificity now wins. Restate the clip in the optional sheet, as
-`effects.scss` does for flip.
+follows the same rule: `effects.scss`, `thumbnails.scss`, `pagination.scss` (fraction, progress
+bar) and `pause-button.scss` are separate handles (`Plugin::OPTIONAL_STYLES`) enqueued per slider
+from its rendered config, and they load *after* the main sheet, so a rule that ties one there on
+specificity now wins. Restate the main rule in the optional sheet, as `effects.scss` does for
+flip's clip. Only what view.js draws can move out: a sheet enqueued mid-render prints in the
+footer on a classic theme, too late for anything visible before the script runs.
+`postcss.config.js` restates wp-scripts' PostCSS setup to drop Swiper CSS for options
+`config.js` never passes (`cssMode`, the lazy preloader).
 
 The wiring that feeds those Swiper's numbers and writes the answers back — `overflow-runtime.js`
 (the whole overflow/peek presentation: the breakout properties and the observer keeping them in
@@ -175,13 +188,14 @@ a media query, `window`, the document element — must push its removal onto the
 `cleanups` array, or it survives the block being taken off the page and holds the detached
 DOM with it. Per-instance listeners can hang off Swiper's own `destroy` event instead.
 
-### Editor canvas (`src/blocks/slider/edit.js`, `canvas.js`)
+### Editor canvas (`src/blocks/slider/edit.js`, `stage.js`, `canvas.js`)
 
 The canvas pages like the slider without running Swiper (it would rewrite nodes React
 owns): the inner block list is a CSS grid of `--gp-editor-count` columns sized by slides
 per view, shifted by `--gp-editor-offset` (`editor.scss`, `--carousel`), so paging needs
 no measuring. Fixed content sits in row 1 over the slides on screen. `canvas.js` holds
-the pure position maths plus the editor's arrows, dots and bar; selecting a block in
+the pure position maths plus the editor's arrows, dots and bar; `stage.js` wires them
+into the block (wrapper classes and properties, the stage, the click shield); selecting a block in
 an off-screen slide pages to it, and paging with a slide selected moves the selection.
 "Show all slides" (`--all`) is the old wrapping grid, for reordering. Until the slider
 or a child is selected, a shield takes the first click so it selects the slider, not a
@@ -197,8 +211,10 @@ changed. All of this is local state, never an attribute.
 The sidebar is built around a slider *type* — Single, Carousel or Ticker — that is never
 stored: `slider-type.js` reads it off the existing attributes and `attributesForType()`
 writes the attributes a choice implies. Settings live in five panels (Layout, Slides,
-Motion, Controls, More settings); Slides (`slides-panel.js`) lists the track and acts
-only through block-editor actions, drag-to-reorder included. Styles opens on a Quick
+Motion, Controls, More settings), one module each in `panels/` holding its control
+descriptors and builder, with the Styles tab in `panels/styles.js`; `inspector.js` keeps
+the descriptor renderer, defaults and filter slots they share. Slides (`slides-panel.js`) lists the track and acts
+only through block-editor actions, drag-to-reorder included. Styles has a Quick
 style panel whose colour schemes (`color-schemes.js`) write the four control colours
 together. A first-run tip in Layout is dismissed per user in `core/preferences`, which also holds
 "Copy slider settings" (block options menu) for pasting onto any slider. "Add slide"
@@ -225,7 +241,7 @@ bundle in `bin/i18n-map.json`.
 
 ### PHP side (`includes/`)
 
-`Plugin.php` registers both blocks from `build/blocks/*/block.json`, points script translations at
+`Plugin.php` registers the blocks from `build/blocks/*/block.json`, points script translations at
 the bundled `languages/`, shows an admin notice when `build/` is missing, and filters
 `wp_theme_json_data_theme`/`_user` so the Slide block inherits the theme's `core/group` padding.
 `Patterns.php` registers the `glidepress` category and five patterns. Both classes take their
@@ -242,6 +258,10 @@ changes that should not cost a deprecation. A slider it leaves alone must come b
 (an English site, no filter), and `RenderTest` asserts exactly that. It also prints
 `--gp-per-view-*`/`--gp-space-*` so a multi-up slider has its layout before Swiper builds, and
 swaps iframes for poster buttons (the iframe kept in `<noscript>`, which `media.js` plays).
+It prints the frame (background, border, shadow, top/bottom padding: supports that skip
+serialization, with block.json `selectors` pointing Global Styles at the same element) on the
+viewport `.swiper`, never the root, whose bottom padding is the thumbnail room and whose box
+peek measures from (`frame_css()`; `frame.js` draws it on the editor canvas).
 `Slides.php` is the per-slide render pass: it tracks sliders as a stack in `render_block_data` and
 gives slide images loading/`sizes` hints, draws a library cover background as a srcset `<img>`,
 adds slide-link ids, the stretched whole-slide link and shape dividers — all at render time, so
@@ -253,7 +273,8 @@ without a JavaScript copy of it. Allowed to whoever can edit that post (outside 
 `edit_posts`), as core's block renderer is; a failed request falls back to the saved markup.
 For a user without `unfiltered_html` the markup first gets the kses pass saving would give it,
 since the frame shares the admin's origin.
-`Kses.php` keeps a saved slider byte-identical through that kses pass (`wp_filter_post_kses`):
+`Kses.php` keeps a saved slider intact through that kses pass (`wp_filter_post_kses`); only
+attribute-name case and, from WordPress 7.2, attribute order change, which validation ignores:
 it allows the arrows' `<svg>`/`<path>`, `aria-roledescription` on `div`, and plain
 `rgb()`/`rgba()`/`hsl()`/`hsla()` values in inline styles. Without it every slider an author or
 contributor saves comes back invalid. New markup in `save.js` must survive that pass too;

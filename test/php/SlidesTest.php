@@ -90,6 +90,31 @@ class SlidesTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_prints_a_slides_own_autoplay_time_for_swiper(): void {
+		$timed  = static function ( $delay ): string {
+			return sprintf( '<!-- wp:glidepress/slide %s -->', wp_json_encode( [ 'autoplayDelay' => $delay ] ) )
+				. '<div class="wp-block-glidepress-slide swiper-slide"><p>Timed</p></div><!-- /wp:glidepress/slide -->';
+		};
+		$html   = do_blocks(
+			$this->slider(
+				[ 'autoplay' => true ],
+				$timed( 1500 ) . $this->slide( '<p>Plain</p>' ) . $timed( 0 ) . $timed( 99999 ) . $timed( 100 ) . $timed( 'soon' )
+			)
+		);
+		$delays = [];
+		$tags   = new WP_HTML_Tag_Processor( $html );
+
+		while ( $tags->next_tag( [ 'class_name' => 'swiper-slide' ] ) ) {
+			$delays[] = $tags->get_attribute( 'data-swiper-autoplay' );
+		}
+
+		// 0 and nonsense leave the slider's delay in charge; the rest are held to its range.
+		$this->assertSame( [ '1500', null, null, '10000', '500', null ], $delays );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_the_first_slider_opens_eager_and_defers_the_rest(): void {
 		$html = do_blocks( $this->slider( [ 'slidesPerViewDesktop' => 2 ], $this->image_slides( 4 ) ) );
 

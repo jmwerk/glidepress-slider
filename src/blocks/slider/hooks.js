@@ -18,7 +18,7 @@ import { useMarkNotPersistent } from './wp';
  * panel and the canvas always show the same tier. Where there is no preview
  * device (the widgets editor) the tier is local state instead.
  *
- * @return {[string, Function]} Device and its setter.
+ * @return {[string, (device: string) => void]} Device and its setter.
  */
 export function useDevice() {
 	const [ local, setLocal ] = useState( 'Desktop' );
@@ -31,14 +31,17 @@ export function useDevice() {
 	return [ editorDevice ?? local, setDeviceType ?? setLocal ];
 }
 
+// A slider's own, never copied: its name, and the checks dismissed for its content.
+const OWN = [ 'ariaLabel', 'dismissedChecks' ];
+
 /**
  * Settings copied from one slider, for pasting onto another in any post.
  * Kept in the user's preferences: no clipboard permission, and it survives
  * moving between posts. The slider's name is its own, so it never travels.
  *
- * @param {Object}   attributes The slider's attributes.
- * @param {Function} update     The corrected setter.
- * @return {{available: boolean, copied: ?Object, copy: Function, paste: Function}} The clipboard.
+ * @param {Object}                    attributes The slider's attributes.
+ * @param {(changes: Object) => void} update     The corrected setter.
+ * @return {{available: boolean, copied: ?Object, copy: () => void, paste: () => void}} The clipboard.
  */
 export function useSettingsClipboard( attributes, update ) {
 	const copied = useSelect(
@@ -55,7 +58,7 @@ export function useSettingsClipboard( attributes, update ) {
 			'copiedSettings',
 			Object.fromEntries(
 				Object.keys( DEFAULTS )
-					.filter( ( name ) => name !== 'ariaLabel' )
+					.filter( ( name ) => ! OWN.includes( name ) )
 					.map( ( name ) => [ name, attributes[ name ] ] ),
 			),
 		);
@@ -68,7 +71,7 @@ export function useSettingsClipboard( attributes, update ) {
 		update(
 			Object.fromEntries(
 				Object.entries( copied ).filter(
-					( [ name ] ) => name in DEFAULTS && name !== 'ariaLabel',
+					( [ name ] ) => name in DEFAULTS && ! OWN.includes( name ),
 				),
 			),
 		);
@@ -81,12 +84,20 @@ export function useSettingsClipboard( attributes, update ) {
 }
 
 /**
+ * @typedef {Object} MediaSlides
+ * @property {(media: Object|Object[]) => void} addSlidesFromMedia Picked images become slides.
+ * @property {(media: Object|Object[]) => void} placeMedia         Uploaded files take their place.
+ * @property {boolean}                          isUploading        Whether an upload is running.
+ * @property {(uploading: boolean) => void}     setIsUploading     Marks an upload as running.
+ */
+
+/**
  * Images turned into slides: picked from the library, or uploaded through the
  * placeholder. Either replaces an untouched slider's template slides.
  *
  * @param {string}  clientId  The slider.
  * @param {boolean} untouched Whether it still holds only its template slides.
- * @return {{addSlidesFromMedia: Function, placeMedia: Function, isUploading: boolean, setIsUploading: Function}} The handlers.
+ * @return {MediaSlides} The handlers.
  */
 export function useMediaSlides( clientId, untouched ) {
 	const registry = useRegistry();
@@ -162,12 +173,12 @@ export function useMediaSlides( clientId, untouched ) {
  * brings it into view; paging with a slide selected moves the selection along,
  * so the sidebar keeps showing the settings of the slide on screen.
  *
- * @param {Object}   options
- * @param {Object[]} options.track         Track items.
- * @param {number}   options.perView       Slides on screen.
- * @param {boolean}  options.loop          Whether paging wraps.
- * @param {?string}  options.selectedChild The selected track item, if any.
- * @param {Function} options.selectBlock   Selects a block.
+ * @param {Object}                     options
+ * @param {Object[]}                   options.track         Track items.
+ * @param {number}                     options.perView       Slides on screen.
+ * @param {boolean}                    options.loop          Whether paging wraps.
+ * @param {?string}                    options.selectedChild The selected track item, if any.
+ * @param {(clientId: string) => void} options.selectBlock   Selects a block.
  * @return {Object} offset, positions, trackIds, goTo, step, canPrev, canNext.
  */
 export function useCanvasPaging( { track, perView, loop, selectedChild, selectBlock } ) {

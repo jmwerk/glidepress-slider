@@ -101,12 +101,44 @@ describe( 'correct', () => {
 			effect: 'fade',
 			marquee: false,
 			overflow: false,
+			freeMode: false,
+			centeredSlides: false,
+			vertical: false,
 			slidesPerViewMobile: 1,
 			slidesPerViewTablet: 1,
 			slidesPerViewDesktop: 1,
 			slidesPerGroupMobile: 1,
 			slidesPerGroupTablet: 1,
 			slidesPerGroupDesktop: 1,
+		} );
+	} );
+
+	it( 'picks the slide effect for free scrolling', () => {
+		expect( correct( { freeMode: true }, { ...DEFAULTS, effect: 'fade' } ) ).toEqual( {
+			freeMode: true,
+			effect: 'slide',
+		} );
+		expect( correct( { freeMode: true }, DEFAULTS ) ).toEqual( { freeMode: true } );
+	} );
+
+	it( 'turns centring, free scrolling and wheel paging off for a ticker', () => {
+		const from = { ...DEFAULTS, centeredSlides: true, freeMode: true, mousewheel: true };
+		expect( correct( { marquee: true }, from ) ).toEqual( {
+			marquee: true,
+			centeredSlides: false,
+			freeMode: false,
+			mousewheel: false,
+			vertical: false,
+		} );
+	} );
+
+	it( 'slides up and down without peeking edges, on the slide effect', () => {
+		const from = { ...DEFAULTS, effect: 'fade', overflow: true, marquee: true };
+		expect( correct( { vertical: true }, from ) ).toEqual( {
+			vertical: true,
+			overflow: false,
+			marquee: false,
+			effect: 'slide',
 		} );
 	} );
 

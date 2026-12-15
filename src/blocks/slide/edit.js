@@ -24,6 +24,7 @@ import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import { useEffect, useRef, useState } from '@wordpress/element';
 
+import AutoplayTime from './autoplay-time';
 import { getContentPositionClassName } from './content-position';
 import ShowOn from '../slider/show-on';
 import {
@@ -102,7 +103,7 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 
 	const media = useSelect(
 		( select ) =>
-			imageId ? select( coreStore ).getMedia( imageId ) : null,
+			imageId ? select( coreStore ).getEntityRecord( 'postType', 'attachment', imageId ) : null,
 		[ imageId ],
 	);
 
@@ -589,6 +590,13 @@ export default function Edit( { attributes, clientId, setAttributes } ) {
 								hideOnTablet: hide,
 								hideOnDesktop: hide,
 							} )
+						}
+					/>
+					<AutoplayTime
+						clientId={ clientId }
+						value={ attributes.autoplayDelay }
+						onChange={ ( delay ) =>
+							setAttributes( { autoplayDelay: delay } )
 						}
 					/>
 				</PanelBody>

@@ -392,8 +392,13 @@ test.describe( 'keyboard', () => {
 			// the active slide into the same DOM slot after every move, so a
 			// position would report a slider that moved perfectly well as deaf.
 			const before = await realIndex( el );
+			// Swiper reads the keys of its own axis: down for a vertical slider.
+			const vertical = await el.evaluate(
+				( node ) =>
+					node.querySelector( ':scope > .swiper' ).swiper.params.direction === 'vertical',
+			);
 			await next.focus();
-			await page.keyboard.press( 'ArrowRight' );
+			await page.keyboard.press( vertical ? 'ArrowDown' : 'ArrowRight' );
 			await page.waitForTimeout( 400 );
 			const after = await realIndex( el );
 

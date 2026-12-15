@@ -355,6 +355,31 @@ describe( 'sanitizeSwiperConfig', () => {
 			).not.toHaveProperty( 'reducedMotion' );
 		} );
 
+		it( 'keeps the countdown only when it is true, and never for a ticker', () => {
+			expect(
+				sanitizeSwiperConfig( { autoplay: { countdown: true } } ).autoplay.countdown,
+			).toBe( true );
+			expect(
+				sanitizeSwiperConfig( { autoplay: { countdown: 'yes' } } ).autoplay,
+			).not.toHaveProperty( 'countdown' );
+			expect(
+				sanitizeSwiperConfig( {
+					marquee: { speed: 4000 },
+					autoplay: { countdown: true },
+				} ).autoplay,
+			).not.toHaveProperty( 'countdown' );
+		} );
+
+		it( 'keeps slow zoom only when it is true, and never for a ticker', () => {
+			expect( sanitizeSwiperConfig( { autoplay: { zoom: true } } ).autoplay.zoom ).toBe( true );
+			expect( sanitizeSwiperConfig( { autoplay: { zoom: 1 } } ).autoplay ).not.toHaveProperty(
+				'zoom',
+			);
+			expect(
+				sanitizeSwiperConfig( { marquee: { speed: 4000 }, autoplay: { zoom: true } } ).autoplay,
+			).not.toHaveProperty( 'zoom' );
+		} );
+
 		it( 'is absent when raw.autoplay is falsy', () => {
 			expect( sanitizeSwiperConfig( {} ).autoplay ).toBeUndefined();
 		} );
@@ -553,6 +578,78 @@ describe( 'sanitizeSwiperConfig', () => {
 				expect( config.breakpoints[ 1024 ].slidesPerGroup ).toBe( 1 );
 			},
 		);
+	} );
+} );
+
+describe( 'sanitizeSwiperConfig: centring, free scrolling, wheel paging', () => {
+	it( 'keeps each only when it is true', () => {
+		const config = sanitizeSwiperConfig( {
+			centeredSlides: true,
+			freeMode: true,
+			mousewheel: true,
+		} );
+		expect( config.centeredSlides ).toBe( true );
+		expect( config.freeMode ).toEqual( { enabled: true } );
+		expect( config.mousewheel ).toEqual( { forceToAxis: true, releaseOnEdges: true } );
+
+		const loose = sanitizeSwiperConfig( {
+			centeredSlides: 'yes',
+			freeMode: { enabled: true, momentumRatio: 100 },
+			mousewheel: { eventsTarget: 'body' },
+		} );
+		expect( loose ).not.toHaveProperty( 'centeredSlides' );
+		expect( loose ).not.toHaveProperty( 'freeMode' );
+		expect( loose ).not.toHaveProperty( 'mousewheel' );
+	} );
+
+	it( 'centres and glides only a sliding row, but pages any effect by wheel', () => {
+		const config = sanitizeSwiperConfig( {
+			effect: 'fade',
+			centeredSlides: true,
+			freeMode: true,
+			mousewheel: true,
+		} );
+		expect( config ).not.toHaveProperty( 'centeredSlides' );
+		expect( config ).not.toHaveProperty( 'freeMode' );
+		expect( config.mousewheel ).toBeDefined();
+	} );
+
+	it( 'gives a ticker none of them', () => {
+		const config = sanitizeSwiperConfig( {
+			marquee: { speed: 4000 },
+			centeredSlides: true,
+			freeMode: true,
+			mousewheel: true,
+		} );
+		expect( config ).not.toHaveProperty( 'centeredSlides' );
+		expect( config ).not.toHaveProperty( 'freeMode' );
+		expect( config ).not.toHaveProperty( 'mousewheel' );
+	} );
+} );
+
+describe( 'sanitizeSwiperConfig: vertical', () => {
+	it( 'pages a sliding row up and down at a fixed height, without peeking', () => {
+		const config = sanitizeSwiperConfig( {
+			direction: 'vertical',
+			autoHeight: true,
+			loop: true,
+			watchSlidesProgress: true,
+			loopAdditionalSlides: 1,
+		} );
+		expect( config.direction ).toBe( 'vertical' );
+		expect( config.autoHeight ).toBe( false );
+		expect( config ).not.toHaveProperty( 'watchSlidesProgress' );
+		expect( config ).not.toHaveProperty( 'loopAdditionalSlides' );
+	} );
+
+	it( 'ignores any other direction, another effect and a ticker', () => {
+		expect( sanitizeSwiperConfig( { direction: 'diagonal' } ) ).not.toHaveProperty( 'direction' );
+		expect( sanitizeSwiperConfig( { direction: 'vertical', effect: 'fade' } ) ).not.toHaveProperty(
+			'direction',
+		);
+		expect(
+			sanitizeSwiperConfig( { direction: 'vertical', marquee: { speed: 4000 } } ),
+		).not.toHaveProperty( 'direction' );
 	} );
 } );
 

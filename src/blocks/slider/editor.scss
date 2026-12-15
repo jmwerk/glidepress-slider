@@ -72,7 +72,7 @@
 		// equal-height modifier below restores the stretch.
 		align-items: start;
 		transform: translateX(
-			calc(var(--gp-editor-direction, -1) * var(--gp-editor-offset, 0) * var(--gp-editor-step))
+			calc(var(--gp-editor-direction, -1) * (var(--gp-editor-offset, 0) - var(--gp-editor-center, 0)) * var(--gp-editor-step))
 		);
 		transition: transform 0.3s ease;
 
@@ -97,6 +97,33 @@
 
 	&:dir(rtl) {
 		--gp-editor-direction: 1;
+	}
+
+	// Vertical: one column of slides at their published height, paged upward. Fixed content
+	// leaves the grid and sits over the first slide on screen, moving with the track.
+	&--vertical#{&}--carousel > &__stage > .block-editor-inner-blocks {
+		block-size: calc(var(--gp-editor-slide-height) * var(--gp-editor-per-view, 1) + var(--gp-editor-gap, 24px) * (var(--gp-editor-per-view, 1) - 1));
+	}
+
+	&--vertical#{&}--carousel > &__stage > .block-editor-inner-blocks > .block-editor-block-list__layout {
+		--gp-editor-step-y: calc(var(--gp-editor-slide-height) + var(--gp-editor-gap, 24px));
+		grid-template-columns: 100%;
+		grid-auto-rows: var(--gp-editor-slide-height);
+		gap: var(--gp-editor-gap, 24px);
+		align-items: stretch;
+		transform: translateY(calc(-1 * (var(--gp-editor-offset, 0) - var(--gp-editor-center, 0)) * var(--gp-editor-step-y)));
+
+		> .block-editor-block-list__block {
+			grid-row: auto;
+			overflow: clip;
+		}
+
+		> .wp-block-glidepress-overlay {
+			position: absolute;
+			inset-block-start: calc((var(--gp-editor-overlay-start, 1) - 1) * var(--gp-editor-step-y));
+			inset-inline: 0;
+			z-index: 1;
+		}
 	}
 
 	// "Show all slides": every slide at once, in rows of the configured number,
@@ -161,6 +188,8 @@
 		> .wp-block-glidepress-query > * > .wp-block-glidepress-slide {
 			--gp-slide-bleed: var(--gp-inset-slide);
 			border-inline: var(--gp-inset-slide) solid transparent;
+			// Fill the arrows' room too. !important: an inline gradient's `background` shorthand resets it.
+			background-origin: border-box !important;
 		}
 	}
 
@@ -231,7 +260,8 @@
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: 6px;
+		// Matches the published bullets' spacing (style-index.scss).
+		gap: max(6px, 24px - var(--pagination-size, 8px));
 	}
 
 	&__pagination {
@@ -318,6 +348,26 @@
 		> .glidepress-slider-editor__pause {
 			inset-inline-end: calc(var(--gp-arrow-clearance) + 12px);
 		}
+
+		> .glidepress-slider-editor__countdown {
+			inset-inline: var(--gp-arrow-clearance);
+		}
+	}
+
+	// The countdown's empty track (countdown.scss), along the top edge as it publishes.
+	&__countdown {
+		position: absolute;
+		top: 0;
+		inset-inline: 0;
+		z-index: 3;
+		block-size: 3px;
+		background: var(--pagination-color-inactive, rgba(0, 0, 0, 0.3));
+		pointer-events: none;
+	}
+
+	// Dots keep clear of the pause button on a narrow slider, as they publish.
+	&--has-pause:not(&--pagination-below) > &__pagination:not(&__pagination--progressbar) {
+		padding-inline: calc(var(--arrow-size, 44px) + 24px);
 	}
 
 	// Arrows keep clear of the pause button on a short slider, as they publish.
@@ -431,7 +481,7 @@
 		&::after {
 			content: "";
 			position: absolute;
-			inset: -8px;
+			inset: min(0px, (var(--pagination-size, 8px) - 24px) / 2);
 		}
 
 		&[aria-current="true"] {

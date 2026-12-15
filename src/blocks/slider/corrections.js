@@ -30,6 +30,33 @@ export function correct( change, attributes ) {
 		} );
 	}
 
+	// Gliding freely only means anything on a row that slides; asking for it picks the slide effect.
+	if ( change.freeMode === true && next.effect !== 'slide' ) {
+		extra.effect = 'slide';
+	}
+	if ( 'effect' in change && next.effect !== 'slide' ) {
+		extra.freeMode = false;
+		extra.centeredSlides = false;
+		extra.vertical = false;
+	}
+
+	// Up and down is a sliding row too, and its edges have nothing beside them to peek at.
+	if ( change.vertical === true ) {
+		extra.overflow = false;
+		extra.marquee = false;
+		if ( next.effect !== 'slide' ) {
+			extra.effect = 'slide';
+		}
+	}
+
+	// A ticker sets its own pace and position.
+	if ( change.marquee === true ) {
+		extra.centeredSlides = false;
+		extra.freeMode = false;
+		extra.mousewheel = false;
+		extra.vertical = false;
+	}
+
 	// A step bigger than a screenful jumps over slides nobody has seen.
 	TIERS.forEach( ( tier ) => {
 		const perView = Number( { ...next, ...extra }[ tierAttribute( 'slidesPerView', tier ) ] ) || 1;

@@ -121,6 +121,48 @@ class PluginTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Global Styles and theme.json put the frame where Render.php does: on the viewport.
+	 *
+	 * @return void
+	 */
+	public function test_global_styles_frame_the_viewport_not_the_root(): void {
+		$slider   = WP_Block_Type_Registry::get_instance()->get_registered( 'glidepress/slider' );
+		$viewport = '.wp-block-glidepress-slider > .swiper';
+
+		$this->assertSame( '.wp-block-glidepress-slider', wp_get_block_css_selector( $slider ) );
+		$this->assertSame( $viewport, wp_get_block_css_selector( $slider, 'border' ) );
+		$this->assertSame( $viewport, wp_get_block_css_selector( $slider, 'shadow' ) );
+		$this->assertSame( $viewport, wp_get_block_css_selector( $slider, [ 'color', 'background' ], true ) );
+		$this->assertSame( $viewport, wp_get_block_css_selector( $slider, [ 'spacing', 'padding' ] ) );
+		// Margin stays on the root, where the block serialises it.
+		$this->assertSame( '.wp-block-glidepress-slider', wp_get_block_css_selector( $slider, [ 'spacing', 'margin' ], true ) );
+
+		$styled = static function ( WP_Theme_JSON_Data $data ): WP_Theme_JSON_Data {
+			return $data->update_with(
+				[
+					'version' => 3,
+					'styles'  => [
+						'blocks' => [
+							'glidepress/slider' => [
+								'color'  => [ 'background' => '#fff4d6' ],
+								'border' => [ 'radius' => '16px' ],
+							],
+						],
+					],
+				]
+			);
+		};
+		add_filter( 'wp_theme_json_data_theme', $styled );
+		wp_clean_theme_json_cache();
+		$css = wp_get_global_stylesheet( [ 'styles' ] );
+		remove_filter( 'wp_theme_json_data_theme', $styled );
+		wp_clean_theme_json_cache();
+
+		$this->assertMatchesRegularExpression( '/\.wp-block-glidepress-slider > \.swiper\)?\s*\{[^}]*background-color:\s*#fff4d6/', $css );
+		$this->assertMatchesRegularExpression( '/\.wp-block-glidepress-slider > \.swiper\)?\s*\{[^}]*border-radius:\s*16px/', $css );
+	}
+
+	/**
 	 * The frontend script is what makes a slider a slider. A block.json that
 	 * stopped declaring viewScript would leave the markup rendering as a static
 	 * stack of slides, which is not an obvious failure to look at.
@@ -238,7 +280,7 @@ class PluginTest extends WP_UnitTestCase {
 		preg_match( '/^window\.glidepressSliderFeatureUrls = (\{.*\});$/m', $script, $match );
 		$urls = json_decode( $match[1], true );
 
-		$this->assertSame( [ 'effects', 'thumbnails', 'marquee', 'hash', 'track' ], array_keys( $urls ) );
+		$this->assertSame( [ 'effects', 'thumbnails', 'marquee', 'hash', 'track', 'countdown', 'free', 'wheel', 'zoom' ], array_keys( $urls ) );
 		$this->assertStringContainsString( 'build/blocks/slider/features/effects.js?ver=', $urls['effects'] );
 	}
 
@@ -261,7 +303,7 @@ class PluginTest extends WP_UnitTestCase {
 			remove_filter( 'glidepress_slider_feature_urls', $filter );
 		}
 
-		$this->assertSame( [ 'effects', 'thumbnails', 'marquee', 'hash', 'track', 'acme/zoom' ], array_keys( $urls ) );
+		$this->assertSame( [ 'effects', 'thumbnails', 'marquee', 'hash', 'track', 'countdown', 'free', 'wheel', 'zoom', 'acme/zoom' ], array_keys( $urls ) );
 		$this->assertSame( 'https://example.org/zoom.js?ver=1', $urls['acme/zoom'] );
 		$this->assertStringContainsString( 'build/blocks/slider/features/effects.js?ver=', $urls['effects'] );
 	}
@@ -272,7 +314,67 @@ class PluginTest extends WP_UnitTestCase {
 	public function test_preview_data_carries_the_feature_urls(): void {
 		$data = $this->preview_data( $this->installed_plugin() );
 
-		$this->assertSame( [ 'effects', 'thumbnails', 'marquee', 'hash', 'track' ], array_keys( $data['features'] ?? [] ) );
+		$this->assertSame( [ 'effects', 'thumbnails', 'marquee', 'hash', 'track', 'countdown', 'free', 'wheel', 'zoom' ], array_keys( $data['features'] ?? [] ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_presets_keep_a_title_and_scalar_attributes(): void {
+		$this->assertSame(
+			[
+				[
+					'title'      => 'Brand cards',
+					'attributes' => [
+						'loop'  => true,
+						'speed' => 600,
+					],
+				],
+			],
+			Plugin::presets(
+				[
+					[
+						'title'      => '<b>Brand</b> cards',
+						'attributes' => [
+							'loop'  => true,
+							'speed' => 600,
+							'style' => [ 'nested' => true ],
+							0       => 'positional',
+						],
+					],
+					[ 'title' => 'No settings' ],
+					[ 'attributes' => [ 'loop' => true ] ],
+					'Not a preset',
+				]
+			)
+		);
+		$this->assertSame( [], Plugin::presets( 'nonsense' ) );
+	}
+
+	/**
+	 * @return void
+	 */
+	public function test_presets_reach_the_editor_script(): void {
+		$filter = static function ( array $presets ): array {
+			$presets[] = [
+				'title'      => 'Hero',
+				'attributes' => [ 'loop' => true ],
+			];
+			return $presets;
+		};
+		$handle = generate_block_asset_handle( 'glidepress/slider', 'editorScript' );
+		// Inline data accumulates across tests; start this one clean (see preview_data()).
+		wp_scripts()->add_data( $handle, 'before', [] );
+
+		add_filter( 'glidepress_slider_presets', $filter );
+		$this->installed_plugin()->enqueue_presets();
+		remove_filter( 'glidepress_slider_presets', $filter );
+
+		$before = wp_scripts()->get_data( $handle, 'before' );
+		$this->assertStringContainsString(
+			'window.glidepressSliderPresets = [{"title":"Hero","attributes":{"loop":true}}];',
+			implode( "\n", (array) $before )
+		);
 	}
 
 	/**
@@ -729,7 +831,7 @@ class PluginTest extends WP_UnitTestCase {
 	private function render_slider( array $attrs ): void {
 		do_blocks(
 			sprintf(
-				'<!-- wp:glidepress/slider %s --><div class="wp-block-glidepress-slider glidepress-slider"></div><!-- /wp:glidepress/slider -->',
+				'<!-- wp:glidepress/slider %s --><div class="wp-block-glidepress-slider glidepress-slider"><div class="swiper-slide"></div></div><!-- /wp:glidepress/slider -->',
 				wp_json_encode( (object) $attrs )
 			)
 		);
@@ -769,6 +871,17 @@ class PluginTest extends WP_UnitTestCase {
 	/**
 	 * @return void
 	 */
+	public function test_a_slider_left_out_of_the_page_loads_no_optional_style(): void {
+		$plugin = $this->installed_plugin();
+		$plugin->register_optional_styles();
+
+		$this->assertSame( '', $plugin->enqueue_optional_styles( '', [ 'attrs' => [ 'thumbnails' => true ] ] ) );
+		$this->assertFalse( wp_style_is( Plugin::THUMBNAILS_STYLE, 'enqueued' ) );
+	}
+
+	/**
+	 * @return void
+	 */
 	public function test_the_optional_styles_follow_the_filtered_config(): void {
 		remove_all_filters( 'render_block_glidepress/slider' );
 		( new \GlidePressSlider\Render() )->init();
@@ -778,7 +891,7 @@ class PluginTest extends WP_UnitTestCase {
 
 		$slider  = static function ( array $attrs, string $config ): string {
 			return sprintf( '<!-- wp:glidepress/slider %s -->', wp_json_encode( (object) $attrs ) )
-				. '<div class="wp-block-glidepress-slider glidepress-slider" data-swiper-config="' . esc_attr( $config ) . '"></div>'
+				. '<div class="wp-block-glidepress-slider glidepress-slider" data-swiper-config="' . esc_attr( $config ) . '"><div class="swiper-slide"></div></div>'
 				. '<!-- /wp:glidepress/slider -->';
 		};
 		$turn_on = static function ( array $config ): array {
@@ -835,6 +948,54 @@ class PluginTest extends WP_UnitTestCase {
 		do_blocks( '<!-- wp:jw/slider {"transitionEffect":"flip"} --><div></div><!-- /wp:jw/slider -->' );
 		$this->assertTrue( wp_style_is( Plugin::EFFECTS_STYLE, 'enqueued' ) );
 		wp_dequeue_style( Plugin::EFFECTS_STYLE );
+	}
+
+	/**
+	 * Which of the script-drawn controls' sheets a slider's config asks for.
+	 *
+	 * @return array<string, array{0: string, 1: bool, 2: bool, 3: bool}> Config, then whether the
+	 *                                                                    pagination, pause button
+	 *                                                                    and countdown sheets load.
+	 */
+	public function provide_control_configs(): array {
+		return [
+			'bullets, no autoplay'      => [ '{"paginationType":"bullets"}', false, false, false ],
+			'fraction'                  => [ '{"paginationType":"fraction"}', true, false, false ],
+			'progress bar'              => [ '{"paginationType":"progressbar"}', true, false, false ],
+			'autoplay, button default'  => [ '{"autoplay":{"delay":3000}}', false, true, false ],
+			'autoplay, button off'      => [ '{"autoplay":{"delay":3000,"showPauseButton":false}}', false, false, false ],
+			'autoplay, countdown'       => [ '{"autoplay":{"delay":3000,"countdown":true}}', false, true, true ],
+			'ticker, no autoplay saved' => [ '{"marquee":{"speed":4000}}', false, true, false ],
+			'ticker, button off'        => [ '{"marquee":{"speed":4000},"autoplay":{"showPauseButton":false}}', false, false, false ],
+			'ticker, countdown'         => [ '{"marquee":{"speed":4000},"autoplay":{"countdown":true}}', false, true, false ],
+		];
+	}
+
+	/**
+	 * @dataProvider provide_control_configs
+	 *
+	 * @param string $config     The saved data-swiper-config.
+	 * @param bool   $pagination Whether the pagination sheet should load.
+	 * @param bool   $pause      Whether the pause button sheet should load.
+	 * @param bool   $countdown  Whether the countdown sheet should load.
+	 * @return void
+	 */
+	public function test_the_control_styles_load_only_where_the_script_draws_them( string $config, bool $pagination, bool $pause, bool $countdown ): void {
+		$plugin = $this->installed_plugin();
+		$plugin->register_optional_styles();
+		add_filter( 'render_block_glidepress/slider', [ $plugin, 'enqueue_optional_styles' ], 10, 2 );
+
+		do_blocks(
+			'<!-- wp:glidepress/slider --><div class="wp-block-glidepress-slider glidepress-slider" data-swiper-config="'
+			. esc_attr( $config ) . '"><div class="swiper-slide"></div></div><!-- /wp:glidepress/slider -->'
+		);
+
+		$this->assertSame( $pagination, wp_style_is( Plugin::PAGINATION_STYLE, 'enqueued' ) );
+		$this->assertSame( $pause, wp_style_is( Plugin::PAUSE_BUTTON_STYLE, 'enqueued' ) );
+		$this->assertSame( $countdown, wp_style_is( Plugin::COUNTDOWN_STYLE, 'enqueued' ) );
+		wp_dequeue_style( Plugin::PAGINATION_STYLE );
+		wp_dequeue_style( Plugin::PAUSE_BUTTON_STYLE );
+		wp_dequeue_style( Plugin::COUNTDOWN_STYLE );
 	}
 
 	/**

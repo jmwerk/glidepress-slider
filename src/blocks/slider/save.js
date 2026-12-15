@@ -20,6 +20,8 @@ export default function Save( { attributes } ) {
 		autoplayPauseOnHover,
 		autoplayShowPauseButton,
 		autoplayReducedMotion,
+		autoplayCountdown,
+		slowZoom,
 		arrows,
 		arrowPlacement,
 		pagination,
@@ -52,6 +54,10 @@ export default function Save( { attributes } ) {
 		marqueeReverse,
 		hashNavigation,
 		randomOrder,
+		centeredSlides,
+		freeMode,
+		vertical,
+		mousewheel,
 	} = attributes;
 
 	const safeEffect = toEffect( effect );
@@ -62,6 +68,13 @@ export default function Save( { attributes } ) {
 	// it never stops on a slide, so arrows and pagination would only fight it.
 	const isMarquee = Boolean( marquee ) && isSlideEffect;
 	const showArrows = arrows && ! isMarquee;
+	// A marquee sets its own pace and position, so it takes none of these three.
+	const isCentered = Boolean( centeredSlides ) && isSlideEffect && ! isMarquee;
+	const isFree = Boolean( freeMode ) && isSlideEffect && ! isMarquee;
+	const hasWheel = Boolean( mousewheel ) && ! isMarquee;
+	// Up and down instead of across: a sliding row only, and with nothing peeking.
+	const isVertical = Boolean( vertical ) && isSlideEffect && ! isMarquee;
+	const isPeeking = overflow && ! isVertical;
 	const showPagination = pagination && ! isMarquee;
 
 	// Per device, emitted only where set, so a slider using none saves as before.
@@ -111,7 +124,7 @@ export default function Save( { attributes } ) {
 		slidesPerView: slidesPerViewMobile,
 		...( grouped && { slidesPerGroup: groups.mobile } ),
 		spaceBetween: spaceBetweenMobile,
-		autoHeight: ! equalHeight,
+		autoHeight: ! equalHeight && ! isVertical,
 		keyboard: { enabled: keyboard, onlyInViewport: true },
 		// Swiper drags by default, so only the disabled case is emitted; the
 		// key stays absent for a draggable slider, keeping pre-existing saves
@@ -145,6 +158,8 @@ export default function Save( { attributes } ) {
 				// Only when on, so existing saves stay byte-identical. A marquee never takes it.
 				...( autoplayReducedMotion &&
 					! isMarquee && { reducedMotion: true } ),
+				...( autoplayCountdown && ! isMarquee && { countdown: true } ),
+				...( slowZoom && ! isMarquee && { zoom: true } ),
 			},
 		} ),
 		// Inert in the payload: sanitizeSwiperConfig rebuilds these from
@@ -152,17 +167,21 @@ export default function Save( { attributes } ) {
 		// dropping them would change the saved markup, which costs a
 		// deprecation — fold that into the next intentional markup change.
 		...effectConfig( safeEffect ),
-		...( overflow && { watchSlidesProgress: true } ),
+		...( isPeeking && { watchSlidesProgress: true } ),
 		// The peek slots sit outside the slides Swiper sizes itself against
 		// (they are the viewport's padding), so in loop mode it keeps no
 		// wrap-around slide positioned in them — the first slide shows nothing
 		// to its left, the last nothing to its right. Keep one extra looped
 		// slide on each side so both peeks fill.
-		...( overflow && loop && { loopAdditionalSlides: 1 } ),
+		...( isPeeking && loop && { loopAdditionalSlides: 1 } ),
 		// Only when on, like every option added since 2.4: existing saves stay byte-identical.
 		...( thumbnails && { thumbnails: true } ),
 		...( hashNavigation && { hashNavigation: true } ),
 		...( randomOrder && { shuffle: true } ),
+		...( isCentered && { centeredSlides: true } ),
+		...( isFree && { freeMode: true } ),
+		...( hasWheel && { mousewheel: true } ),
+		...( isVertical && { direction: 'vertical' } ),
 		...( isMarquee && {
 			marquee: {
 				speed: toNumber( marqueeSpeed, clampArgs( 'marqueeSpeed' ) ),
@@ -208,7 +227,7 @@ export default function Save( { attributes } ) {
 	const classes = [
 		'glidepress-slider',
 		`glidepress-slider--${ safeEffect }`,
-		overflow && 'glidepress-slider--overflow',
+		isPeeking && 'glidepress-slider--overflow',
 		equalHeight && 'glidepress-slider--equal-height',
 		// Only the non-default 'below' emits a class; 'overlay' leaves the class
 		// list untouched so pre-2.4 markup stays byte-identical.
@@ -229,6 +248,9 @@ export default function Save( { attributes } ) {
 		// Lets the stylesheet hold the strip's room open until view.js builds it.
 		thumbnails && 'glidepress-slider--thumbnails',
 		isMarquee && 'glidepress-slider--marquee',
+		// Lets the stylesheet centre the first slide before Swiper builds.
+		isCentered && 'glidepress-slider--centered',
+		isVertical && 'glidepress-slider--vertical',
 		...hiddenControls,
 	]
 		.filter( Boolean )

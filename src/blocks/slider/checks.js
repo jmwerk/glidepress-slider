@@ -9,6 +9,9 @@ import { TICKER, TIERS, sliderTypeOf, tierAttribute } from './slider-type';
 
 const SLIDE = 'glidepress/slide';
 export const FASTEST_READABLE = 3000;
+// About what a visitor reads in five seconds: a slide with more wants longer on screen.
+export const TEXT_HEAVY_WORDS = 25;
+export const TEXT_HEAVY_TIME = 5000;
 const QUERY = 'glidepress/query';
 
 /**
@@ -46,6 +49,59 @@ const isBlank = ( block ) => {
 const isEmptySlide = ( slide ) =>
 	! hasBackground( slide ) && ( slide.innerBlocks ?? [] ).every( isBlank );
 
+const hasText = ( value ) => !! String( value ?? '' ).trim();
+
+// What Slides.php names a linked slide by when it has no Link name: its first heading.
+const hasHeading = ( blocks ) =>
+	blocks.some(
+		( block ) =>
+			block.name !== 'glidepress/slider' &&
+			( ( block.name === 'core/heading' && hasText( block.attributes.content ) ) ||
+				block.name === 'core/post-title' ||
+				hasHeading( block.innerBlocks ?? [] ) ),
+	);
+
+// Query Slides' template slide too: each post's copy would share its name.
+const unnamedLinks = ( track ) =>
+	track.flatMap( ( block ) => {
+		if ( block.name === QUERY ) {
+			return unnamedLinks( block.innerBlocks ?? [] );
+		}
+		const { linkUrl, linkLabel } = block.attributes;
+		return block.name === SLIDE &&
+			hasText( linkUrl ) &&
+			! hasText( linkLabel ) &&
+			! hasHeading( block.innerBlocks ?? [] )
+			? [ block ]
+			: [];
+	} );
+
+/**
+ * How screen readers name a slider; save.js stands in "Slider" for no name.
+ *
+ * @param {?string} name The ariaLabel attribute.
+ * @return {string} The name, compared without case.
+ */
+export const spokenName = ( name ) => ( String( name ?? '' ).trim() || 'Slider' ).toLowerCase();
+
+const countWords = ( value ) =>
+	String( value ?? '' )
+		.replace( /<[^>]*>/g, ' ' )
+		.split( /\s+/ )
+		.filter( Boolean ).length;
+
+// A nested slider's text has its own slider's timing to answer to.
+const wordsIn = ( blocks ) =>
+	blocks.reduce(
+		( total, block ) =>
+			block.name === 'glidepress/slider'
+				? total
+				: total +
+					countWords( block.attributes?.content ) +
+					wordsIn( block.innerBlocks ?? [] ),
+		0,
+	);
+
 const imagesWithoutAlt = ( blocks ) =>
 	blocks.flatMap( ( block ) => [
 		...( block.name === 'core/image' &&
@@ -62,9 +118,10 @@ const imagesWithoutAlt = ( blocks ) =>
  * @param {Object}   attributes Slider attributes.
  * @param {Object[]} track      The slider's slides and Query Slides blocks, with inner blocks.
  * @param {?string}  [editing]  The slide being worked on, which is not called empty yet.
+ * @param {string[]} [others]   The names of the page's other sliders, as spokenName() gives them.
  * @return {Check[]} Problems, most serious first.
  */
-export function sliderChecks( attributes, track, editing = null ) {
+export function sliderChecks( attributes, track, editing = null, others = [] ) {
 	const checks = [];
 	const isTicker = sliderTypeOf( attributes ) === TICKER;
 	const hasQuery = track.some( ( block ) => block.name === QUERY );
@@ -93,6 +150,35 @@ export function sliderChecks( attributes, track, editing = null ) {
 			),
 			action: 'slow-autoplay',
 		} );
+	}
+
+	// A slide's own time stands in for the slider's; see slide/autoplay-time.js.
+	if ( attributes.autoplay && ! isTicker ) {
+		const rushed = slides.filter(
+			( slide ) =>
+				( slide.attributes.autoplayDelay > 0
+					? slide.attributes.autoplayDelay
+					: attributes.autoplayDelay ) < TEXT_HEAVY_TIME &&
+				wordsIn( slide.innerBlocks ?? [] ) > TEXT_HEAVY_WORDS,
+		);
+		if ( rushed.length ) {
+			checks.push( {
+				id: 'text-heavy',
+				status: 'warning',
+				message: sprintf(
+					/* translators: %d: number of slides */
+					_n(
+						'%d slide has more text than visitors can read before it moves on. Give it at least 5 seconds with its Own autoplay time.',
+						'%d slides have more text than visitors can read before they move on. Give each at least 5 seconds with its Own autoplay time.',
+						rushed.length,
+						'glidepress-slider',
+					),
+					rushed.length,
+				),
+				action: 'select',
+				target: rushed[ 0 ].clientId,
+			} );
+		}
 	}
 
 	if ( ! hasQuery && slides.length < 2 ) {
@@ -202,6 +288,38 @@ export function sliderChecks( attributes, track, editing = null ) {
 			),
 			action: 'select',
 			target: missingAlt[ 0 ].clientId,
+		} );
+	}
+
+	const unnamed = unnamedLinks( track );
+	if ( unnamed.length ) {
+		checks.push( {
+			id: 'link-name',
+			status: 'warning',
+			message: sprintf(
+				/* translators: %d: number of slides */
+				_n(
+					'%d linked slide has no name, so screen readers only say “Open slide”. Give it a Link name or a heading.',
+					'%d linked slides have no name, so screen readers only say “Open slide”. Give each a Link name or a heading.',
+					unnamed.length,
+					'glidepress-slider',
+				),
+				unnamed.length,
+			),
+			action: 'select',
+			target: unnamed[ 0 ].clientId,
+		} );
+	}
+
+	// Landmark-like regions sharing a name cannot be told apart in a screen reader's list.
+	if ( others.includes( spokenName( attributes.ariaLabel ) ) ) {
+		checks.push( {
+			id: 'duplicate-name',
+			status: 'warning',
+			message: __(
+				'Another slider on this page has the same name for screen readers. Give each one its own in More settings, such as “Customer stories”.',
+				'glidepress-slider',
+			),
 		} );
 	}
 

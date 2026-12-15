@@ -65,8 +65,8 @@ export function slidesFromMedia( media ) {
  * that has one: the slide to insert in front of, so slides keep the list's
  * order however the upload reports its files.
  *
- * @param {Object[]} items  Picked files, in order, each with an attachment id.
- * @param {Function} placed Given an id, the clientId of its live slide, or null.
+ * @param {Object[]}                items  Picked files, in order, each with an attachment id.
+ * @param {(id: number) => ?string} placed Given an id, the clientId of its live slide, or null.
  * @return {Array<{item: Object, before: (number|null)}>} Files to place.
  */
 export function unplacedMedia( items, placed ) {

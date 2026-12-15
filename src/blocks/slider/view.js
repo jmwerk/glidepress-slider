@@ -6,13 +6,8 @@
  */
 
 import Swiper from 'swiper';
-import {
-	A11y,
-	Autoplay,
-	Keyboard,
-	Navigation,
-	Pagination,
-} from 'swiper/modules';
+// Imports swiper/modules: kept next to Swiper so the bundle keeps them together.
+import { swiperOptions } from './swiper-options';
 
 import { createPauseButton, setupAutoplayControl } from './autoplay-control';
 import { normalizeLegacyConfig, sanitizeSwiperConfig, toEffect } from './config';
@@ -241,6 +236,31 @@ function announceReady( sliderEl, swiper, rebuilt ) {
 	);
 }
 
+/**
+ * Tell the page each time the visitor lands on a different slide.
+ *
+ * On `realIndexChange`, not `slideChange`: a loop, or track.js's copies, can
+ * hop between a copy and its original without the visitor seeing a new slide.
+ * Indexes are the original slide's, counted from 0. The previous one is kept
+ * here rather than read from Swiper, whose own can be a loop fix's midpoint.
+ *
+ * @param {HTMLElement}             sliderEl
+ * @param {import('swiper').Swiper} swiper
+ */
+function announceChanges( sliderEl, swiper ) {
+	let previousIndex = swiper.realIndex;
+	swiper.on( 'realIndexChange', () => {
+		const index = swiper.realIndex;
+		sliderEl.dispatchEvent(
+			new window.CustomEvent( 'glidepress-slider:change', {
+				bubbles: true,
+				detail: { swiper, index, previousIndex },
+			} ),
+		);
+		previousIndex = index;
+	} );
+}
+
 function initSlider( sliderEl ) {
 	// A slider already waiting on its own observer is in `teardowns` before
 	// Swiper ever exists (see the end of this function) — this catches a
@@ -345,17 +365,6 @@ function initSlider( sliderEl ) {
 		sliderEl.setAttribute( 'aria-label', text( 'slider' ) );
 	}
 
-	const modules = [ A11y, Keyboard ];
-	if ( prevEl && nextEl ) {
-		modules.push( Navigation );
-	}
-	if ( paginationEl ) {
-		modules.push( Pagination );
-	}
-	if ( userConfig.autoplay && ! userConfig.marquee ) {
-		modules.push( Autoplay );
-	}
-
 	// What features.js loaded for this slider; filled in before the first build.
 	let features = {};
 
@@ -375,86 +384,21 @@ function initSlider( sliderEl ) {
 		}
 	};
 
-	// Ours, not Swiper's: a marquee's autoplay is marquee.js, so Swiper gets neither.
-	const {
-		thumbnails: _thumbnails,
-		marquee: _marquee,
-		hashNavigation: _hashNavigation,
-		shuffle: _shuffle,
-		extensions: _extensions,
-		...swiperParams
-	} = userConfig;
-	if ( userConfig.marquee ) {
-		delete swiperParams.autoplay;
-	}
-
-	/** @type {import('swiper').SwiperOptions} */
-	const config = {
-		...swiperParams,
-		modules,
-		...( isNested && { nested: true } ),
-		// Dragging a video's scrubber or volume would otherwise swipe the slide away.
-		noSwipingSelector: 'video[controls], audio[controls]',
-		a11y: {
-			enabled: true,
-			prevSlideMessage: text( 'previous' ),
-			nextSlideMessage: text( 'next' ),
-			// Announced into Swiper's live region when a keyboard visitor
-			// activates an arrow at either end of a slider that does not loop.
-			// Left unset they are announced in English however the site reads.
-			firstSlideMessage: text( 'first' ),
-			lastSlideMessage: text( 'last' ),
-			// Kept as the fallback for a bullet this file did not render:
-			// renderBullet below names its own, and Swiper stands down as
-			// soon as that option is set.
-			paginationBulletMessage: text( 'goTo', '{{index}}' ),
-		},
-		...( prevEl &&
-			nextEl && {
-			navigation: { prevEl, nextEl },
-		} ),
-		...( paginationEl && {
-			pagination: {
-				el: paginationEl,
-				type: userConfig.paginationType,
-				clickable: true,
-				// Swiper only calls renderBullet for the bullets type; the
-				// fraction/progressbar markup is Swiper's own, styled via CSS.
-				...( userConfig.paginationType === 'bullets' && {
-					// A bullet is an empty button, so its label has to be set
-					// here: Swiper's A11y module skips labelling bullets
-					// whenever renderBullet is supplied, taking the custom
-					// markup to have named them itself. Built as a node so a
-					// translation holding a quote is escaped rather than
-					// breaking out of the attribute.
-					renderBullet( index, className ) {
-						const bullet = document.createElement( 'button' );
-						bullet.type = 'button';
-						bullet.className = className;
-						bullet.setAttribute(
-							'aria-label',
-							text( 'goTo', index + 1 ),
-						);
-
-						return bullet.outerHTML;
-					},
-				} ),
-			},
-		} ),
-	};
-
-	// Reduced motion is a live visitor preference, never stored via save.js.
-	// One matchMedia is shared here by the manual-transition speed and, once
-	// autoplay is wired up, its start/stop control. Collapsing `speed` to 1
-	// (not 0, so Swiper still runs its transition lifecycle) turns a manual
-	// slide change into a near-instant jump: a fast crossfade reads fine for
-	// the fade effect, while flip/creative animate in 3D and must jump.
+	// One matchMedia, shared by the manual-transition speed (see swiperOptions)
+	// and, once autoplay is wired up, its start/stop control.
 	const reducedMotion = window.matchMedia(
 		'(prefers-reduced-motion: reduce)',
 	);
-	if ( reducedMotion.matches ) {
-		config.speed = 1;
-	}
+
+	/** @type {import('swiper').SwiperOptions} */
+	const config = swiperOptions(
+		userConfig,
+		prevEl,
+		nextEl,
+		paginationEl,
+		isNested,
+		reducedMotion.matches,
+	);
 
 	// Assigned on every (re)build so the shared reduced-motion listener below
 	// can re-sync autoplay against the current instance.
@@ -519,10 +463,19 @@ function initSlider( sliderEl ) {
 		setupExtensions( swiper );
 		setupMediaPausing( swiper, sliderEl );
 		loadNearbyImages( swiper );
+		announceChanges( sliderEl, swiper );
 
 		// A marquee's motion is its content: reduced motion holds it instead.
 		if ( ! userConfig.marquee ) {
 			fadeThrough( swiper, reducedMotion );
+		}
+
+		if ( userConfig.autoplay?.countdown ) {
+			features.setupCountdown?.( swiper, sliderEl, reducedMotion );
+		}
+
+		if ( userConfig.autoplay?.zoom ) {
+			features.setupZoom?.( swiper, reducedMotion );
 		}
 
 		if ( userConfig.autoplay ) {
@@ -748,7 +701,18 @@ function initSlider( sliderEl ) {
 			features = loaded;
 			const effect = loaded.EFFECT_MODULES?.[ userConfig.effect ];
 			if ( effect ) {
-				modules.push( effect );
+				config.modules.push( effect );
+			}
+			// Swiper reaches for a module's methods whenever its option is on.
+			for ( const [ option, module ] of [
+				[ 'freeMode', loaded.FreeMode ],
+				[ 'mousewheel', loaded.Mousewheel ],
+			] ) {
+				if ( module ) {
+					config.modules.push( module );
+				} else {
+					delete config[ option ];
+				}
 			}
 			build();
 		};

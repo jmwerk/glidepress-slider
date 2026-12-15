@@ -288,6 +288,67 @@ export const FIXTURES = [
 	},
 
 	{
+		name: 'autoplay-slide-times',
+		heading: 'Autoplay with a time per slide',
+		notes: 'The slider waits 3s on a slide, but the first slide has its own 1s and the third its own 6s.',
+		attributes: {
+			ariaLabel: 'Autoplay slide times',
+			autoplay: true,
+			autoplayDelay: 3000,
+		},
+		slides: [
+			{ title: 'Slide 1', autoplayDelay: 1000 },
+			{ title: 'Slide 2' },
+			{ title: 'Slide 3', autoplayDelay: 6000 },
+		],
+	},
+
+	{
+		name: 'autoplay-countdown',
+		heading: 'Autoplay countdown',
+		notes: 'A bar along the top fills while each slide waits; the third slide takes 6s.',
+		attributes: {
+			ariaLabel: 'Autoplay countdown',
+			autoplay: true,
+			autoplayDelay: 3000,
+			autoplayCountdown: true,
+		},
+		slides: [
+			{ title: 'Slide 1' },
+			{ title: 'Slide 2' },
+			{ title: 'Slide 3', autoplayDelay: 6000 },
+		],
+	},
+
+	{
+		name: 'slow-zoom',
+		heading: 'Slow zoom',
+		notes: 'The background image of the slide on screen grows a little while it waits; the second slide takes 6s. Plays for reduced-motion visitors, but never zooms for them.',
+		attributes: {
+			ariaLabel: 'Slow zoom',
+			autoplay: true,
+			autoplayDelay: 3000,
+			autoplayReducedMotion: true,
+			slowZoom: true,
+		},
+		slides: [
+			{
+				title: 'Zoom 1',
+				backgroundImage: { url: BACKDROP_IMAGE_URL, id: 42, source: 'file' },
+			},
+			{
+				title: 'Zoom 2',
+				autoplayDelay: 6000,
+				backgroundImage: { url: BACKDROP_IMAGE_URL, id: 42, source: 'file' },
+			},
+			{
+				title: 'Zoom 3',
+				backgroundImage: { url: BACKDROP_IMAGE_URL, id: 42, source: 'file' },
+			},
+		],
+	},
+
+	{
 		name: 'slide-links',
 		heading: 'Slide links',
 		notes: 'Every slide has an address: #slide-links-3 opens the third.',
@@ -332,6 +393,22 @@ export const FIXTURES = [
 			image: {
 				url: BACKDROP_IMAGE_URL,
 				alt: `Lightbox image ${ n }`,
+				lightbox: { enabled: true },
+			},
+		} ) ),
+	},
+	{
+		// Few slides, wide gutters: track.js repeats the run, so the lightbox
+		// has to open from a copy as well as from an original.
+		name: 'image-lightbox-peek',
+		heading: 'Expand on click: peeking loop',
+		notes: 'The lightbox inside a peeking loop, whose wide-screen gutters are fed by copies of the slides.',
+		attributes: { ariaLabel: 'Image lightbox peek', loop: true, overflow: true },
+		slides: [ 1, 2, 3 ].map( ( n ) => ( {
+			title: `Lightbox peek ${ n }`,
+			image: {
+				url: BACKDROP_IMAGE_URL,
+				alt: `Lightbox peek image ${ n }`,
 				lightbox: { enabled: true },
 			},
 		} ) ),
@@ -514,6 +591,78 @@ export const FIXTURES = [
 		notes: 'Two slides: the peek can only ever fill the gutter ahead.',
 		attributes: { ariaLabel: 'Peek loop pair', overflow: true, loop: true },
 		slides: slides( 2 ),
+	},
+	{
+		name: 'centered',
+		heading: 'Centred slides',
+		notes: 'Three on screen with the current slide in the middle; it opens on slide 1 with nothing to its left.',
+		attributes: {
+			ariaLabel: 'Centred',
+			centeredSlides: true,
+			slidesPerViewMobile: 1,
+			slidesPerViewTablet: 3,
+			slidesPerViewDesktop: 3,
+		},
+		slides: slides( 6 ),
+	},
+	{
+		name: 'centered-peek-loop',
+		heading: 'Centred slides with peek and loop',
+		notes: 'Centred, looping and peeking: both gutters stay filled on every move.',
+		attributes: {
+			ariaLabel: 'Centred peek loop',
+			centeredSlides: true,
+			overflow: true,
+			loop: true,
+			slidesPerViewMobile: 1,
+			slidesPerViewTablet: 2,
+			slidesPerViewDesktop: 3,
+		},
+		slides: slides( 8 ),
+	},
+	{
+		name: 'free-mode',
+		heading: 'Free scrolling',
+		notes: 'A swipe carries on with its momentum and can stop between slides.',
+		attributes: {
+			ariaLabel: 'Free scrolling',
+			freeMode: true,
+			slidesPerViewMobile: 1,
+			slidesPerViewTablet: 2,
+			slidesPerViewDesktop: 3,
+		},
+		slides: slides( 6 ),
+	},
+	{
+		name: 'mousewheel',
+		heading: 'Trackpad paging',
+		notes: 'A sideways trackpad swipe pages through; scrolling up and down still scrolls the page.',
+		attributes: { ariaLabel: 'Trackpad paging', mousewheel: true },
+		slides: slides( 4 ),
+	},
+	{
+		name: 'vertical',
+		heading: 'Vertical',
+		notes: 'Pages up and down through a fixed height; the arrow keys move it only while focused.',
+		attributes: { ariaLabel: 'Vertical', vertical: true, minHeightMobile: '320px' },
+		slides: slides( 4 ),
+	},
+	{
+		name: 'vertical-carousel',
+		heading: 'Vertical carousel',
+		notes: 'Two slides stacked on tablet and up, looping, with no peeking edges.',
+		attributes: {
+			ariaLabel: 'Vertical carousel',
+			vertical: true,
+			loop: true,
+			overflow: true,
+			slidesPerViewTablet: 2,
+			slidesPerViewDesktop: 2,
+			spaceBetweenTablet: 16,
+			spaceBetweenDesktop: 16,
+			minHeightMobile: '240px',
+		},
+		slides: slides( 5 ),
 	},
 	{
 		name: 'equal-height',
@@ -789,5 +938,74 @@ export const FIXTURES = [
 			autoplayShowPauseButton: false,
 		},
 		slides: slides( 5, 'Logo' ),
+	},
+
+	// ─── Frame ────────────────────────────────────────────────────────────────
+	// After the screenshot cases above, for the same reason as the marquee.
+	{
+		name: 'framed',
+		heading: 'Framed',
+		notes: 'A background, border, rounded corners, shadow and padding around the slides, not the whole block.',
+		attributes: {
+			ariaLabel: 'Framed',
+			style: {
+				color: { background: '#fff4d6' },
+				border: { width: '3px', color: '#1e3a8a', radius: '16px' },
+				shadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
+				spacing: { padding: { top: '24px', bottom: '24px' } },
+			},
+		},
+		slides: slides( 3 ),
+	},
+	{
+		name: 'framed-peek',
+		heading: 'Framed peek',
+		notes: 'A frame on a peeking loop: it stretches with the gutters to the screen edges.',
+		attributes: {
+			ariaLabel: 'Framed peek',
+			overflow: true,
+			loop: true,
+			style: {
+				color: { background: '#fff4d6' },
+				border: { radius: '16px' },
+				spacing: { padding: { top: '16px', bottom: '16px' } },
+			},
+		},
+		slides: slides( 5 ),
+	},
+	{
+		name: 'palette-colors',
+		heading: 'Controls in palette colours',
+		notes: 'Arrows and dots use the theme palette (base, contrast, accent 1) as presets, so editing the palette in the Site Editor recolours them.',
+		attributes: {
+			ariaLabel: 'Palette colours',
+			arrowColor: 'var(--wp--preset--color--base)',
+			arrowBackground: 'var(--wp--preset--color--contrast)',
+			paginationColor: 'var(--wp--preset--color--accent-1)',
+			paginationColorInactive: 'var(--wp--preset--color--contrast)',
+		},
+		slides: slides( 3 ),
+	},
+	{
+		name: 'inset-gradients',
+		heading: 'Gradients under Inset arrows',
+		notes: 'Each gradient runs once from edge to edge, under the arrows too: on the second slide, and on the fixed content.',
+		attributes: { ariaLabel: 'Inset gradients', minHeightMobile: '320px' },
+		slides: [
+			{ title: 'Slide 1' },
+			{ title: 'Slide 2', gradient: 'linear-gradient(90deg,#1e3a8a 0%,#9d174d 100%)' },
+		],
+		overlay: {
+			attributes: {
+				contentPosition: 'bottom center',
+				style: {
+					color: {
+						text: '#ffffff',
+						gradient: 'linear-gradient(90deg,rgba(0,0,0,0.7) 0%,rgba(0,0,0,0) 100%)',
+					},
+				},
+			},
+			title: 'Fixed gradient',
+		},
 	},
 ];

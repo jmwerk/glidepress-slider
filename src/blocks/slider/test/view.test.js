@@ -19,6 +19,8 @@ jest.mock( 'swiper', () => {
 				this.params = params;
 				this.destroyed = false;
 				this.handlers = {};
+				// Swiper settles on its opening slide while it builds.
+				this.realIndex = params.initialSlide ?? 0;
 				this.slides = [
 					...el.querySelectorAll(
 						':scope > .swiper-wrapper > .swiper-slide',
@@ -35,6 +37,10 @@ jest.mock( 'swiper', () => {
 			// one per name would silently drop all but the last.
 			on( name, handler ) {
 				( this.handlers[ name ] ??= [] ).push( handler );
+			}
+
+			emit( name ) {
+				this.handlers[ name ]?.forEach( ( handler ) => handler() );
 			}
 
 			// The runtime only ever destroys with Swiper's style cleanup on,
@@ -441,6 +447,64 @@ describe( 'third-party features', () => {
 		);
 		expect( el.dataset.glidepressSliderReady ).toBe( 'true' );
 		error.mockRestore();
+	} );
+} );
+
+describe( 'change event', () => {
+	let events;
+	const record = ( event ) => events.push( event );
+
+	beforeEach( () => {
+		events = [];
+		document.addEventListener( 'glidepress-slider:change', record );
+	} );
+
+	afterEach( () => {
+		document.removeEventListener( 'glidepress-slider:change', record );
+	} );
+
+	// What Swiper does on landing somewhere: set the indexes, then emit.
+	const land = ( swiper, realIndex, activeIndex = realIndex ) => {
+		Object.assign( swiper, { realIndex, activeIndex } );
+		swiper.emit( 'realIndexChange' );
+	};
+
+	it( 'bubbles from the block root with the slide moved to and from', () => {
+		const el = renderSlider();
+		initSliders();
+		const [ swiper ] = instances;
+
+		land( swiper, 1 );
+
+		expect( events ).toHaveLength( 1 );
+		expect( events[ 0 ].target ).toBe( el );
+		expect( events[ 0 ].detail ).toEqual( { swiper, index: 1, previousIndex: 0 } );
+	} );
+
+	it( 'counts a loop’s or track’s copies as the slide they copy', () => {
+		renderSlider();
+		initSliders();
+		const [ swiper ] = instances;
+
+		// Position 7 of a repeated track is a copy of slide 2.
+		land( swiper, 2, 7 );
+		// A loop fix leaves Swiper's previousRealIndex mid-hop; ours stays the last slide reported.
+		swiper.previousRealIndex = 5;
+		land( swiper, 0, 3 );
+
+		expect( events.map( ( { detail } ) => [ detail.previousIndex, detail.index ] ) ).toEqual( [
+			[ 0, 2 ],
+			[ 2, 0 ],
+		] );
+	} );
+
+	it( 'fires only on a different slide, not on every slide change', () => {
+		renderSlider();
+		initSliders();
+
+		instances[ 0 ].emit( 'slideChange' );
+
+		expect( events ).toHaveLength( 0 );
 	} );
 } );
 

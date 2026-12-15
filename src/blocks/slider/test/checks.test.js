@@ -1,5 +1,5 @@
 import metadata from '../block.json';
-import { sliderChecks } from '../checks';
+import { sliderChecks, spokenName } from '../checks';
 
 const DEFAULTS = Object.fromEntries(
 	Object.entries( metadata.attributes ).map( ( [ name, { default: value } ] ) => [
@@ -49,6 +49,48 @@ describe( 'sliderChecks', () => {
 		expect(
 			ids( { marquee: true, autoplayDelay: 1000, slidesPerViewDesktop: 1 }, two ),
 		).toEqual( [] );
+	} );
+
+	it( 'warns of a slide with more text than its time allows', () => {
+		const words = ( count ) => Array.from( { length: count }, () => 'word' ).join( ' ' );
+		const wordy = ( attributes = {} ) =>
+			block( 'glidepress/slide', attributes, [
+				block( 'core/heading', { content: '<strong>Big</strong> news' } ),
+				block( 'core/group', {}, [
+					block( 'core/paragraph', { content: words( 24 ) } ),
+				] ),
+			] );
+		const brief = filled();
+		const heavy = wordy();
+
+		const [ check ] = sliderChecks(
+			{ ...DEFAULTS, autoplay: true, autoplayDelay: 4000 },
+			[ brief, heavy ],
+		);
+		expect( check ).toMatchObject( {
+			id: 'text-heavy',
+			status: 'warning',
+			action: 'select',
+			target: heavy.clientId,
+		} );
+
+		// The slide's own time counts in place of the slider's, either way.
+		expect(
+			ids( { autoplay: true, autoplayDelay: 4000 }, [ brief, wordy( { autoplayDelay: 6000 } ) ] ),
+		).toEqual( [] );
+		expect(
+			ids( { autoplay: true, autoplayDelay: 6000 }, [ brief, wordy( { autoplayDelay: 3000 } ) ] ),
+		).toEqual( [ 'text-heavy' ] );
+		expect( ids( { autoplay: true, autoplayDelay: 5000 }, [ brief, wordy() ] ) ).toEqual( [] );
+
+		// Nothing moves on its own: no deadline to read by.
+		expect( ids( { autoplay: false, autoplayDelay: 1000 }, [ brief, wordy() ] ) ).toEqual( [] );
+
+		// A nested slider's text is not this slider's to time.
+		const nesting = block( 'glidepress/slide', {}, [
+			block( 'glidepress/slider', {}, [ wordy() ] ),
+		] );
+		expect( ids( { autoplay: true, autoplayDelay: 4000 }, [ brief, nesting ] ) ).toEqual( [] );
 	} );
 
 	it( 'asks a ticker for its pause button too', () => {
@@ -119,5 +161,75 @@ describe( 'sliderChecks', () => {
 		const [ check ] = sliderChecks( DEFAULTS, [ filled(), nested ] );
 		expect( check ).toMatchObject( { id: 'image-alt', target: image.clientId } );
 		expect( check.message ).toBe( '1 image has no alternative text for screen readers.' );
+	} );
+
+	describe( 'linked slides', () => {
+		const linked = ( attributes, inner = [ block( 'core/paragraph', { content: 'Hi' } ) ] ) =>
+			block( 'glidepress/slide', { linkUrl: 'https://example.com', ...attributes }, inner );
+
+		it( 'flags a link with nothing to name it', () => {
+			const bare = linked();
+			const [ check ] = sliderChecks( DEFAULTS, [ filled(), bare, linked() ] );
+			expect( check ).toMatchObject( { id: 'link-name', target: bare.clientId } );
+			expect( check.message ).toMatch( /^2 linked slides have no name/ );
+		} );
+
+		it( 'accepts a Link name, or a heading the link takes its name from', () => {
+			const heading = block( 'core/group', {}, [
+				block( 'core/heading', { content: 'Spring sale' } ),
+			] );
+			expect(
+				ids( {}, [ linked( { linkLabel: 'Spring sale' } ), linked( {}, [ heading ] ) ] ),
+			).toEqual( [] );
+		} );
+
+		it( 'does not count an empty heading, or a nested slider’s', () => {
+			const nested = block( 'glidepress/slider', {}, [
+				block( 'glidepress/slide', {}, [ block( 'core/heading', { content: 'Inner' } ) ] ),
+			] );
+			expect(
+				ids( {}, [
+					linked( {}, [
+						block( 'core/heading', { content: ' ' } ),
+						block( 'core/paragraph', { content: 'Hi' } ),
+					] ),
+					linked( {}, [ nested ] ),
+				] ),
+			).toEqual( [ 'link-name' ] );
+		} );
+
+		it( 'checks a Query Slides template, whose post title names it', () => {
+			const query = ( inner ) =>
+				block( 'glidepress/query', {}, [ linked( {}, inner ) ] );
+			expect( ids( {}, [ query() ] ) ).toEqual( [ 'link-name' ] );
+			expect( ids( {}, [ query( [ block( 'core/post-title' ) ] ) ] ) ).toEqual( [] );
+		} );
+
+		it( 'leaves unlinked slides alone', () => {
+			expect( ids( {}, [ filled(), linked( { linkUrl: '' } ) ] ) ).toEqual( [] );
+		} );
+	} );
+
+	describe( 'duplicate names', () => {
+		const withOthers = ( ariaLabel, others ) =>
+			sliderChecks( { ...DEFAULTS, ariaLabel }, [ filled(), filled() ], null, others ).map(
+				( { id } ) => id,
+			);
+
+		it( 'flags a name another slider on the page has, ignoring case and spaces', () => {
+			expect( withOthers( ' Customer Stories ', [ 'customer stories' ] ) ).toEqual( [
+				'duplicate-name',
+			] );
+		} );
+
+		it( 'treats two unnamed sliders as both called “Slider”', () => {
+			expect( spokenName( '' ) ).toBe( 'slider' );
+			expect( withOthers( '', [ spokenName( undefined ) ] ) ).toEqual( [ 'duplicate-name' ] );
+		} );
+
+		it( 'says nothing for distinct names, or a slider alone', () => {
+			expect( withOthers( 'News', [ 'events', 'slider' ] ) ).toEqual( [] );
+			expect( withOthers( '', [] ) ).toEqual( [] );
+		} );
 	} );
 } );

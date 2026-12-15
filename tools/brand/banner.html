@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- The WordPress.org banner: a slider mid-swipe. `[art:name]` becomes a drawing from site/art.mjs. -->
+<style>
+	:root {
+		--ink: #211a66;
+		--white: #fff;
+		--marigold: #ffb92e;
+		--pool: #6fd0ea;
+		--coral: #f4583c;
+		--pink: #ffa6cc;
+	}
+
+	body {
+		position: relative;
+		width: 1544px;
+		height: 500px;
+		margin: 0;
+		overflow: hidden;
+		background: var(--marigold);
+		color: var(--ink);
+	}
+
+	h1 {
+		position: absolute;
+		left: 80px;
+		top: 112px;
+		margin: 0;
+		font: italic 900 106px/0.95 Besley;
+		letter-spacing: -0.045em;
+	}
+
+	p {
+		position: absolute;
+		left: 86px;
+		top: 338px;
+		margin: 0;
+		font: 600 32px/1.3 Archivo;
+	}
+
+	svg {
+		position: absolute;
+		overflow: visible;
+	}
+
+	.art--trombone {
+		left: 676px;
+		top: 24px;
+		width: 610px;
+	}
+
+	.next {
+		position: absolute;
+		inset: 0 0 0 1270px;
+		overflow: hidden;
+		background: linear-gradient(var(--pool) 83%, var(--white) 83%);
+	}
+
+	.art--penguin {
+		left: -266px;
+		top: 62px;
+		width: 590px;
+	}
+</style>
+<h1>GlidePress<br>Slider</h1>
+<p>Some things are just meant to slide.</p>
+[art:trombone]
+<div class="next">[art:penguin]</div>

@@ -506,6 +506,102 @@ test.describe( 'gutter arrow placement', () => {
 	} );
 } );
 
+test.describe( 'inset arrows', () => {
+	test( 'gradients fill the arrows’ room instead of repeating into it', async ( { page } ) => {
+		await gotoKitchenSink( page );
+
+		const origins = await slider( page, 'Inset gradients' ).evaluate( ( el ) =>
+			[ ...el.querySelectorAll( '.swiper-slide, .wp-block-glidepress-overlay' ) ]
+				.map( ( node ) => getComputedStyle( node ) )
+				.filter( ( style ) => style.backgroundImage !== 'none' )
+				.map( ( style ) => [ parseFloat( style.borderLeftWidth ) > 0, style.backgroundOrigin ] ),
+		);
+
+		expect( origins ).toEqual( [
+			[ true, 'border-box' ],
+			[ true, 'border-box' ],
+		] );
+	} );
+} );
+
+test.describe( 'frame', () => {
+	test( 'is drawn on the viewport around the slides, not on the block', async ( { page } ) => {
+		await gotoKitchenSink( page );
+
+		const el = slider( page, 'Framed' );
+		await el.scrollIntoViewIfNeeded();
+		await expect( el ).toHaveAttribute( 'data-glidepress-slider-ready', 'true' );
+
+		const boxes = await el.evaluate( ( node ) => {
+			const viewport = node.querySelector( ':scope > .swiper' );
+			const slide = viewport.querySelector( ':scope > .swiper-wrapper > .swiper-slide' );
+			const root = getComputedStyle( node );
+			const frame = getComputedStyle( viewport );
+
+			return {
+				root: [ root.backgroundColor, root.borderTopWidth, root.boxShadow ],
+				frame: {
+					background: frame.backgroundColor,
+					border: frame.borderTopWidth,
+					radius: frame.borderTopLeftRadius,
+					padTop: frame.paddingTop,
+					padBottom: frame.paddingBottom,
+					padInline: [ frame.paddingLeft, frame.paddingRight ],
+				},
+				shadow: frame.boxShadow,
+				slideWidth: slide.getBoundingClientRect().width,
+				contentWidth: viewport.clientWidth,
+				slideTop: slide.getBoundingClientRect().top - viewport.getBoundingClientRect().top,
+			};
+		} );
+
+		expect( boxes.root ).toEqual( [ 'rgba(0, 0, 0, 0)', '0px', 'none' ] );
+		expect( boxes.frame ).toEqual( {
+			background: 'rgb(255, 244, 214)',
+			border: '3px',
+			radius: '16px',
+			padTop: '24px',
+			padBottom: '24px',
+			padInline: [ '0px', '0px' ],
+		} );
+		expect( boxes.shadow ).not.toBe( 'none' );
+		// Swiper sizes the slides to the box inside the border; they start below border and padding.
+		expect( Math.abs( boxes.slideWidth - boxes.contentWidth ) ).toBeLessThanOrEqual( 1 );
+		expect( Math.abs( boxes.slideTop - 27 ) ).toBeLessThanOrEqual( 1 );
+	} );
+
+	test( 'leaves a peeking slider’s gutters running to the screen edges', async ( { page } ) => {
+		await page.setViewportSize( { width: 1280, height: 900 } );
+		await gotoKitchenSink( page );
+
+		const el = slider( page, 'Framed peek' );
+		await el.scrollIntoViewIfNeeded();
+		await expect( el ).toHaveAttribute( 'data-glidepress-slider-ready', 'true' );
+
+		const edges = await el.evaluate( ( node ) => {
+			const viewport = node.querySelector( ':scope > .swiper' );
+			const rect = viewport.getBoundingClientRect();
+			const style = getComputedStyle( viewport );
+
+			return {
+				left: rect.left,
+				right: rect.right,
+				pageWidth: document.documentElement.clientWidth,
+				padStart: parseFloat( style.paddingInlineStart ),
+				padTop: style.paddingTop,
+			};
+		} );
+
+		expect( edges.left ).toBeGreaterThanOrEqual( -1 );
+		expect( edges.left ).toBeLessThanOrEqual( 1 );
+		expect( edges.right ).toBeGreaterThanOrEqual( edges.pageWidth - 1 );
+		expect( edges.right ).toBeLessThanOrEqual( edges.pageWidth + 1 );
+		expect( edges.padStart ).toBeGreaterThan( 0 );
+		expect( edges.padTop ).toBe( '16px' );
+		await expectNoHorizontalOverflow( page );
+	} );
+} );
+
 test.describe( 'equal height', () => {
 	test( 'stretches every slide to the tallest', async ( { page } ) => {
 		await gotoKitchenSink( page );
@@ -633,4 +729,36 @@ test.describe( 'wide screens', () => {
 			expect( Math.max( ...holes ) ).toBeLessThanOrEqual( 2 );
 		} );
 	}
+} );
+
+test.describe( 'palette colours', () => {
+	test( 'follow the theme palette', async ( { page } ) => {
+		await gotoKitchenSink( page );
+
+		const el = slider( page, 'Palette colours' );
+		await el.scrollIntoViewIfNeeded();
+		const arrow = el.locator( ':scope > .glidepress-slider__next' );
+		const colors = () =>
+			arrow.evaluate( ( node ) => {
+				const style = getComputedStyle( node );
+				return { color: style.color, background: style.backgroundColor };
+			} );
+
+		const before = await colors();
+		const theme = await page.evaluate( () => {
+			const probe = document.createElement( 'span' );
+			probe.style.color = 'var(--wp--preset--color--base)';
+			probe.style.backgroundColor = 'var(--wp--preset--color--contrast)';
+			document.body.append( probe );
+			const style = getComputedStyle( probe );
+			return { color: style.color, background: style.backgroundColor };
+		} );
+		expect( before ).toEqual( theme );
+
+		// What editing the palette in the Site Editor does to the page's presets.
+		await page.evaluate( () =>
+			document.body.style.setProperty( '--wp--preset--color--contrast', 'rgb(200, 0, 0)' ),
+		);
+		expect( ( await colors() ).background ).toBe( 'rgb(200, 0, 0)' );
+	} );
 } );

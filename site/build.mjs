@@ -16,7 +16,12 @@ import { createServer } from 'node:http';
 import { dirname, extname, join, normalize, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { gzipSync } from 'node:zlib';
+
 import { Marked } from 'marked';
+
+import { art, withArt } from './art.mjs';
+import { blueprint } from './playground.mjs';
 
 const SITE = dirname( fileURLToPath( import.meta.url ) );
 const ROOT = resolve( SITE, '..' );
@@ -31,8 +36,19 @@ const SITE_URL = (
 const BASE = new URL( SITE_URL ).pathname;
 const ORIGIN = SITE_URL.slice( 0, -1 );
 const WPORG = 'https://wordpress.org/plugins/glidepress-slider/';
-const PLAYGROUND =
-	'https://playground.wordpress.net/?plugin=glidepress-slider&url=%2Fwp-admin%2Fpost-new.php';
+const PLAYGROUND = 'https://playground.wordpress.net/';
+
+/**
+ * Playground fetches the published blueprint.json; it can't reach one on this machine, so
+ * a local build carries the whole thing in the link.
+ *
+ * @param {Object} plan The blueprint.
+ * @return {string} Where "Try it in your browser" goes.
+ */
+const playgroundUrl = ( plan ) =>
+	new URL( SITE_URL ).hostname === 'localhost'
+		? `${ PLAYGROUND }#${ encodeURIComponent( JSON.stringify( plan ) ) }`
+		: `${ PLAYGROUND }?blueprint-url=${ encodeURIComponent( `${ SITE_URL }blueprint.json` ) }`;
 
 const read = ( path ) => readFileSync( path, 'utf8' ).replace( /\r\n/g, '\n' );
 const escape = ( value ) =>
@@ -103,7 +119,9 @@ function render( source, file ) {
 			},
 		},
 	} );
-	return { html: marked.parse( source ), title, headings };
+	// Long code lines scroll sideways, so the keyboard has to be able to reach them.
+	const html = marked.parse( source ).replaceAll( '<pre>', '<pre tabindex="0">' );
+	return { html, title, headings };
 }
 
 /**
@@ -131,6 +149,24 @@ function docsNav() {
 	return groups;
 }
 
+const HUMANS = `/* HUMANS */
+  Made by: jmwerk
+  Source: https://github.com/jmwerk/glidepress-slider
+
+/* NON-HUMANS */
+  Lead slider: the cat
+  Brass section: one trombone, slightly out of tune
+  Ice consultant: the penguin
+  Quality control: the snail (review still in progress)
+
+/* THANKS */
+  Swiper, for the gliding: https://swiperjs.com/
+  Besley and Archivo, for the letters
+
+/* NOTE */
+  The banana was like that when we got here.
+`;
+
 const NAV = [
 	[ '/docs/guide/getting-started/', 'Guide' ],
 	[ '/docs/#extending-the-plugin', 'Developers' ],
@@ -138,12 +174,24 @@ const NAV = [
 ];
 
 /**
+ * For whoever opens the inspector, which squashes line breaks and runs of spaces: so one
+ * comment a line. After the head, where it shows without anything being opened.
+ */
+const HELLO = [
+	'(")> oh, hello',
+	'____(")>',
+	'__________(")>',
+	'_________________(")> wheee',
+	'Try the console. Try typing “whee”. Try poking things.',
+].map( ( line ) => `<!-- ${ line } -->` ).join( '\n' );
+
+/**
  * @param {Object}  page
  * @param {string}  page.title       Page title.
  * @param {string}  page.description Meta description.
  * @param {string}  page.path        URL path.
  * @param {string}  page.body        Main content.
- * @param {boolean} [page.sliders]   Whether to load the slider runtime.
+ * @param {boolean} [page.sliders]   Whether to load the slider runtime and the home page's script.
  * @param {string}  [page.current]   Header link to mark current.
  * @return {string} A full HTML document.
  */
@@ -161,28 +209,33 @@ function layout( { title, description, path, body, sliders = false, current = ''
 <meta property="og:description" content="${ escape( description ) }">
 <meta property="og:image" content="${ ORIGIN }/assets/og.png">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#1e1b4b">
+<meta name="theme-color" content="#ffb92e">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="preload" href="/assets/fonts/besley-var-normal.woff2" as="font" type="font/woff2" crossorigin>
 ${ sliders ? SLIDER_HEAD : '' }
+<script src="/assets/eggs.js" type="module"></script>
+<link rel="stylesheet" href="/assets/site.css">
 </head>
-<body>
+${ HELLO }
+<body class="${ sliders ? 'home' : 'page' }">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
 	<div class="wrap site-header__inner">
-		<a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="32" height="32"><span>GlidePress Slider</span></a>
+		<a class="brand" href="/">GlidePress</a>
 		<nav class="site-nav" aria-label="Main">
 			${ NAV.map( ( [ url, label ] ) => `<a href="${ url }"${ url === current ? ' aria-current="page"' : '' }>${ label }</a>` ).join( '\n\t\t\t' ) }
 			<a class="button button--small" href="${ WPORG }">Get it free</a>
 		</nav>
 	</div>
+	${ sliders ? '' : `<!-- The snail finishes the page when you do. It has feelings. -->
+	<div class="reading-snail">${ art( 'snail' ) }</div>` }
 </header>
 <main id="main">
 ${ body }
 </main>
 <footer class="site-footer">
 	<div class="wrap site-footer__inner">
-		<p><img src="/assets/icon.svg" alt="" width="24" height="24"> GlidePress Slider is free software, released under the GPL.</p>
+		<p>GlidePress Slider is free software, released under the GPL. No snails were hurried.</p>
 		<nav aria-label="Footer">
 			<a href="/docs/">Documentation</a>
 			<a href="/changelog/">Changelog</a>
@@ -190,6 +243,8 @@ ${ body }
 		</nav>
 	</div>
 </footer>
+<!-- Break glass in case of penguin. -->
+<template id="penguin">${ art( 'penguin' ) }</template>
 </body>
 </html>
 `;
@@ -199,72 +254,95 @@ ${ body }
 const FEATURES = readdirSync( join( ROOT, 'build/blocks/slider/features' ) )
 	.filter( ( name ) => name.endsWith( '.js' ) )
 	.map( ( name ) => name.replace( /\.js$/, '' ) );
-const SLIDER_HEAD = `<link rel="stylesheet" href="/assets/glidepress/slider.css">
-<link rel="stylesheet" href="/assets/glidepress/slide.css">
-<link rel="stylesheet" href="/assets/glidepress/effects.css">
-<link rel="stylesheet" href="/assets/glidepress/thumbnails.css">
+// Every stylesheet the front end can ask for, main one first, so one split out later is picked up too.
+const SLIDER_STYLES = [
+	[ 'build/blocks/slider/style-index.css', 'slider.css' ],
+	[ 'build/blocks/slide/style-index.css', 'slide.css' ],
+	[ 'build/blocks/overlay/style-index.css', 'overlay.css' ],
+	...readdirSync( join( ROOT, 'build/blocks/slider' ) )
+		.filter( ( name ) => name.endsWith( '.css' ) && ! /^(style-)?index|-rtl\.css$/.test( name ) )
+		.map( ( name ) => [ `build/blocks/slider/${ name }`, name ] ),
+];
+const SLIDER_HEAD = `${ SLIDER_STYLES.map( ( [ , name ] ) => `<link rel="stylesheet" href="/assets/glidepress/${ name }">` ).join( '\n' ) }
 <script>window.glidepressSliderFeatureUrls=${ JSON.stringify(
 	Object.fromEntries( FEATURES.map( ( name ) => [ name, `${ BASE }assets/glidepress/features/${ name }.js` ] ) ),
 ) };</script>
+<script src="/assets/site.js" defer></script>
+<script src="/assets/toys.js" type="module"></script>
 <script src="/assets/glidepress/view.js" defer></script>`;
 
 /**
  * @param {string} markup Serialized block markup.
  * @return {string} The markup without block comments, as WordPress renders it.
  */
-const blockHtml = ( markup ) => markup.replace( /<!-- \/?wp:[^>]*-->\n?/g, '' );
+const blockHtml = ( markup ) =>
+	withArt( markup.replace( /<!-- \/?wp:[^>]*-->\n?/g, '' ) )
+		.replace( '[wporg]', WPORG );
+
+/** The lab's buttons: each setup's name, and where its setting is in the sidebar. */
+const LAB = [
+	[ 'single', 'Single', 'Choose <b>Single</b> under Slider type. One slide at a time.' ],
+	[ 'fade', 'Fade', 'A Single slider with its Transition set to <b>Fade</b>.' ],
+	[ 'flip', 'Flip', 'A Single slider with its Transition set to <b>Flip</b>.' ],
+	[ 'push', 'Push back', 'A Single slider with its Transition set to <b>Push back</b>.' ],
+	[ 'vertical', 'Up and down', 'Turn on <b>Slide up and down</b> in the Layout panel.' ],
+	[ 'carousel', 'Carousel', 'Choose <b>Carousel</b> under Slider type. Three across on a big screen, one on a phone.' ],
+	[ 'centred', 'Centred', 'A Carousel with <b>Centre the current slide</b> turned on.' ],
+	[ 'edges', 'Edges showing', 'A Carousel with <b>Show edges of the next slides</b> turned on.' ],
+	[ 'ticker', 'Ticker', 'Choose <b>Ticker</b> under Slider type. It glides until someone presses pause.' ],
+];
+const LAB_START = 'carousel';
 
 function home( demos ) {
+	const viewSize = Math.round( gzipSync( readFileSync( join( ROOT, 'build/blocks/slider/view.js' ) ) ).length / 1024 );
 	return `
-<section class="hero">
-	<div class="wrap hero__inner">
-		<p class="eyebrow">A free slider block for WordPress</p>
-		<h1>Sliders that work for every visitor.</h1>
-		<p class="lede">Put any blocks on any slide. GlidePress handles the keyboard, screen readers and reduced motion, and loads only on the pages that use it.</p>
+<section class="hero" aria-label="Introduction">
+	${ blockHtml( demos.hero ).replace( '[playground]', () => escape( playgroundUrl( blueprint( demos.playground ) ) ) ) }
+	<button class="sound" type="button" hidden>Turn sound on</button>
+</section>
+
+<section class="lab">
+	<div class="wrap">
+		<h2>Same six slides. Push the buttons.</h2>
+		<p class="intro">These are real GlidePress sliders, and each button is a setting you’ll find in the block’s sidebar. The drawings do things too, so give them a poke.</p>
+		<div class="lab__buttons" role="group" aria-label="Slider setup" hidden>
+			${ LAB.map( ( [ id, label ] ) => `<button type="button" data-setup="${ id }" aria-pressed="${ id === LAB_START }">${ label }</button>` ).join( '\n\t\t\t' ) }
+		</div>
+		${ LAB.map( ( [ id, , note ] ) => `<div class="lab__setup" data-setup="${ id }"${ id === LAB_START ? '' : ' hidden' }>
+			<p class="lab__note">${ note }</p>
+			${ blockHtml( demos.lab[ id ] ) }
+		</div>` ).join( '\n\t\t' ) }
+	</div>
+</section>
+
+<section class="more-things">
+	${ blockHtml( demos.ticker ) }
+</section>
+
+<section class="grown-up">
+	<div class="wrap">
+		<h2>And now, the grown-up part</h2>
+		<dl>
+			<div><dt>It stops when it’s told to.</dt><dd>Anything that moves by itself gets a pause button. Visitors who ask their device for less motion get a gentle fade, and no autoplay. <a href="/docs/guide/accessibility/">How it handles accessibility</a></dd></div>
+			<div><dt>It only shows up where it’s needed.</dt><dd>The script is about ${ viewSize } kB compressed, and loads only on pages with a slider. Sliders further down wait until someone scrolls near them. <a href="/docs/guide/faq/#does-it-slow-my-site-down">What that does for speed</a></dd></div>
+			<div><dt>It tells you when something’s off.</dt><dd>Too much text for the time it’s on screen? An image nobody described? The Slider check says so while you work, and most problems have a one-click fix. <a href="/docs/guide/accessibility/#the-slider-check">What it checks</a></dd></div>
+			<div><dt>It can write its own slides.</dt><dd>Design one slide and it repeats for every post, product or project you point it at. <a href="/docs/guide/posts-as-slides/">Slides from your posts</a></dd></div>
+			<div><dt>It knows a phone from a desktop.</dt><dd>Set how many slides show, how tall they are and whether there are arrows, separately for each. <a href="/docs/guide/layout/">Layout and devices</a></dd></div>
+			<div><dt>It lets developers in.</dt><dd>PHP filters, JavaScript events and the whole Swiper instance are there when you want them. <a href="/docs/developers/php-filters/">Developer reference</a></dd></div>
+		</dl>
+	</div>
+</section>
+
+<section class="finish">
+	<div class="wrap">
+		<h2>It’s free. All of it.</h2>
+		<p>There’s no paid version, no account to make and no settings page to get lost in. Install it, add a slider, put something silly on it.</p>
 		<p class="actions">
 			<a class="button" href="${ WPORG }">Get it on WordPress.org</a>
-			<a class="button button--ghost" href="${ PLAYGROUND }">Try it in your browser</a>
+			<a class="button button--outline" href="/docs/guide/getting-started/">Read the guide</a>
 		</p>
 	</div>
-</section>
-<section class="demo demo--hero" aria-label="A Single slider">
-	${ blockHtml( demos.hero ) }
-</section>
-
-<section class="section">
-	<div class="wrap">
-		<h2 class="section__title">Three kinds of slider, one question</h2>
-		<p class="section__lede">The sidebar starts by asking what you're building, then shows only the settings that kind uses.</p>
-		<div class="demo demo--carousel">${ blockHtml( demos.carousel ) }</div>
-		<p class="caption">A Carousel: three slides on desktop, two on tablet, one on phones.</p>
-		<div class="demo demo--ticker">${ blockHtml( demos.ticker ) }</div>
-		<p class="caption">A Ticker: a continuous glide. Its pause button stops it on the spot.</p>
-	</div>
-</section>
-
-<section class="section section--alt">
-	<div class="wrap">
-		<h2 class="section__title">Everything a slider should do, and nothing it shouldn't</h2>
-		<ul class="features">
-			<li><h3>Accessible by default</h3><p>Named regions, labelled controls, keyboard support and a pause button. A Slider check flags what's missing, with one-click fixes.</p><a href="/docs/guide/accessibility/">Accessibility</a></li>
-			<li><h3>Light on the page</h3><p>Loads only where a slider is. Sliders below the fold wait until visitors scroll near them, and the first image is fetched early.</p><a href="/docs/guide/faq/#does-it-slow-my-site-down">Performance</a></li>
-			<li><h3>Made for the block editor</h3><p>Edit slides in place, reorder them in a Slides panel, copy settings between sliders, and watch a live preview.</p><a href="/docs/guide/getting-started/">Getting started</a></li>
-			<li><h3>Slides from your posts</h3><p>Design one slide and Query Slides repeats it for each post, with the post's image, title and link.</p><a href="/docs/guide/posts-as-slides/">Slides from posts</a></li>
-			<li><h3>Right on every device</h3><p>Slides on screen, spacing, height, arrows and dots per device, previewed in the editor as you change them.</p><a href="/docs/guide/layout/">Layout and devices</a></li>
-			<li><h3>Open to developers</h3><p>PHP filters, a ready event with the Swiper instance, and add-on features that load only where they're used.</p><a href="/docs/developers/php-filters/">Developer reference</a></li>
-		</ul>
-	</div>
-</section>
-
-<section class="section cta">
-	<div class="wrap cta__inner">
-		<h2>Free, with no upsell.</h2>
-		<p>No settings pages, no accounts, no data collected. Install it and add a slider.</p>
-		<p class="actions">
-			<a class="button" href="${ WPORG }">Get it on WordPress.org</a>
-			<a class="button button--ghost" href="/docs/guide/getting-started/">Read the guide</a>
-		</p>
-	</div>
+	${ art( 'sled' ) }
 </section>
 `;
 }
@@ -315,10 +393,7 @@ function build() {
 	mkdirSync( join( plugin, 'features' ), { recursive: true } );
 	for ( const [ from, to ] of [
 		[ 'build/blocks/slider/view.js', 'view.js' ],
-		[ 'build/blocks/slider/style-index.css', 'slider.css' ],
-		[ 'build/blocks/slide/style-index.css', 'slide.css' ],
-		[ 'build/blocks/slider/effects.css', 'effects.css' ],
-		[ 'build/blocks/slider/thumbnails.css', 'thumbnails.css' ],
+		...SLIDER_STYLES,
 		...FEATURES.map( ( name ) => [ `build/blocks/slider/features/${ name }.js`, `features/${ name }.js` ] ),
 	] ) {
 		cpSync( join( ROOT, from ), join( plugin, to ) );
@@ -327,6 +402,7 @@ function build() {
 	const demos = JSON.parse(
 		execFileSync( process.execPath, [ join( SITE, 'demos.cjs' ) ], { encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'ignore' ] } ),
 	);
+	writeFileSync( join( OUT, 'blueprint.json' ), JSON.stringify( blueprint( demos.playground ) ) );
 	write( '/', layout( {
 		title: '',
 		description: 'A free, accessible slider block for WordPress: any blocks on any slide, with keyboard, screen-reader and reduced-motion support built in.',
@@ -374,10 +450,11 @@ function build() {
 		title: 'Not found',
 		description: 'This page does not exist.',
 		path: '/404.html',
-		body: '<div class="wrap narrow prose"><h1>That page isn\'t here</h1><p>It may have moved when the documentation was reorganised. Try the <a href="/docs/">documentation</a> or the <a href="/">home page</a>.</p></div>',
+		body: '<div class="wrap narrow prose"><div class="slippery"><h1>This page slid away</h1>' + art( 'banana' ) + '</div><p>It may have moved when the documentation was reorganised. Try the <a href="/docs/">documentation</a> or the <a href="/">home page</a>.</p></div>',
 	} ) );
 
-	writeFileSync( join( OUT, 'robots.txt' ), `User-agent: *\nAllow: /\nSitemap: ${ ORIGIN }/sitemap.xml\n` );
+	writeFileSync( join( OUT, 'robots.txt' ), `# Robots are welcome to slide.\nUser-agent: *\nAllow: /\nSitemap: ${ ORIGIN }/sitemap.xml\n` );
+	writeFileSync( join( OUT, 'humans.txt' ), HUMANS );
 	const urls = [ '/', '/changelog/', ...pages.map( urlOf ) ];
 	writeFileSync(
 		join( OUT, 'sitemap.xml' ),
@@ -391,7 +468,7 @@ const count = build();
 console.log( `Built ${ count } pages into ${ relative( ROOT, OUT ) }/` );
 
 if ( SERVE ) {
-	const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain' };
+	const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' };
 	createServer( ( request, response ) => {
 		const path = decodeURIComponent( new URL( request.url, 'http://localhost' ).pathname );
 		let file = normalize( join( OUT, path ) );
@@ -403,7 +480,15 @@ if ( SERVE ) {
 			file = join( file, 'index.html' );
 		}
 		const found = existsSync( file ) && extname( file );
+		let body;
+		try {
+			body = readFileSync( found ? file : join( OUT, '404.html' ) );
+		} catch {
+			// Another build has just emptied dist/.
+			response.writeHead( 503, { 'retry-after': '1' } ).end( 'Rebuilding. Try again in a second.' );
+			return;
+		}
 		response.writeHead( found ? 200 : 404, { 'content-type': TYPES[ extname( found ? file : '.html' ) ] ?? 'application/octet-stream' } );
-		response.end( readFileSync( found ? file : join( OUT, '404.html' ) ) );
+		response.end( body );
 	} ).listen( 4321, () => console.log( 'Serving http://localhost:4321' ) );
 }

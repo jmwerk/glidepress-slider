@@ -28,10 +28,14 @@
 	// Child chains, so a nested slider's overlay is left alone.
 	&--arrows-inset > .wp-block-glidepress-overlay {
 		border-inline: var(--gp-arrow-clearance) solid transparent;
+		// Fill the arrows' room too. !important: an inline gradient's `background` shorthand resets it.
+		background-origin: border-box !important;
 	}
 
 	&--arrows-inset > .swiper > .swiper-wrapper > .wp-block-glidepress-overlay {
 		border-inline: var(--gp-inset-slide) solid transparent;
+		// Fill the arrows' room too. !important: an inline gradient's `background` shorthand resets it.
+		background-origin: border-box !important;
 	}
 
 	&--arrows-gutter > .wp-block-glidepress-overlay {

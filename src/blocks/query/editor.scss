@@ -13,5 +13,12 @@
 		color: #1e1e1e;
 		font-size: 11px;
 		line-height: 1.6;
+
+		// WordPress's warning notice colours: something to fix, not a failure.
+		&.is-empty {
+			background: #fcf9e8;
+			box-shadow: inset 4px 0 0 #dba617;
+			padding-left: 12px;
+		}
 	}
 }

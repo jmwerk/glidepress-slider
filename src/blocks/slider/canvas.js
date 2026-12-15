@@ -83,9 +83,22 @@ export function minHeightFor( attributes, device ) {
 export function peekStyle( scope, offset, perView ) {
 	const item = `:not(.wp-block-${ OVERLAY.replace( '/', '-' ) })`;
 	const list = `${ scope } > .glidepress-slider-editor__stage > .block-editor-inner-blocks > .block-editor-block-list__layout > .block-editor-block-list__block${ item }`;
-	return `${ list }:is(:nth-child(-n+${ offset } of ${ item }), :nth-child(n+${
+	return `${ list }:is(:nth-child(-n+${ Math.max( 0, offset ) } of ${ item }), :nth-child(n+${
 		offset + perView + 1
 	} of ${ item })) { opacity: 0.7; }`;
+}
+
+/**
+ * The slides wholly on screen when the slider centres its current one: the one
+ * at `offset` and as many whole slides as fit either side of it.
+ *
+ * @param {number} offset  The centred slide.
+ * @param {number} perView Slides per screenful.
+ * @return {{first: number, count: number}} First slide wholly on screen, and how many are.
+ */
+export function centredScreenful( offset, perView ) {
+	const side = Math.floor( ( perView - 1 ) / 2 );
+	return { first: offset - side, count: ( side * 2 ) + 1 };
 }
 
 /**
@@ -171,10 +184,10 @@ function Chevron( { direction } ) {
 /**
  * Previous / next over the canvas, drawn with the slider's own arrow styles.
  *
- * @param {Object}   props
- * @param {boolean}  props.canPrev Whether there is somewhere to go back to.
- * @param {boolean}  props.canNext Whether there is somewhere to go on to.
- * @param {Function} props.onStep  Given -1 or +1.
+ * @param {Object}                      props
+ * @param {boolean}                     props.canPrev Whether there is somewhere to go back to.
+ * @param {boolean}                     props.canNext Whether there is somewhere to go on to.
+ * @param {(direction: number) => void} props.onStep  Given -1 or +1.
  * @return {Element} The two buttons.
  */
 export function CanvasArrows( { canPrev, canNext, onStep } ) {
@@ -205,10 +218,10 @@ export function CanvasArrows( { canPrev, canNext, onStep } ) {
 /**
  * One dot per position the track can stop at.
  *
- * @param {Object}   props
- * @param {number}   props.positions How many positions there are.
- * @param {number}   props.offset    The current one.
- * @param {Function} props.onGo      Given a position.
+ * @param {Object}                     props
+ * @param {number}                     props.positions How many positions there are.
+ * @param {number}                     props.offset    The current one.
+ * @param {(position: number) => void} props.onGo      Given a position.
  * @return {Element|null} The dots, or nothing for a single position.
  */
 export function CanvasDots( { positions, offset, onGo } ) {
@@ -242,11 +255,11 @@ export function CanvasDots( { positions, offset, onGo } ) {
 /**
  * The position indicator as it publishes: dots, "2 / 5" or a progress bar.
  *
- * @param {Object}   props
- * @param {string}   props.type      bullets, fraction or progressbar.
- * @param {number}   props.positions How many positions there are.
- * @param {number}   props.offset    The current one.
- * @param {Function} props.onGo      Given a position.
+ * @param {Object}                     props
+ * @param {string}                     props.type      bullets, fraction or progressbar.
+ * @param {number}                     props.positions How many positions there are.
+ * @param {number}                     props.offset    The current one.
+ * @param {(position: number) => void} props.onGo      Given a position.
  * @return {Element|null} The indicator.
  */
 export function CanvasPagination( { type, positions, offset, onGo } ) {
@@ -302,12 +315,21 @@ export function CanvasPause() {
 }
 
 /**
+ * The autoplay countdown bar, drawn empty where it publishes: the canvas never plays.
+ *
+ * @return {Element} The bar's look.
+ */
+export function CanvasCountdown() {
+	return <span className="glidepress-slider-editor__countdown" aria-hidden="true" />;
+}
+
+/**
  * The thumbnail strip, built from the track as the frontend builds it.
  *
- * @param {Object}   props
- * @param {Object[]} props.track  Track items.
- * @param {number}   props.offset First item on screen.
- * @param {Function} props.onGo   Given a track index.
+ * @param {Object}                  props
+ * @param {Object[]}                props.track  Track items.
+ * @param {number}                  props.offset First item on screen.
+ * @param {(index: number) => void} props.onGo   Given a track index.
  * @return {Element} The strip.
  */
 export function CanvasThumbs( { track, offset, onGo } ) {
@@ -343,25 +365,27 @@ export function CanvasThumbs( { track, offset, onGo } ) {
 /**
  * Where the canvas is, and the actions that add to it.
  *
- * @param {Object}   props
- * @param {number}   props.offset       First item on screen, from 0.
- * @param {number}   props.count        Track items.
- * @param {number}   props.perView      Items per screenful.
- * @param {boolean}  props.showAll      Whether every slide is laid out at once.
- * @param {boolean}  props.hasOverlay   Whether the slider has fixed content yet.
- * @param {Function} props.onAddSlide   Adds a slide after the ones on screen.
- * @param {Function} props.onAddOverlay Adds fixed content.
- * @param {Function} props.onShowAll    Given the new showAll value.
- * @param {Function} [props.onStep]     Given -1 or +1; paging works here even
- *                                      when the slider publishes no arrows.
- * @param {boolean}  [props.canPrev]    Whether there is somewhere to go back to.
- * @param {boolean}  [props.canNext]    Whether there is somewhere to go on to.
+ * @param {Object}                      props
+ * @param {number}                      props.offset       First item on screen, from 0.
+ * @param {number}                      props.count        Track items.
+ * @param {number}                      props.perView      Items per screenful.
+ * @param {boolean}                     [props.centered]   Whether `offset` is the slide in the middle.
+ * @param {boolean}                     props.showAll      Whether every slide is laid out at once.
+ * @param {boolean}                     props.hasOverlay   Whether the slider has fixed content yet.
+ * @param {() => void}                  props.onAddSlide   Adds a slide after the ones on screen.
+ * @param {() => void}                  props.onAddOverlay Adds fixed content.
+ * @param {(showAll: boolean) => void}  props.onShowAll    Given the new showAll value.
+ * @param {(direction: number) => void} [props.onStep]     Given -1 or +1; paging works here even
+ *                                                         when the slider publishes no arrows.
+ * @param {boolean}                     [props.canPrev]    Whether there is somewhere to go back to.
+ * @param {boolean}                     [props.canNext]    Whether there is somewhere to go on to.
  * @return {Element} The bar.
  */
 export function EditorBar( {
 	offset,
 	count,
 	perView,
+	centered = false,
 	showAll,
 	hasOverlay,
 	onAddSlide,
@@ -371,7 +395,11 @@ export function EditorBar( {
 	canPrev,
 	canNext,
 } ) {
-	const last = Math.min( count, offset + perView );
+	const screenful = centered
+		? centredScreenful( offset, perView )
+		: { first: offset, count: perView };
+	const first = Math.max( 0, screenful.first );
+	const last = Math.min( count, screenful.first + screenful.count );
 	let position = sprintf(
 		/* translators: %d: number of slides */
 		__( '%d slides', 'glidepress-slider' ),
@@ -379,25 +407,25 @@ export function EditorBar( {
 	);
 	if ( ! showAll && count > 0 ) {
 		position =
-			last - offset > 1
+			last - first > 1
 				? sprintf(
 					/* translators: 1: first slide on screen, 2: last slide on screen, 3: number of slides */
 					__( 'Slides %1$d–%2$d of %3$d', 'glidepress-slider' ),
-					offset + 1,
+					first + 1,
 					last,
 					count,
 				)
 				: sprintf(
 					/* translators: 1: slide on screen, 2: number of slides */
 					__( 'Slide %1$d of %2$d', 'glidepress-slider' ),
-					offset + 1,
+					first + 1,
 					count,
 				);
 	}
 
 	return (
 		<div className="glidepress-slider-editor__bar">
-			{ onStep && ! showAll && count > perView && (
+			{ onStep && ! showAll && count > ( centered ? 1 : perView ) && (
 				<span className="glidepress-slider-editor__paging">
 					<Button
 						size="compact"

@@ -12,6 +12,33 @@ import {
 } from '../loop';
 
 describe( 'clampLoopBuffer', () => {
+	it.each( [
+		// [ slides, per view, per group, granted ]
+		[ 5, 1, 1, 1 ],
+		[ 4, 1, 1, 0 ],
+		// An even view counts as the odd one above it.
+		[ 8, 3, 1, 0 ],
+		[ 9, 3, 1, 1 ],
+		[ 9, 2, 1, 1 ],
+		[ 7, 2, 1, 0 ],
+		// Whole groups only.
+		[ 10, 3, 2, 0 ],
+		[ 12, 3, 2, 2 ],
+	] )(
+		'centred, %i slides at %i per view and %i per group can spare %i',
+		( slideCount, slidesPerView, slidesPerGroup, granted ) => {
+			expect(
+				clampLoopBuffer( {
+					requested: 2,
+					slideCount,
+					slidesPerView,
+					slidesPerGroup,
+					centered: true,
+				} ),
+			).toBe( Math.min( granted, 2 ) );
+		},
+	);
+
 	it( 'grants the full buffer when there is room', () => {
 		expect(
 			clampLoopBuffer( {

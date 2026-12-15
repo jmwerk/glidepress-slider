@@ -14,9 +14,7 @@ document hears every slider:
 ```js
 document.addEventListener( 'glidepress-slider:ready', ( event ) => {
 	const { swiper, rebuilt } = event.detail;
-	swiper.on( 'slideChange', () => {
-		// e.g. send an analytics event
-	} );
+	swiper.params.speed; // the whole Swiper API is yours
 } );
 ```
 
@@ -27,6 +25,24 @@ document.addEventListener( 'glidepress-slider:ready', ( event ) => {
 - A script that loads after a slider has built can find the instance as
   `.swiper.swiper` inside any block root with the `data-glidepress-slider-ready`
   attribute.
+
+## When the slide changes
+
+Each time a visitor lands on a different slide, the block root dispatches
+`glidepress-slider:change`. It bubbles too, and needs no Swiper code:
+
+```js
+document.addEventListener( 'glidepress-slider:change', ( event ) => {
+	const { index, previousIndex, swiper } = event.detail;
+	// e.g. send an analytics event for slide index + 1
+} );
+```
+
+- `index` and `previousIndex` count the slides as the author placed them, from 0. A
+  looping slider keeps copies of its slides to wrap around; landing on a copy reports
+  the slide it copies, and moving between a copy and its original reports nothing.
+- It keeps working across a rebuild (see above), with no listener to re-attach.
+- A ticker glides continuously, so it reports every slide that passes.
 
 ## Content loaded after the page
 

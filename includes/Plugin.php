@@ -36,16 +36,34 @@ class Plugin {
 	public const EFFECTS_STYLE = 'glidepress-slider-effects';
 
 	/**
+	 * Style handle for the fraction and progress bar indicators, likewise loaded only where used.
+	 */
+	public const PAGINATION_STYLE = 'glidepress-slider-pagination';
+
+	/**
+	 * Style handle for the autoplay pause button, likewise loaded only where shown.
+	 */
+	public const PAUSE_BUTTON_STYLE = 'glidepress-slider-pause-button';
+
+	/**
+	 * Style handle for the autoplay countdown bar, likewise loaded only where shown.
+	 */
+	public const COUNTDOWN_STYLE = 'glidepress-slider-countdown';
+
+	/**
 	 * The frontend's opt-in feature scripts, which view.js loads only for a slider using one.
 	 */
-	private const FEATURES = [ 'effects', 'thumbnails', 'marquee', 'hash', 'track' ];
+	private const FEATURES = [ 'effects', 'thumbnails', 'marquee', 'hash', 'track', 'countdown', 'free', 'wheel', 'zoom' ];
 
 	/**
 	 * Each optional stylesheet by handle, relative to the plugin directory.
 	 */
 	private const OPTIONAL_STYLES = [
-		self::THUMBNAILS_STYLE => 'build/blocks/slider/thumbnails.css',
-		self::EFFECTS_STYLE    => 'build/blocks/slider/effects.css',
+		self::THUMBNAILS_STYLE   => 'build/blocks/slider/thumbnails.css',
+		self::EFFECTS_STYLE      => 'build/blocks/slider/effects.css',
+		self::PAGINATION_STYLE   => 'build/blocks/slider/pagination.css',
+		self::PAUSE_BUTTON_STYLE => 'build/blocks/slider/pause-button.css',
+		self::COUNTDOWN_STYLE    => 'build/blocks/slider/countdown.css',
 	];
 
 	/**
@@ -94,6 +112,7 @@ class Plugin {
 		add_filter( 'render_block_jw/slider', [ $this, 'enqueue_optional_styles' ], 15, 2 );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_legacy_support' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_preview_data' ] );
+		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_presets' ] );
 		add_action( 'wp_enqueue_scripts', [ $this, 'localize_view_script' ] );
 		add_action( 'admin_notices', [ $this, 'render_missing_build_notice' ] );
 		add_filter( 'wp_theme_json_data_theme', [ $this, 'inherit_group_padding' ] );
@@ -172,6 +191,11 @@ class Plugin {
 	 * @return string The markup.
 	 */
 	public function enqueue_optional_styles( string $block_content, array $block ): string {
+		// Render.php left an empty slider out of the page: there is nothing to style.
+		if ( '' === $block_content ) {
+			return $block_content;
+		}
+
 		$attrs  = $block['attrs'] ?? [];
 		$config = self::rendered_config( $block_content );
 		$effect = [] === $config
@@ -185,6 +209,21 @@ class Plugin {
 
 		if ( in_array( $effect, [ 'fade', 'flip', 'creative' ], true ) ) {
 			wp_enqueue_style( self::EFFECTS_STYLE );
+		}
+
+		if ( in_array( $config['paginationType'] ?? '', [ 'fraction', 'progressbar' ], true ) ) {
+			wp_enqueue_style( self::PAGINATION_STYLE );
+		}
+
+		// As config.js reads it: a ticker always has the button's setting, and only `false` hides it.
+		$autoplay = $config['autoplay'] ?? ( empty( $config['marquee'] ) ? null : [] );
+		if ( is_array( $autoplay ) && false !== ( $autoplay['showPauseButton'] ?? true ) ) {
+			wp_enqueue_style( self::PAUSE_BUTTON_STYLE );
+		}
+
+		// A ticker has no countdown: it never waits on a slide.
+		if ( empty( $config['marquee'] ) && ! empty( $config['autoplay']['countdown'] ) ) {
+			wp_enqueue_style( self::COUNTDOWN_STYLE );
 		}
 
 		return $block_content;
@@ -479,6 +518,57 @@ class Plugin {
 			'window.glidepressSliderPreview = ' . wp_json_encode( $data ) . ';',
 			'before'
 		);
+	}
+
+	/**
+	 * Hand the editor the theme's slider presets.
+	 *
+	 * Each is a name and a set of slider attributes, offered under "Apply
+	 * preset" in the block's options menu. Only their shape is checked here;
+	 * presets.js keeps the attributes this version knows, of the right type.
+	 */
+	public function enqueue_presets(): void {
+		/**
+		 * Filters the named slider presets the editor offers.
+		 *
+		 * @param array $presets Each `[ 'title' => string, 'attributes' => array ]`.
+		 */
+		$presets = apply_filters( 'glidepress_slider_presets', [] );
+
+		wp_add_inline_script(
+			generate_block_asset_handle( 'glidepress/slider', 'editorScript' ),
+			'window.glidepressSliderPresets = ' . wp_json_encode( self::presets( $presets ) ) . ';',
+			'before'
+		);
+	}
+
+	/**
+	 * Presets with a title and scalar attributes; anything else is dropped.
+	 *
+	 * @param mixed $presets What the filter returned.
+	 * @return array<int, array{title: string, attributes: array<string, scalar>}> Presets.
+	 */
+	public static function presets( $presets ): array {
+		$valid = [];
+
+		foreach ( is_array( $presets ) ? $presets : [] as $preset ) {
+			if ( ! is_array( $preset ) ) {
+				continue;
+			}
+
+			$title      = is_string( $preset['title'] ?? null ) ? sanitize_text_field( $preset['title'] ) : '';
+			$attributes = is_array( $preset['attributes'] ?? null ) ? array_filter( $preset['attributes'], 'is_scalar' ) : [];
+			$attributes = array_filter( $attributes, 'is_string', ARRAY_FILTER_USE_KEY );
+
+			if ( '' !== $title && [] !== $attributes ) {
+				$valid[] = [
+					'title'      => $title,
+					'attributes' => $attributes,
+				];
+			}
+		}
+
+		return $valid;
 	}
 
 	/**

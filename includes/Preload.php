@@ -108,7 +108,8 @@ class Preload {
 	 * @return string The markup, with the link in front if there is one.
 	 */
 	public function prepend_link( string $block_content, array $parsed_block ): string {
-		if ( empty( $parsed_block[ self::MARK ] ) ) {
+		// An empty slider Render.php left out has no slide to preload for.
+		if ( empty( $parsed_block[ self::MARK ] ) || '' === $block_content ) {
 			return $block_content;
 		}
 

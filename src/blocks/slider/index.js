@@ -43,6 +43,8 @@ function sliderDefaults( imageCount ) {
 	const multiUp = imageCount >= 3;
 	return {
 		effect: 'slide',
+		// A new slider, so it starts with equal heights as an inserted one does (variations.js).
+		equalHeight: true,
 		slidesPerViewMobile: 1,
 		slidesPerViewTablet: multiUp ? 2 : 1,
 		slidesPerViewDesktop: multiUp ? 3 : 1,

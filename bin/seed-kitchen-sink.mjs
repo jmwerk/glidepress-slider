@@ -48,6 +48,10 @@ function postIdFrom( output ) {
 	);
 }
 
+// The e2e specs and screenshot baselines assume this theme, still bundled with core. A fresh
+// install would activate whatever default the release ships instead (7.2: "ipsum").
+wp( 'theme', 'activate', 'twentytwentyfive' );
+
 const content = execFileSync(
 	process.execPath,
 	[ join( ROOT, 'bin', 'kitchen-sink.cjs' ) ],

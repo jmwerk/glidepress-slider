@@ -5,14 +5,35 @@
  *
  * The carousel and ticker recognise themselves (`isActive`), so the block card
  * and List View name them; they follow the same slider type the sidebar shows.
+ *
+ * Every one starts with equal-height slides. block.json keeps `false` as the
+ * default because posts saved without the attribute depend on it; a new slider
+ * gets `true` here instead, so slides of different heights do not shift the page.
  */
-import { __ } from '@wordpress/i18n';
+import { __, _x } from '@wordpress/i18n';
 
 import { MULTIPLE, TICKER, sliderTypeOf } from './slider-type';
 
 const SCOPE = [ 'inserter', 'block' ];
 
+/** What every inserted slider starts with. */
+const NEW_SLIDER = { equalHeight: true };
+
 export const VARIATIONS = [
+	{
+		// Stands in for the block itself in the inserter, so a plain slider starts as the others do.
+		name: 'slider',
+		title: __( 'GlidePress Slider', 'glidepress-slider' ),
+		description: _x(
+			'A responsive, accessible slider powered by Swiper.js.',
+			'block description',
+			'glidepress-slider',
+		),
+		icon: 'slides',
+		isDefault: true,
+		attributes: NEW_SLIDER,
+		scope: [ 'inserter' ],
+	},
 	{
 		name: 'hero',
 		title: __( 'Hero slider', 'glidepress-slider' ),
@@ -23,6 +44,7 @@ export const VARIATIONS = [
 		icon: 'cover-image',
 		keywords: [ __( 'banner', 'glidepress-slider' ), __( 'header', 'glidepress-slider' ) ],
 		attributes: {
+			...NEW_SLIDER,
 			ariaLabel: __( 'Highlights', 'glidepress-slider' ),
 			autoplay: true,
 			loop: true,
@@ -38,6 +60,7 @@ export const VARIATIONS = [
 		icon: 'slides',
 		keywords: [ __( 'cards', 'glidepress-slider' ), __( 'gallery', 'glidepress-slider' ) ],
 		attributes: {
+			...NEW_SLIDER,
 			slidesPerViewMobile: 1,
 			slidesPerViewTablet: 2,
 			slidesPerViewDesktop: 3,
@@ -59,6 +82,7 @@ export const VARIATIONS = [
 			__( 'clients', 'glidepress-slider' ),
 		],
 		attributes: {
+			...NEW_SLIDER,
 			ariaLabel: __( 'Logos', 'glidepress-slider' ),
 			marquee: true,
 			slidesPerViewMobile: 2,
@@ -78,6 +102,7 @@ export const VARIATIONS = [
 		icon: 'admin-post',
 		keywords: [ __( 'query', 'glidepress-slider' ), __( 'latest', 'glidepress-slider' ) ],
 		attributes: {
+			...NEW_SLIDER,
 			ariaLabel: __( 'Latest posts', 'glidepress-slider' ),
 			slidesPerViewMobile: 1,
 			slidesPerViewTablet: 2,

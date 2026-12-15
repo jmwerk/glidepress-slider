@@ -11,6 +11,10 @@
 	"parent": [ "glidepress/slider" ],
 	"textdomain": "glidepress-slider",
 	"attributes": {
+		"inherit": {
+			"type": "boolean",
+			"default": false
+		},
 		"postType": {
 			"type": "string",
 			"default": "post"
@@ -26,7 +30,7 @@
 		"orderBy": {
 			"type": "string",
 			"default": "date",
-			"enum": [ "date", "title" ]
+			"enum": [ "date", "modified", "title", "menu_order", "rand" ]
 		},
 		"order": {
 			"type": "string",
@@ -39,6 +43,21 @@
 			"items": {
 				"type": "integer"
 			}
+		},
+		"taxQuery": {
+			"type": "object",
+			"default": {}
+		},
+		"include": {
+			"type": "array",
+			"default": [],
+			"items": {
+				"type": "integer"
+			}
+		},
+		"stickyFirst": {
+			"type": "boolean",
+			"default": false
 		},
 		"excludeCurrent": {
 			"type": "boolean",

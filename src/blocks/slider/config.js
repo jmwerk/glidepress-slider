@@ -47,7 +47,7 @@ export function toPaginationType( value ) {
 /**
  * A CSS length safe to print in a style attribute, or '' for anything else.
  *
- * @param {*} value An author-entered length, such as `60vh` or `480px`.
+ * @param {unknown} value An author-entered length, such as `60vh` or `480px`.
  * @return {string} The length, normalised, or ''.
  */
 export function toLength( value ) {
@@ -108,9 +108,9 @@ export const EXTENSION_NAME = /^[a-z0-9-]+\/[a-z0-9-]+$/;
  * number, boolean, null, array or plain object goes too. Depth is capped so a
  * hostile post cannot hand the runtime something absurd to walk.
  *
- * @param {*}      value
- * @param {number} [depth]
- * @return {*} The copy, or undefined to drop the value.
+ * @param {unknown} value
+ * @param {number}  [depth]
+ * @return {unknown} The copy, or undefined to drop the value.
  */
 function plainData( value, depth = 0 ) {
 	if ( value === null || typeof value === 'string' || typeof value === 'boolean' ) {
@@ -145,7 +145,7 @@ function plainData( value, depth = 0 ) {
 /**
  * Rebuild a Swiper options object from untrusted JSON.
  *
- * @param {*} raw Parsed contents of the config attribute.
+ * @param {unknown} raw Parsed contents of the config attribute.
  * @return {Object|null} Sanitised options, or null if the input was unusable.
  */
 export function sanitizeSwiperConfig( raw ) {
@@ -245,6 +245,14 @@ export function sanitizeSwiperConfig( raw ) {
 		if ( toBool( raw.autoplay?.reducedMotion ) ) {
 			config.autoplay.reducedMotion = true;
 		}
+
+		if ( toBool( raw.autoplay?.countdown ) ) {
+			config.autoplay.countdown = true;
+		}
+
+		if ( toBool( raw.autoplay?.zoom ) ) {
+			config.autoplay.zoom = true;
+		}
 	}
 
 	// Derived from the validated effect, not copied from `raw` — the stored
@@ -285,6 +293,28 @@ export function sanitizeSwiperConfig( raw ) {
 			pauseOnMouseEnter: toBool( raw.autoplay?.pauseOnMouseEnter, true ),
 			showPauseButton: toBool( raw.autoplay?.showPauseButton, true ),
 		};
+	}
+
+	// Whole options are built here from a flag, never copied: Swiper reads
+	// nested objects under both keys. A marquee positions the track itself.
+	if ( ! config.marquee ) {
+		if ( isSlideEffect && toBool( raw.centeredSlides ) ) {
+			config.centeredSlides = true;
+		}
+		if ( isSlideEffect && toBool( raw.freeMode ) ) {
+			config.freeMode = { enabled: true };
+		}
+		// Sideways gestures only, so the page still scrolls under the pointer,
+		// and handed back at either end of a slider that does not loop.
+		if ( toBool( raw.mousewheel ) ) {
+			config.mousewheel = { forceToAxis: true, releaseOnEdges: true };
+		}
+		// Slides share the height the stylesheet gives the viewport, so none sets it.
+		if ( isSlideEffect && raw.direction === 'vertical' ) {
+			config.direction = 'vertical';
+			config.autoHeight = false;
+			delete config.watchSlidesProgress;
+		}
 	}
 
 	if ( toBool( raw.thumbnails ) ) {

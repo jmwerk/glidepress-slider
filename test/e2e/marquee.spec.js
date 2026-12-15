@@ -60,9 +60,13 @@ test.describe( 'marquee', () => {
 		await sliderEl.scrollIntoViewIfNeeded();
 		const toggle = sliderEl.locator( '> .glidepress-slider__autoplay-toggle' );
 		await expect.poll( () => travel( page, sliderEl ) ).toBeGreaterThan( 5 );
+		// Swiper alone would leave a marquee announcing every slide it glides past.
+		const wrapper = sliderEl.locator( '> .swiper > .swiper-wrapper' );
+		await expect( wrapper ).toHaveAttribute( 'aria-live', 'off' );
 
 		await toggle.click();
 		await expect( toggle ).toHaveAttribute( 'aria-label', 'Play slideshow' );
+		await expect( wrapper ).toHaveAttribute( 'aria-live', 'polite' );
 		// Swiper's own autoplay would drift on to the end of the slide here.
 		expect( await travel( page, sliderEl ) ).toBeLessThan( 1 );
 
@@ -71,6 +75,7 @@ test.describe( 'marquee', () => {
 		await page.mouse.move( 0, 0 );
 		await expect( toggle ).toHaveAttribute( 'aria-label', 'Pause slideshow' );
 		await expect.poll( () => travel( page, sliderEl ) ).toBeGreaterThan( 5 );
+		await expect( wrapper ).toHaveAttribute( 'aria-live', 'off' );
 	} );
 
 	test( 'stays still for visitors who prefer reduced motion', async ( {

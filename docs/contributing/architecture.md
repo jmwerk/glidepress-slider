@@ -43,7 +43,8 @@ when a slider is taken down. Everything else is a small module with its own test
 - Optional features, each loaded only by the sliders that need them, from
   `build/blocks/slider/features/`: transitions (`effects.js`), `thumbnails.js`,
   `marquee.js` (the ticker), `hash.js` (links to slides), `track.js` (wide-screen
-  peeking loops)
+  peeking loops), `countdown.js` (the autoplay bar), `free.js` and `wheel.js`
+  (Swiper's FreeMode and Mousewheel modules), `zoom.js` (slow zoom)
 
 `features.js` works out which features a slider needs and loads their scripts before
 building it. Their URLs come from `Plugin::feature_urls()`.

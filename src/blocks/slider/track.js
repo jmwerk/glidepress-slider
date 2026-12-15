@@ -16,6 +16,9 @@
  * Loaded through features.js for a slider that loops with peek on.
  */
 
+// Core's image lightbox opens from the image and its expand button.
+const LIGHTBOX = '[data-wp-on--click="actions.showLightbox"]';
+
 /**
  * What a run must hold to keep gutters this wide fed.
  *
@@ -125,7 +128,10 @@ function repeat( swiper, count, copies, hide ) {
 			);
 		} );
 
+	const opening = swiper.realIndex;
+	const active = swiper.slides[ swiper.activeIndex ];
 	loopDestroy();
+	const originals = swiper.slides.slice( 0, count );
 	swiper.slides.forEach( ( slide, i ) => places.set( slide, i ) );
 	for ( let copy = 1; copy < copies; copy++ ) {
 		for ( let i = 0; i < count; i++ ) {
@@ -191,7 +197,37 @@ function repeat( swiper, count, copies, hide ) {
 		);
 	}
 
-	swiper.on( 'destroy', () => added.forEach( ( clone ) => clone.remove() ) );
+	// The Interactivity API hydrated the originals only, so a copy's lightbox
+	// trigger is inert: a click on one opens its original's instead.
+	const forward = ( event ) => {
+		const trigger = event.target.closest?.( LIGHTBOX );
+		let slide = trigger?.closest( '.swiper-slide' );
+		while ( slide && ! places.has( slide ) ) {
+			slide = slide.parentElement?.closest( '.swiper-slide' );
+		}
+		if ( ! added.includes( slide ) ) {
+			return;
+		}
+		const original = originals[ places.get( slide ) % count ];
+		const twin = original.querySelectorAll( LIGHTBOX )[
+			Array.prototype.indexOf.call( slide.querySelectorAll( LIGHTBOX ), trigger )
+		];
+		if ( twin ) {
+			event.preventDefault();
+			event.stopPropagation();
+			twin.click();
+		}
+	};
+	swiper.slidesEl.addEventListener( 'click', forward, true );
+
+	swiper.on( 'destroy', () => {
+		swiper.slidesEl?.removeEventListener( 'click', forward, true );
+		added.forEach( ( clone ) => clone.remove() );
+	} );
 	swiper.recalcSlides();
-	swiper.loopCreate( swiper.realIndex );
+	swiper.loopCreate( opening );
+	// The rebuild reorders the slides without moving the track: go back to the
+	// slide that was active, silently, so the slider still opens where it did.
+	swiper.updateSlides();
+	swiper.slideTo( swiper.slides.indexOf( active ), 0, false );
 }
