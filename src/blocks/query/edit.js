@@ -47,17 +47,19 @@ const TEMPLATE = [
  */
 export function restQuery( attributes, currentId, taxonomies = [] ) {
 	const { perPage, offset, orderBy, order, excludeCurrent } = attributes;
-	const include = includeIds( attributes );
-	const exclude = excludeCurrent && currentId && { exclude: [ currentId ] };
+	const picked = includeIds( attributes );
 
 	// Hand-picked posts are the whole query, in the order they were picked.
-	if ( include.length ) {
+	if ( picked.length ) {
+		const kept = picked.filter( ( id ) => ! excludeCurrent || id !== currentId );
+		// WP_Query ignores `exclude` beside `include`; 0 matches nothing, where [] would match all.
+		const include = kept.length ? kept : [ 0 ];
+
 		return {
 			include,
 			orderby: 'include',
 			per_page: include.length,
 			status: 'publish',
-			...exclude,
 		};
 	}
 
@@ -81,7 +83,7 @@ export function restQuery( attributes, currentId, taxonomies = [] ) {
 					terms[ taxonomy.slug ],
 				] ),
 		),
-		...exclude,
+		...( excludeCurrent && currentId && { exclude: [ currentId ] } ),
 	};
 }
 

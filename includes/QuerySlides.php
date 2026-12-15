@@ -246,9 +246,20 @@ class QuerySlides {
 			'no_found_rows'       => true,
 		];
 
+		$current = 0;
+
+		if ( $attributes['excludeCurrent'] ?? true ) {
+			$current = (int) ( $block->context['postId'] ?? ( is_singular() ? get_queried_object_id() : 0 ) );
+		}
+
 		$include = $this->include_ids( $attributes );
 
 		if ( $include ) {
+			// WP_Query ignores post__not_in beside post__in, so leave the current post out here.
+			$include = array_values( array_diff( $include, [ $current ] ) );
+			// An empty post__in would match every post; 0 matches none.
+			$include = $include ? $include : [ 0 ];
+
 			// Hand-picked posts are the whole query, in the order they were picked.
 			$args['post__in']       = $include;
 			$args['orderby']        = 'post__in';
@@ -257,10 +268,6 @@ class QuerySlides {
 			unset( $args['order'] );
 		} else {
 			$args = $this->filter_args( $args, $attributes, $post_type );
-		}
-
-		if ( $attributes['excludeCurrent'] ?? true ) {
-			$current = (int) ( $block->context['postId'] ?? ( is_singular() ? get_queried_object_id() : 0 ) );
 
 			if ( $current > 0 ) {
 				// One ID, at most 20 posts: dropping it later would shift offset and the filter's args.

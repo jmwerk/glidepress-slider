@@ -68,6 +68,28 @@ export function HintLabel( { text, hint } ) {
 }
 
 /**
+ * A control that also uses its `label` as an `aria-label`, where HintLabel's
+ * element would read "[object Object]": the control gets the plain text, hidden,
+ * and the hint sits in a visible label above it.
+ *
+ * @param {Object}   props        Anything else goes to the control.
+ * @param {Function} props.as     RangeControl or ToggleGroupControl.
+ * @param {string}   props.label  Label.
+ * @param {string}   [props.hint] Explanation.
+ * @return {Element} The control.
+ */
+export function HintedControl( { as: Control, label, hint, ...props } ) {
+	return (
+		<BaseControl __nextHasNoMarginBottom>
+			<BaseControl.VisualLabel>
+				<HintLabel text={ label } hint={ hint } />
+			</BaseControl.VisualLabel>
+			<Control label={ label } hideLabelFromVision { ...props } />
+		</BaseControl>
+	);
+}
+
+/**
  * The field one device's value is typed into.
  *
  * @param {Object}                   props
@@ -296,11 +318,13 @@ export function TimingControl( { label, hint, value, option, presets, names, onC
 
 	return (
 		<>
-			<ToggleGroupControl
+			<HintedControl
+				as={ ToggleGroupControl }
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
 				isBlock
-				label={ <HintLabel text={ label } hint={ hint } /> }
+				label={ label }
+				hint={ hint }
 				value={ selected }
 				onChange={ ( name ) => {
 					setIsCustom( name === CUSTOM );
@@ -316,7 +340,7 @@ export function TimingControl( { label, hint, value, option, presets, names, onC
 					value={ CUSTOM }
 					label={ __( 'Custom', 'glidepress-slider' ) }
 				/>
-			</ToggleGroupControl>
+			</HintedControl>
 			{ selected === CUSTOM && (
 				<RangeControl
 					__nextHasNoMarginBottom

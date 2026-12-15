@@ -16,7 +16,7 @@ import { Fragment } from '@wordpress/element';
 import { applyFilters } from '@wordpress/hooks';
 
 import metadata from './block.json';
-import { DeviceRow, HintLabel, TIER_LABELS, TimingControl } from './controls';
+import { DeviceRow, HintLabel, HintedControl, TIER_LABELS, TimingControl } from './controls';
 import { fromPresetColor, toPresetColor, usePalette } from './preset-colors';
 import { COLOR_FALLBACKS, RANGES, rangeProps } from './schema';
 import { TIERS, tierAttribute } from './slider-type';
@@ -195,6 +195,8 @@ function renderField( control, context ) {
 		label: <HintLabel text={ label } hint={ hint } />,
 		...props,
 	};
+	// For the controls that reuse their label as an `aria-label`.
+	const named = { label, hint, ...props };
 
 	switch ( type ) {
 		case 'text':
@@ -235,12 +237,13 @@ function renderField( control, context ) {
 
 		case 'range':
 			return (
-				<RangeControl
+				<HintedControl
 					key={ attribute }
+					as={ RangeControl }
 					__nextHasNoMarginBottom
 					__next40pxDefaultSize
 					{ ...rangeProps( range ?? attribute ) }
-					{ ...shared }
+					{ ...named }
 					value={ value }
 					onChange={ onChange }
 				/>
@@ -248,12 +251,13 @@ function renderField( control, context ) {
 
 		case 'seconds':
 			return (
-				<RangeControl
+				<HintedControl
 					key={ attribute }
+					as={ RangeControl }
 					__nextHasNoMarginBottom
 					__next40pxDefaultSize
 					{ ...secondsRange( attribute ) }
-					{ ...shared }
+					{ ...named }
 					value={ toSeconds( value ) }
 					onChange={ ( seconds ) => onChange( toMs( seconds, attribute ) ) }
 				/>
@@ -300,12 +304,13 @@ function renderField( control, context ) {
 
 		case 'choice':
 			return (
-				<ToggleGroupControl
+				<HintedControl
 					key={ attribute }
+					as={ ToggleGroupControl }
 					__nextHasNoMarginBottom
 					__next40pxDefaultSize
 					isBlock
-					{ ...shared }
+					{ ...named }
 					value={ value }
 					onChange={ onChange }
 				>
@@ -316,7 +321,7 @@ function renderField( control, context ) {
 							label={ option.label }
 						/>
 					) ) }
-				</ToggleGroupControl>
+				</HintedControl>
 			);
 
 		case 'color':
