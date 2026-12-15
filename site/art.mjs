@@ -92,7 +92,7 @@ const ART = {
 		<path d="M92 76v18M104 92v14M60 98l12-9M138 96l10 9" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>` ),
 
 	butter: svg( 'butter', '0 0 200 160', `
-		<path d="M140 96l56-30" stroke="var(--coral)" stroke-width="15" stroke-linecap="round"/>
+		<path d="M140 96l50-27" stroke="var(--coral)" stroke-width="15" stroke-linecap="round"/>
 		<ellipse cx="84" cy="106" rx="78" ry="38" fill="var(--ink)"/>
 		<ellipse cx="84" cy="100" rx="66" ry="28" fill="#3b318f"/>
 		<path d="M34 102c4-16 26-8 44-14s50-6 52 12-30 10-44 18-56 4-52-16z" fill="var(--marigold)"/>
